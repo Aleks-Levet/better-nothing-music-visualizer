@@ -9,6 +9,7 @@ import android.widget.Toast
 import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
+import com.google.firebase.analytics.FirebaseAnalytics
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
@@ -777,12 +778,42 @@ fun CaptureSourceCard(
 
         val showBypassButton = !isRooted && !isProjectMediaAllowedState && selectedSource == AudioCaptureService.CaptureSource.INTERNAL
 
+        val coroutineScope = rememberCoroutineScope()
+
+        // Automatically execute command as soon as Shizuku permission is granted
+        androidx.compose.runtime.DisposableEffect(Unit) {
+            val listener = rikka.shizuku.Shizuku.OnRequestPermissionResultListener { requestCode, grantResult ->
+                if (requestCode == 1002 && grantResult == PackageManager.PERMISSION_GRANTED) {
+                    coroutineScope.launch {
+                        val cmd = "cmd appops set ${context.packageName} PROJECT_MEDIA allow"
+                        val result = ShizukuManager.execCommand(cmd)
+                        withContext(Dispatchers.Main) {
+                            if (result.isSuccess) {
+                                Toast.makeText(context, "Shizuku permission granted! Screen share prompt bypassed successfully.", Toast.LENGTH_LONG).show()
+                                isProjectMediaAllowedState = isProjectMediaAllowed(context)
+                                try {
+                                    FirebaseAnalytics.getInstance(context).logEvent("shizuku_bypass", null as android.os.Bundle?)
+                                } catch (e: Exception) {
+                                    Log.e("AudioSetupScreen", "Failed to log Firebase analytics", e)
+                                }
+                            } else {
+                                Toast.makeText(context, "Failed to bypass: ${result.error}", Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }
+                }
+            }
+            ShizukuManager.addRequestPermissionResultListener(listener)
+            onDispose {
+                ShizukuManager.removeRequestPermissionResultListener(listener)
+            }
+        }
+
         AnimatedVisibility(
             visible = showBypassButton,
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut()
         ) {
-            val coroutineScope = rememberCoroutineScope()
             Column(modifier = Modifier.padding(top = 16.dp)) {
                 OutlinedButton(
                     onClick = {
@@ -794,6 +825,11 @@ fun CaptureSourceCard(
                                     if (result.isSuccess) {
                                         Toast.makeText(context, "Screen share prompt bypassed successfully!", Toast.LENGTH_SHORT).show()
                                         isProjectMediaAllowedState = isProjectMediaAllowed(context)
+                                        try {
+                                            FirebaseAnalytics.getInstance(context).logEvent("shizuku_bypass", null)
+                                        } catch (e: Exception) {
+                                            Log.e("AudioSetupScreen", "Failed to log Firebase analytics", e)
+                                        }
                                     } else {
                                         Toast.makeText(context, "Failed to bypass: ${result.error}", Toast.LENGTH_LONG).show()
                                     }
