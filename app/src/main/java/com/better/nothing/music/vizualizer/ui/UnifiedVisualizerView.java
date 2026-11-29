@@ -407,11 +407,8 @@ public class UnifiedVisualizerView extends View {
 
         if (mEdgeStyle == VisualizerStyle.GLOW) {
             mGlowPaint.setColor(mEdgeColor);
-            mGlowPaint.setAlpha((int) (220 * mEdgeOpacity));
-            mGlowPaint.setStyle(Paint.Style.STROKE);
-            mGlowPaint.setStrokeWidth(Math.max(3f, step * 0.8f));
-            mGlowPaint.setStrokeJoin(Paint.Join.ROUND);
-            mGlowPaint.setStrokeCap(Paint.Cap.ROUND);
+            mGlowPaint.setAlpha((int) (255 * mEdgeOpacity));
+            mGlowPaint.setStyle(Paint.Style.FILL);
             mGlowPaint.setMaskFilter(mEdgeGlowFilter);
 
             if (mEdgeGlowPoints.length != totalBars) {
@@ -433,6 +430,9 @@ public class UnifiedVisualizerView extends View {
             }
 
             mEdgeGlowPath.reset();
+            mEdgeGlowPath.setFillType(Path.FillType.EVEN_ODD);
+            mEdgeGlowPath.addPath(mEdgePath);
+
             if (mEdgeGlowSmooth) {
                 float startX = (mEdgeGlowPoints[totalBars - 1][0] + mEdgeGlowPoints[0][0]) / 2f;
                 float startY = (mEdgeGlowPoints[totalBars - 1][1] + mEdgeGlowPoints[0][1]) / 2f;
@@ -443,6 +443,7 @@ public class UnifiedVisualizerView extends View {
                     float midY = (mEdgeGlowPoints[i][1] + mEdgeGlowPoints[nextIdx][1]) / 2f;
                     mEdgeGlowPath.quadTo(mEdgeGlowPoints[i][0], mEdgeGlowPoints[i][1], midX, midY);
                 }
+                mEdgeGlowPath.close();
             } else {
                 mEdgeGlowPath.moveTo(mEdgeGlowPoints[0][0], mEdgeGlowPoints[0][1]);
                 for (int i = 1; i < totalBars; i++) {
@@ -682,11 +683,8 @@ public class UnifiedVisualizerView extends View {
 
         if (mLensStyle == VisualizerStyle.GLOW) {
             mGlowPaint.setColor(mLensColor);
-            mGlowPaint.setAlpha((int) (220 * mLensOpacity));
-            mGlowPaint.setStyle(Paint.Style.STROKE);
-            mGlowPaint.setStrokeWidth(Math.max(3f, mLensBarWidthPx * 2.5f));
-            mGlowPaint.setStrokeJoin(Paint.Join.ROUND);
-            mGlowPaint.setStrokeCap(Paint.Cap.ROUND);
+            mGlowPaint.setAlpha((int) (255 * mLensOpacity));
+            mGlowPaint.setStyle(Paint.Style.FILL);
             mGlowPaint.setMaskFilter(mLensGlowFilter);
 
             if (mLensGlowPoints.length != count) {
@@ -694,11 +692,10 @@ public class UnifiedVisualizerView extends View {
             }
 
             for (int i = 0; i < count; i++) {
-                float dist = i * step;
-                mPathMeasure.getPosTan(dist, mPos, mTan);
-                float barLen = mSmoothedLensMagnitudes[i] * mLensMaxHeightPx;
-                mLensGlowPoints[i][0] = mPos[0] + (-mTan[1]) * barLen;
-                mLensGlowPoints[i][1] = mPos[1] + mTan[0] * barLen;
+                float angle = (float) (i * 2.0 * Math.PI / count);
+                float radius = mLensRadiusPx + (mSmoothedLensMagnitudes[i] * mLensMaxHeightPx * 2.5f);
+                mLensGlowPoints[i][0] = (float) (Math.cos(angle) * radius);
+                mLensGlowPoints[i][1] = (float) (Math.sin(angle) * radius);
             }
 
             mLensGlowPath.reset();
@@ -712,6 +709,7 @@ public class UnifiedVisualizerView extends View {
                     float midY = (mLensGlowPoints[i][1] + mLensGlowPoints[nextIdx][1]) / 2f;
                     mLensGlowPath.quadTo(mLensGlowPoints[i][0], mLensGlowPoints[i][1], midX, midY);
                 }
+                mLensGlowPath.close();
             } else {
                 mLensGlowPath.moveTo(mLensGlowPoints[0][0], mLensGlowPoints[0][1]);
                 for (int i = 1; i < count; i++) {

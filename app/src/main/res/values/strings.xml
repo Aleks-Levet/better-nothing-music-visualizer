@@ -162,6 +162,7 @@
     <string name="navbarviz" tools:ignore="MissingTranslation">Nav bar</string>
     <string name="overlays">Overlays</string>
     <string name="higher_quality_audio_analysis">Higher quality audio analysis</string>
+    <string name="hq_background_noise" tools:ignore="MissingTranslation">Background noise (expert)</string>
     <string name="rounded_bars">Rounded bars</string>
     <string name="style_bars">Bars</string>
     <string name="style_rounded_bars">Rounded</string>
@@ -379,6 +380,8 @@
     <string name="easter_egg_glyph_popup_title" translatable="false">Glyphs go brrr</string>
     <string name="easter_egg_glyph_popup_body">This app icon concept was made by the developer of the biggest app that was made by the Nothing Community, NoVolume. It\'s an amazing app and you definitely need to check it out on the play store.\n\nThis is what he said:</string>
     <string name="easter_egg_glyph_popup_quote">\"I think that this app icon would suit the app much more and more people would install the app.\"</string>
+    <string name="easter_egg_ijs_popup_title" translatable="false">IJS</string>
+    <string name="easter_egg_ijs_popup_body" tools:ignore="MissingTranslation">This is the image one of my very good contributors asked to be included in the app. He bought the domain for our website and he made so many good presets for Phone (3) and Phone (2)!</string>
     <string name="ok">OK</string>
     <string name="i_dont_give_a_fuck">I don\'t give a fuck</string>
 
@@ -454,4 +457,6 @@
     <string name="overlay_disclaimer_title" tools:ignore="MissingTranslation">Overlay Security Notice</string>
     <string name="overlay_disclaimer_message" tools:ignore="MissingTranslation">For security reasons, overlays may not work properly with certain applications (such as banking apps). Use the App Blacklist feature to automatically disable overlays when those apps are in the foreground.</string>
     <string name="overlay_disclaimer_dismiss" tools:ignore="MissingTranslation">Got it</string>
+    <string name="flashlight_disclaimer_title" tools:ignore="MissingTranslation">Safety Notice</string>
+    <string name="flashlight_disclaimer_text" tools:ignore="MissingTranslation">Never look directly into the flashlight, it can be very harmful for your eyes. Flashlight mode is designed to project light (e.g., in a dark room).</string>
 </resources>

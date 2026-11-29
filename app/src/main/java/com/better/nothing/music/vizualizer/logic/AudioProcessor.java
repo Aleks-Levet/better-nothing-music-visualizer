@@ -29,6 +29,7 @@ public class AudioProcessor {
     private float hzPerBin;
 
     private boolean mHighQualityAnalysis = false;
+    private float mHqBackgroundNoise = 1.0f;
 
     private float[] ring;
     private int ringPosition = 0;
@@ -79,6 +80,10 @@ public class AudioProcessor {
             this.mHighQualityAnalysis = enabled;
             updateFFTSize(this.sampleRate);
         }
+    }
+
+    public synchronized void setHqBackgroundNoise(float noise) {
+        this.mHqBackgroundNoise = Math.max(0.5f, Math.min(2.0f, noise));
     }
 
     public synchronized void updateFFTSize(int sampleRate) {
@@ -253,7 +258,7 @@ public class AudioProcessor {
 
                 // Decibel (dB) Conversion (-30 dB floor to 0 dB peak mapped to 0..4095)
                 float db = (float) (20.0 * Math.log10(scaledMag + 1e-9));
-                float dbMin = -30.0f;
+                float dbMin = -30.0f * mHqBackgroundNoise;
                 float dbMax = 0.0f;
                 float norm = (db - dbMin) / (dbMax - dbMin);
                 if (norm < 0f) norm = 0f;

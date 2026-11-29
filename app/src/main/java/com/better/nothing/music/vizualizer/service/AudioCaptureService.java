@@ -612,9 +612,11 @@ public class AudioCaptureService extends Service {
     private volatile float mSensitivityMic = 1.0f;
     private volatile float mSensitivityRoot = 1.0f;
     private volatile float mSensitivityVizualizer = 1.0f;
+    private volatile float mHqBackgroundNoise = 1.0f;
 
     public void setSourceSensitivity(CaptureSource source, float value) {
-        float v = Math.max(0.5f, Math.min(3.0f, value));
+        float max = (source == CaptureSource.MIC) ? 6.0f : 3.0f;
+        float v = Math.max(0.5f, Math.min(max, value));
         if (source == CaptureSource.INTERNAL) mSensitivityInternal = v;
         else if (source == CaptureSource.MIC) mSensitivityMic = v;
         else if (source == CaptureSource.ROOT) mSensitivityRoot = v;
@@ -957,7 +959,7 @@ public class AudioCaptureService extends Service {
         mContinuousHapticEngine = new ContinuousHapticEngine(this);
         mBeatDetectionEngine = new BeatDetectionHapticEngine(this);
         mFlashlightEngine = new FlashlightEngine(this);
-        mPhone3aLiteEngine = new FlashlightEngine(this);
+        mPhone3aLiteEngine = new FlashlightEngine(getApplicationContext(), true);
         mAudioProcessor = new AudioProcessor();
         mUdpSync = new UdpNetworkSync(this);
         mAudioDeviceManager = new AudioDeviceManager(this, this::refreshLatencyForCurrentAudioRoute);
@@ -1119,6 +1121,7 @@ public class AudioCaptureService extends Service {
             mGlyphRenderer.setIdleAnimationSpeed(getSafeFloat(appPrefs, "idle_animation_speed", 1.0f));
         }
         setHighQualityAnalysis(appPrefs.getBoolean("high_quality_analysis", false));
+        setHqBackgroundNoise(getSafeFloat(appPrefs, "hq_background_noise", 1.0f));
         setBroadcastEnabled(appPrefs.getBoolean("broadcast_enabled", false));
         
         setOverlayEnabled(appPrefs.getBoolean("overlay_enabled", false));
@@ -2152,6 +2155,15 @@ public class AudioCaptureService extends Service {
     public void setHighQualityAnalysis(boolean enabled) {
         if (mAudioProcessor != null) {
             mAudioProcessor.setHighQualityAnalysis(enabled);
+            mAudioProcessor.setHqBackgroundNoise(mHqBackgroundNoise);
+        }
+    }
+
+    public void setHqBackgroundNoise(float noise) {
+        float v = Math.max(0.5f, Math.min(2.0f, noise));
+        mHqBackgroundNoise = v;
+        if (mAudioProcessor != null) {
+            mAudioProcessor.setHqBackgroundNoise(v);
         }
     }
 

@@ -806,6 +806,7 @@ internal fun BetterVizApp(
     val onScreenVisualizersEnabled by viewModel.onScreenVisualizersEnabled.collectAsStateWithLifecycle()
     val isFirstTime by viewModel.isFirstTime.collectAsStateWithLifecycle()
     val isShowingOverlayDisclaimer by viewModel.isShowingOverlayDisclaimer.collectAsStateWithLifecycle()
+    val isShowingFlashlightDisclaimer by viewModel.isShowingFlashlightDisclaimer.collectAsStateWithLifecycle()
 
     val isShowingAbout by viewModel.isShowingAbout.collectAsStateWithLifecycle()
     val isShowingLicense by viewModel.isShowingLicense.collectAsStateWithLifecycle()
@@ -865,6 +866,19 @@ internal fun BetterVizApp(
             text = { Text(text = stringResource(id = R.string.overlay_disclaimer_message)) },
             confirmButton = {
                 TextButton(onClick = { viewModel.dismissOverlayDisclaimer() }) {
+                    Text(text = stringResource(id = R.string.overlay_disclaimer_dismiss))
+                }
+            }
+        )
+    }
+
+    if (isShowingFlashlightDisclaimer) {
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissFlashlightDisclaimer() },
+            title = { Text(text = stringResource(id = R.string.flashlight_disclaimer_title)) },
+            text = { Text(text = stringResource(id = R.string.flashlight_disclaimer_text)) },
+            confirmButton = {
+                TextButton(onClick = { viewModel.dismissFlashlightDisclaimer() }) {
                     Text(text = stringResource(id = R.string.overlay_disclaimer_dismiss))
                 }
             }

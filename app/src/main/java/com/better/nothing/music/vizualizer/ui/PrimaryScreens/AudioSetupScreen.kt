@@ -19,8 +19,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -59,6 +57,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import coil3.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import kotlinx.coroutines.delay
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -290,7 +300,8 @@ fun AudioScreen(
                 highQualityAnalysis = viewModel.highQualityAnalysis.collectAsStateWithLifecycle().value,
                 onHighQualityAnalysisChanged = { viewModel.setHighQualityAnalysis(it) },
                 microphoneMode = viewModel.microphoneMode.collectAsStateWithLifecycle().value,
-                onMicrophoneModeChanged = { viewModel.setMicrophoneMode(it) }
+                onMicrophoneModeChanged = { viewModel.setMicrophoneMode(it) },
+                viewModel = viewModel
             )
         }
 
@@ -826,7 +837,7 @@ fun CaptureSourceCard(
                                         Toast.makeText(context, "Screen share prompt bypassed successfully!", Toast.LENGTH_SHORT).show()
                                         isProjectMediaAllowedState = isProjectMediaAllowed(context)
                                         try {
-                                            FirebaseAnalytics.getInstance(context).logEvent("shizuku_bypass", null)
+                                            FirebaseAnalytics.getInstance(context).logEvent("shizuku_bypass", null as android.os.Bundle?)
                                         } catch (e: Exception) {
                                             Log.e("AudioSetupScreen", "Failed to log Firebase analytics", e)
                                         }
@@ -1105,6 +1116,7 @@ fun LatencyCard(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FFTSpectrumCard(
     fftRaw: FloatArray,
@@ -1115,10 +1127,111 @@ fun FFTSpectrumCard(
     highQualityAnalysis: Boolean,
     onHighQualityAnalysisChanged: (Boolean) -> Unit,
     microphoneMode: MicrophoneMode,
-    onMicrophoneModeChanged: (MicrophoneMode) -> Unit
+    onMicrophoneModeChanged: (MicrophoneMode) -> Unit,
+    viewModel: MainViewModel
 ) {
     var isExpanded by remember { mutableStateOf(false) }
     var touchX by remember { mutableStateOf<Float?>(null) }
+    var showIjsEasterEggPopup by remember { mutableStateOf(false) }
+    val coroutineScope = rememberCoroutineScope()
+    val view = LocalView.current
+
+    if (showIjsEasterEggPopup) {
+        BasicAlertDialog(
+            onDismissRequest = { showIjsEasterEggPopup = false },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            val isPureBlack = MaterialTheme.colorScheme.background == Color.Black
+            Surface(
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = if (isPureBlack) 0.dp else 6.dp
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp)
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.easter_egg_ijs_popup_title),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+
+                    var isImageLoading by remember { mutableStateOf(true) }
+                    Box(
+                        modifier = Modifier
+                            .sizeIn(maxWidth = 400.dp, maxHeight = 400.dp)
+                            .aspectRatio(1f)
+                            .clip(RoundedCornerShape(16.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AsyncImage(
+                            model = "https://github.com/Aleks-Levet/better-nothing-music-visualizer/blob/main/Docs/olive.jpg?raw=true",
+                            contentDescription = stringResource(R.string.easter_egg_image),
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop,
+                            onLoading = { isImageLoading = true },
+                            onSuccess = { isImageLoading = false },
+                            onError = { isImageLoading = false }
+                        )
+                        if (isImageLoading) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(48.dp),
+                                color = MaterialTheme.colorScheme.primary,
+                                strokeWidth = 4.dp
+                            )
+                        }
+                    }
+
+                    Text(
+                        text = stringResource(R.string.easter_egg_ijs_popup_body),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        val haptics = LocalHapticFeedback.current
+                        OutlinedButton(
+                            onClick = {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                showIjsEasterEggPopup = false
+                            },
+                            modifier = Modifier.weight(5f),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.i_dont_give_a_fuck),
+                                maxLines = 1
+                            )
+                        }
+
+                        Button(
+                            onClick = {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                showIjsEasterEggPopup = false
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp),
+                            contentPadding = PaddingValues(0.dp)
+                        ) {
+                            Text(stringResource(R.string.ok))
+                        }
+                    }
+                }
+            }
+        }
+    }
 
     val data = fftRaw
     ExpandableExpressiveCard(
@@ -1142,24 +1255,39 @@ fun FFTSpectrumCard(
                         .clip(MaterialTheme.shapes.small)
                         .background(MaterialTheme.colorScheme.surfaceVariant)
                         .pointerInput(Unit) {
-                            detectDragGestures(
-                                onDragStart = { touchX = it.x },
-                                onDrag = { change, _ ->
-                                    change.consume()
-                                    touchX = change.position.x
-                                },
-                                onDragEnd = { touchX = null },
-                                onDragCancel = { touchX = null }
-                            )
-                        }
-                        .pointerInput(Unit) {
-                            detectTapGestures(
-                                onPress = {
-                                    touchX = it.x
-                                    tryAwaitRelease()
+                            awaitEachGesture {
+                                val down = awaitFirstDown(requireUnconsumed = false)
+                                touchX = down.position.x
+                                val startPosition = down.position
+                                val touchSlop = viewConfiguration.touchSlop
+
+                                val holdJob = coroutineScope.launch {
+                                    delay(5000L)
+                                    view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                                    viewModel.logEasterEggEvent("easter_egg_ijs")
+                                    showIjsEasterEggPopup = true
                                     touchX = null
                                 }
-                            )
+
+                                try {
+                                    do {
+                                        val event = awaitPointerEvent()
+                                        val currentPointer = event.changes.firstOrNull { it.id == down.id }
+                                        if (currentPointer != null) {
+                                            if (currentPointer.pressed) {
+                                                touchX = currentPointer.position.x
+                                                val distance = (currentPointer.position - startPosition).getDistance()
+                                                if (distance > touchSlop) {
+                                                    holdJob.cancel()
+                                                }
+                                            }
+                                        }
+                                    } while (event.changes.any { it.pressed })
+                                } finally {
+                                    holdJob.cancel()
+                                    touchX = null
+                                }
+                            }
                         }
                 ) {
                     val primaryColor = MaterialTheme.colorScheme.primary
@@ -1290,10 +1418,11 @@ fun FFTSpectrumCard(
                             fontWeight = FontWeight.Bold
                         )
                     }
+                    val sensitivityRange = if (captureSource == AudioCaptureService.CaptureSource.MIC) 0.5f..6.0f else 0.5f..3.0f
                     ExpressiveSlider(
                         value = sensitivity,
                         onValueChange = onSensitivityChanged,
-                        valueRange = 0.5f..3.0f,
+                        valueRange = sensitivityRange,
                         modifier = Modifier.fillMaxWidth()
                     )
 

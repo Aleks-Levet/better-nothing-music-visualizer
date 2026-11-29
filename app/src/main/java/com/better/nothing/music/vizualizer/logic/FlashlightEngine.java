@@ -53,11 +53,23 @@ public final class FlashlightEngine {
 
     private boolean isBeatTriggeredThisFrame = false;
     private static volatile int sCachedTorchLevels = -1;
+    private final boolean virtualOnly;
 
     public FlashlightEngine(Context context) {
-        Context appContext = Objects.requireNonNull(context, "context").getApplicationContext();
-        this.cameraManager = (CameraManager) appContext.getSystemService(Context.CAMERA_SERVICE);
-        initCamera();
+        this(context, false);
+    }
+
+    public FlashlightEngine(Context context, boolean virtualOnly) {
+        this.virtualOnly = virtualOnly;
+        if (!virtualOnly) {
+            Context appContext = Objects.requireNonNull(context, "context").getApplicationContext();
+            this.cameraManager = (CameraManager) appContext.getSystemService(Context.CAMERA_SERVICE);
+            initCamera();
+        } else {
+            this.cameraManager = null;
+            this.hasTorchStrength = true;
+            this.maxTorchStrength = 4095;
+        }
         amplitudeThresholdOrMultiplier = getTorchIntensityLevels() <= 1 ? 0.8f : 0.15f;
     }
 
@@ -91,6 +103,7 @@ public final class FlashlightEngine {
     }
 
     public synchronized int getTorchIntensityLevels() {
+        if (virtualOnly) return 4095;
         if (spoofIntensityLevels != null) return spoofIntensityLevels;
         return hasTorchStrength ? Math.max(1, maxTorchStrength) : 1;
     }
@@ -103,7 +116,7 @@ public final class FlashlightEngine {
     }
 
     public synchronized int getCurrentLevel() {
-        if (spoofIntensityLevels != null) return lastLevel;
+        if (virtualOnly || spoofIntensityLevels != null) return lastLevel;
         if (torchActive && hasTorchStrength && cameraId != null
                 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             try {
@@ -317,7 +330,7 @@ public final class FlashlightEngine {
         boolean significantChange = Math.abs(level - lastLevel) >= deadzone;
         if (torchActive && !intervalPassed && !significantChange) return;
 
-        if (spoofIntensityLevels != null) {
+        if (virtualOnly || spoofIntensityLevels != null) {
             torchActive = true;
             lastLevel = level;
             lastSubmitMs = now;
@@ -354,7 +367,7 @@ public final class FlashlightEngine {
 
     private void stopFlashlightInternal() {
         if (!torchActive) { lastLevel = 0; smoothedIntensity = 0f; prevTarget = 0f; return; }
-        if (spoofIntensityLevels == null) {
+        if (!virtualOnly && spoofIntensityLevels == null) {
             try { if (cameraId != null) cameraManager.setTorchMode(cameraId, false); }
             catch (CameraAccessException | IllegalArgumentException | SecurityException e) {}
         }

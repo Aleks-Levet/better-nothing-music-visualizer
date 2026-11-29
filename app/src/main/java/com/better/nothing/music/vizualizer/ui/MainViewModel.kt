@@ -1227,6 +1227,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private val _isShowingFlashlightDisclaimer = MutableStateFlow(false)
+    val isShowingFlashlightDisclaimer = _isShowingFlashlightDisclaimer.asStateFlow()
+    fun dismissFlashlightDisclaimer() {
+        _isShowingFlashlightDisclaimer.value = false
+        viewModelScope.launch(Dispatchers.IO) {
+            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
+                .edit { putBoolean("flashlight_disclaimer_shown", true) }
+        }
+    }
+
     private val _isShowingHostPicker = MutableStateFlow(false)
     val isShowingHostPicker = _isShowingHostPicker.asStateFlow()
     fun showHostPicker() {
@@ -1640,6 +1650,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 _isShowingOverlayDisclaimer.value = true
             }
         }
+        if (tab == Tab.Flashlight) {
+            val prefs = ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
+            if (!prefs.getBoolean("flashlight_disclaimer_shown", false)) {
+                _isShowingFlashlightDisclaimer.value = true
+            }
+        }
         viewModelScope.launch(Dispatchers.IO) {
             ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
                 .edit { putString("selected_tab", tab.name) }
@@ -1866,7 +1882,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1.0f)
 
     fun setSourceSensitivity(source: AudioCaptureService.CaptureSource, value: Float) {
-        val fixed = value.coerceIn(0.5f, 3.0f)
+        val max = if (source == AudioCaptureService.CaptureSource.MIC) 6.0f else 3.0f
+        val fixed = value.coerceIn(0.5f, max)
         when (source) {
             AudioCaptureService.CaptureSource.INTERNAL -> _sensitivityInternal.value = fixed
             AudioCaptureService.CaptureSource.MIC -> _sensitivityMic.value = fixed
@@ -2774,7 +2791,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _glyphDecaySpeed.value = get("glyph_decay_speed", 0.75f)
         _spectrumGain.value = get("spectrum_gain", 4.0f)
         _sensitivityInternal.value = get("sensitivity_internal", 1.0f).coerceIn(0.5f, 3.0f)
-        _sensitivityMic.value = get("sensitivity_mic", 1.0f).coerceIn(0.5f, 3.0f)
+        _sensitivityMic.value = get("sensitivity_mic", 1.0f).coerceIn(0.5f, 6.0f)
         _sensitivityRoot.value = get("sensitivity_root", 1.0f).coerceIn(0.5f, 3.0f)
         _sensitivityVizualizer.value = get("sensitivity_vizualizer", 1.0f).coerceIn(0.5f, 3.0f)
         

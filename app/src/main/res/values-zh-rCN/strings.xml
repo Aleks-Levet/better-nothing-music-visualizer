@@ -301,7 +301,6 @@
     <string name="audio_route_none">无</string>
     <string name="output_selection">2. 选择要开启的效果</string>
     <string name="select_capture_source">1. 选择音源</string>
-    <string name="broadcast">允许其他设备连接</string>
     <string name="broadcast_card_description">安装了 BNMV 的其他设备可以连接到此设备，同步播放可视化效果。</string>
 
     <!-- Audio Help Guides -->
