@@ -299,6 +299,8 @@ fun AudioScreen(
                 onSensitivityChanged = { viewModel.setCurrentSourceSensitivity(it) },
                 highQualityAnalysis = viewModel.highQualityAnalysis.collectAsStateWithLifecycle().value,
                 onHighQualityAnalysisChanged = { viewModel.setHighQualityAnalysis(it) },
+                hqBackgroundNoise = viewModel.hqBackgroundNoise.collectAsStateWithLifecycle().value,
+                onHqBackgroundNoiseChanged = { viewModel.setHqBackgroundNoise(it) },
                 microphoneMode = viewModel.microphoneMode.collectAsStateWithLifecycle().value,
                 onMicrophoneModeChanged = { viewModel.setMicrophoneMode(it) },
                 viewModel = viewModel
@@ -1126,6 +1128,8 @@ fun FFTSpectrumCard(
     onSensitivityChanged: (Float) -> Unit,
     highQualityAnalysis: Boolean,
     onHighQualityAnalysisChanged: (Boolean) -> Unit,
+    hqBackgroundNoise: Float,
+    onHqBackgroundNoiseChanged: (Float) -> Unit,
     microphoneMode: MicrophoneMode,
     onMicrophoneModeChanged: (MicrophoneMode) -> Unit,
     viewModel: MainViewModel
@@ -1447,6 +1451,37 @@ fun FFTSpectrumCard(
                             checked = highQualityAnalysis,
                             onCheckedChange = onHighQualityAnalysisChanged
                         )
+                    }
+
+                    AnimatedVisibility(visible = highQualityAnalysis) {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.padding(top = 4.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.hq_background_noise),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = String.format(Locale.US, "%.1fx", hqBackgroundNoise),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            ExpressiveSlider(
+                                value = hqBackgroundNoise,
+                                onValueChange = onHqBackgroundNoiseChanged,
+                                valueRange = 0.5f..2.0f,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                     }
                 }
             }

@@ -1976,12 +1976,25 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _highQualityAnalysis = MutableStateFlow(false)
     val highQualityAnalysis = _highQualityAnalysis.asStateFlow()
 
+    private val _hqBackgroundNoise = MutableStateFlow(1.0f)
+    val hqBackgroundNoise = _hqBackgroundNoise.asStateFlow()
+
     fun setHighQualityAnalysis(enabled: Boolean) {
         _highQualityAnalysis.value = enabled
         MainActivity.serviceStatic?.setHighQualityAnalysis(enabled)
         viewModelScope.launch(Dispatchers.IO) {
             ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
                 .edit { putBoolean("high_quality_analysis", enabled) }
+        }
+    }
+
+    fun setHqBackgroundNoise(value: Float) {
+        val fixed = value.coerceIn(0.5f, 2.0f)
+        _hqBackgroundNoise.value = fixed
+        MainActivity.serviceStatic?.setHqBackgroundNoise(fixed)
+        viewModelScope.launch(Dispatchers.IO) {
+            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
+                .edit { putFloat("hq_background_noise", fixed) }
         }
     }
 
@@ -2923,6 +2936,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
         _alternateGlyphVizEnabled.value = get("alternate_glyph_viz_enabled", false)
         _highQualityAnalysis.value = get("high_quality_analysis", false)
+        _hqBackgroundNoise.value = get("hq_background_noise", 1.0f).coerceIn(0.5f, 2.0f)
         _onScreenVisualizersEnabled.value = get("on_screen_visualizers_enabled", false)
         _overlayStyle.value = safeValueOf(get("overlay_style", ""), VisualizerStyle.BARS)
         _edgeStyle.value = safeValueOf(get("edge_style", ""), VisualizerStyle.GLOW)

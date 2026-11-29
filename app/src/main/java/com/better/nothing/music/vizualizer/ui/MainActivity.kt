@@ -590,6 +590,7 @@ class MainActivity : AppCompatActivity() {
             it.setGamma(viewModel.gammaValue.value)
             it.setSpectrumGain(viewModel.spectrumGain.value)
             it.setHighQualityAnalysis(viewModel.highQualityAnalysis.value)
+            it.setHqBackgroundNoise(viewModel.hqBackgroundNoise.value)
             it.setSourceSensitivity(AudioCaptureService.CaptureSource.INTERNAL, viewModel.sensitivityInternal.value)
             it.setSourceSensitivity(AudioCaptureService.CaptureSource.MIC, viewModel.sensitivityMic.value)
             it.setSourceSensitivity(AudioCaptureService.CaptureSource.ROOT, viewModel.sensitivityRoot.value)
