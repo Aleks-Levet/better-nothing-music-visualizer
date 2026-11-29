@@ -341,6 +341,7 @@ class MainActivity : AppCompatActivity() {
                                     AudioCaptureService.hapticMotorIntensityFlow().value,
                                     AudioCaptureService.flashlightRawPeakFlow().value,
                                     AudioCaptureService.flashlightMotorIntensityFlow().value,
+                                    AudioCaptureService.phone3aLiteMotorIntensityFlow().value,
                                     AudioCaptureService.hapticBeatFlow().value,
                                     AudioCaptureService.flashlightBeatFlow().value
                                 )

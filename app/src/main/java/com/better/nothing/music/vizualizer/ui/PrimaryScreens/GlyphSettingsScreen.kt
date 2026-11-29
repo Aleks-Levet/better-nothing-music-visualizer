@@ -207,14 +207,14 @@ internal fun GlyphsScreen(
     }
 
     if (selectedDevice == com.better.nothing.music.vizualizer.model.DeviceProfile.DEVICE_NP3ALITE) {
-        val torchMode by viewModel.flashlightMode.collectAsStateWithLifecycle()
-        val beatEngineMode by viewModel.flashlightBeatEngineMode.collectAsStateWithLifecycle()
-        val pulseDurationMs by viewModel.flashlightPulseDurationMs.collectAsStateWithLifecycle()
-        val freqMin by viewModel.flashlightFreqMin.collectAsStateWithLifecycle()
-        val freqMax by viewModel.flashlightFreqMax.collectAsStateWithLifecycle()
-        val threshold by viewModel.glyphThreshold.collectAsStateWithLifecycle()
-        val beatSensitivity by viewModel.flashlightBeatSensitivity.collectAsStateWithLifecycle()
-        val beatGamma by viewModel.flashlightBeatGamma.collectAsStateWithLifecycle()
+        val torchMode by viewModel.phone3aLiteMode.collectAsStateWithLifecycle()
+        val beatEngineMode by viewModel.phone3aLiteBeatEngineMode.collectAsStateWithLifecycle()
+        val pulseDurationMs by viewModel.phone3aLitePulseDurationMs.collectAsStateWithLifecycle()
+        val freqMin by viewModel.phone3aLiteFreqMin.collectAsStateWithLifecycle()
+        val freqMax by viewModel.phone3aLiteFreqMax.collectAsStateWithLifecycle()
+        val threshold by viewModel.phone3aLiteThreshold.collectAsStateWithLifecycle()
+        val beatSensitivity by viewModel.phone3aLiteBeatSensitivity.collectAsStateWithLifecycle()
+        val beatGamma by viewModel.phone3aLiteBeatGamma.collectAsStateWithLifecycle()
         val visualizerState by viewModel.visualizerState.collectAsStateWithLifecycle()
         val isBeatDetected by viewModel.isBeatDetected.collectAsStateWithLifecycle()
         val rawDotIntensity = visualizerState.firstOrNull() ?: 0f
@@ -251,11 +251,11 @@ internal fun GlyphsScreen(
             ),
             freqMin = freqMin,
             freqMax = freqMax,
-            onFreqRangeChanged = { min, max -> viewModel.setFlashlightFreqRange(min, max) },
+            onFreqRangeChanged = { min, max -> viewModel.setPhone3aLiteFreqRange(min, max) },
             modeTitle = stringResource(R.string.flashlight_mode_label),
             modes = com.better.nothing.music.vizualizer.model.TorchMode.entries,
             selectedMode = torchMode,
-            onModeSelected = { viewModel.setFlashlightMode(it) },
+            onModeSelected = { viewModel.setPhone3aLiteMode(it) },
             modeLabelProvider = { mode ->
                 stringResource(
                     when (mode) {
@@ -270,7 +270,7 @@ internal fun GlyphsScreen(
                 beatSensitivity
             ),
             beatSensitivity = beatSensitivity,
-            onBeatSensitivityChanged = { viewModel.setFlashlightBeatSensitivity(it) },
+            onBeatSensitivityChanged = { viewModel.setPhone3aLiteBeatSensitivity(it) },
             amplitudeModeContent = {
                 CardHeader(
                     title = stringResource(
@@ -280,26 +280,26 @@ internal fun GlyphsScreen(
                 )
                 ExpressiveSlider(
                     value = threshold,
-                    onValueChange = { onThresholdChanged(it) },
+                    onValueChange = { viewModel.setPhone3aLiteThreshold(it) },
                     valueRange = 0.05f..1.0f,
                     modifier = Modifier.fillMaxWidth()
                 )
             },
             hasMultipleIntensities = true,
             beatEngineMode = beatEngineMode,
-            onBeatEngineModeChanged = { viewModel.setFlashlightBeatEngineMode(it) },
+            onBeatEngineModeChanged = { viewModel.setPhone3aLiteBeatEngineMode(it) },
             beatGammaTitle = stringResource(
                 R.string.haptics_speed_label,
                 beatGamma
             ),
             beatGamma = beatGamma,
-            onBeatGammaChanged = { viewModel.setFlashlightBeatGamma(it) },
+            onBeatGammaChanged = { viewModel.setPhone3aLiteBeatGamma(it) },
             pulseDurationTitle = stringResource(
                 R.string.haptics_duration_label,
                 pulseDurationMs
             ),
             pulseDurationMs = pulseDurationMs,
-            onPulseDurationMsChanged = { viewModel.setFlashlightPulseDurationMs(it) },
+            onPulseDurationMsChanged = { viewModel.setPhone3aLitePulseDurationMs(it) },
             monitorTitle = stringResource(R.string.flashlight_monitor_label),
             isBeatDetected = isBeatDetected,
             amplitude = dotIntensity,

@@ -2222,6 +2222,98 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         MainActivity.serviceStatic?.setFlashlightMode(mode)
     }
 
+    // Phone 3a Lite independent actuator settings
+    val _phone3aLiteMode = MutableStateFlow(TorchMode.BEAT_DETECTION)
+    val phone3aLiteMode = _phone3aLiteMode.asStateFlow()
+
+    val _phone3aLiteFreqMin = MutableStateFlow(70f)
+    val phone3aLiteFreqMin = _phone3aLiteFreqMin.asStateFlow()
+
+    val _phone3aLiteFreqMax = MutableStateFlow(130f)
+    val phone3aLiteFreqMax = _phone3aLiteFreqMax.asStateFlow()
+
+    val _phone3aLiteThreshold = MutableStateFlow(0.8f)
+    val phone3aLiteThreshold = _phone3aLiteThreshold.asStateFlow()
+
+    val _phone3aLiteBeatSensitivity = MutableStateFlow(1.0f)
+    val phone3aLiteBeatSensitivity = _phone3aLiteBeatSensitivity.asStateFlow()
+
+    private val _phone3aLiteBeatGamma = MutableStateFlow(12.0f)
+    val phone3aLiteBeatGamma = _phone3aLiteBeatGamma.asStateFlow()
+
+    val _phone3aLiteBeatEngineMode = MutableStateFlow(BeatEngineMode.SMOOTH)
+    val phone3aLiteBeatEngineMode = _phone3aLiteBeatEngineMode.asStateFlow()
+
+    val _phone3aLitePulseDurationMs = MutableStateFlow(40)
+    val phone3aLitePulseDurationMs = _phone3aLitePulseDurationMs.asStateFlow()
+
+    fun setPhone3aLiteMode(mode: TorchMode) {
+        _phone3aLiteMode.value = mode
+        viewModelScope.launch(Dispatchers.IO) {
+            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
+                .edit { putString("phone3alite_mode", mode.name) }
+        }
+        MainActivity.serviceStatic?.setPhone3aLiteMode(mode)
+    }
+
+    fun setPhone3aLiteFreqRange(min: Float, max: Float) {
+        _phone3aLiteFreqMin.value = min
+        _phone3aLiteFreqMax.value = max
+        viewModelScope.launch(Dispatchers.IO) {
+            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
+                .edit {
+                    putInt("phone3alite_freq_min", min.toInt())
+                    putInt("phone3alite_freq_max", max.toInt())
+                }
+        }
+        MainActivity.serviceStatic?.setPhone3aLiteFreqRange(min, max)
+    }
+
+    fun setPhone3aLiteThreshold(value: Float) {
+        _phone3aLiteThreshold.value = value
+        viewModelScope.launch(Dispatchers.IO) {
+            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
+                .edit { putFloat("phone3alite_threshold", value) }
+        }
+        MainActivity.serviceStatic?.setPhone3aLiteThreshold(value)
+    }
+
+    fun setPhone3aLiteBeatSensitivity(value: Float) {
+        _phone3aLiteBeatSensitivity.value = value
+        viewModelScope.launch(Dispatchers.IO) {
+            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
+                .edit { putFloat("phone3alite_beat_sensitivity", value) }
+        }
+        MainActivity.serviceStatic?.setPhone3aLiteBeatSensitivity(value)
+    }
+
+    fun setPhone3aLiteBeatGamma(value: Float) {
+        _phone3aLiteBeatGamma.value = value
+        viewModelScope.launch(Dispatchers.IO) {
+            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
+                .edit { putFloat("phone3alite_beat_gamma", value) }
+        }
+        MainActivity.serviceStatic?.setPhone3aLiteBeatGamma(value)
+    }
+
+    fun setPhone3aLiteBeatEngineMode(mode: BeatEngineMode) {
+        _phone3aLiteBeatEngineMode.value = mode
+        viewModelScope.launch(Dispatchers.IO) {
+            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
+                .edit { putString("phone3alite_beat_engine_mode", mode.name) }
+        }
+        MainActivity.serviceStatic?.setPhone3aLiteBeatEngineMode(mode)
+    }
+
+    fun setPhone3aLitePulseDurationMs(ms: Int) {
+        _phone3aLitePulseDurationMs.value = ms
+        viewModelScope.launch(Dispatchers.IO) {
+            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
+                .edit { putInt("phone3alite_pulse_duration_ms", ms) }
+        }
+        MainActivity.serviceStatic?.setPhone3aLitePulseDurationMs(ms)
+    }
+
     // ── Notification Button Settings ──────────────────────────────────────────
     private val _notificationButton1 = MutableStateFlow("glyphs")
     val notificationButton1 = _notificationButton1.asStateFlow()
@@ -2400,6 +2492,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val _flashlightMotorIntensity = MutableStateFlow(0f)
     val flashlightMotorIntensity = _flashlightMotorIntensity.asStateFlow()
 
+    val _phone3aLiteMotorIntensity = MutableStateFlow(0f)
+    val phone3aLiteMotorIntensity = _phone3aLiteMotorIntensity.asStateFlow()
+
     val _isBeatDetected = MutableStateFlow(false)
     val isBeatDetected = _isBeatDetected.asStateFlow()
 
@@ -2429,11 +2524,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun syncIntensities(hPeak: Float, hIntensity: Float, fPeak: Float, fIntensity: Float, hBeat: Boolean, fBeat: Boolean) {
+    fun syncIntensities(hPeak: Float, hIntensity: Float, fPeak: Float, fIntensity: Float, p3aliteIntensity: Float, hBeat: Boolean, fBeat: Boolean) {
         _hapticAmplitude.value = hPeak
         _hapticMotorIntensity.value = hIntensity
         _flashlightAmplitude.value = fPeak
         _flashlightMotorIntensity.value = fIntensity
+        _phone3aLiteMotorIntensity.value = p3aliteIntensity
 
         if (hBeat) {
             _isBeatDetected.value = true
@@ -2474,6 +2570,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _hapticMotorIntensity.value = 0f
         _flashlightAmplitude.value = 0f
         _flashlightMotorIntensity.value = 0f
+        _phone3aLiteMotorIntensity.value = 0f
         _uiAmplitude.value = 1.0f
         smoothedHapticAmplitude = 0f
     }
@@ -2741,6 +2838,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val defaultFlashlightEngineMode = if (flashlightIntensityLevels.value > 1) BeatEngineMode.SMOOTH else BeatEngineMode.SHORT_PULSE
         _flashlightBeatEngineMode.value = safeValueOf(get("flashlight_beat_engine_mode", ""), defaultFlashlightEngineMode)
         _flashlightPulseDurationMs.value = get("flashlight_pulse_duration_ms", 40)
+
+        // Phone 3a Lite settings
+        _phone3aLiteMode.value = safeValueOf(get("phone3alite_mode", ""), TorchMode.BEAT_DETECTION)
+        _phone3aLiteFreqMin.value = get("phone3alite_freq_min", 70).toFloat()
+        _phone3aLiteFreqMax.value = get("phone3alite_freq_max", 130).toFloat()
+        _phone3aLiteThreshold.value = get("phone3alite_threshold", 0.8f)
+        _phone3aLiteBeatSensitivity.value = get("phone3alite_beat_sensitivity", 1.0f)
+        _phone3aLiteBeatGamma.value = get("phone3alite_beat_gamma", 12.0f)
+        _phone3aLiteBeatEngineMode.value = safeValueOf(get("phone3alite_beat_engine_mode", ""), BeatEngineMode.SMOOTH)
+        _phone3aLitePulseDurationMs.value = get("phone3alite_pulse_duration_ms", 40)
 
         // Overlay and other visual settings
         _idleBreathingEnabled.value = get("idle_breathing_enabled", false)

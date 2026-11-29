@@ -11,6 +11,7 @@ import com.better.nothing.music.vizualizer.logic.AudioDeviceManager;
 import com.better.nothing.music.vizualizer.logic.ContinuousHapticEngine;
 import com.better.nothing.music.vizualizer.logic.BeatDetectionHapticEngine;
 import com.better.nothing.music.vizualizer.logic.FlashlightEngine;
+import com.better.nothing.music.vizualizer.logic.OneGlyphController;
 import com.better.nothing.music.vizualizer.logic.UdpNetworkSync;
 import com.better.nothing.music.vizualizer.ui.MainActivity;
 import com.better.nothing.music.vizualizer.R;
@@ -197,6 +198,7 @@ public class AudioCaptureService extends Service {
     private static final MutableStateFlow<Boolean> sLensEnabledFlow = StateFlowKt.MutableStateFlow(false);
     private static final MutableStateFlow<Float> sHapticMotorIntensityFlow = StateFlowKt.MutableStateFlow(0f);
     private static final MutableStateFlow<Float> sFlashlightMotorIntensityFlow = StateFlowKt.MutableStateFlow(0f);
+    private static final MutableStateFlow<Float> sPhone3aLiteMotorIntensityFlow = StateFlowKt.MutableStateFlow(0f);
     private static final MutableStateFlow<Float> sHapticRawPeakFlow = StateFlowKt.MutableStateFlow(0f);
     private static final MutableStateFlow<Float> sFlashlightRawPeakFlow = StateFlowKt.MutableStateFlow(0f);
     private static final MutableStateFlow<Boolean> sHapticBeatFlow = StateFlowKt.MutableStateFlow(false);
@@ -212,6 +214,7 @@ public class AudioCaptureService extends Service {
     public StateFlow<Boolean> lensEnabledFlow() { return sLensEnabledFlow; }
     public static StateFlow<Float> hapticMotorIntensityFlow() { return sHapticMotorIntensityFlow; }
     public static StateFlow<Float> flashlightMotorIntensityFlow() { return sFlashlightMotorIntensityFlow; }
+    public static StateFlow<Float> phone3aLiteMotorIntensityFlow() { return sPhone3aLiteMotorIntensityFlow; }
     public static StateFlow<Float> hapticRawPeakFlow() { return sHapticRawPeakFlow; }
     public static StateFlow<Float> flashlightRawPeakFlow() { return sFlashlightRawPeakFlow; }
     public static StateFlow<Boolean> hapticBeatFlow() { return sHapticBeatFlow; }
@@ -389,43 +392,55 @@ public class AudioCaptureService extends Service {
             if (usm == null) return mLastForegroundPackage;
 
             long now = System.currentTimeMillis();
-            UsageEvents events = usm.queryEvents(now - 10000, now);
-            String fgApp = null;
-            long maxTime = 0;
+            UsageEvents events = usm.queryEvents(now - 120000, now);
+            String latestPackage = null;
+            long latestTimestamp = 0;
 
             if (events != null) {
                 UsageEvents.Event event = new UsageEvents.Event();
                 while (events.hasNextEvent()) {
                     events.getNextEvent(event);
-                    if (event.getEventType() == UsageEvents.Event.ACTIVITY_RESUMED) {
-                        if (event.getTimeStamp() > maxTime) {
-                            maxTime = event.getTimeStamp();
-                            fgApp = event.getPackageName();
+                    int type = event.getEventType();
+                    if (event.getTimeStamp() >= latestTimestamp) {
+                        if (type == UsageEvents.Event.MOVE_TO_FOREGROUND || type == 7 /* ACTIVITY_RESUMED */) {
+                            latestTimestamp = event.getTimeStamp();
+                            latestPackage = event.getPackageName();
+                        } else if (type == UsageEvents.Event.MOVE_TO_BACKGROUND || type == 24 /* ACTIVITY_PAUSED */ || type == 23 /* ACTIVITY_STOPPED */) {
+                            if (event.getPackageName().equals(latestPackage)) {
+                                latestTimestamp = event.getTimeStamp();
+                                latestPackage = null;
+                            }
                         }
                     }
                 }
             }
 
-            if (fgApp != null) {
-                mLastForegroundPackage = fgApp;
-                return fgApp;
+            if (latestPackage != null) {
+                mLastForegroundPackage = latestPackage;
+                Log.d(TAG, "Detected foreground app via events: " + latestPackage);
+                return latestPackage;
             }
 
-            List<UsageStats> stats = usm.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, now - 60000, now);
+            List<UsageStats> stats = usm.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, now - 3600000, now);
             if (stats != null && !stats.isEmpty()) {
-                long recentTime = 0;
+                long mostRecentTime = 0;
+                String recentPkg = null;
                 for (UsageStats stat : stats) {
-                    if (stat.getLastTimeUsed() > recentTime) {
-                        recentTime = stat.getLastTimeUsed();
-                        fgApp = stat.getPackageName();
+                    if (stat.getLastTimeUsed() > mostRecentTime) {
+                        mostRecentTime = stat.getLastTimeUsed();
+                        recentPkg = stat.getPackageName();
                     }
                 }
+                if (recentPkg != null) {
+                    mLastForegroundPackage = recentPkg;
+                    Log.d(TAG, "Detected foreground app via usage stats: " + recentPkg);
+                    return recentPkg;
+                }
             }
-            if (fgApp != null) {
-                mLastForegroundPackage = fgApp;
-            }
+
             return mLastForegroundPackage;
         } catch (Exception e) {
+            Log.e(TAG, "Error querying foreground package", e);
             return mLastForegroundPackage;
         }
     }
@@ -463,6 +478,7 @@ public class AudioCaptureService extends Service {
 
     private void checkForegroundAppInternal() {
         if (!hasUsageStatsPermission(this)) {
+            Log.w(TAG, "Usage stats permission not granted, blacklist suppression inactive");
             if (mBlacklistSuppressed) {
                 mBlacklistSuppressed = false;
                 updateOverlayVisibility();
@@ -472,6 +488,7 @@ public class AudioCaptureService extends Service {
 
         String currentFgPackage = getForegroundPackageName();
         boolean isBlacklisted = currentFgPackage != null && mOverlayAppBlacklist.contains(currentFgPackage);
+        Log.d(TAG, "Current foreground: " + currentFgPackage + ", blacklisted: " + isBlacklisted + ", suppressed: " + mBlacklistSuppressed);
 
         if (isBlacklisted != mBlacklistSuppressed) {
             mBlacklistSuppressed = isBlacklisted;
@@ -505,6 +522,7 @@ public class AudioCaptureService extends Service {
         sLensEnabledFlow.setValue(enabled);
         updateOverlayVisibility();
         requestWidgetRefresh();
+        refreshNotification();
     }
     public void setLensVisualizerRadius(float r) { mLensVisualizerRadius = r; updateUnifiedProperties(); }
     public void setLensVisualizerWidth(float w) { mLensVisualizerWidth = w; updateUnifiedProperties(); }
@@ -613,7 +631,49 @@ public class AudioCaptureService extends Service {
 
     private ContinuousHapticEngine mContinuousHapticEngine;
     private BeatDetectionHapticEngine mBeatDetectionEngine;
+    private OneGlyphController mOneGlyphController;
     private FlashlightEngine mFlashlightEngine;
+    private FlashlightEngine mPhone3aLiteEngine;
+
+    private volatile TorchMode mPhone3aLiteMode = TorchMode.BEAT_DETECTION;
+    private volatile BeatEngineMode mPhone3aLiteBeatEngineMode = BeatEngineMode.SMOOTH;
+    private volatile int mPhone3aLitePulseDurationMs = 40;
+    private volatile float mPhone3aLiteMinHz = 70;
+    private volatile float mPhone3aLiteMaxHz = 130;
+    private volatile AudioProcessor.FrequencyRange mPhone3aLiteRange;
+    private volatile float mPhone3aLiteThreshold = 0.8f;
+    private volatile float mPhone3aLiteBeatSensitivity = 1.0f;
+    private volatile float mPhone3aLiteBeatGamma = 12.0f;
+
+    public void setPhone3aLiteFreqRange(float min, float max) {
+        mPhone3aLiteMinHz = min;
+        mPhone3aLiteMaxHz = max;
+        mPhone3aLiteRange = new AudioProcessor.FrequencyRange(min, max);
+    }
+    public void setPhone3aLiteThreshold(float t) {
+        mPhone3aLiteThreshold = t;
+        if (mPhone3aLiteEngine != null) mPhone3aLiteEngine.setFlashlightThreshold(t);
+    }
+    public void setPhone3aLiteMode(TorchMode m) {
+        mPhone3aLiteMode = m;
+        if (mPhone3aLiteEngine != null) mPhone3aLiteEngine.setTorchMode(m);
+    }
+    public void setPhone3aLiteBeatEngineMode(BeatEngineMode m) {
+        mPhone3aLiteBeatEngineMode = m;
+        if (mPhone3aLiteEngine != null) mPhone3aLiteEngine.setBeatEngineMode(m);
+    }
+    public void setPhone3aLitePulseDurationMs(int ms) {
+        mPhone3aLitePulseDurationMs = ms;
+        if (mPhone3aLiteEngine != null) mPhone3aLiteEngine.setPulseDurationMs(ms);
+    }
+    public void setPhone3aLiteBeatSensitivity(float s) {
+        mPhone3aLiteBeatSensitivity = s;
+        if (mPhone3aLiteEngine != null) mPhone3aLiteEngine.setFlashlightBeatSensitivity(s);
+    }
+    public void setPhone3aLiteBeatGamma(float g) {
+        mPhone3aLiteBeatGamma = g;
+        if (mPhone3aLiteEngine != null) mPhone3aLiteEngine.setFlashlightBeatGamma(g);
+    }
     private AudioProcessor mAudioProcessor;
     private GlyphRenderer mGlyphRenderer;
     private UdpNetworkSync mUdpSync;
@@ -897,6 +957,7 @@ public class AudioCaptureService extends Service {
         mContinuousHapticEngine = new ContinuousHapticEngine(this);
         mBeatDetectionEngine = new BeatDetectionHapticEngine(this);
         mFlashlightEngine = new FlashlightEngine(this);
+        mPhone3aLiteEngine = new FlashlightEngine(this);
         mAudioProcessor = new AudioProcessor();
         mUdpSync = new UdpNetworkSync(this);
         mAudioDeviceManager = new AudioDeviceManager(this, this::refreshLatencyForCurrentAudioRoute);
@@ -1038,6 +1099,18 @@ public class AudioCaptureService extends Service {
         setFlashlightFreqRange(getSafeFloat(appPrefs, "flashlight_freq_min", 70f), getSafeFloat(appPrefs, "flashlight_freq_max", 130f));
         setFlashlightMaxIntensity(getSafeInt(appPrefs, "flashlight_max_intensity", -1));
         setFlashlightBeatGamma(getSafeFloat(appPrefs, "flashlight_beat_gamma", 12.0f));
+
+        try {
+            mPhone3aLiteMode = TorchMode.valueOf(appPrefs.getString("phone3alite_mode", TorchMode.BEAT_DETECTION.name()));
+        } catch (Exception ignored) {}
+        try {
+            mPhone3aLiteBeatEngineMode = BeatEngineMode.valueOf(appPrefs.getString("phone3alite_beat_engine_mode", BeatEngineMode.SMOOTH.name()));
+        } catch (Exception ignored) {}
+        setPhone3aLitePulseDurationMs(getSafeInt(appPrefs, "phone3alite_pulse_duration_ms", 40));
+        setPhone3aLiteBeatSensitivity(getSafeFloat(appPrefs, "phone3alite_beat_sensitivity", 1.0f));
+        setPhone3aLiteThreshold(getSafeFloat(appPrefs, "phone3alite_threshold", 0.8f));
+        setPhone3aLiteFreqRange(getSafeFloat(appPrefs, "phone3alite_freq_min", 70f), getSafeFloat(appPrefs, "phone3alite_freq_max", 130f));
+        setPhone3aLiteBeatGamma(getSafeFloat(appPrefs, "phone3alite_beat_gamma", 12.0f));
         
         mIdleBreathingEnabled = appPrefs.getBoolean("idle_breathing_enabled", false);
         if (mGlyphRenderer != null) {
@@ -1098,6 +1171,7 @@ public class AudioCaptureService extends Service {
         } catch (Exception ignored) {}
 
         updateUnifiedProperties();
+        refreshNotification();
     }
 
     @Override public IBinder onBind(Intent intent) { return mBinder; }
@@ -1264,6 +1338,10 @@ public class AudioCaptureService extends Service {
             mScreenReceiver = null;
         }
         if (mUdpSync != null) mUdpSync.stopBroadcasting();
+        if (mOneGlyphController != null) {
+            mOneGlyphController.disconnect();
+            mOneGlyphController = null;
+        }
         if (mGM != null) {
             try {
                 mGM.unInit();
@@ -1330,7 +1408,18 @@ public class AudioCaptureService extends Service {
         boolean changed = (mSelectedDevice != device);
         mSelectedDevice = device;
         if (mGlyphRenderer != null) mGlyphRenderer.setDeviceType(device);
-        if (device != DeviceProfile.DEVICE_UNKNOWN && Build.VERSION.SDK_INT >= 31) ensureGlyphManagerInitialized();
+        if (device == DeviceProfile.DEVICE_NP3ALITE) {
+            if (mOneGlyphController == null) {
+                mOneGlyphController = new OneGlyphController(getApplicationContext());
+                mOneGlyphController.connect();
+            }
+        } else {
+            if (mOneGlyphController != null) {
+                mOneGlyphController.disconnect();
+                mOneGlyphController = null;
+            }
+        }
+        if (device != DeviceProfile.DEVICE_UNKNOWN && device != DeviceProfile.DEVICE_NP3ALITE && Build.VERSION.SDK_INT >= 31) ensureGlyphManagerInitialized();
         registerGlyphManager();
         registerGlyphMatrixManager();
         setLatencyCompensationMs(loadLatencyCompensationMs(this, device));
@@ -1416,6 +1505,7 @@ public class AudioCaptureService extends Service {
             mUdpSync.stopBroadcasting();
         }
         requestWidgetRefresh();
+        refreshNotification();
     }
 
     public void startNetworkCapture() {
@@ -1464,6 +1554,7 @@ public class AudioCaptureService extends Service {
         sOverlayEnabledFlow.setValue(enabled);
         if (mWorkerHandler != null) mWorkerHandler.post(this::updateOverlayVisibility);
         requestWidgetRefresh();
+        refreshNotification();
     }
     public void setOverlayTopEnabled(boolean enabled) { mOverlayTopEnabled = enabled; if (mWorkerHandler != null) mWorkerHandler.post(this::updateOverlayVisibility); requestWidgetRefresh(); }
     public void setOverlayBottomEnabled(boolean enabled) { mOverlayBottomEnabled = enabled; if (mWorkerHandler != null) mWorkerHandler.post(this::updateOverlayVisibility); requestWidgetRefresh(); }
@@ -1483,6 +1574,7 @@ public class AudioCaptureService extends Service {
         sEdgeEnabledFlow.setValue(enabled);
         if (mWorkerHandler != null) mWorkerHandler.post(this::updateOverlayVisibility);
         requestWidgetRefresh();
+        refreshNotification();
     }
     public void setEdgeThickness(int thickness) { mEdgeThickness = thickness; updateUnifiedProperties(); }
     public void setEdgeSensitivity(float sensitivity) { mEdgeSensitivity = sensitivity; updateUnifiedProperties(); }
@@ -2076,22 +2168,27 @@ public class AudioCaptureService extends Service {
             mLastSendMs = now;
 
             if (mSelectedDevice == DeviceProfile.DEVICE_NP3ALITE) {
-                if (mMaxBrightness > 0 && sGlyphsEnabledFlow.getValue() && mFlashlightEngine != null && fftraw != null) {
-                    if (!mSessionOpen) ensureGlyphSession();
-                    float fRawPeak = getLatestFlashlightPeak();
-                    mFlashlightEngine.performFlashlightFeedback(fRawPeak, null, fftraw, mFlashlightRange != null ? mFlashlightRange.logBinLo : 0, mFlashlightRange != null ? mFlashlightRange.logBinHi : 0);
-                    int levels = mFlashlightEngine.getTorchIntensityLevels();
-                    float intensity = (levels > 1) ? (float) mFlashlightEngine.getCurrentLevel() / levels : (mFlashlightEngine.getCurrentLevel() > 0 ? 1f : 0f);
-                    sFlashlightMotorIntensityFlow.setValue(intensity);
-                    sFlashlightBeatFlow.setValue(mFlashlightMode == TorchMode.BEAT_DETECTION && mFlashlightEngine.isBeatTriggeredThisFrame());
+                if (mMaxBrightness > 0 && sGlyphsEnabledFlow.getValue() && mPhone3aLiteEngine != null && fftraw != null) {
+                    float fRawPeak = 0f;
+                    if (mPhone3aLiteRange != null) {
+                        for (int i = mPhone3aLiteRange.logBinLo; i <= mPhone3aLiteRange.logBinHi; i++) {
+                            if (i >= 0 && i < fftraw.length && fftraw[i] > fRawPeak) fRawPeak = fftraw[i];
+                        }
+                    }
+                    mPhone3aLiteEngine.performFlashlightFeedback(fRawPeak, null, fftraw, mPhone3aLiteRange != null ? mPhone3aLiteRange.logBinLo : 0, mPhone3aLiteRange != null ? mPhone3aLiteRange.logBinHi : 0);
+                    int levels = mPhone3aLiteEngine.getTorchIntensityLevels();
+                    float intensity = (levels > 1) ? (float) mPhone3aLiteEngine.getCurrentLevel() / levels : (mPhone3aLiteEngine.getCurrentLevel() > 0 ? 1f : 0f);
+                    sPhone3aLiteMotorIntensityFlow.setValue(intensity);
+                    sFlashlightBeatFlow.setValue(mPhone3aLiteMode == TorchMode.BEAT_DETECTION && mPhone3aLiteEngine.isBeatTriggeredThisFrame());
                     int val = Math.round(intensity * mMaxBrightness);
-                    int[] frameColors = new int[] { Math.max(0, Math.min(4095, val)) };
-                    if (mGM != null && mSessionOpen) {
-                        try { mGM.setFrameColors(frameColors); } catch (Exception ignored) {}
+                    if (mOneGlyphController != null) {
+                        mOneGlyphController.sendFrame(val);
                     }
                 } else {
-                    if (mSessionOpen) clearGlyphSession();
-                    sFlashlightMotorIntensityFlow.setValue(0f);
+                    sPhone3aLiteMotorIntensityFlow.setValue(0f);
+                    if (mOneGlyphController != null) {
+                        mOneGlyphController.sendFrame(0);
+                    }
                 }
                 return;
             }
@@ -2521,18 +2618,14 @@ public class AudioCaptureService extends Service {
             }
 
             if (!intentAction.isEmpty() && !label.isEmpty()) {
-                PendingIntent pi = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                        ? PendingIntent.getForegroundService(this, reqCode, new Intent(this, AudioCaptureService.class).setAction(intentAction), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)
-                        : PendingIntent.getService(this, reqCode, new Intent(this, AudioCaptureService.class).setAction(intentAction), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                PendingIntent pi = PendingIntent.getService(this, reqCode, new Intent(this, AudioCaptureService.class).setAction(intentAction), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
                 builder.addAction(0, isActive ? label.toUpperCase(Locale.ROOT) : label, pi);
                 addedButtons++;
             }
         }
         
         if (addedButtons <= 2) {
-            PendingIntent stopPi = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
-                    ? PendingIntent.getForegroundService(this, 1, createStopIntent(this), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)
-                    : PendingIntent.getService(this, 1, createStopIntent(this), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            PendingIntent stopPi = PendingIntent.getService(this, 1, createStopIntent(this), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
             builder.addAction(android.R.drawable.ic_media_pause, getString(R.string.notification_action_stop), stopPi);
         }
 
@@ -2562,10 +2655,11 @@ public class AudioCaptureService extends Service {
     private void refreshNotification() { if (mCapturing) { NotificationManager nm = getSystemService(NotificationManager.class); if (nm != null) nm.notify(NOTIF_ID, buildNotification()); } }
 
     private void updateOverlayVisibility() {
+        scheduleForegroundCheckIfNeeded();
         mMainHandler.post(() -> {
             if (mWindowManager == null) mWindowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
             
-            boolean anyEnabled = (mEdgeVisualizerEnabled || mOverlayEnabled || mLensVisualizerEnabled) && mCapturing;
+            boolean anyEnabled = (mEdgeVisualizerEnabled || mOverlayEnabled || mLensVisualizerEnabled) && mCapturing && !mBlacklistSuppressed;
 
             if (anyEnabled) {
                 if (mUnifiedVisualizerView == null) {

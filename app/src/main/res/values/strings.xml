@@ -158,6 +158,7 @@
     <string name="clear">Clear</string>
     <string name="sync_ui_to_beat">Sync UI to the beat</string>
     <string name="alternate_glyph_viz">Alternate Glyph Visualizer</string>
+    <string name="nav_overlay" tools:ignore="MissingTranslation">Nav bar</string>
     <string name="navbarviz" tools:ignore="MissingTranslation">Nav bar</string>
     <string name="overlays">Overlays</string>
     <string name="higher_quality_audio_analysis">Higher quality audio analysis</string>
