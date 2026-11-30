@@ -116,9 +116,7 @@
 
     <!-- About Screen -->
     <string name="about_title">App info and updates</string>
-    <string name="analytics_disclaimer_title">Analytics</string>
-    <string name="analytics_disclaimer_text">This app uses Google Analytics (Firebase) to collect anonymous usage statistics and crash reports to help improve the app experience. No personal data or audio content is collected.</string>
-    <string name="github_repository">GitHub Repository</string>
+   <string name="github_repository">GitHub Repository</string>
     <string name="version_info">Version %1$s (%2$d)</string>
     <string name="zones_config_version">Config Version: %s</string>
     <string name="media_projection_info">MediaProjection is used only to power the real-time visualizer. No unnecessary recording or data storage is performed.</string>
@@ -184,7 +182,7 @@
     <string name="overlay_bottom_segment">Bottom Segment</string>
     <string name="vertical_position">Vertical Position</string>
 
-    <!-- Auth -->
+    <!-- Auth (don't hack pls) -->
     <string name="default_web_client_id" translatable="false">252304807982-ubtpig2ddtukmjfa7cp21lj1mjgnr968.apps.googleusercontent.com</string>
 
     <string name="tab_audio" translatable="false">@string/app_name</string>
@@ -328,15 +326,15 @@
 
     <!-- Audio Service -->
     <string name="audio_route_none">None</string>
-    <string name="output_selection">2. Select the outputs</string>
-    <string name="select_capture_source">1. Select the audio source</string>
+    <string name="output_selection">Vizualiser outputs :</string>
+    <string name="select_capture_source">Audio source :</string>
     <string name="broadcast_switch">Enable BNMV broadcast…</string>
-    <string name="broadcast_card_description">Other devices that have BNMV installed will be able to connect to you for an even better experience</string>
+    <string name="broadcast_card_description">Other devices that have BNMV installed will be able to connect to you for an even better experience!</string>
 
     <!-- Audio Help Guides -->
-    <string name="help_source_intro">Choose where to capture audio for visualization:</string>
+    <string name="help_source_intro">Choose where to capture the audio for the visualization:</string>
     <string name="help_source_internal_title">Media projection</string>
-    <string name="help_source_internal_desc">Captures high-quality audio directly from your apps. The "screen share" popup is what android needs to allow audio capture by BNMV. It does not record your screen and is highly battery efficient. </string>
+    <string name="help_source_internal_desc">Captures high-quality audio directly from your apps. The "screen share" popup is what android needs to allow audio capture by BNMV. It can be bypassed with shizuku (no root needed). It does not record your screen and is highly battery efficient. </string>
     <string name="help_source_mic_title">Microphone</string>
     <string name="help_source_mic_desc">Captures sound from the environment. Useful for parties where you do not play the songs yourself.</string>
     <string name="help_source_network_title">Another device or app…</string>
