@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Audio Screen -->
     <string name="audio_warning_vizualizer">Advertencia: esta fuente utiliza el flujo de audio estándar de Android estilo visualizador. Es de baja fidelidad y puede no ser óptimo.</string>
     <string name="auto_memorize_device">Recordar dispositivo automáticamente</string>
@@ -17,6 +17,7 @@
     <string name="threshold_description">Sets a minimum audio level required to trigger the Glyphs. Higher values result in a cleaner look by ignoring background noise.</string>
     <string name="speed_description">Controls how quickly the Glyphs fade out after an audio peak. Higher speed results in a more reactive and sharp visualization.</string>
     <string name="show_more_sliders">Show more sliders…</string>
+    <string name="configure">Configure…</string>
     <string name="gamma_control">Control de gamma</string>
     <string name="gamma_description">Un valor de gamma más alto da un aspecto más impactante, pero con detalles menos sutiles y menor brillo general. Uno más bajo es más brillante pero menos impactante.</string>
     <string name="light_gamma">Gamma de luz:</string>
@@ -48,7 +49,7 @@
     <string name="beat_engine_smooth">Smooth Falloff</string>
     <string name="beat_engine_short">Short Pulse</string>
     <!-- Audio Processing -->
-
+    <string name="mic_mode">Microphone Mode</string>
     <string name="microphone_mode_desc">Changes how the microphone captures audio.</string>
     <string name="mic_mode_mic">MIC</string>
     <string name="mic_mode_mic_desc">The default mic mode for android</string>
@@ -78,11 +79,10 @@
     <string name="flashlight_monitor_label">Monitor de linterna</string>
     <string name="flashlight_duration_label">Duration: %d ms</string>
     <string name="flashlight_duration_desc">Duration of the pulse in milliseconds.</string>
-
     <string name="feature_flashlight_levels">Flashlight intensity levels</string>
     <string name="feature_supported_n">%d levels supported</string>
     <string name="feature_basic">Binary (On/Off only)</string>
-    <string name="developer_mode">Modo de desarrollador</string>
+    <string name="developer_mode">Spoof device…</string>
     <string name="spoof_device_description">Fuerza a la aplicación a comportarse como si se estuviera ejecutando en el dispositivo seleccionado.</string>
     <string name="spoof_locale_description">Changes the application\'s language for localization testing.</string>
     <string name="idle_breathing_title">Respiración en reposo</string>
@@ -92,10 +92,8 @@
     <string name="glyph_no_config">No se ha cargado ninguna configuración. Consulta las actualizaciones en Ajustes para descargar los últimos ajustes preestablecidos del visualizador.</string>
     <!-- About Screen -->
     <string name="about_title">Información de la aplicación y actualizaciones</string>
-    <string name="analytics_disclaimer_title">Analytics</string>
-    <string name="analytics_disclaimer_text">This app uses Google Analytics (Firebase) to collect anonymous usage statistics and crash reports to help improve the app experience. No personal data or audio content is collected.</string>
     <string name="github_repository">Repositorio de GitHub</string>
-    <string name="version_info">Version %s (%d)</string>
+    <string name="version_info">Version %1$s (%2$d)</string>
     <string name="zones_config_version">Versión de configuración: %s</string>
     <string name="media_projection_info">MediaProjection se utiliza únicamente para alimentar el visualizador en tiempo real. No se realiza ninguna grabación o almacenamiento de datos innecesario.</string>
     <string name="credits">Créditos</string>
@@ -104,10 +102,16 @@
     <string name="discord_long_press_desc">Long press if you don\'t have Discord</string>
     <!-- Capture Source Labels -->
     <string name="capture_media_projection">Media Projection\n(predeterminado, mejor)</string>
+    <string name="capture_root">Root audio\n(privileged, best)</string>
     <string name="capture_microphone">Micrófono</string>
     <string name="capture_vizualizer">Visualizador integrado de Android</string>
     <string name="update_available">Actualización disponible: %s</string>
     <string name="update_now">Actualizar ahora</string>
+    <string name="welcome_to_version">Welcome to BNMV %1$s!</string>
+    <string name="click_to_see_changelog">Click me to see the changelog!</string>
+    <string name="see_changelog">SEE CHANGELOG</string>
+    <string name="changelog_title">Changelog</string>
+    <string name="read_changelog">Read the latest changes</string>
     <string name="idle_pattern">Patrón en reposo</string>
     <string name="idle_pattern_static">Static</string>
     <string name="idle_pattern_pulse">Pulso</string>
@@ -126,9 +130,11 @@
     <string name="clear">Borrar</string>
     <string name="sync_ui_to_beat">Sync UI to the beat</string>
     <string name="alternate_glyph_viz">Alternate Glyph Visualizer</string>
-    <string name="nav_overlay">Nav bar</string>
-    <string name="navbarviz">Nav bar</string>
+    <string name="nav_overlay" tools:ignore="MissingTranslation">Nav bar</string>
+    <string name="navbarviz" tools:ignore="MissingTranslation">Nav bar</string>
+    <string name="overlays">Overlays</string>
     <string name="higher_quality_audio_analysis">Higher quality audio analysis</string>
+    <string name="hq_background_noise" tools:ignore="MissingTranslation">Background noise (expert)</string>
     <string name="rounded_bars">Rounded bars</string>
     <string name="style_bars">Bars</string>
     <string name="style_rounded_bars">Rounded</string>
@@ -146,7 +152,7 @@
     <string name="overlay_top_segment">Top Segment</string>
     <string name="overlay_bottom_segment">Bottom Segment</string>
     <string name="vertical_position">Posición vertical</string>
-    <!-- Auth -->
+    <!-- Auth (don't hack pls) -->
     <string name="tab_glyphs">Glyphs</string>
     <string name="tab_visuals">Overlays</string>
     <string name="tab_haptics">Hápticos</string>
@@ -180,9 +186,10 @@
     <string name="download_failed_http">Download failed: HTTP %d</string>
     <string name="download_error">Download error: %s</string>
     <string name="installation_failed">Installation failed: %s</string>
+    <string name="apk_verification_failed" tools:ignore="MissingTranslation">APK verification failed: invalid package or signature mismatch</string>
     <string name="license_load_error">Failed to load license: %d</string>
     <string name="unknown_error">Unknown error</string>
-    <string name="update_checking">Checking for updates...</string>
+    <string name="update_checking">Checking for updates…</string>
     <string name="update_downloading">Downloading: %d%%</string>
     <string name="update_uptodate">Latest version installed</string>
     <string name="update_error">Error: %s</string>
@@ -258,17 +265,17 @@
     <string name="update_label">UPDATE</string>
     <!-- Audio Service -->
     <string name="audio_route_none">None</string>
-    <string name="output_selection">2. Select the outputs</string>
-    <string name="select_capture_source">1. Select the audio source</string>
-    <string name="broadcast_switch">Let other devices connect...</string>
-    <string name="broadcast_card_description">Other devices that have BNMV installed will be able to connect to you for an even better experience</string>
+    <string name="output_selection">Vizualiser outputs :</string>
+    <string name="select_capture_source">Audio source :</string>
+    <string name="broadcast_switch">Enable BNMV broadcast…</string>
+    <string name="broadcast_card_description">Other devices that have BNMV installed will be able to connect to you for an even better experience!</string>
     <!-- Audio Help Guides -->
-    <string name="help_source_intro">Choose where to capture audio for visualization:</string>
+    <string name="help_source_intro">Choose where to capture the audio for the visualization:</string>
     <string name="help_source_internal_title">Media projection</string>
-    <string name="help_source_internal_desc">Captures high-quality audio directly from your apps. The \"screen share\" popup is what android needs to allow audio capture by BNMV. It does not record your screen and is highly battery efficient. </string>
+    <string name="help_source_internal_desc">Captures high-quality audio directly from your apps. The \"screen share\" popup is what android needs to allow audio capture by BNMV. It can be bypassed with shizuku (no root needed). It does not record your screen and is highly battery efficient. </string>
     <string name="help_source_mic_title">Microphone</string>
     <string name="help_source_mic_desc">Captures sound from the environment. Useful for parties where you do not play the songs yourself.</string>
-    <string name="help_source_network_title">Another device or app...</string>
+    <string name="help_source_network_title">Another device or app…</string>
     <string name="help_source_network_desc">Receives audio data from another device that is broadcasting audio data with this app.</string>
     <string name="help_source_viz_title">Android built in Visualizer</string>
     <string name="help_source_viz_desc">This is what android officially lets visualizer apps use, a very low quality audio stream. It doesn\'t ask for screen sharing permissions tho.</string>
@@ -278,11 +285,11 @@
     <string name="help_output_haptics_desc">Lets you feel the music through the haptic vibration motor.</string>
     <string name="help_output_flash_desc">Pulses the camera flashlight to the beat.</string>
     <string name="help_output_overlays_desc">Enables on-screen visualizers and overlays.</string>
-    <string name="help_output_broadcast_title">\"Let other devices connect...\"</string>
+    <string name="help_output_broadcast_title">\"Let other devices connect to you\"</string>
     <string name="help_output_broadcast_desc">Streams audio data to other devices on your network.</string>
     <string name="help_sync_title">Connecting to another device:</string>
-    <string name="help_sync_step1">1. Enable \'Let other devices connect...\' on the device playing music (Source).</string>
-    <string name="help_sync_step2">2. On this device, select \'Another device or app...\' as the Audio Source and pick the source device from the list.</string>
+    <string name="help_sync_step1">1. Enable \'Let other devices connect to you\' on the device playing music (Source).</string>
+    <string name="help_sync_step2">2. On this device, select \'Another device or app…\' as the Audio Source and pick the source device from the list.</string>
     <string name="system_language">System Language</string>
     <string name="select_language">Select Language</string>
     <string name="widget_m3_description">Material 3 Visualizer Widget (DayNight)</string>
@@ -298,13 +305,14 @@
     <string name="toast_audio_title_tap">Why are you clicking here? It does NOTHING! 😆</string>
     <string name="easter_egg_glyph_popup_body">This app icon concept was made by the developer of the biggest app that was made by the Nothing Community, NoVolume. It\'s an amazing app and you definitely need to check it out on the play store.\n\nThis is what he said:</string>
     <string name="easter_egg_glyph_popup_quote">\"I think that this app icon would suit the app much more and more people would install the app.\"</string>
+    <string name="easter_egg_ijs_popup_body" tools:ignore="MissingTranslation">This is the image one of my very good contributors asked to be included in the app. He bought the domain for our website and he made so many good presets for Phone (3) and Phone (2)!</string>
     <string name="ok">OK</string>
     <string name="i_dont_give_a_fuck">I don\'t give a fuck</string>
     <!-- Visualizer Color & Accessibility -->
     <string name="visualizer_color">Visualizer Color</string>
     <string name="broadcast_clients">Broadcast Clients</string>
     <string name="connected_count">%d Connected</string>
-    <string name="waiting_for_devices">Waiting for devices...</string>
+    <string name="waiting_for_devices">Waiting for devices…</string>
     <string name="made_by_aleks">Made by Aleks Levet with love!</string>
     <string name="credits_extended">I am not the only one who contributed to making this amazing project, check the github page for full credits! This took years to make!</string>
     <string name="content_desc_internal_source">Internal Source</string>
@@ -326,9 +334,47 @@
     <string name="gsans_rounding_font_settings">Rounding</string>
     <!-- Additional UI Labels -->
     <string name="glow_blur">Glow blur</string>
+    <string name="glow_smooth_curve" tools:ignore="MissingTranslation">Smooth curve</string>
+    <string name="needs_more_processing" tools:ignore="MissingTranslation">Needs more processing</string>
     <string name="easter_egg_image">Easter Egg Image</string>
     <string name="config_version_format">Version: %s</string>
     <string name="latest_version_format">Latest: %s</string>
     <string name="reset_font_settings">Reset Font Settings</string>
     <string name="latency_format"> (Latency: %dms)</string>
+    <!-- Precise Slider Input Dialog -->
+    <string name="set_precise_value" tools:ignore="MissingTranslation">Set Precise Value</string>
+    <string name="current_value_format" tools:ignore="MissingTranslation">Current: %s</string>
+    <string name="current_range_format" tools:ignore="MissingTranslation">Current: %1$s – %2$s</string>
+    <string name="dialog_set" tools:ignore="MissingTranslation">Set</string>
+    <string name="dialog_cancel" tools:ignore="MissingTranslation">Cancel</string>
+    <string name="error_invalid_number" tools:ignore="MissingTranslation">Please enter a valid number</string>
+    <string name="error_value_out_of_range" tools:ignore="MissingTranslation">Value must be between %1$s and %2$s</string>
+    <string name="error_min_greater_than_max" tools:ignore="MissingTranslation">Min must be less than or equal to Max</string>
+    <string name="label_min_value" tools:ignore="MissingTranslation">Min Value</string>
+    <string name="label_max_value" tools:ignore="MissingTranslation">Max Value</string>
+    <!-- Notification Settings -->
+    <string name="notification_settings" tools:ignore="MissingTranslation">Notification settings</string>
+    <string name="notification_button_1" tools:ignore="MissingTranslation">Button 1 action</string>
+    <string name="notification_button_2" tools:ignore="MissingTranslation">Button 2 action</string>
+    <string name="notification_button_3" tools:ignore="MissingTranslation">Button 3 action</string>
+    <string name="notification_action_overlay" tools:ignore="MissingTranslation">Overlay</string>
+    <string name="notification_action_edge" tools:ignore="MissingTranslation">Nav bar</string>
+    <string name="notification_action_lens" tools:ignore="MissingTranslation">Lens</string>
+    <string name="notification_action_broadcast" tools:ignore="MissingTranslation">Broadcast</string>
+    <string name="bypass_screen_share_popup" tools:ignore="MissingTranslation">Bypass Screen Share Popup (Shizuku)</string>
+    <!-- App Blacklist -->
+    <string name="app_blacklist_title" tools:ignore="MissingTranslation">App Blacklist</string>
+    <string name="app_blacklist_subtitle" tools:ignore="MissingTranslation">Disable overlay when selected apps are active</string>
+    <string name="app_blacklist_search_hint" tools:ignore="MissingTranslation">Search apps…</string>
+    <string name="app_blacklist_empty" tools:ignore="MissingTranslation">No apps found</string>
+    <string name="app_blacklist_usage_permission_title" tools:ignore="MissingTranslation">Usage Access Permission Required</string>
+    <string name="app_blacklist_usage_permission_desc" tools:ignore="MissingTranslation">To automatically hide overlays when blacklisted apps are in use, BNMV requires Usage Access permission.</string>
+    <string name="app_blacklist_grant_permission" tools:ignore="MissingTranslation">Grant Permission</string>
+    <string name="clear_all" tools:ignore="MissingTranslation">Clear all</string>
+    <string name="confirm" tools:ignore="MissingTranslation">Confirm</string>
+    <string name="overlay_disclaimer_title" tools:ignore="MissingTranslation">Overlay Security Notice</string>
+    <string name="overlay_disclaimer_message" tools:ignore="MissingTranslation">For security reasons, overlays may not work properly with certain applications (such as banking apps). Use the App Blacklist feature to automatically disable overlays when those apps are in the foreground.</string>
+    <string name="overlay_disclaimer_dismiss" tools:ignore="MissingTranslation">Got it</string>
+    <string name="flashlight_disclaimer_title" tools:ignore="MissingTranslation">Safety Notice</string>
+    <string name="flashlight_disclaimer_text" tools:ignore="MissingTranslation">Never look directly into the flashlight, it can be very harmful for your eyes. Flashlight mode is designed to project light (e.g., in a dark room).</string>
 </resources>

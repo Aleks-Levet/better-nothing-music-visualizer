@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Audio Screen -->
     <string name="audio_warning_vizualizer">FIGYELEM: Ez az alap Android kimutató-szerű hangcsatornát használja. Alacsony minőségú és valószínűleg ronda.</string>
     <string name="auto_memorize_device">Automatikus Eszközfelismerés</string>
@@ -17,6 +17,7 @@
     <string name="threshold_description">Beállítja a minimum hangerőszintet ami a Glyph fények bekapcsolódásához szükséges. Magasabb értékek kiszűrik a háttérzajt, így egy tisztább kinézetet adnak.</string>
     <string name="speed_description">Beállítja, hogy milyen gyorsan halványulnak (majd kapcsolnak ki) a Glyph fények. Magasabb értékeken pontosabbak és élesebbek lesznek a fények.</string>
     <string name="show_more_sliders">Több csúszka...</string>
+    <string name="configure">Testreszabás...</string>
     <string name="gamma_control">Gamma beállítás</string>
     <string name="gamma_description">Magasabb Gamma értékek ütősebb kinézetet adnak, de általánosságban kisebb fényerővel és kevesebb pici részlettel. Alacsonyabb értékek világosabbak de kevésbé ütősek.</string>
     <string name="light_gamma">Fény Gamma:</string>
@@ -48,7 +49,7 @@
     <string name="beat_engine_smooth">Kiegyenlített Leesés</string>
     <string name="beat_engine_short">Rövid Villanás</string>
     <!-- Audio Processing -->
-
+    <string name="mic_mode">Mikrofon Mód</string>
     <string name="microphone_mode_desc">Megváltoztatja a mikrofon hangbeviteli módját.</string>
     <string name="mic_mode_mic">MIC</string>
     <string name="mic_mode_mic_desc">Az alap Androidos mikrofonbemenet érzékelés</string>
@@ -78,7 +79,6 @@
     <string name="flashlight_monitor_label">Zseblámpa monitor</string>
     <string name="flashlight_duration_label">Időtartam: %d ms</string>
     <string name="flashlight_duration_desc">A villanás időtartama, miliszekundumban megadva.</string>
-
     <string name="feature_flashlight_levels">Zseblámpa intenzitási szintek</string>
     <string name="feature_supported_n">%d szint támogatott</string>
     <string name="feature_basic">Bináris (Be/Ki)</string>
@@ -92,10 +92,8 @@
     <string name="glyph_no_config">Nincs feltöltött konfiguráció. Elképzelhető, hogy az alkalmazás frissítésre szorul. A jelenlegi verziót és az elérhető frissítéseket megtekintheted a beállításokban.</string>
     <!-- About Screen -->
     <string name="about_title">Alkalmazás információ és frissítések</string>
-    <string name="analytics_disclaimer_title">Analitika</string>
-    <string name="analytics_disclaimer_text">Ez az alkalmazás Google Analitikát használ (Firebase) hogy névtelen felhasználási adatokat és hibajelentéseket gyűjtsön. Személyes információ és hanganyag nem kerül gyűjtésre.</string>
     <string name="github_repository">GitHub Repozitórium:</string>
-    <string name="version_info">Verzió %s (%d)</string>
+    <string name="version_info">Verzió %1$s (%2$d)</string>
     <string name="zones_config_version">Konfiguráció Verzió: %s</string>
     <string name="media_projection_info">A képernyőtükrözésből csak a valós idejű zenekimutatás kerül felhasználásra. Lényegtelen adat elmentés vagy videófelvétel nem történik.</string>
     <string name="credits">Stáblista</string>
@@ -104,10 +102,16 @@
     <string name="discord_long_press_desc">Hosszan nyomd ha nincs Discord-od</string>
     <!-- Capture Source Labels -->
     <string name="capture_media_projection">Képernyőtükrözés\n(alap, legjobb)</string>
+    <string name="capture_root">Root hang\n(minden, legjobb)</string>
     <string name="capture_microphone">Mikrofon</string>
     <string name="capture_vizualizer">Android beépített kimutatás</string>
     <string name="update_available">Frissítés elérhető: %s</string>
     <string name="update_now">Frissítés Most</string>
+    <string name="welcome_to_version">Sok szeretettel vár a BNMV %1$s!</string>
+    <string name="click_to_see_changelog">Nyomj IDE az újdonságok megtekintéséhez!</string>
+    <string name="see_changelog">ÚJDONSÁGOK</string>
+    <string name="changelog_title">Újdonságok</string>
+    <string name="read_changelog">Legújabb frissítések</string>
     <string name="idle_pattern">Inaktív Minta</string>
     <string name="idle_pattern_static">Statikus</string>
     <string name="idle_pattern_pulse">Pulzálás</string>
@@ -126,9 +130,11 @@
     <string name="clear">Törlés</string>
     <string name="sync_ui_to_beat">Kezelőfelület szinkronizálása az ütemre</string>
     <string name="alternate_glyph_viz">Alternatív Glyph Kimutatás</string>
-    <string name="nav_overlay">Navigációs sáv</string>
-    <string name="navbarviz">Navigációs sáv</string>
+    <string name="nav_overlay" tools:ignore="MissingTranslation">Navigációs sáv</string>
+    <string name="navbarviz" tools:ignore="MissingTranslation">Navigációs sáv</string>
+    <string name="overlays">Átfesések</string>
     <string name="higher_quality_audio_analysis">Magasabb minőségű hangáttekintés</string>
+    <string name="hq_background_noise" tools:ignore="MissingTranslation">Háttérzaj (szakértői)</string>
     <string name="rounded_bars">Kerek oszlopok</string>
     <string name="style_bars">Oszlopok</string>
     <string name="style_rounded_bars">Kerekített</string>
@@ -146,7 +152,7 @@
     <string name="overlay_top_segment">Felső rész</string>
     <string name="overlay_bottom_segment">Alsó rész</string>
     <string name="vertical_position">Horizontális Pozíció</string>
-    <!-- Auth -->
+    <!-- Auth (don't hack pls) -->
     <string name="tab_glyphs">Glyph fények</string>
     <string name="tab_visuals">Átfedések</string>
     <string name="tab_haptics">Rezgés</string>
@@ -180,9 +186,10 @@
     <string name="download_failed_http">Sikertelen letöltés: HTTP %d</string>
     <string name="download_error">Sikertelen letöltés: %s</string>
     <string name="installation_failed">Sikertelen telepítés: %s</string>
+    <string name="apk_verification_failed" tools:ignore="MissingTranslation">APK verifikáció sikertelen: helytelen csomag / aláírás</string>
     <string name="license_load_error">Licenc betöltése sikertelen: %d</string>
     <string name="unknown_error">Ismeretlen hiba</string>
-    <string name="update_checking">Frissítés keresése...</string>
+    <string name="update_checking">Frissítések keresése...</string>
     <string name="update_downloading">Letöltés: %d%%</string>
     <string name="update_uptodate">Legújabb verzió letöltve</string>
     <string name="update_error">Hiba: %s</string>
@@ -258,14 +265,16 @@
     <string name="update_label">FRISSÍTÉS</string>
     <!-- Audio Service -->
     <string name="audio_route_none">n.a.</string>
-    <string name="output_selection">2. Válaszd ki a kimenetet</string>
-    <string name="select_capture_source">1. Válaszd ki a bemenetet</string>
-    <string name="broadcast_switch">Más eszközök csatlakozásának engedélyezése...</string>
+    <string name="output_selection">Kimenet :</string>
+    <string name="select_capture_source">Hangforrás :</string>
+    <string name="broadcast_switch">Hangközvetítés...</string>
     <string name="broadcast_card_description">Engedélyezi hogy más eszközök erre csatlakozhassanak.</string>
     <!-- Audio Help Guides -->
-    <string name="help_source_intro">Honnan származzon a hang a kimutatáshoz:</string>
-    <string name="help_source_internal_title">Média vetítés</string>
-    <string name="help_source_internal_desc">Magas minőségű hangot vesz fel egyenesen az alkalmazásokból. A \"Képernyővetítés\" felugró ablak szükséges a hangfelvétel engedélyezéséhez. Videót nem vesz fel és akkumulátor kímélő.</string>
+    <string name="help_source_intro">Válaszd ki a hanganyag megszerzési módszerét ennek kimutatásához:</string>
+    <string name="help_source_internal_title">Képernyőtükrözés</string>
+    <string name="help_source_internal_desc">Magas minőségű hanganyagot szerez egyenesen az alkalmazásokból. A \"képernyőtükrözés\" ablak szükséges az Androidnak hogy ezt a hanganyagot fel lehessen használni. 
+Szakértőknek: SHIZUKU meg tudja akadályozni az ablak felugrását (root nem szükséges).
+A képernyődet nem veszi fel, és energiahatékony. </string>
     <string name="help_source_mic_title">Mikrofon</string>
     <string name="help_source_mic_desc">Hangot vesz fel a környezetből. Hasznos partikon, ahol a zene nem a készülékből származik.</string>
     <string name="help_source_network_title">Más eszköz vagy alkalmazás...</string>
@@ -278,11 +287,11 @@
     <string name="help_output_haptics_desc">Átérezheted a zenét rezgésekkel.</string>
     <string name="help_output_flash_desc">Ritmusra felvillantja a zseblámpát.</string>
     <string name="help_output_overlays_desc">Bekapcsolja a képernyőn megjelenő átfedéseket.</string>
-    <string name="help_output_broadcast_title">\"Más eszközök csatlakozásának engedélyezése...\"</string>
+    <string name="help_output_broadcast_title">\"Más eszköz\"</string>
     <string name="help_output_broadcast_desc">Hanganyagot küld más eszközöknek a hálózaton.</string>
     <string name="help_sync_title">Csatlakozás más eszközhöz:</string>
-    <string name="help_sync_step1">1. \'Más eszközök csatlakozásának engedélyezése\' legyen bekapcsolva a hangadó eszközön (Hangforrás)</string>
-    <string name="help_sync_step2">2. Ezen az eszközön válaszd ki a \'Más eszköz vagy alkalmazás...\' opciót mint hangforrás majd válaszd ki a forrásnak használt eszközt.</string>
+    <string name="help_sync_step1">1. Kapcsold be a \"Más eszköz\" kimenetet a hangjátszó eszközön (bemenet).</string>
+    <string name="help_sync_step2">2. Ezen az eszközön kapcsold be a \"Más eszköz vagy alkalmazás...\" bemenetet, és válaszd ki a bemeneti eszközt.</string>
     <string name="system_language">Rendszer Nyelve</string>
     <string name="select_language">Nyelv Kiválasztása</string>
     <string name="widget_m3_description">Material 3 Zenekimutató Widget (DayNight)</string>
@@ -298,13 +307,14 @@
     <string name="toast_audio_title_tap">Miért tapogatsz itt? Nem csinál SEMMIT! 😆</string>
     <string name="easter_egg_glyph_popup_body">Ez az alkalmazásikon koncepció a Nothing közösség legnagyobb alkalmazásának, NoVolume, készítőjétől származik. Ez egy csodálatos alkalmazás, mindenképpen javaslom hogy tekintsd meg a Play Store-ban.\n\nEzt mondta:</string>
     <string name="easter_egg_glyph_popup_quote">\"Szerintem ez az alkalmazás ikon sokkal jobban illene és sokkal többen letöltenék az alkalmazást.\"</string>
+    <string name="easter_egg_ijs_popup_body" tools:ignore="MissingTranslation">Ez az egyik tisztelt hozzájárulójától származik a projektnek, aki megkért arra, hogy ezt a képet rakjam az alkalmazásba. Ő vette a weboldal tartománynevét és rengeteg gyönyörű beállítást csinált a Phone (2) és Phone (3)-nak!</string>
     <string name="ok">OK</string>
     <string name="i_dont_give_a_fuck">Leszarom</string>
     <!-- Visualizer Color & Accessibility -->
     <string name="visualizer_color">Kimutatás Színe</string>
     <string name="broadcast_clients">Kliensek Közvetítése</string>
     <string name="connected_count">%d Csatlakoztatva</string>
-    <string name="waiting_for_devices">Várás eszközökre...</string>
+    <string name="waiting_for_devices">Eszközök keresése...</string>
     <string name="made_by_aleks">Aleks Levet készítette sok szeretettel!</string>
     <string name="credits_extended">Nem én vagyok az egyetlen aki hozzátett ehhez a csodálatos projekthez, tekintsd meg a GitHub oldalt a teljes stáblistáért! Ezt évekig tartott elkészíteni!</string>
     <string name="content_desc_internal_source">Belső Forrás</string>
@@ -326,9 +336,47 @@
     <string name="gsans_rounding_font_settings">Kerekítés</string>
     <!-- Additional UI Labels -->
     <string name="glow_blur">Ragyogás elmosása</string>
+    <string name="glow_smooth_curve" tools:ignore="MissingTranslation">Egyenletes görbe</string>
+    <string name="needs_more_processing" tools:ignore="MissingTranslation">Több feldolgozás szükséges</string>
     <string name="easter_egg_image">Easter Egg kép</string>
     <string name="config_version_format">Verzió: %s</string>
     <string name="latest_version_format">Legújabb: %s</string>
     <string name="reset_font_settings">Eredeti betűtípus beállítások</string>
     <string name="latency_format"> (késleltetés: %dms)</string>
+    <!-- Precise Slider Input Dialog -->
+    <string name="set_precise_value" tools:ignore="MissingTranslation">Precíz érték</string>
+    <string name="current_value_format" tools:ignore="MissingTranslation">Jelenleg: %s</string>
+    <string name="current_range_format" tools:ignore="MissingTranslation">Jelenleg: %1$s – %2$s</string>
+    <string name="dialog_set" tools:ignore="MissingTranslation">OK</string>
+    <string name="dialog_cancel" tools:ignore="MissingTranslation">Mégse</string>
+    <string name="error_invalid_number" tools:ignore="MissingTranslation">Helytelen szám.</string>
+    <string name="error_value_out_of_range" tools:ignore="MissingTranslation">%1$s és %2$s között kell lennie.</string>
+    <string name="error_min_greater_than_max" tools:ignore="MissingTranslation">A Minimumnak kisebb/egyenlőnek kell lennie, mint a Maximumnak.</string>
+    <string name="label_min_value" tools:ignore="MissingTranslation">Min</string>
+    <string name="label_max_value" tools:ignore="MissingTranslation">Max</string>
+    <!-- Notification Settings -->
+    <string name="notification_settings" tools:ignore="MissingTranslation">Értesítés beállítások</string>
+    <string name="notification_button_1" tools:ignore="MissingTranslation">1. gomb</string>
+    <string name="notification_button_2" tools:ignore="MissingTranslation">2. gomb</string>
+    <string name="notification_button_3" tools:ignore="MissingTranslation">3. gomb</string>
+    <string name="notification_action_overlay" tools:ignore="MissingTranslation">Átfedés</string>
+    <string name="notification_action_edge" tools:ignore="MissingTranslation">Navigációs sáv</string>
+    <string name="notification_action_lens" tools:ignore="MissingTranslation">Lencse</string>
+    <string name="notification_action_broadcast" tools:ignore="MissingTranslation">Közvetítés</string>
+    <string name="bypass_screen_share_popup" tools:ignore="MissingTranslation">Képernyőtükrözés ablak eltűntetése (Shizuku)</string>
+    <!-- App Blacklist -->
+    <string name="app_blacklist_title" tools:ignore="MissingTranslation">Alkalmazás Feketelista</string>
+    <string name="app_blacklist_subtitle" tools:ignore="MissingTranslation">Átfedés kikapcsolása amikor a kiválasztott alkalmazások használatban vannak</string>
+    <string name="app_blacklist_search_hint" tools:ignore="MissingTranslation">Alkalmazások keresése...</string>
+    <string name="app_blacklist_empty" tools:ignore="MissingTranslation">N/A</string>
+    <string name="app_blacklist_usage_permission_title" tools:ignore="MissingTranslation">Használati hozzáférési engedély szükséges</string>
+    <string name="app_blacklist_usage_permission_desc" tools:ignore="MissingTranslation">Az átfedések automatikus eltüntetéséhez használati hozzáférési engedélyek szükségesek.</string>
+    <string name="app_blacklist_grant_permission" tools:ignore="MissingTranslation">Engedély megadása</string>
+    <string name="clear_all" tools:ignore="MissingTranslation">Törlés</string>
+    <string name="confirm" tools:ignore="MissingTranslation">Elfogadás</string>
+    <string name="overlay_disclaimer_title" tools:ignore="MissingTranslation">Átfedés biztonsági értesítő</string>
+    <string name="overlay_disclaimer_message" tools:ignore="MissingTranslation">Biztonsági okokból az átfedés lehety hogy nem működik helyesen néhány alkalmazással (pl. Bankalkalmazások). Használd a Feketelistát, hogy az átfedés automatikusan kikapcsoljon, amikor ezeket megnyitod.</string>
+    <string name="overlay_disclaimer_dismiss" tools:ignore="MissingTranslation">OK</string>
+    <string name="flashlight_disclaimer_title" tools:ignore="MissingTranslation">Biztonsági értesítő</string>
+    <string name="flashlight_disclaimer_text" tools:ignore="MissingTranslation">SOHA SE NÉZZ EGYENESEN A LÁMPÁBA! KÁROSÍTJA A SZEMET! A zseblámpa mód a szoba, nem egymás szemének kivilágítására való.</string>
 </resources>

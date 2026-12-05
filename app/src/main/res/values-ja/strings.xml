@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Audio Screen -->
     <string name="audio_warning_vizualizer">警告：このソースはAndroid標準ビジュアライザースタイルのオーディオストリームを使用しています。精度が低く、品質が劣る可能性があります。</string>
     <string name="auto_memorize_device">デバイスを自動記憶</string>
@@ -17,8 +17,9 @@
     <string name="threshold_description">Glyphが光る最小のオーディオレベルを設定します。大きな値を設定することでバックグラウンドノイズが無視されより洗練された見た目になります。</string>
     <string name="speed_description">オーディオピークの後、Glyphがフェードアウトする時間を設定します。速くすることで高感度でシャープな見た目になります。</string>
     <string name="show_more_sliders">スライダーをさらに表示...</string>
+    <string name="configure">設定…</string>
     <string name="gamma_control">ガンマコントロール</string>
-    <string name="gamma_description">ガンマ値を高くすると、よりパンチの効いた外観になりますが、微妙なディテールや全体的な明るさは低下します。低くすると明るくなりますが、パンチは弱まります。</string>
+    <string name="gamma_description">ガンマ値を高くすると、よりパンチの効いた光り方になりますが、微妙な変化の表現力や全体的な明るさは低下します。低くすると明るくなりますが、パンチは弱まります。</string>
     <string name="light_gamma">ライトガンマ：</string>
     <string name="visualizer_presets">ビジュアライザー・プリセット</string>
     <string name="preset_name">プリセットの名前</string>
@@ -48,7 +49,7 @@
     <string name="beat_engine_smooth">スムーズフォールアウト</string>
     <string name="beat_engine_short">ショートパルス</string>
     <!-- Audio Processing -->
-
+    <string name="mic_mode">マイクのキャプチャ方法</string>
     <string name="microphone_mode_desc">マイクの音声キャプチャ方法を変更します。</string>
     <string name="mic_mode_mic">マイク</string>
     <string name="mic_mode_mic_desc">Android の既定のマイク</string>
@@ -78,24 +79,21 @@
     <string name="flashlight_monitor_label">フラッシュライトモニター</string>
     <string name="flashlight_duration_label">持続時間: %d ms</string>
     <string name="flashlight_duration_desc">ミリ秒単位のパルスの持続時間</string>
-
     <string name="feature_flashlight_levels">フラッシュライトの輝度レベル</string>
     <string name="feature_supported_n">%d 段階の調整に対応しています</string>
     <string name="feature_basic">バイナリ(オン/オフのみ)</string>
-    <string name="developer_mode">開発者モード</string>
+    <string name="developer_mode">開発者モード…</string>
     <string name="spoof_device_description">選択したデバイス上で動作しているかのようにアプリを強制的に動作させます。</string>
     <string name="spoof_locale_description">ローカライズテスト用に言語を変更します。</string>
-    <string name="idle_breathing_title">待機時の呼吸</string>
+    <string name="idle_breathing_title">Idle Breathing</string>
     <string name="idle_breathing_tile_desc">BNMVが停止しているときであってもアニメーションをすばやく開始・停止したいときは、Idle Breathing Quick Settingsタイルを追加してください。 タイルを追加するには、ここをタップしてください。</string>
     <string name="start_visualizer">開始</string>
     <string name="stop_visualizer">停止</string>
     <string name="glyph_no_config">設定が読み込まれていません。設定からアップデートを確認し、最新のビジュアライザー・プリセットをダウンロードしてください。</string>
     <!-- About Screen -->
     <string name="about_title">アプリ情報とアップデート</string>
-    <string name="analytics_disclaimer_title">アナリティクス</string>
-    <string name="analytics_disclaimer_text">本アプリでは、ユーザー体験の向上を目的として、Google Analytics（Firebase）により匿名の使用統計データおよびクラッシュレポートを収集しています。個人情報および音声コンテンツの収集は行われません。</string>
     <string name="github_repository">GitHubリポジトリ</string>
-    <string name="version_info">バージョン: %s (%d)</string>
+    <string name="version_info">バージョン %1$s (%2$d)</string>
     <string name="zones_config_version">設定バージョン： %s</string>
     <string name="media_projection_info">MediaProjectionはリアルタイム・ビジュアライザーの動作にのみ使用されます。不要な録音やデータの保存は行われません。</string>
     <string name="credits">クレジット</string>
@@ -104,10 +102,16 @@
     <string name="discord_long_press_desc">Discordを使用していない場合、長押ししてください</string>
     <!-- Capture Source Labels -->
     <string name="capture_media_projection">メディアプロジェクション\n（デフォルト、最適）</string>
+    <string name="capture_root">高性能オーディオ\n（root権限が必要）</string>
     <string name="capture_microphone">マイク</string>
     <string name="capture_vizualizer">Android内蔵ビジュアライザー</string>
     <string name="update_available">アップデートがあります： %s</string>
     <string name="update_now">今すぐアップデート</string>
+    <string name="welcome_to_version">BNMV %1$sへようこそ！</string>
+    <string name="click_to_see_changelog">変更履歴を見るにはここをクリックしてください！</string>
+    <string name="see_changelog">変更履歴を見る</string>
+    <string name="changelog_title">変更履歴</string>
+    <string name="read_changelog">最新の変更履歴を読み込む</string>
     <string name="idle_pattern">待機時のパターン</string>
     <string name="idle_pattern_static">スタティック</string>
     <string name="idle_pattern_pulse">パルス</string>
@@ -115,20 +119,22 @@
     <string name="idle_pattern_cylon">サイロン</string>
     <string name="idle_pattern_zebra">ゼブラ</string>
     <string name="idle_pattern_heartbeat">ハートビート</string>
-    <string name="idle_pattern_orbit">軌道</string>
-    <string name="idle_pattern_rain">雨</string>
+    <string name="idle_pattern_orbit">オービット</string>
+    <string name="idle_pattern_rain">レイン</string>
     <string name="idle_pulse_brightness">パルスの明るさ: %d%%</string>
     <string name="idle_background_brightness">バックグラウンドの明るさ: %d%%</string>
     <string name="idle_animation_speed">アニメーションスピード: %.1fx</string>
     <string name="cancel">キャンセル</string>
     <string name="back">戻る</string>
-    <string name="frequency_range_label">周波数範囲：%1$dHz - %2$dHz</string>
+    <string name="frequency_range_label">周波数：%1$dHz - %2$dHz</string>
     <string name="clear">クリア</string>
     <string name="sync_ui_to_beat">UIをビートと同期</string>
     <string name="alternate_glyph_viz">グリフビジュアライザーの代替</string>
-    <string name="nav_overlay">ナビゲーションバー</string>
-    <string name="navbarviz">ナビゲーションバー</string>
+    <string name="nav_overlay" tools:ignore="MissingTranslation">ナビゲーションバー</string>
+    <string name="navbarviz" tools:ignore="MissingTranslation">ナビゲーションバー</string>
+    <string name="overlays">オーバーレイ</string>
     <string name="higher_quality_audio_analysis">高品質のオーディオ解析</string>
+    <string name="hq_background_noise" tools:ignore="MissingTranslation">バックグラウンドノイズ（上級者向け）</string>
     <string name="rounded_bars">ラウンドバー</string>
     <string name="style_bars">バー</string>
     <string name="style_rounded_bars">ラウンド</string>
@@ -146,7 +152,7 @@
     <string name="overlay_top_segment">上部セグメント</string>
     <string name="overlay_bottom_segment">下部セグメント</string>
     <string name="vertical_position">垂直方向の位置</string>
-    <!-- Auth -->
+    <!-- Auth (don't hack pls) -->
     <string name="tab_glyphs">Glyph</string>
     <string name="tab_visuals">オーバーレイ</string>
     <string name="tab_haptics">ハプティクス</string>
@@ -180,9 +186,10 @@
     <string name="download_failed_http">ダウンロードに失敗しました: HTTP %d</string>
     <string name="download_error">ダウンローダーエラー: %s</string>
     <string name="installation_failed">インストールに失敗しました: %s</string>
+    <string name="apk_verification_failed" tools:ignore="MissingTranslation">APK verification failed: invalid package or signature mismatch</string>
     <string name="license_load_error">ライセンスを読み込めませんでした: %d</string>
     <string name="unknown_error">不明なエラー</string>
-    <string name="update_checking">アップデートを確認中...</string>
+    <string name="update_checking">アップデートを確認中…</string>
     <string name="update_downloading">ダウンロード中…: %d%%</string>
     <string name="update_uptodate">最新バージョンがインストールされています</string>
     <string name="update_error">エラー: %s</string>
@@ -258,17 +265,17 @@
     <string name="update_label">アップデート</string>
     <!-- Audio Service -->
     <string name="audio_route_none">None</string>
-    <string name="output_selection">2.出力を選択</string>
-    <string name="select_capture_source">1. オーディオソースを選択</string>
-    <string name="broadcast_switch">他のデバイスを接続...</string>
+    <string name="output_selection">ビジュライザーの出力 :</string>
+    <string name="select_capture_source">オーディオソース :</string>
+    <string name="broadcast_switch">BNMV のブロードキャストを有効化…</string>
     <string name="broadcast_card_description">他のデバイスにBNMVがインストールされていれば、接続をすることでよりよい体験を得ることができます</string>
     <!-- Audio Help Guides -->
-    <string name="help_source_intro">ビジュアライゼーション用のオーディオをキャプチャする場所を選択してください:</string>
+    <string name="help_source_intro">ビジュアライゼーション用のオーディオをキャプチャするソースを選択してください:</string>
     <string name="help_source_internal_title">メディアプロジェクション</string>
-    <string name="help_source_internal_desc">アプリの音声を高音質で直接キャプチャします。「画面共有」の表示は音声取得に必要なAndroidの許可ダイアログです。画面は録画されず、省電力で動作します。</string>
+    <string name="help_source_internal_desc">アプリケーションから直接高品質のオーディオをキャプチャします。「画面共有」の表示は音声の取得に必要なAndroidの許可ダイアログです。実際に画面が録画されることはなく、また省電力で動作をします。shizukuをバイパスすることもできます。(root化は不要) </string>
     <string name="help_source_mic_title">マイク</string>
     <string name="help_source_mic_desc">マイクで周囲の音を取得します。自分で曲を流さないパーティーやイベントなどで活躍します。</string>
-    <string name="help_source_network_title">他のデバイスまたはアプリ...</string>
+    <string name="help_source_network_title">別のデバイスまたはアプリ…</string>
     <string name="help_source_network_desc">このアプリで音声を配信している別デバイスからの音声データを受信します。</string>
     <string name="help_source_viz_title">Android内蔵ビジュアライザー</string>
     <string name="help_source_viz_desc">Android標準の音声入力を使用します。音質は低下しますが画面共有の許可は不要です。</string>
@@ -278,11 +285,11 @@
     <string name="help_output_haptics_desc">振動モーターを通して音楽を感じることができます。</string>
     <string name="help_output_flash_desc">カメラのフラッシュライトを拍に合わせてに点滅させます。</string>
     <string name="help_output_overlays_desc">オンスクリーンビジュアライザーのオーバーレイを有効にします。</string>
-    <string name="help_output_broadcast_title">「他デバイスからの接続を許可...」</string>
+    <string name="help_output_broadcast_title">「他デバイス空の接続を許可」</string>
     <string name="help_output_broadcast_desc">ネットワーク上の他デバイスに音声データをストリーミングします。</string>
     <string name="help_sync_title">別デバイスに接続中:</string>
-    <string name="help_sync_step1">1. 音楽再生中のデバイス(送信元)で、「他デバイスからの接続を許可...」をオンにします。</string>
-    <string name="help_sync_step2">2. このデバイス(受信先)で、オーディオソースとして「別のデバイスまたはアプリ...」を選択し、送信元デバイスを選択します。</string>
+    <string name="help_sync_step1">1. 音楽再生中のデバイスで、「他デバイスからの接続を許可」をオンにします。</string>
+    <string name="help_sync_step2">2. このデバイス(受信先)で、オーディオソースとして「別のデバイスまたはアプリ…」を選択し、送信元デバイスを選択します。</string>
     <string name="system_language">システムの言語設定に従う</string>
     <string name="select_language">言語を選択</string>
     <string name="widget_m3_description">Material 3 Visualizer ウィジェット (dayNight)</string>
@@ -298,13 +305,14 @@
     <string name="toast_audio_title_tap">なぜここをクリックしたの? それはなにも(Nothing)しません! 😆</string>
     <string name="easter_egg_glyph_popup_body">このアプリのアイコンコンセプトはNothing Community発の最大級のアプリ「Novolume」の開発者によって作成されました。Novolumeはとても素晴らしいアプリですので、そちらもぜひPlayストアチェックしてみてください!\n\n彼の発言:</string>
     <string name="easter_egg_glyph_popup_quote">「このアイコンの方がアプリにずっと合っていますし、これならもっと多くの人にインストールしてもらえると思います。」\n \"I think that this app icon would suit the app much more and more people would install the app.\"</string>
+    <string name="easter_egg_ijs_popup_body" tools:ignore="MissingTranslation">この写真は、BNMVの非常に良い貢献の一人がアプリケーションに載せるよう頼んだものです。彼は私たちのウェブサイトのためにドメインを購入し、またPhone(3)とPhone(2)のためにたくさんのよいプリセットを作成してくれました。</string>
     <string name="ok">OK</string>
     <string name="i_dont_give_a_fuck">クソどうでもいい</string>
     <!-- Visualizer Color & Accessibility -->
     <string name="visualizer_color">ビジュアライザーの色</string>
     <string name="broadcast_clients">ブロードキャストクライアント</string>
     <string name="connected_count">%d 台が接続されました</string>
-    <string name="waiting_for_devices">デバイスを待機中...</string>
+    <string name="waiting_for_devices">接続を待機中…</string>
     <string name="made_by_aleks">Aleks Levet より愛を込めて</string>
     <string name="credits_extended">この素晴らしいプロジェクトは、私一人だけで作ったものではありません。GitHubでぜひフルクレジットをチェックしてみてください！今に至るまでに何年もかかりました！</string>
     <string name="content_desc_internal_source">内部ソース</string>
@@ -326,9 +334,47 @@
     <string name="gsans_rounding_font_settings">ラウンド</string>
     <!-- Additional UI Labels -->
     <string name="glow_blur">ぼかし</string>
+    <string name="glow_smooth_curve" tools:ignore="MissingTranslation">スムーズカーブ</string>
+    <string name="needs_more_processing" tools:ignore="MissingTranslation">処理がさらに必要です</string>
     <string name="easter_egg_image">Easter Egg Image</string>
     <string name="config_version_format">バージョン： %s</string>
     <string name="latest_version_format">最新バージョン: %s</string>
     <string name="reset_font_settings">フォント設定をリセット</string>
     <string name="latency_format"> (レイテンシ: %d ms)</string>
+    <!-- Precise Slider Input Dialog -->
+    <string name="set_precise_value" tools:ignore="MissingTranslation">正確な値を設定</string>
+    <string name="current_value_format" tools:ignore="MissingTranslation">現在の値：%s</string>
+    <string name="current_range_format" tools:ignore="MissingTranslation">現在の範囲: %1$s – %2$s</string>
+    <string name="dialog_set" tools:ignore="MissingTranslation">適用</string>
+    <string name="dialog_cancel" tools:ignore="MissingTranslation">取消</string>
+    <string name="error_invalid_number" tools:ignore="MissingTranslation">有効な値を入力してください</string>
+    <string name="error_value_out_of_range" tools:ignore="MissingTranslation">値は %1$s から %2$sの間である必要があります</string>
+    <string name="error_min_greater_than_max" tools:ignore="MissingTranslation">最小値は最大値以下である必要があります</string>
+    <string name="label_min_value" tools:ignore="MissingTranslation">最小値</string>
+    <string name="label_max_value" tools:ignore="MissingTranslation">最大値</string>
+    <!-- Notification Settings -->
+    <string name="notification_settings" tools:ignore="MissingTranslation">通知設定</string>
+    <string name="notification_button_1" tools:ignore="MissingTranslation">ボタン1のアクション</string>
+    <string name="notification_button_2" tools:ignore="MissingTranslation">ボタン2のアクション</string>
+    <string name="notification_button_3" tools:ignore="MissingTranslation">ボタン3のアクション</string>
+    <string name="notification_action_overlay" tools:ignore="MissingTranslation">オーバーレイ</string>
+    <string name="notification_action_edge" tools:ignore="MissingTranslation">ナビゲーションバー</string>
+    <string name="notification_action_lens" tools:ignore="MissingTranslation">レンズ</string>
+    <string name="notification_action_broadcast" tools:ignore="MissingTranslation">ブロードキャスト</string>
+    <string name="bypass_screen_share_popup" tools:ignore="MissingTranslation">画面共有の確認ダイアログをスキップ(Shizukuが必要)</string>
+    <!-- App Blacklist -->
+    <string name="app_blacklist_title" tools:ignore="MissingTranslation">アプリケーションのブラックリスト</string>
+    <string name="app_blacklist_subtitle" tools:ignore="MissingTranslation">選択したアプリがアクティブな時はオーバーレイを無効にする</string>
+    <string name="app_blacklist_search_hint" tools:ignore="MissingTranslation">アプリケーションを検索…</string>
+    <string name="app_blacklist_empty" tools:ignore="MissingTranslation">アプリケーションが見つかりません</string>
+    <string name="app_blacklist_usage_permission_title" tools:ignore="MissingTranslation">アプリの使用状況データへのアクセス許可が必要です</string>
+    <string name="app_blacklist_usage_permission_desc" tools:ignore="MissingTranslation">ブラックリストに登録されたアプリケーションが使用されている場合に、オーバーレイが非表示になるようにするには、BNMVにアプリの使用状況データへのアクセス権限が必要です。</string>
+    <string name="app_blacklist_grant_permission" tools:ignore="MissingTranslation">権限を与える</string>
+    <string name="clear_all" tools:ignore="MissingTranslation">すべてをクリア</string>
+    <string name="confirm" tools:ignore="MissingTranslation">確認</string>
+    <string name="overlay_disclaimer_title" tools:ignore="MissingTranslation">オーバーレイに関するセキュリティ通知</string>
+    <string name="overlay_disclaimer_message" tools:ignore="MissingTranslation">セキュリティ上の理由から、オーバーレイは銀行系などの特定のアプリケーションで正しく動作しない可能性があります。 アプリケーションのブラックリスト機能を使用すると、そのような場合にオーバーレイを自動的に無効化することができます。</string>
+    <string name="overlay_disclaimer_dismiss" tools:ignore="MissingTranslation">Got it</string>
+    <string name="flashlight_disclaimer_title" tools:ignore="MissingTranslation">安全に関するお知らせ</string>
+    <string name="flashlight_disclaimer_text" tools:ignore="MissingTranslation">絶対にフラッシュライトを直接見ないようにしてください。目に有害な影響を与える可能性があります。 フラッシュライトモードは、暗い部屋などで照射すること想定して設計されています。</string>
 </resources>

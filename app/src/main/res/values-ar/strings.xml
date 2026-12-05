@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Audio Screen -->
     <string name="audio_warning_vizualizer">تنويه: يستخدم هذا المصدر بث الصوت المرئي القياسي الخاص بنظام Android. جودته منخفضة وقد يؤدي إلى نتائج غير مرضية.</string>
     <string name="auto_memorize_device">حفظ الجهاز تلقائيًا</string>
@@ -17,6 +17,7 @@
     <string name="threshold_description">تعيين حد أدنى لمستوى الصوت المطلوب لتشغيل Glyphs. تؤدي القيم الأعلى إلى مظهر أفضل عن طريق تجاهل ضوضاء الخلفية.</string>
     <string name="speed_description">يتحكم في سرعة تلاشي Glyph بعد ذروة الصوت. السرعة الأعلى تؤدي إلى تصوير مرئي تفاعلي وحاد.</string>
     <string name="show_more_sliders">إظهار المزيد من التحكمات…</string>
+    <string name="configure">ضبط...</string>
     <string name="gamma_control">التحكم في جاما</string>
     <string name="gamma_description">القيمة الأعلى لجاما تمنح مظهرًا أكثر حدة، لكن بتفاصيل أقل دقة وسطوع إجمالي أقل. أما القيمة الأدنى فهي أكثر سطوعًا وأقل حدة.</string>
     <string name="light_gamma">جاما الإضاءة:</string>
@@ -48,7 +49,7 @@
     <string name="beat_engine_smooth">تلاشي سلس</string>
     <string name="beat_engine_short">نبض قصير</string>
     <!-- Audio Processing -->
-
+    <string name="mic_mode">وضع الميكروفون</string>
     <string name="microphone_mode_desc">يغير كيفية التقاط المايكروفون للصوت.</string>
     <string name="mic_mode_mic">مايكروفون</string>
     <string name="mic_mode_mic_desc">وضع الميكروفون الافتراضي لـAndroid</string>
@@ -78,11 +79,10 @@
     <string name="flashlight_monitor_label">مراقبة الكشاف</string>
     <string name="flashlight_duration_label">المدة: %d ms</string>
     <string name="flashlight_duration_desc">مدة النبض بالمللي ثانية.</string>
-
     <string name="feature_flashlight_levels">مستويات شدة الكشاف</string>
     <string name="feature_supported_n">%d مستويات مدعومة</string>
     <string name="feature_basic">ثنائي (تشغيل/إيقاف فقط)</string>
-    <string name="developer_mode">وضع المطوّر</string>
+    <string name="developer_mode">محاكاة الجهاز...</string>
     <string name="spoof_device_description">يجبر التطبيق على التصرف كما لو كان يعمل على الجهاز المحدد.</string>
     <string name="spoof_locale_description">إجبار التطبيق على استخدام لغة معينة لأغراض الاختبار.</string>
     <string name="idle_breathing_title">التنفّس عند الخمول</string>
@@ -92,10 +92,8 @@
     <string name="glyph_no_config">لم يتم تحميل أي إعداد. يُرجى التحقق من التحديثات في الإعدادات لتنزيل أحدث الإعدادات المسبقة للمصور المرئي.</string>
     <!-- About Screen -->
     <string name="about_title">معلومات التطبيق والتحديثات</string>
-    <string name="analytics_disclaimer_title">التحليلات</string>
-    <string name="analytics_disclaimer_text">يستخدم هذا التطبيق خدمة Google Analytics (Firebase) لجمع إحصاءات استخدام مجهولة الهوية وتقارير الأعطال للمساعدة في تحسين تجربة التطبيق. لا يتم جمع أي بيانات شخصية أو محتوى صوتي.</string>
     <string name="github_repository">مستودع GitHub</string>
-    <string name="version_info">الإصدار: %s (%d)</string>
+    <string name="version_info">الإصدار: %1$s (%2$d)</string>
     <string name="zones_config_version">إصدار الإعداد: %s</string>
     <string name="media_projection_info">يُستخدم MediaProjection فقط لتشغيل المصور المرئي الفوري. لا يتم إجراء أي تسجيل أو تخزين بيانات غير ضروري.</string>
     <string name="credits">شكر وتقدير</string>
@@ -104,10 +102,16 @@
     <string name="discord_long_press_desc">اضغط مطولاً إذا لا تملك Discord</string>
     <!-- Capture Source Labels -->
     <string name="capture_media_projection">MediaProjection\n(الافتراضي، الأفضل)</string>
+    <string name="capture_root">الصوت عن طريق مستخدم الجذر\n(يتطلب صلاحية كبيرة، الأفضل)</string>
     <string name="capture_microphone">الميكروفون</string>
     <string name="capture_vizualizer">المصور المرئي المدمج في Android</string>
     <string name="update_available">تحديث متاح: %s</string>
     <string name="update_now">التحديث الآن</string>
+    <string name="welcome_to_version">مرحبا بك في BNMV %1$s!</string>
+    <string name="click_to_see_changelog">اضغط علي لرؤية سجل التغييرات!</string>
+    <string name="see_changelog">الاطلاع على سجل التغييرات</string>
+    <string name="changelog_title">سجل التغييرات</string>
+    <string name="read_changelog">اقرأ أحدث التغييرات</string>
     <string name="idle_pattern">نمط الخمول</string>
     <string name="idle_pattern_static">ساكن</string>
     <string name="idle_pattern_pulse">نبض</string>
@@ -126,9 +130,11 @@
     <string name="clear">مسح</string>
     <string name="sync_ui_to_beat">مزامنة الواجهة مع الإيقاع</string>
     <string name="alternate_glyph_viz">مصور Glyph بديل</string>
-    <string name="nav_overlay">شريط التنقل</string>
-    <string name="navbarviz">شريط التنقل</string>
+    <string name="nav_overlay" tools:ignore="MissingTranslation">شريط التنقل</string>
+    <string name="navbarviz" tools:ignore="MissingTranslation">شريط التنقل</string>
+    <string name="overlays">التراكبات</string>
     <string name="higher_quality_audio_analysis">تحليل صوتي بجودة أعلى</string>
+    <string name="hq_background_noise" tools:ignore="MissingTranslation">ضوضاء الخلفية (خبير)</string>
     <string name="rounded_bars">أشرطة مستديرة</string>
     <string name="style_bars">أشرطة</string>
     <string name="style_rounded_bars">مستديرة</string>
@@ -146,7 +152,7 @@
     <string name="overlay_top_segment">الخط العلوي</string>
     <string name="overlay_bottom_segment">الخط السفلي</string>
     <string name="vertical_position">الموضع الرأسي</string>
-    <!-- Auth -->
+    <!-- Auth (don't hack pls) -->
     <string name="tab_glyphs">Glyph</string>
     <string name="tab_visuals">المرئيات</string>
     <string name="tab_haptics">الاهتزاز</string>
@@ -180,9 +186,10 @@
     <string name="download_failed_http">فشل التنزيل: HTTP %d</string>
     <string name="download_error">خطأ أثناء التنزيل: %s</string>
     <string name="installation_failed">فشل التثبيت: %s</string>
+    <string name="apk_verification_failed" tools:ignore="MissingTranslation">فشل التحقق من APK: حزمة غير صالحة أو توقيع غير مطابق</string>
     <string name="license_load_error">فشل تحميل الترخيص: %d</string>
     <string name="unknown_error">خطأ غير معروف</string>
-    <string name="update_checking">جارٍ التحقق من التحديثات...</string>
+    <string name="update_checking">جارٍ التحقق من التحديثات…</string>
     <string name="update_downloading">جارٍ التنزيل: %d%%</string>
     <string name="update_uptodate">لديك بالفعل أحدث إصدار</string>
     <string name="update_error">خطأ: %s</string>
@@ -258,14 +265,14 @@
     <string name="update_label">تحديث</string>
     <!-- Audio Service -->
     <string name="audio_route_none">لا شيء</string>
-    <string name="output_selection">٢. اختر المخارج</string>
-    <string name="select_capture_source">١. اختر مصدر الصوت</string>
-    <string name="broadcast_switch">السماح للأجهزة الأخرى بالاتصال...</string>
+    <string name="output_selection">مخارج المصور المرئي:</string>
+    <string name="select_capture_source">مصدر الصوت :</string>
+    <string name="broadcast_switch">تمكين بث BNMV…</string>
     <string name="broadcast_card_description">الأجهزة الأخرى التي تم تثبيت BNMV عليها ستكون قادرة على الاتصال بجهازك للحصول على تجربة أفضل</string>
     <!-- Audio Help Guides -->
     <string name="help_source_intro">اختر مكان التقاط الصوت للتصوير المرئي:</string>
     <string name="help_source_internal_title">عرض الوسائط</string>
-    <string name="help_source_internal_desc">يلتقط الصوت عالي الجودة مباشرة من تطبيقاتك. نافذة \"مشاركة الشاشة\" هو ما يحتاج إليه Android للسماح بالتقاط الصوت بواسطة BNMV. لا يسجل شاشتك ويحافظ على البطارية. </string>
+    <string name="help_source_internal_desc">يلتقط الصوت عالي الجودة مباشرة من تطبيقاتك. نافذة \"مشاركة الشاشة\" هو ما يحتاج إليه Android للسماح بالتقاط الصوت بواسطة BNMV. يمكن تجاوزها باستخدام Shizuku (لا يتطلب مستخدم الجذر). لا يسجل شاشتك ويحافظ على البطارية. </string>
     <string name="help_source_mic_title">المايكروفون</string>
     <string name="help_source_mic_desc">يلتقط الصوت من البيئة المحيطة. مفيد في الحفلات عندما لا تشغل الموسيقى بنفسك.</string>
     <string name="help_source_network_title">جهاز أو تطبيق آخر...</string>
@@ -278,11 +285,11 @@
     <string name="help_output_haptics_desc">يشعرك بالموسيقى عن طريق محرك الاهتزاز.</string>
     <string name="help_output_flash_desc">ينبض ضوء الكشاف مع الإيقاع.</string>
     <string name="help_output_overlays_desc">يفعل المرئيات والتراكبات على الشاشة.</string>
-    <string name="help_output_broadcast_title">\"السماح للأجهزة الأخرى بالاتصال...\"</string>
+    <string name="help_output_broadcast_title">\"السماح للأجهزة الأخرى بالاتصال بك\"</string>
     <string name="help_output_broadcast_desc">يبث الصوت إلى أجهزة أخرى على شبكتك المحلية.</string>
     <string name="help_sync_title">الاتصال بجهاز آخر:</string>
-    <string name="help_sync_step1">١. فعل \"السماح للأجهزة الأخرى بالاتصال...\" على الجهاز المشغل للموسيقى (المصدر).</string>
-    <string name="help_sync_step2">٢. على هذا الجهاز، اختر \"جهاز أو تطبيق آخر...\" كمصدر الصوت ثم اختر الجهاز المصدر من القائمة.</string>
+    <string name="help_sync_step1">١. فعل \"السماح للأجهزة الأخرى بالاتصال بك\" على الجهاز المشغل للموسيقى (المصدر).</string>
+    <string name="help_sync_step2">٢. على هذا الجهاز، اختر \"جهاز أو تطبيق آخر…\" كمصدر الصوت ثم اختر الجهاز المصدر من القائمة.</string>
     <string name="system_language">لغة النظام</string>
     <string name="select_language">اختر اللغة</string>
     <string name="widget_m3_description">الأداة المصغرة للتصوير المرئي بتصميم Material 3 (نهار/ليل)</string>
@@ -298,13 +305,14 @@
     <string name="toast_audio_title_tap">لماذا تضغط هنا؟ It does NOTHING 😆</string>
     <string name="easter_egg_glyph_popup_body">صنع التصميم المبدئي لأيقونة التطبيق بواسطة مطور أشهر تطبيق تم صنعه بواسطة مجتمع Nothing، NoVolume. إنه حقًا تطبيق رائع وحتمًا عليك إلقاء نظرة عليه على متجر Play.\n\nهذا ما قاله:</string>
     <string name="easter_egg_glyph_popup_quote">\"أعتقد أن أيقونة التطبيق هذه تليق بالتطبيق أكثر وحتمًا سيتم تثبيت التطبيق من قبل مستخدمين كثر\".</string>
+    <string name="easter_egg_ijs_popup_body" tools:ignore="MissingTranslation">هذه صورة أحد المساهمين الممتازين الذي اختار أن يتم ذكره في التطبيق. هو الذي اشترى اسم النطاق لموقعنا الإلكتروني وصنع العديد من الإعدادات المسبقة لـPhone (2) وPhone (3)!</string>
     <string name="ok">OK</string>
     <string name="i_dont_give_a_fuck">أنا لا أبالي</string>
     <!-- Visualizer Color & Accessibility -->
     <string name="visualizer_color">لون المصور المرئي</string>
     <string name="broadcast_clients">عملاء البث</string>
     <string name="connected_count">%d متصل</string>
-    <string name="waiting_for_devices">في انتظار الأجهزة...</string>
+    <string name="waiting_for_devices">في انتظار الأجهزة…</string>
     <string name="made_by_aleks">صنع بحب من قبل Aleks Levet!</string>
     <string name="credits_extended">لست الوحيد الذي عمل على إنشاء هذا المشروع الرائع، ألق نظرة على صفحة GitHub للاطلاع على جميع من عمل على المشروع. استغرق إنشاء هذا المشروع سنوات عدة!</string>
     <string name="content_desc_internal_source">المصدر الداخلي</string>
@@ -326,9 +334,47 @@
     <string name="gsans_rounding_font_settings">التقريب</string>
     <!-- Additional UI Labels -->
     <string name="glow_blur">ضبابية التوهج</string>
+    <string name="glow_smooth_curve" tools:ignore="MissingTranslation">منحنى ناعم</string>
+    <string name="needs_more_processing" tools:ignore="MissingTranslation">بحاجة إلى المزيد من المعالجة</string>
     <string name="easter_egg_image">صورة بيضة عيد الفصح</string>
     <string name="config_version_format">الإصدار: %s</string>
     <string name="latest_version_format">الأحدث: %s</string>
     <string name="reset_font_settings">إعادة ضبط إعدادات الخط</string>
     <string name="latency_format"> (زمن الاستجابة: %dms)</string>
+    <!-- Precise Slider Input Dialog -->
+    <string name="set_precise_value" tools:ignore="MissingTranslation">تعيين قيمة دقيقة</string>
+    <string name="current_value_format" tools:ignore="MissingTranslation">الحالي: %s</string>
+    <string name="current_range_format" tools:ignore="MissingTranslation">الحالي: %1$s – %2$s</string>
+    <string name="dialog_set" tools:ignore="MissingTranslation">تعيين</string>
+    <string name="dialog_cancel" tools:ignore="MissingTranslation">إلغاء</string>
+    <string name="error_invalid_number" tools:ignore="MissingTranslation">يرجى إدخال رقم صالح</string>
+    <string name="error_value_out_of_range" tools:ignore="MissingTranslation">يجب أن تكون القيمة بين %1$s و %2$s</string>
+    <string name="error_min_greater_than_max" tools:ignore="MissingTranslation">يجب أن يكون الحد الأدنى أقل من أو يساوي الحد الأقصى</string>
+    <string name="label_min_value" tools:ignore="MissingTranslation">القيمة الدنيا</string>
+    <string name="label_max_value" tools:ignore="MissingTranslation">القيمة القصوى</string>
+    <!-- Notification Settings -->
+    <string name="notification_settings" tools:ignore="MissingTranslation">إعدادات الإشعارات</string>
+    <string name="notification_button_1" tools:ignore="MissingTranslation">إجراء الزر ١</string>
+    <string name="notification_button_2" tools:ignore="MissingTranslation">إجراء الزر ٢</string>
+    <string name="notification_button_3" tools:ignore="MissingTranslation">إجراء الزر ٣</string>
+    <string name="notification_action_overlay" tools:ignore="MissingTranslation">التراكب</string>
+    <string name="notification_action_edge" tools:ignore="MissingTranslation">شريط التنقل</string>
+    <string name="notification_action_lens" tools:ignore="MissingTranslation">العدسة</string>
+    <string name="notification_action_broadcast" tools:ignore="MissingTranslation">بث</string>
+    <string name="bypass_screen_share_popup" tools:ignore="MissingTranslation">تجاوز النافذة المنبثقة لمشاركة الشاشة (Shizuku)</string>
+    <!-- App Blacklist -->
+    <string name="app_blacklist_title" tools:ignore="MissingTranslation">القائمة السوداء للتطبيقات</string>
+    <string name="app_blacklist_subtitle" tools:ignore="MissingTranslation">تعطيل التراكب عندما تكون التطبيقات المحددة نشطة</string>
+    <string name="app_blacklist_search_hint" tools:ignore="MissingTranslation">البحث عن التطبيقات…</string>
+    <string name="app_blacklist_empty" tools:ignore="MissingTranslation">لم يتم العثور على تطبيقات</string>
+    <string name="app_blacklist_usage_permission_title" tools:ignore="MissingTranslation">إذن الوصول إلى إحصائيات الاستخدام مطلوب</string>
+    <string name="app_blacklist_usage_permission_desc" tools:ignore="MissingTranslation">لإخفاء التراكبات تلقائيًا عندما تكون التطبيقات المدرجة في القائمة السوداء نشطة، يجب على BNMV الحصول على إذن الوصول إلى إحصائيات الاستخدام.</string>
+    <string name="app_blacklist_grant_permission" tools:ignore="MissingTranslation">منح الإذن</string>
+    <string name="clear_all" tools:ignore="MissingTranslation">مسح الكل</string>
+    <string name="confirm" tools:ignore="MissingTranslation">تأكيد</string>
+    <string name="overlay_disclaimer_title" tools:ignore="MissingTranslation">ملحوظة أمنية بشأن التراكبات</string>
+    <string name="overlay_disclaimer_message" tools:ignore="MissingTranslation">لأسباب أمنية، قد لا تعمل التراكبات بشكل سليم مع بعض التطبيقات (مثل التطبيقات المصرفية). أضف هذه التطبيقات إلى القائمة السوداء لتعطيل التراكبات تلقائيًا عندما تكون تلك التطبيقات نشطة.</string>
+    <string name="overlay_disclaimer_dismiss" tools:ignore="MissingTranslation">حسنًا</string>
+    <string name="flashlight_disclaimer_title" tools:ignore="MissingTranslation">إشهار سلامة</string>
+    <string name="flashlight_disclaimer_text" tools:ignore="MissingTranslation">لا تنظر مباشرة إلى الكشاف حيث أنه يمكن أن يكون ضارًا جدًا لعينيك. وضع الكشاف مصمم لإسقاط الضوء (على سبيل المثال في غرفة مظلمة).</string>
 </resources>

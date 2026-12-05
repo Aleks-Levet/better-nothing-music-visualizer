@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Audio Screen -->
     <string name="audio_warning_vizualizer">Внимание: этот источник использует стандартный аудиопоток визуализатора Android. Качество звука низкое, результат может быть не лучшим.</string>
     <string name="auto_memorize_device">Запоминать устройство</string>
@@ -17,6 +17,7 @@
     <string name="threshold_description">Задает минимальный уровень громкости для срабатывания глифов. Высокие значения отсекают фоновый шум, делая подсветку чище.</string>
     <string name="speed_description">Определяет, как быстро глифы затухают после пиков громкости. При высокой скорости подсветка реагирует резче и динамичнее.</string>
     <string name="show_more_sliders">Дополнительные ползунки…</string>
+    <string name="configure">Настроить...</string>
     <string name="gamma_control">Настройка гаммы</string>
     <string name="gamma_description">Высокая гамма дает более контрастную и выразительную картинку за счет мелких деталей и общей яркости. Низкая — делает подсветку ярче, но мягче.</string>
     <string name="light_gamma">Гамма:</string>
@@ -33,9 +34,9 @@
     <string name="haptics_mode_label">Режим виброотклика</string>
     <string name="haptics_mode_bass">Амплитуда</string>
     <string name="haptics_mode_beat">Распознавание бита</string>
-    <string name="haptics_beat_detection_1desc">Vibrates on detected beats within the selected frequency range. Smoother but sometimes not as stable.</string>
-    <string name="haptics_frequency_label_b">Frequency range: %1$d - %2$d Hz</string>
-    <string name="haptics_amplitude_label1">Vibration strengh: %.1fx</string>
+    <string name="haptics_beat_detection_1desc">Вибрирует при обнаружении бита в заданном диапазоне частот. Плавнее, но иногда менее стабильно.</string>
+    <string name="haptics_frequency_label_b">Диапазон частот: %1$d - %2$d Hz</string>
+    <string name="haptics_amplitude_label1">Сила вибрации: %.1fx</string>
     <string name="haptics_audio_gain_label">Усиление звука: %.1fx</string>
     <string name="haptics_gamma_label">Гамма: %.1f</string>
     <string name="haptics_decay_label">Спад: %.2f</string>
@@ -44,18 +45,18 @@
     <string name="haptics_decay_instant">Без сглаживания (мгновенно)</string>
     <string name="haptics_decay_smooth">Сглаживание активно</string>
     <string name="haptics_duration_label">Длительность: %d мс</string>
-    <string name="h_beat_engine_mode_label">Style:</string>
+    <string name="h_beat_engine_mode_label">Стиль:</string>
     <string name="beat_engine_smooth">Плавный спад</string>
     <string name="beat_engine_short">Короткий импульс</string>
     <!-- Audio Processing -->
-
+    <string name="mic_mode">Режим микрофона</string>
     <string name="microphone_mode_desc">Изменяет способ захвата звука микрофоном.</string>
     <string name="mic_mode_mic">MIC</string>
-    <string name="mic_mode_mic_desc">The default mic mode for android</string>
+    <string name="mic_mode_mic_desc">Режим микрофона по умолчанию</string>
     <string name="mic_mode_voice_comm">Голосовая связь</string>
     <string name="mic_mode_voice_comm_desc">VOICE_COMMUNICATION: обычно использует эхоподавление и шумоподавление.</string>
-    <string name="mic_mode_voice_rec">Recognition</string>
-    <string name="mic_mode_voice_rec_desc">VOICE_RECOGNITION: Optimized for speech recognition. Usually high gain and minimal processing.</string>
+    <string name="mic_mode_voice_rec">Распознавание голоса</string>
+    <string name="mic_mode_voice_rec_desc">VOICE_RECOGNITION: Оптимизирован для распознавания речи. Обычно усиляет звук, а обработки почти нет.</string>
     <string name="mic_mode_voice_perf">Производительность</string>
     <string name="mic_mode_voice_perf_desc">VOICE_PERFORMANCE: оптимизирован для голосовых сервисов реального времени. Задержка ниже, чем в обычном режиме связи.</string>
     <string name="mic_mode_unprocessed">Без обработки</string>
@@ -67,7 +68,7 @@
     <string name="flashlight_mode_label">Режим работы вспышки</string>
     <string name="flashlight_mode_amplitude">Амплитуда</string>
     <string name="flashlight_mode_beat">Распознавание бита</string>
-    <string name="flashlight_better_intensity_label">Flash brightness: %1$d</string>
+    <string name="flashlight_better_intensity_label">Яркость вспышки: %1$d</string>
     <string name="flashlight_frequency_label">Частота: %1$d - %2$d Гц</string>
     <string name="flashlight_frequency_desc">Диапазон частот, на который реагирует вспышка. Низкие — для баса, высокие — для вокала и снейра.</string>
     <string name="flashlight_threshold_label">Порог: %.2f</string>
@@ -78,38 +79,41 @@
     <string name="flashlight_monitor_label">Монитор вспышки</string>
     <string name="flashlight_duration_label">Длительность: %d мс</string>
     <string name="flashlight_duration_desc">Длительность светового импульса в миллисекундах.</string>
-
     <string name="feature_flashlight_levels">Уровни яркости вспышки</string>
     <string name="feature_supported_n">Поддерживается уровней: %d</string>
     <string name="feature_basic">Двоичный (только Вкл/Выкл)</string>
-    <string name="developer_mode">Эмуляция глифов...</string>
+    <string name="developer_mode">Подменить устройство...</string>
     <string name="spoof_device_description">Заставляет приложение работать так, будто оно запущено на выбранном устройстве.</string>
     <string name="spoof_locale_description">Изменяет язык приложения для проверки локализации.</string>
     <string name="idle_breathing_title">Анимация в покое</string>
-    <string name="idle_breathing_tile_desc">Add and use the Idle Breathing Quick Settings tile to quickly start or stop the animation whenever BNMV is stopped. Tap here to add the tile.</string>
+    <string name="idle_breathing_tile_desc">Добавьте плитку \"Плавное дыхание\" в быстрых настройках, чтобы быстро запускать или останавливать анимацию, когда BNMV в режиме покоя. Нажмите здесь, чтобы добавить плитку.</string>
     <string name="start_visualizer">Старт</string>
     <string name="stop_visualizer">Стоп</string>
     <string name="glyph_no_config">Конфигурация не загружена. Проверьте наличие обновлений в Настройках, чтобы скачать свежие пресеты визуализации.</string>
     <!-- About Screen -->
     <string name="about_title">О приложении и обновления</string>
-    <string name="analytics_disclaimer_title">Аналитика</string>
-    <string name="analytics_disclaimer_text">Приложение использует Google Analytics (Firebase) для сбора анонимной статистики использования и отчетов об ошибках. Персональные данные и аудиозаписи не собираются.</string>
     <string name="github_repository">Репозиторий GitHub</string>
-    <string name="version_info">Version %s (%d)</string>
+    <string name="version_info">Версия %1$s (%2$d)</string>
     <string name="zones_config_version">Версия конфига: %s</string>
     <string name="media_projection_info">Служба захвата экрана (MediaProjection) используется исключительно для работы визуализатора в реальном времени. Приложение ничего не записывает и не сохраняет.</string>
     <string name="credits">Авторы и благодарности</string>
     <string name="open_github_profile">Открыть профиль на GitHub</string>
     <string name="discord_server">Помурчать в Discord</string>
-    <string name="discord_long_press_desc">Long press if you don\'t have Discord</string>
+    <string name="discord_long_press_desc">Зажмите, если у вас нет Discord</string>
     <!-- Capture Source Labels -->
     <string name="capture_media_projection">Захват медиапотока\n(по умолчанию, лучший)</string>
+    <string name="capture_root">Звук через Root\n(привилегированный, лучший)</string>
     <string name="capture_microphone">Микрофон</string>
     <string name="capture_vizualizer">Встроенный визуализатор Android</string>
     <string name="update_available">Доступно обновление: %s</string>
     <string name="update_now">Обновиться сейчас</string>
+    <string name="welcome_to_version">Добро пожаловать в BNMV %1$s!</string>
+    <string name="click_to_see_changelog">Нажмите сюда, чтобы увидеть список изменений!</string>
+    <string name="see_changelog">СПИСОК ИЗМЕНЕНИЙ</string>
+    <string name="changelog_title">Список изменений</string>
+    <string name="read_changelog">Прочитайте последние изменения</string>
     <string name="idle_pattern">Пресеты</string>
-    <string name="idle_pattern_static">Static</string>
+    <string name="idle_pattern_static">Статичный</string>
     <string name="idle_pattern_pulse">Пульс</string>
     <string name="idle_pattern_wave">Волна</string>
     <string name="idle_pattern_cylon">Сайлон</string>
@@ -119,16 +123,18 @@
     <string name="idle_pattern_rain">Дождь</string>
     <string name="idle_pulse_brightness">Яркость импульса: %d%%</string>
     <string name="idle_background_brightness">Фоновая яркость: %d%%</string>
-    <string name="idle_animation_speed">Animation Speed: %.1fx</string>
+    <string name="idle_animation_speed">Скорость анимации: %.1fx</string>
     <string name="cancel">Отмена</string>
     <string name="back">Назад</string>
     <string name="frequency_range_label">Диапазон частот: %1$d Гц - %2$d Гц</string>
     <string name="clear">Очистить</string>
     <string name="sync_ui_to_beat">Синхронизация интерфейса</string>
     <string name="alternate_glyph_viz">Альтернативный визуализатор глифов</string>
-    <string name="nav_overlay">Панель навигации</string>
-    <string name="navbarviz">Панель навигации</string>
+    <string name="nav_overlay" tools:ignore="MissingTranslation">Панель навигации</string>
+    <string name="navbarviz" tools:ignore="MissingTranslation">Панель навигации</string>
+    <string name="overlays">Оверлей</string>
     <string name="higher_quality_audio_analysis">Лучше качество визуала</string>
+    <string name="hq_background_noise" tools:ignore="MissingTranslation">Фоновый шум (эксперт)</string>
     <string name="rounded_bars">Закругленные полосы</string>
     <string name="style_bars">Полосы</string>
     <string name="style_rounded_bars">Закругленные</string>
@@ -146,7 +152,7 @@
     <string name="overlay_top_segment">Верхний сегмент</string>
     <string name="overlay_bottom_segment">Нижний сегмент</string>
     <string name="vertical_position">Положение по вертикали</string>
-    <!-- Auth -->
+    <!-- Auth (don't hack pls) -->
     <string name="tab_glyphs">Глифы</string>
     <string name="tab_visuals">Оверлеи</string>
     <string name="tab_haptics">Вибрация</string>
@@ -180,9 +186,10 @@
     <string name="download_failed_http">Ошибка загрузки: HTTP %d</string>
     <string name="download_error">Ошибка загрузки: %s</string>
     <string name="installation_failed">Сбой установки: %s</string>
+    <string name="apk_verification_failed" tools:ignore="MissingTranslation">Ошибка проверки APK: пакет повреждён или подпись не совпадает</string>
     <string name="license_load_error">Не удалось загрузить лицензию: %d</string>
     <string name="unknown_error">Неизвестная ошибка</string>
-    <string name="update_checking">Проверка обновлений…</string>
+    <string name="update_checking">Поиск обновлений...</string>
     <string name="update_downloading">Загрузка: %d%%</string>
     <string name="update_uptodate">Установлена актуальная версия</string>
     <string name="update_error">Ошибка: %s</string>
@@ -191,7 +198,7 @@
     <string name="tile_running">Работает</string>
     <string name="tile_subtitle_default">Better Nothing Music Visualizer</string>
     <!-- Feature Monitors -->
-    <string name="haptic_monito">Haptic Monitor</string>
+    <string name="haptic_monito">Мониторинг вибрации</string>
     <string name="flashlight_level_stats">УРОВЕНЬ: %1$d / %2$d</string>
     <!-- Visuals Options -->
     <string name="top_edge_overlay">Оверлей верхней грани</string>
@@ -219,9 +226,9 @@
     <string name="notification_action_haptics">вибрация</string>
     <string name="notification_action_flash">вспышка</string>
     <string name="notification_action_stop">Остановить BNMV</string>
-    <string name="notification_action_previous">Previous</string>
-    <string name="notification_action_next">Next</string>
-    <string name="idle_breathing_action_stop">Stop</string>
+    <string name="notification_action_previous">Предыдущий</string>
+    <string name="notification_action_next">Следующий</string>
+    <string name="idle_breathing_action_stop">Стоп</string>
     <!-- Device Names -->
     <string name="device_unknown">Неизвестное устройство</string>
     <!-- Stats Screen -->
@@ -234,14 +241,14 @@
     <string name="glyph_interface">Интерфейс Glyph / Матрица</string>
     <string name="haptic_feedback">Тактильный виброотклик</string>
     <string name="flashlight_sync_stat">Синхронизация вспышки</string>
-    <string name="broadcasting_stat">Broadcasting</string>
-    <string name="overlay_stat">Overlays</string>
+    <string name="broadcasting_stat">Трансляция</string>
+    <string name="overlay_stat">Оверлеи</string>
     <string name="total_active_use">Всего активного времени</string>
-    <string name="export_stats">Export Stats</string>
-    <string name="import_stats">Import Stats</string>
-    <string name="stats_import_success">Stats imported successfully</string>
-    <string name="stats_import_error">Failed to import stats</string>
-    <string name="stats_export_error">Failed to export stats</string>
+    <string name="export_stats">Экспортировать статистику</string>
+    <string name="import_stats">Импортировать статистику</string>
+    <string name="stats_import_success">Статистика успешно импортирована</string>
+    <string name="stats_import_error">Не удалось импортировать статистику</string>
+    <string name="stats_export_error">Не удалось экспортировать статистику</string>
     <!-- Glyphs Screen Extra -->
     <string name="update_required">Требуется обновление</string>
     <string name="download_full_config">Скачайте полную конфигурацию, чтобы увидеть пресеты</string>
@@ -258,17 +265,17 @@
     <string name="update_label">ОБНОВИТЬ</string>
     <!-- Audio Service -->
     <string name="audio_route_none">Нет</string>
-    <string name="output_selection">2. Выберите вывод</string>
-    <string name="select_capture_source">1. Выберите источник звука</string>
-    <string name="broadcast_switch">Разрешить подключение устройств…</string>
-    <string name="broadcast_card_description">Other devices that have BNMV installed will be able to connect to you for an even better experience</string>
+    <string name="output_selection">Выходы визуализатора :</string>
+    <string name="select_capture_source">Источник звука :</string>
+    <string name="broadcast_switch">Включить BNMV трансляцию...</string>
+    <string name="broadcast_card_description">Другие устройства с установленным BNMV смогут подключаться к вам для ещё более ярких эффектов!</string>
     <!-- Audio Help Guides -->
-    <string name="help_source_intro">Выберите источник захвата звука для визуализации:</string>
+    <string name="help_source_intro">Выберите, откуда будет захватываться звук для визуализации:</string>
     <string name="help_source_internal_title">Захват медиапотока</string>
-    <string name="help_source_internal_desc">Захватывает аудио высокого качества прямо из ваших приложений. Окно «Запись экрана» необходимо Android для передачи аудиопотока в BNMV. Экран при этом не записывается, а расход батареи минимален.</string>
+    <string name="help_source_internal_desc">Захват аудио в высоком качестве прямо из ваших приложений. Окно \"Запись экрана\" необходимо Android для передачи аудиопотока в BNMV. Это окно можно скрыть с помощью Shizuku (рут-права не требуются). Ваш экран не записывается, а расход батареи минимален. </string>
     <string name="help_source_mic_title">Микрофон</string>
     <string name="help_source_mic_desc">Захватывает окружающий звук. Удобно для вечеринок, когда музыку включаете не вы.</string>
-    <string name="help_source_network_title">Другое устройство…</string>
+    <string name="help_source_network_title">Другое устройство или приложение...</string>
     <string name="help_source_network_desc">Принимает аудиопоток с другого устройства, которое транслирует звук через это приложение.</string>
     <string name="help_source_viz_title">Встроенный визуализатор Android</string>
     <string name="help_source_viz_desc">Официальный системный способ Android для работы визуализаторов. Имеет низкое качество звука, но не требует разрешения на захват экрана.</string>
@@ -277,12 +284,12 @@
     <string name="help_output_glyphs_desc">Визуализирует музыку через светодиоды подсветки Glyph Interface / Matrix.</string>
     <string name="help_output_haptics_desc">Позволяет почувствовать ритм через тактильный вибромотор.</string>
     <string name="help_output_flash_desc">Вспышка камеры мигает в такт музыке.</string>
-    <string name="help_output_overlays_desc">Enables on-screen visualizers and overlays.</string>
-    <string name="help_output_broadcast_title">«Разрешить подключение устройств…»</string>
+    <string name="help_output_overlays_desc">Включает экранные визуализации и оверлеи.</string>
+    <string name="help_output_broadcast_title">\"Разрешить подключение устройств\"</string>
     <string name="help_output_broadcast_desc">Транслирует аудиопоток на другие устройства в вашей локальной сети.</string>
     <string name="help_sync_title">Подключение к другому устройству:</string>
-    <string name="help_sync_step1">1. Включите «Разрешить подключение устройств…» на устройстве, воспроизводящем музыку (источник).</string>
-    <string name="help_sync_step2">2. На этом устройстве выберите «Другое устройство или приложение…» в качестве источника звука и укажите устройство-источник в списке.</string>
+    <string name="help_sync_step1">1. Включите \"Разрешить подключение устройств\" на устройстве, воспроизводящем музыку (Источник).</string>
+    <string name="help_sync_step2">2. На этом устройстве выберите \"Другое устройство или приложение...\" в качестве источника аудио и выберите устройство-источник из списка.</string>
     <string name="system_language">Язык системы</string>
     <string name="select_language">Выбор языка</string>
     <string name="widget_m3_description">Виджет визуализатора Material 3 (День/Ночь)</string>
@@ -292,19 +299,20 @@
     <string name="widget_stop_bnmv">STOP BNMV</string>
     <!-- First Time Help -->
     <string name="first_time_help_title">Quick Tip</string>
-    <string name="first_time_help_mssg">Click on the [info] buttons whenever you need help! And if you need more help, ask in the discord server that you can join in the settings tab!</string>
+    <string name="first_time_help_mssg">Нажимайте на кнопки [info], если что-то непонятно! А если понадобится больше помощи, задайте вопрос на нашем Discord-сервере: ссылку на него можно найти в настройках!</string>
     <!-- Easter Eggs -->
     <string name="toast_no_output">Все выводы отключены, поэтому BNMV ничего не делает 😆</string>
     <string name="toast_audio_title_tap">Зачем ты сюда жмешь? Это ничего не делает! 😆</string>
     <string name="easter_egg_glyph_popup_body">Этот концепт иконки создал разработчик самого популярного приложения в сообществе Nothing — NoVolume. Это отличное приложение, обязательно загляните на его страницу в Play Маркете.\n\nВот что он сказал:</string>
     <string name="easter_egg_glyph_popup_quote">«Мне кажется, эта иконка подошла бы приложению гораздо лучше, и больше людей захотели бы его установить».</string>
+    <string name="easter_egg_ijs_popup_body" tools:ignore="MissingTranslation">Это картинка от одного из моих лучших контрибьюторов: он попросил добавить ее в приложение. Он купил домен для нашего сайта и сделал столько хороших пресетов для Phone (3) и Phone (2)!</string>
     <string name="ok">OK</string>
     <string name="i_dont_give_a_fuck">Да поебать мне</string>
     <!-- Visualizer Color & Accessibility -->
     <string name="visualizer_color">Цвет визуализатора</string>
     <string name="broadcast_clients">Подключенные клиенты</string>
     <string name="connected_count">Подключено: %d</string>
-    <string name="waiting_for_devices">Ожидание устройств…</string>
+    <string name="waiting_for_devices">Поиск устройств...</string>
     <string name="made_by_aleks">Сделано Aleks Levet с любовью!</string>
     <string name="credits_extended">Я не единственный, кто вложил силы в этот проект. Полный список авторов доступен на странице GitHub. На разработку ушли годы!</string>
     <string name="content_desc_internal_source">Внутренний источник</string>
@@ -318,17 +326,55 @@
     <string name="label_output">ВЫВОД</string>
     <string name="help_show">Показать справку</string>
     <!-- Google Sans Flex Tuning -->
-    <string name="gsans_weight_font_settings">Weight</string>
-    <string name="gsans_width_font_settings">Width</string>
-    <string name="gsans_slant_font_settings">Slant</string>
-    <string name="gsans_opsz_font_settings">Optical Size</string>
-    <string name="gsans_grade_font_settings">Grade</string>
-    <string name="gsans_rounding_font_settings">Rounding</string>
+    <string name="gsans_weight_font_settings">Толщина</string>
+    <string name="gsans_width_font_settings">Ширина</string>
+    <string name="gsans_slant_font_settings">Наклон</string>
+    <string name="gsans_opsz_font_settings">Оптический размер</string>
+    <string name="gsans_grade_font_settings">Плотность</string>
+    <string name="gsans_rounding_font_settings">Скругление</string>
     <!-- Additional UI Labels -->
-    <string name="glow_blur">Glow blur</string>
-    <string name="easter_egg_image">Easter Egg Image</string>
-    <string name="config_version_format">Version: %s</string>
-    <string name="latest_version_format">Latest: %s</string>
-    <string name="reset_font_settings">Reset Font Settings</string>
-    <string name="latency_format"> (Latency: %dms)</string>
+    <string name="glow_blur">Размытие</string>
+    <string name="glow_smooth_curve" tools:ignore="MissingTranslation">Кривая</string>
+    <string name="needs_more_processing" tools:ignore="MissingTranslation">Требуется больше анализа</string>
+    <string name="easter_egg_image">Картинка-пасхалка</string>
+    <string name="config_version_format">Версия: %s</string>
+    <string name="latest_version_format">Последняя: %s</string>
+    <string name="reset_font_settings">Сбросить настройки шрифта</string>
+    <string name="latency_format"> (Задержка: %dms)</string>
+    <!-- Precise Slider Input Dialog -->
+    <string name="set_precise_value" tools:ignore="MissingTranslation">Установить значение</string>
+    <string name="current_value_format" tools:ignore="MissingTranslation">Текущее: %s</string>
+    <string name="current_range_format" tools:ignore="MissingTranslation">Текущий диапазон: %1$s – %2$s</string>
+    <string name="dialog_set" tools:ignore="MissingTranslation">Установить</string>
+    <string name="dialog_cancel" tools:ignore="MissingTranslation">Отмена</string>
+    <string name="error_invalid_number" tools:ignore="MissingTranslation">Пожалуйста, введите правильное число</string>
+    <string name="error_value_out_of_range" tools:ignore="MissingTranslation">Значение должно быть между %1$s и %2$s</string>
+    <string name="error_min_greater_than_max" tools:ignore="MissingTranslation">Минимум должен быть меньше или равен максимуму</string>
+    <string name="label_min_value" tools:ignore="MissingTranslation">Мин. значение</string>
+    <string name="label_max_value" tools:ignore="MissingTranslation">Макс. значение</string>
+    <!-- Notification Settings -->
+    <string name="notification_settings" tools:ignore="MissingTranslation">Настройки уведомления</string>
+    <string name="notification_button_1" tools:ignore="MissingTranslation">Действие 1 кнопки</string>
+    <string name="notification_button_2" tools:ignore="MissingTranslation">Действие 2 кнопки</string>
+    <string name="notification_button_3" tools:ignore="MissingTranslation">Действие 3 кнопки</string>
+    <string name="notification_action_overlay" tools:ignore="MissingTranslation">Оверлей</string>
+    <string name="notification_action_edge" tools:ignore="MissingTranslation">Нав. панель</string>
+    <string name="notification_action_lens" tools:ignore="MissingTranslation">Камера</string>
+    <string name="notification_action_broadcast" tools:ignore="MissingTranslation">Трансляция</string>
+    <string name="bypass_screen_share_popup" tools:ignore="MissingTranslation">Убрать запрос на трансляцию экрана (Shizuku)</string>
+    <!-- App Blacklist -->
+    <string name="app_blacklist_title" tools:ignore="MissingTranslation">Чёрный список</string>
+    <string name="app_blacklist_subtitle" tools:ignore="MissingTranslation">Отключение оверлея в выбранных приложениях</string>
+    <string name="app_blacklist_search_hint" tools:ignore="MissingTranslation">Найти приложения...</string>
+    <string name="app_blacklist_empty" tools:ignore="MissingTranslation">Приложений не найдено</string>
+    <string name="app_blacklist_usage_permission_title" tools:ignore="MissingTranslation">Требуется доступ к данным об использовании</string>
+    <string name="app_blacklist_usage_permission_desc" tools:ignore="MissingTranslation">Для автоматического сокрытия оверлея в приложениях из чёрного списка BNMV требуется доступ к данным об использовании приложений.</string>
+    <string name="app_blacklist_grant_permission" tools:ignore="MissingTranslation">Предоставить разрешение</string>
+    <string name="clear_all" tools:ignore="MissingTranslation">Очистить все</string>
+    <string name="confirm" tools:ignore="MissingTranslation">Подтвердить</string>
+    <string name="overlay_disclaimer_title" tools:ignore="MissingTranslation">Ограничения работы оверлеев</string>
+    <string name="overlay_disclaimer_message" tools:ignore="MissingTranslation">По соображениям безопасности оверлеи могут работать некорректно с определёнными приложениями (к примеру, приложениями банков). Используйте чёрный список для автоматического отключения оверлеев, пока вы находитесь в них.</string>
+    <string name="overlay_disclaimer_dismiss" tools:ignore="MissingTranslation">Хорошо</string>
+    <string name="flashlight_disclaimer_title" tools:ignore="MissingTranslation">Предупреждение</string>
+    <string name="flashlight_disclaimer_text" tools:ignore="MissingTranslation">Никогда не смотрите прямо на вспышку: это может быть очень вредно для глаз. Режим вспышки предназначен для освещения пространства (например, в тёмной комнате).</string>
 </resources>

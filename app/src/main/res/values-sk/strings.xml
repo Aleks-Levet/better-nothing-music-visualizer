@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Audio Screen -->
     <string name="audio_warning_vizualizer">Upozornenie: Tento zdroj využíva štandardný audio stream typu Android vizualizátor. Poskytuje nízku kvalitu zvuku a výsledok nemusí byť uspokojivý.</string>
     <string name="auto_memorize_device">Zapamätať zariadenie</string>
@@ -17,6 +17,7 @@
     <string name="threshold_description">Nastaviť minimálnu hlasitosť pre aktivovanie glyphs. Vyššie hodnoty vedú k čistejšiemu vzhľadu vďaka ignorovaniu šumu v pozadí.</string>
     <string name="speed_description">Určuje, ako rýchlo glyphs po zvukovom špičkovom signáli zmiznú. Vyššia rýchlosť vedie k pohotovejšej a ostrejšej vizualizácii.</string>
     <string name="show_more_sliders">Zobraziť ďalšie posuvníky…</string>
+    <string name="configure">Configure…</string>
     <string name="gamma_control">Ovládanie gamma</string>
     <string name="gamma_description">Vyššia hodnota gamy dodáva obrazu výraznejší, údernejší vzhľad, no na úkor jemných detailov a celkového jasu. Nižšia hodnota prináša vyšší jas, ale obraz pôsobí menej výrazne.</string>
     <string name="light_gamma">Gamma svetlo:</string>
@@ -48,7 +49,7 @@
     <string name="beat_engine_smooth">Hladký útlm</string>
     <string name="beat_engine_short">Krátky pulz</string>
     <!-- Audio Processing -->
-
+    <string name="mic_mode">Microphone Mode</string>
     <string name="microphone_mode_desc">Mení spôsob, akým mikrofón sníma zvuk.</string>
     <string name="mic_mode_mic">Mikrofón</string>
     <string name="mic_mode_mic_desc">Predvolený režim mikrofónu pre Android</string>
@@ -78,11 +79,10 @@
     <string name="flashlight_monitor_label">Monitor s baterkou</string>
     <string name="flashlight_duration_label">Trvanie: %d ms</string>
     <string name="flashlight_duration_desc">Trvanie impulzu v milisekundách.</string>
-
     <string name="feature_flashlight_levels">Úrovne intenzity baterky</string>
     <string name="feature_supported_n">Podporovaných je %d úrovní</string>
     <string name="feature_basic">Binárne (iba zapnuté/vypnuté)</string>
-    <string name="developer_mode">Simulovať zariadenie...</string>
+    <string name="developer_mode">Spoof device…</string>
     <string name="spoof_device_description">Vynúti správanie aplikácie tak, akoby bežala na vybranom zariadení.</string>
     <string name="spoof_locale_description">Zmení jazyk aplikácie na účely testovania lokalizácie.</string>
     <string name="idle_breathing_title">Nečinné dýchanie</string>
@@ -92,10 +92,8 @@
     <string name="glyph_no_config">Nebola načítaná žiadna konfigurácia. Skontrolujte aktualizácie v Nastaveniach a stiahnite si najnovšie predvoľby vizualizéra.</string>
     <!-- About Screen -->
     <string name="about_title">Informácie o aplikácii a aktualizácie</string>
-    <string name="analytics_disclaimer_title">Štatistika</string>
-    <string name="analytics_disclaimer_text">Táto aplikácia používa Google Analytics (Firebase) na zhromažďovanie anonymných štatistík používania a hlásení o zlyhaní s cieľom zlepšiť používateľský zážitok z aplikácie. Nezhromažďujú sa žiadne osobné údaje ani zvukový obsah.</string>
     <string name="github_repository">GitHub repozitár</string>
-    <string name="version_info">Verzia %s (%d)</string>
+    <string name="version_info">Version %1$s (%2$d)</string>
     <string name="zones_config_version">Verzia konfigurácie: %s</string>
     <string name="media_projection_info">MediaProjection sa používa výhradne na zabezpečenie fungovania vizualizéra v reálnom čase. Nedochádza k žiadnemu zbytočnému nahrávaniu ani ukladaniu údajov.</string>
     <string name="credits">Autori</string>
@@ -104,10 +102,16 @@
     <string name="discord_long_press_desc">Ak nemáte Discord, stlačte a podržte tlačidlo</string>
     <!-- Capture Source Labels -->
     <string name="capture_media_projection">Mediálna projekcia\n(predvolené, najlepšie)</string>
+    <string name="capture_root">Root audio\n(privileged, best)</string>
     <string name="capture_microphone">Mikrofón</string>
     <string name="capture_vizualizer">Vstavaný vizualizér systému Android</string>
     <string name="update_available">Dostupná aktualizácia: %s</string>
     <string name="update_now">Aktualizovať teraz</string>
+    <string name="welcome_to_version">Welcome to BNMV %1$s!</string>
+    <string name="click_to_see_changelog">Click me to see the changelog!</string>
+    <string name="see_changelog">SEE CHANGELOG</string>
+    <string name="changelog_title">Changelog</string>
+    <string name="read_changelog">Read the latest changes</string>
     <string name="idle_pattern">Režim voľnobehu</string>
     <string name="idle_pattern_static">Statické</string>
     <string name="idle_pattern_pulse">Pulz</string>
@@ -126,9 +130,11 @@
     <string name="clear">Vyčistiť</string>
     <string name="sync_ui_to_beat">Synchronizujte používateľské rozhranie s rytmom</string>
     <string name="alternate_glyph_viz">Vizualizátor alternatívnych glyph</string>
-    <string name="nav_overlay">Navigačný panel</string>
-    <string name="navbarviz">Navigačný panel</string>
+    <string name="nav_overlay" tools:ignore="MissingTranslation">Navigačný panel</string>
+    <string name="navbarviz" tools:ignore="MissingTranslation">Nav bar</string>
+    <string name="overlays">Prekrytie</string>
     <string name="higher_quality_audio_analysis">Kvalitnejšia analýza zvuku</string>
+    <string name="hq_background_noise" tools:ignore="MissingTranslation">Background noise (expert)</string>
     <string name="rounded_bars">Zaoblené stĺpce</string>
     <string name="style_bars">Bary</string>
     <string name="style_rounded_bars">Zaoblené</string>
@@ -146,7 +152,7 @@
     <string name="overlay_top_segment">Najvyšší segment</string>
     <string name="overlay_bottom_segment">Spodný segment</string>
     <string name="vertical_position">Vertikálne umiestnenie</string>
-    <!-- Auth -->
+    <!-- Auth (don't hack pls) -->
     <string name="tab_glyphs">Glyphs</string>
     <string name="tab_visuals">Prekrytie</string>
     <string name="tab_haptics">Haptika</string>
@@ -180,9 +186,10 @@
     <string name="download_failed_http">Stiahnutie sa nepodarilo: HTTP %d</string>
     <string name="download_error">Chyba sťahovania: %s</string>
     <string name="installation_failed">Inštalácia zlyhala: %s</string>
+    <string name="apk_verification_failed" tools:ignore="MissingTranslation">APK verification failed: invalid package or signature mismatch</string>
     <string name="license_load_error">Načítanie licencie sa nepodarilo: %d</string>
     <string name="unknown_error">Neznáma chyba 🤔</string>
-    <string name="update_checking">Kontrola aktualizácií...</string>
+    <string name="update_checking">Checking for updates…</string>
     <string name="update_downloading">Sťahuje sa %d%%</string>
     <string name="update_uptodate">Najnovšia verzia inštalovaná</string>
     <string name="update_error">Chyba: %s</string>
@@ -258,17 +265,17 @@
     <string name="update_label">AKTUALIZÁCIA</string>
     <!-- Audio Service -->
     <string name="audio_route_none">Žiadne</string>
-    <string name="output_selection">2. Vyberte výstupy</string>
-    <string name="select_capture_source">1. Vyberte zdroj zvuku</string>
-    <string name="broadcast_switch">Nech sa pripoja ďalšie zariadenia...</string>
+    <string name="output_selection">Vizualiser outputs :</string>
+    <string name="select_capture_source">Audio source :</string>
+    <string name="broadcast_switch">Enable BNMV broadcast…</string>
     <string name="broadcast_card_description">Ostatné zariadenia, v ktorých je nainštalovaný BNMV, sa k vám budú môcť pripojiť, čo prinesie ešte lepší zážitok</string>
     <!-- Audio Help Guides -->
-    <string name="help_source_intro">Vyberte, odkiaľ chcete zaznamenať zvuk na účely vizualizácie:</string>
+    <string name="help_source_intro">Choose where to capture the audio for the visualization:</string>
     <string name="help_source_internal_title">Projekcia médií</string>
-    <string name="help_source_internal_desc">Zaznamenáva vysokokvalitný zvuk priamo z vašich aplikácií. Vyskakovacie okienko „zdieľanie obrazovky“ je to, čo systém Android potrebuje na to, aby aplikácia BNMV mohla zaznamenávať zvuk. Nezaznamenáva vašu obrazovku a je veľmi šetrná k batérii. </string>
+    <string name="help_source_internal_desc">Captures high-quality audio directly from your apps. The \"screen share\" popup is what android needs to allow audio capture by BNMV. It can be bypassed with shizuku (no root needed). It does not record your screen and is highly battery efficient. </string>
     <string name="help_source_mic_title">Mikrofón</string>
     <string name="help_source_mic_desc">Zachytáva zvuky z okolia. Hodí sa na párty, kde si pesničky nepúšťate sami.</string>
-    <string name="help_source_network_title">Ďalšie zariadenie alebo aplikácia...</string>
+    <string name="help_source_network_title">Another device or app…</string>
     <string name="help_source_network_desc">Prijíma zvukové dáta z iného zariadenia, ktoré vysiela zvukové dáta prostredníctvom tejto aplikácie.</string>
     <string name="help_source_viz_title">Vstavaný vizualizér systému Android</string>
     <string name="help_source_viz_desc">Toto je to, čo systém Android oficiálne umožňuje aplikáciám na vizualizáciu používať – zvuk je veľmi nízkej kvality. Nežiada však o povolenie na zdieľanie obrazovky.</string>
@@ -278,11 +285,11 @@
     <string name="help_output_haptics_desc">Vďaka haptickému vibračnému motoru vám umožňuje vnímať hudbu.</string>
     <string name="help_output_flash_desc">Bliká blesk fotoaparátu v rytme hudby.</string>
     <string name="help_output_overlays_desc">Aktivuje vizualizátory a prekrývacie vrstvy na obrazovke.</string>
-    <string name="help_output_broadcast_title">\"Nech sa pripoja ďalšie zariadenia…\"</string>
+    <string name="help_output_broadcast_title">\"Let other devices connect to you\"</string>
     <string name="help_output_broadcast_desc">Prenáša zvukové dáta do iných zariadení vo vašej sieti.</string>
     <string name="help_sync_title">Pripojenie k inému zariadeniu:</string>
-    <string name="help_sync_step1">1. Na zariadení, z ktorého sa prehráva hudba (zdroj), aktivujte možnosť „Povoliť pripojenie iných zariadení...“.</string>
-    <string name="help_sync_step2">2. Na tomto zariadení vyberte ako zdroj zvuku možnosť „Iné zariadenie alebo aplikácia...“ a zo zoznamu vyberte zdrojové zariadenie.</string>
+    <string name="help_sync_step1">1. Enable \'Let other devices connect to you\' on the device playing music (Source).</string>
+    <string name="help_sync_step2">2. On this device, select \'Another device or app…\' as the Audio Source and pick the source device from the list.</string>
     <string name="system_language">Systémový jazyk</string>
     <string name="select_language">Vyberte jazyk</string>
     <string name="widget_m3_description">Widget na vizualizáciu materiálu 3 (DayNight)</string>
@@ -299,13 +306,14 @@
     <string name="easter_egg_glyph_popup_body">Tento návrh ikony aplikácie vytvoril vývojár najväčšej aplikácie, ktorú vytvorila komunita Nothing – NoVolume. Je to úžasná aplikácia a určite by ste si ju mali pozrieť v obchode Play.\n\nToto povedal:</string>
     <string name="easter_egg_glyph_popup_quote">„Myslím si, že táto ikona by k aplikácii oveľa lepšie pasovala a viac ľudí by si ju nainštalovalo.“  
 \"I think that this app icon would suit the app much more and more people would install the app.\"</string>
+    <string name="easter_egg_ijs_popup_body" tools:ignore="MissingTranslation">This is the image one of my very good contributors asked to be included in the app. He bought the domain for our website and he made so many good presets for Phone (3) and Phone (2)!</string>
     <string name="ok">OK</string>
     <string name="i_dont_give_a_fuck">Je mi to úplne jedno</string>
     <!-- Visualizer Color & Accessibility -->
     <string name="visualizer_color">Farba vizualizéra</string>
     <string name="broadcast_clients">Prijímatelia vysielania</string>
     <string name="connected_count">%d pripojené</string>
-    <string name="waiting_for_devices">Čakám na zariadenia...</string>
+    <string name="waiting_for_devices">Waiting for devices…</string>
     <string name="made_by_aleks">S láskou vytvoril Aleks Levet! ❤️</string>
     <string name="credits_extended">Nie som jediný, kto sa podieľal na realizácii tohto úžasného projektu – kompletný zoznam autorov nájdete na stránke GitHub! Trvalo to roky!</string>
     <string name="content_desc_internal_source">Vnútorný zdroj</string>
@@ -327,9 +335,47 @@
     <string name="gsans_rounding_font_settings">Zaokrúhľovanie</string>
     <!-- Additional UI Labels -->
     <string name="glow_blur">Rozmazanie s žiarivým efektom</string>
+    <string name="glow_smooth_curve" tools:ignore="MissingTranslation">Smooth curve</string>
+    <string name="needs_more_processing" tools:ignore="MissingTranslation">Needs more processing</string>
     <string name="easter_egg_image">Easter Egg</string>
     <string name="config_version_format">Verzia: %s</string>
     <string name="latest_version_format">Posledná: %s</string>
     <string name="reset_font_settings">Obnoviť nastavenia písma</string>
     <string name="latency_format"> (Oneskorenie: %dms)</string>
+    <!-- Precise Slider Input Dialog -->
+    <string name="set_precise_value" tools:ignore="MissingTranslation">Set Precise Value</string>
+    <string name="current_value_format" tools:ignore="MissingTranslation">Current: %s</string>
+    <string name="current_range_format" tools:ignore="MissingTranslation">Current: %1$s – %2$s</string>
+    <string name="dialog_set" tools:ignore="MissingTranslation">Set</string>
+    <string name="dialog_cancel" tools:ignore="MissingTranslation">Cancel</string>
+    <string name="error_invalid_number" tools:ignore="MissingTranslation">Please enter a valid number</string>
+    <string name="error_value_out_of_range" tools:ignore="MissingTranslation">Value must be between %1$s and %2$s</string>
+    <string name="error_min_greater_than_max" tools:ignore="MissingTranslation">Min must be less than or equal to Max</string>
+    <string name="label_min_value" tools:ignore="MissingTranslation">Min Value</string>
+    <string name="label_max_value" tools:ignore="MissingTranslation">Max Value</string>
+    <!-- Notification Settings -->
+    <string name="notification_settings" tools:ignore="MissingTranslation">Notification settings</string>
+    <string name="notification_button_1" tools:ignore="MissingTranslation">Button 1 action</string>
+    <string name="notification_button_2" tools:ignore="MissingTranslation">Button 2 action</string>
+    <string name="notification_button_3" tools:ignore="MissingTranslation">Button 3 action</string>
+    <string name="notification_action_overlay" tools:ignore="MissingTranslation">Overlay</string>
+    <string name="notification_action_edge" tools:ignore="MissingTranslation">Nav bar</string>
+    <string name="notification_action_lens" tools:ignore="MissingTranslation">Lens</string>
+    <string name="notification_action_broadcast" tools:ignore="MissingTranslation">Broadcast</string>
+    <string name="bypass_screen_share_popup" tools:ignore="MissingTranslation">Bypass Screen Share Popup (Shizuku)</string>
+    <!-- App Blacklist -->
+    <string name="app_blacklist_title" tools:ignore="MissingTranslation">App Blacklist</string>
+    <string name="app_blacklist_subtitle" tools:ignore="MissingTranslation">Disable overlay when selected apps are active</string>
+    <string name="app_blacklist_search_hint" tools:ignore="MissingTranslation">Search apps…</string>
+    <string name="app_blacklist_empty" tools:ignore="MissingTranslation">No apps found</string>
+    <string name="app_blacklist_usage_permission_title" tools:ignore="MissingTranslation">Usage Access Permission Required</string>
+    <string name="app_blacklist_usage_permission_desc" tools:ignore="MissingTranslation">To automatically hide overlays when blacklisted apps are in use, BNMV requires Usage Access permission.</string>
+    <string name="app_blacklist_grant_permission" tools:ignore="MissingTranslation">Grant Permission</string>
+    <string name="clear_all" tools:ignore="MissingTranslation">Clear all</string>
+    <string name="confirm" tools:ignore="MissingTranslation">Confirm</string>
+    <string name="overlay_disclaimer_title" tools:ignore="MissingTranslation">Overlay Security Notice</string>
+    <string name="overlay_disclaimer_message" tools:ignore="MissingTranslation">For security reasons, overlays may not work properly with certain applications (such as banking apps). Use the App Blacklist feature to automatically disable overlays when those apps are in the foreground.</string>
+    <string name="overlay_disclaimer_dismiss" tools:ignore="MissingTranslation">Got it</string>
+    <string name="flashlight_disclaimer_title" tools:ignore="MissingTranslation">Safety Notice</string>
+    <string name="flashlight_disclaimer_text" tools:ignore="MissingTranslation">Never look directly into the flashlight, it can be very harmful for your eyes. Flashlight mode is designed to project light (e.g., in a dark room).</string>
 </resources>

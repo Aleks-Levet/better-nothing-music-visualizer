@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-archive="/home/aleks/Downloads/Better Nothing Music Visualizer (translations).zip"
+archive="${1:-/home/aleks/Downloads/Better Nothing Music Visualizer (translations).zip}"
 res_dir="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)/app/src/main/res"
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf -- "$tmp_dir"' EXIT HUP INT TERM
