@@ -59,6 +59,7 @@ fun VisualsScreen(
     val overlayColor by viewModel.overlayColor.collectAsStateWithLifecycle()
     val overlayStyle by viewModel.overlayStyle.collectAsStateWithLifecycle()
     val overlayOpacity by viewModel.overlayOpacity.collectAsStateWithLifecycle()
+    val overlayBarCount by viewModel.overlayBarCount.collectAsStateWithLifecycle()
     
     val edgeVisualizerEnabled by viewModel.edgeVisualizerEnabled.collectAsStateWithLifecycle()
     val edgeThickness by viewModel.edgeThickness.collectAsStateWithLifecycle()
@@ -132,6 +133,7 @@ fun VisualsScreen(
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                    Spacer(modifier = Modifier.height(4.dp))
                     OverlayMoreSliders(
                         viewModel = viewModel,
                         isExpanded = isOverlayMoreExpanded,
@@ -141,7 +143,8 @@ fun VisualsScreen(
                         overlayTopEnabled = overlayTopEnabled,
                         overlayHeight = overlayHeight,
                         overlayBottomEnabled = overlayBottomEnabled,
-                        overlayHeightBottom = overlayHeightBottom
+                        overlayHeightBottom = overlayHeightBottom,
+                        overlayBarCount = overlayBarCount
                     )
 
                     HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
@@ -269,6 +272,7 @@ fun VisualsScreen(
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                    Spacer(modifier = Modifier.height(4.dp))
                     EdgeMoreSliders(
                         viewModel = viewModel,
                         isExpanded = isEdgeMoreExpanded,
@@ -405,6 +409,7 @@ fun VisualsScreen(
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                    Spacer(modifier = Modifier.height(4.dp))
                     LensMoreSliders(
                         viewModel = viewModel,
                         isExpanded = isLensMoreExpanded,
@@ -651,7 +656,8 @@ private fun OverlayMoreSliders(
     overlayTopEnabled: Boolean,
     overlayHeight: Int,
     overlayBottomEnabled: Boolean,
-    overlayHeightBottom: Int
+    overlayHeightBottom: Int,
+    overlayBarCount: Int
 ) {
     ShowMoreSlidersSubCard(
         title = stringResource(R.string.configure),
@@ -789,6 +795,44 @@ private fun OverlayMoreSliders(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.overlay_bar_count),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = "$overlayBarCount",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            VisualSlider(
+                value = overlayBarCount.toFloat(),
+                onValueChange = { viewModel.setOverlayBarCount(it.toInt()) },
+                valueRange = 4f..48f,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Button(
+                onClick = onToggle,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            ) {
+                Text(text = stringResource(R.string.done))
+            }
     }
 }
 
@@ -912,6 +956,19 @@ private fun EdgeMoreSliders(
                     checked = edgeBottomEnabled,
                     onCheckedChange = { viewModel.setEdgeBottomEnabled(it) }
                 )
+            }
+
+            Button(
+                onClick = onToggle,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            ) {
+                Text(text = stringResource(R.string.done))
             }
     }
 }
@@ -1094,5 +1151,18 @@ private fun LensMoreSliders(
                 valueRange = 8f..48f,
                 modifier = Modifier.fillMaxWidth()
             )
+
+            Button(
+                onClick = onToggle,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            ) {
+                Text(text = stringResource(R.string.done))
+            }
     }
 }

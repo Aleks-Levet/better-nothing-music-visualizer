@@ -79,9 +79,9 @@ public class UnifiedVisualizerView extends View {
     private final Path mOverlayGlowPathTop = new Path();
     private final Path mOverlayGlowPathBottom = new Path();
 
-    private static final int OVERLAY_NUM_BARS = 16;
-    private final float[] mSmoothedOverlayTop = new float[OVERLAY_NUM_BARS];
-    private final float[] mSmoothedOverlayBottom = new float[OVERLAY_NUM_BARS];
+    private int mOverlayBarCount = 16;
+    private float[] mSmoothedOverlayTop = new float[16];
+    private float[] mSmoothedOverlayBottom = new float[16];
 
     // --- Lens Properties ---
     private boolean mLensEnabled = false;
@@ -169,7 +169,7 @@ public class UnifiedVisualizerView extends View {
     public void setOverlayProperties(boolean enabled, int widthPx, int topHeightPx, int bottomHeightPx, int yOffsetPx,
                                      float topSensitivity, float bottomSensitivity, boolean topEnabled, boolean bottomEnabled,
                                      int color, float opacity, float glowRadius, VisualizerStyle style, int paddingPx,
-                                     float emulateHdrOpacity, boolean glowSmooth) {
+                                     float emulateHdrOpacity, boolean glowSmooth, int barCount) {
         this.mOverlayEnabled = enabled;
         this.mOverlayWidthPx = widthPx;
         this.mOverlayHeightTopPx = topHeightPx;
@@ -182,6 +182,11 @@ public class UnifiedVisualizerView extends View {
         this.mOverlayColor = color;
         this.mOverlayOpacity = opacity;
         this.mOverlayGlowSmooth = glowSmooth;
+        if (this.mOverlayBarCount != barCount || mSmoothedOverlayTop.length != barCount) {
+            this.mOverlayBarCount = barCount;
+            this.mSmoothedOverlayTop = new float[barCount];
+            this.mSmoothedOverlayBottom = new float[barCount];
+        }
         if (this.mOverlayGlowBlurRadius != glowRadius || mOverlayGlowFilter == null) {
             this.mOverlayGlowBlurRadius = glowRadius;
             if (glowRadius > 0f) {
@@ -314,7 +319,7 @@ public class UnifiedVisualizerView extends View {
 
         // Update Overlay smoothing (mirrored with bass at center)
         if (mOverlayEnabled) {
-            int halfBars = OVERLAY_NUM_BARS / 2;
+            int halfBars = mOverlayBarCount / 2;
             for (int k = 0; k < halfBars; k++) {
                 float t = (float) k / halfBars;
                 int startBin = (int) (Math.pow(t, 1.5) * focusBins);
@@ -499,7 +504,7 @@ public class UnifiedVisualizerView extends View {
     private void drawOverlay(Canvas canvas) {
         int w = getWidth();
         int h = getHeight();
-        float barWidth = (float) (mOverlayWidthPx - 2 * mOverlayPaddingPx) / OVERLAY_NUM_BARS;
+        float barWidth = (float) (mOverlayWidthPx - 2 * mOverlayPaddingPx) / mOverlayBarCount;
         float spacing = 1.5f;
         float centerX = w / 2f;
         float startX = centerX - mOverlayWidthPx / 2f + mOverlayPaddingPx;
@@ -515,7 +520,7 @@ public class UnifiedVisualizerView extends View {
             mGlowPaint.setStrokeCap(Paint.Cap.ROUND);
             mGlowPaint.setMaskFilter(mOverlayGlowFilter);
 
-            float lastX = startX + OVERLAY_NUM_BARS * barWidth;
+            float lastX = startX + mOverlayBarCount * barWidth;
 
             if (mOverlayTopEnabled) {
                 mOverlayGlowPathTop.reset();
@@ -524,7 +529,7 @@ public class UnifiedVisualizerView extends View {
                 if (mOverlayGlowSmooth) {
                     float prevX = startX;
                     float prevY = baselineY;
-                    for (int i = 0; i < OVERLAY_NUM_BARS; i++) {
+                    for (int i = 0; i < mOverlayBarCount; i++) {
                         float x = startX + (i + 0.5f) * barWidth;
                         float hT = Math.max(1.0f, Math.min(mSmoothedOverlayTop[i] * mOverlayHeightTopPx, mOverlayHeightTopPx));
                         float y = baselineY - hT;
@@ -539,7 +544,7 @@ public class UnifiedVisualizerView extends View {
                     mOverlayGlowPathTop.quadTo(prevX, prevY, midX, midY);
                     mOverlayGlowPathTop.lineTo(lastX, baselineY);
                 } else {
-                    for (int i = 0; i < OVERLAY_NUM_BARS; i++) {
+                    for (int i = 0; i < mOverlayBarCount; i++) {
                         float x = startX + (i + 0.5f) * barWidth;
                         float hT = Math.max(1.0f, Math.min(mSmoothedOverlayTop[i] * mOverlayHeightTopPx, mOverlayHeightTopPx));
                         float y = baselineY - hT;
@@ -558,7 +563,7 @@ public class UnifiedVisualizerView extends View {
                 if (mOverlayGlowSmooth) {
                     float prevX = startX;
                     float prevY = baselineY;
-                    for (int i = 0; i < OVERLAY_NUM_BARS; i++) {
+                    for (int i = 0; i < mOverlayBarCount; i++) {
                         float x = startX + (i + 0.5f) * barWidth;
                         float hB = Math.max(1.0f, Math.min(mSmoothedOverlayBottom[i] * mOverlayHeightBottomPx, mOverlayHeightBottomPx));
                         float y = baselineY + hB;
@@ -573,7 +578,7 @@ public class UnifiedVisualizerView extends View {
                     mOverlayGlowPathBottom.quadTo(prevX, prevY, midX, midY);
                     mOverlayGlowPathBottom.lineTo(lastX, baselineY);
                 } else {
-                    for (int i = 0; i < OVERLAY_NUM_BARS; i++) {
+                    for (int i = 0; i < mOverlayBarCount; i++) {
                         float x = startX + (i + 0.5f) * barWidth;
                         float hB = Math.max(1.0f, Math.min(mSmoothedOverlayBottom[i] * mOverlayHeightBottomPx, mOverlayHeightBottomPx));
                         float y = baselineY + hB;
@@ -592,7 +597,7 @@ public class UnifiedVisualizerView extends View {
         mPaint.setMaskFilter(null);
         mPaint.setStyle(Paint.Style.FILL);
 
-        for (int i = 0; i < OVERLAY_NUM_BARS; i++) {
+        for (int i = 0; i < mOverlayBarCount; i++) {
             float left = startX + i * barWidth + spacing;
             float right = startX + (i + 1) * barWidth - spacing;
             if (mOverlayTopEnabled) {

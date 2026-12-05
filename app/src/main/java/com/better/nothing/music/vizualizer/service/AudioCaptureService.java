@@ -538,6 +538,7 @@ public class AudioCaptureService extends Service {
     public void setLensOpacity(float opacity) { mLensOpacity = opacity; updateUnifiedProperties(); }
     
     private int mOverlayWidth = 120;
+    public volatile int mOverlayBarCount = 16;
     private float mEmulateHdrOpacity = 0f;
     private int mOverlayHeight = 12;
     private int mOverlayHeightBottom = 12;
@@ -612,7 +613,30 @@ public class AudioCaptureService extends Service {
     private volatile float mSensitivityMic = 1.0f;
     private volatile float mSensitivityRoot = 1.0f;
     private volatile float mSensitivityVizualizer = 1.0f;
-    private volatile float mHqBackgroundNoise = 1.0f;
+    private volatile float mHqBackgroundNoiseInternal = 1.0f;
+    private volatile float mHqBackgroundNoiseMic = 1.0f;
+    private volatile float mHqBackgroundNoiseRoot = 1.0f;
+    private volatile float mHqBackgroundNoiseVizualizer = 1.0f;
+
+    public void setSourceHqBackgroundNoise(CaptureSource source, float value) {
+        float v = Math.max(0.5f, Math.min(2.0f, value));
+        if (source == CaptureSource.INTERNAL) mHqBackgroundNoiseInternal = v;
+        else if (source == CaptureSource.MIC) mHqBackgroundNoiseMic = v;
+        else if (source == CaptureSource.ROOT) mHqBackgroundNoiseRoot = v;
+        else if (source == CaptureSource.VIZUALIZER) mHqBackgroundNoiseVizualizer = v;
+
+        if (source == mCaptureSource && mAudioProcessor != null) {
+            mAudioProcessor.setHqBackgroundNoise(v);
+        }
+    }
+
+    public float getHqBackgroundNoiseForSource(CaptureSource source) {
+        if (source == CaptureSource.INTERNAL) return mHqBackgroundNoiseInternal;
+        if (source == CaptureSource.MIC) return mHqBackgroundNoiseMic;
+        if (source == CaptureSource.ROOT) return mHqBackgroundNoiseRoot;
+        if (source == CaptureSource.VIZUALIZER) return mHqBackgroundNoiseVizualizer;
+        return 1.0f;
+    }
 
     public void setSourceSensitivity(CaptureSource source, float value) {
         float max = (source == CaptureSource.MIC) ? 6.0f : 3.0f;
@@ -1001,6 +1025,7 @@ public class AudioCaptureService extends Service {
             mLensStyle = VisualizerStyle.BARS;
         }
         mOverlayWidth = getSafeInt(appPrefs, "overlay_width", 120);
+        mOverlayBarCount = getSafeInt(appPrefs, "overlay_bar_count", 16);
         mEmulateHdrOpacity = getSafeFloat(appPrefs, "emulate_hdr_opacity", 0f);
         mOverlayHeight = getSafeInt(appPrefs, "overlay_height", 12);
         mOverlayYOffset = getSafeInt(appPrefs, "overlay_y_offset", 2);
@@ -1121,13 +1146,18 @@ public class AudioCaptureService extends Service {
             mGlyphRenderer.setIdleAnimationSpeed(getSafeFloat(appPrefs, "idle_animation_speed", 1.0f));
         }
         setHighQualityAnalysis(appPrefs.getBoolean("high_quality_analysis", false));
-        setHqBackgroundNoise(getSafeFloat(appPrefs, "hq_background_noise", 1.0f));
+        float legacyHqBgNoise = getSafeFloat(appPrefs, "hq_background_noise", 1.0f);
+        mHqBackgroundNoiseInternal = getSafeFloat(appPrefs, "hq_background_noise_internal", legacyHqBgNoise);
+        mHqBackgroundNoiseMic = getSafeFloat(appPrefs, "hq_background_noise_mic", legacyHqBgNoise);
+        mHqBackgroundNoiseRoot = getSafeFloat(appPrefs, "hq_background_noise_root", legacyHqBgNoise);
+        mHqBackgroundNoiseVizualizer = getSafeFloat(appPrefs, "hq_background_noise_vizualizer", legacyHqBgNoise);
         setBroadcastEnabled(appPrefs.getBoolean("broadcast_enabled", false));
         
         setOverlayEnabled(appPrefs.getBoolean("overlay_enabled", false));
         mOverlayTopEnabled = appPrefs.getBoolean("overlay_top_enabled", true);
         mOverlayBottomEnabled = appPrefs.getBoolean("overlay_bottom_enabled", false);
         mOverlayWidth = getSafeInt(appPrefs, "overlay_width", 120);
+        mOverlayBarCount = getSafeInt(appPrefs, "overlay_bar_count", 16);
         mEmulateHdrOpacity = getSafeFloat(appPrefs, "emulate_hdr_opacity", 0f);
         mOverlayHeight = getSafeInt(appPrefs, "overlay_height", 12);
         mOverlayHeightBottom = getSafeInt(appPrefs, "overlay_height_bottom", 12);
@@ -1378,7 +1408,14 @@ public class AudioCaptureService extends Service {
     public void stopVisualizer() { stopCapture(); }
 
     public void setCaptureSource(CaptureSource source) {
-        if (mCaptureSource != source) { mCaptureSource = source; if (sIsRunning) restartCapture(); requestWidgetRefresh(); }
+        if (mCaptureSource != source) {
+            mCaptureSource = source;
+            if (mAudioProcessor != null) {
+                mAudioProcessor.setHqBackgroundNoise(getHqBackgroundNoiseForSource(source));
+            }
+            if (sIsRunning) restartCapture();
+            requestWidgetRefresh();
+        }
     }
 
     private void restartCapture() {
@@ -1562,6 +1599,12 @@ public class AudioCaptureService extends Service {
     public void setOverlayTopEnabled(boolean enabled) { mOverlayTopEnabled = enabled; if (mWorkerHandler != null) mWorkerHandler.post(this::updateOverlayVisibility); requestWidgetRefresh(); }
     public void setOverlayBottomEnabled(boolean enabled) { mOverlayBottomEnabled = enabled; if (mWorkerHandler != null) mWorkerHandler.post(this::updateOverlayVisibility); requestWidgetRefresh(); }
     public void setOverlayWidth(int width) { mOverlayWidth = width; updateUnifiedProperties(); }
+    public void setOverlayBarCount(int count) {
+        mOverlayBarCount = count;
+        updateUnifiedProperties();
+        SharedPreferences prefs = getSharedPreferences(APP_PREFS_NAME, MODE_PRIVATE);
+        prefs.edit().putInt("overlay_bar_count", count).apply();
+    }
     public void setEmulateHdrOpacity(float opacity) { mEmulateHdrOpacity = opacity; updateUnifiedProperties(); }
     public void setOverlayHeight(int height) { mOverlayHeight = height; updateUnifiedProperties(); }
     public void setOverlayHeightBottom(int height) { mOverlayHeightBottom = height; updateUnifiedProperties(); }
@@ -2155,15 +2198,7 @@ public class AudioCaptureService extends Service {
     public void setHighQualityAnalysis(boolean enabled) {
         if (mAudioProcessor != null) {
             mAudioProcessor.setHighQualityAnalysis(enabled);
-            mAudioProcessor.setHqBackgroundNoise(mHqBackgroundNoise);
-        }
-    }
-
-    public void setHqBackgroundNoise(float noise) {
-        float v = Math.max(0.5f, Math.min(2.0f, noise));
-        mHqBackgroundNoise = v;
-        if (mAudioProcessor != null) {
-            mAudioProcessor.setHqBackgroundNoise(v);
+            mAudioProcessor.setHqBackgroundNoise(getHqBackgroundNoiseForSource(mCaptureSource));
         }
     }
 
@@ -2762,7 +2797,8 @@ public class AudioCaptureService extends Service {
                     mOverlayStyle,
                     glowInsetPx,
                     mEmulateHdrOpacity,
-                    mOverlayGlowSmooth
+                    mOverlayGlowSmooth,
+                    mOverlayBarCount
             );
 
             mUnifiedVisualizerView.setLensProperties(

@@ -403,6 +403,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private val _overlayBarCount = MutableStateFlow(16)
+    val overlayBarCount = _overlayBarCount.asStateFlow()
+    fun setOverlayBarCount(count: Int) {
+        _overlayBarCount.value = count
+        MainActivity.serviceStatic?.setOverlayBarCount(count)
+        viewModelScope.launch(Dispatchers.IO) {
+            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
+                .edit { putInt("overlay_bar_count", count) }
+        }
+    }
+
     private val _emulateHdrOpacity = MutableStateFlow(0f)
     val emulateHdrOpacity = _emulateHdrOpacity.asStateFlow()
     fun setEmulateHdrOpacity(opacity: Float) {
@@ -1976,8 +1987,33 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _highQualityAnalysis = MutableStateFlow(false)
     val highQualityAnalysis = _highQualityAnalysis.asStateFlow()
 
-    private val _hqBackgroundNoise = MutableStateFlow(1.0f)
-    val hqBackgroundNoise = _hqBackgroundNoise.asStateFlow()
+    private val _hqBackgroundNoiseInternal = MutableStateFlow(1.0f)
+    val hqBackgroundNoiseInternal = _hqBackgroundNoiseInternal.asStateFlow()
+
+    private val _hqBackgroundNoiseMic = MutableStateFlow(1.0f)
+    val hqBackgroundNoiseMic = _hqBackgroundNoiseMic.asStateFlow()
+
+    private val _hqBackgroundNoiseRoot = MutableStateFlow(1.0f)
+    val hqBackgroundNoiseRoot = _hqBackgroundNoiseRoot.asStateFlow()
+
+    private val _hqBackgroundNoiseVizualizer = MutableStateFlow(1.0f)
+    val hqBackgroundNoiseVizualizer = _hqBackgroundNoiseVizualizer.asStateFlow()
+
+    val currentSourceHqBackgroundNoise: StateFlow<Float> = combine(
+        captureSource,
+        _hqBackgroundNoiseInternal,
+        _hqBackgroundNoiseMic,
+        _hqBackgroundNoiseRoot,
+        _hqBackgroundNoiseVizualizer
+    ) { source, internal, mic, root, viz ->
+        when (source) {
+            AudioCaptureService.CaptureSource.INTERNAL -> internal
+            AudioCaptureService.CaptureSource.MIC -> mic
+            AudioCaptureService.CaptureSource.ROOT -> root
+            AudioCaptureService.CaptureSource.VIZUALIZER -> viz
+            AudioCaptureService.CaptureSource.NETWORK -> 1.0f
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1.0f)
 
     fun setHighQualityAnalysis(enabled: Boolean) {
         _highQualityAnalysis.value = enabled
@@ -1988,14 +2024,24 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun setHqBackgroundNoise(value: Float) {
+    fun setSourceHqBackgroundNoise(source: AudioCaptureService.CaptureSource, value: Float) {
         val fixed = value.coerceIn(0.5f, 2.0f)
-        _hqBackgroundNoise.value = fixed
-        MainActivity.serviceStatic?.setHqBackgroundNoise(fixed)
+        when (source) {
+            AudioCaptureService.CaptureSource.INTERNAL -> _hqBackgroundNoiseInternal.value = fixed
+            AudioCaptureService.CaptureSource.MIC -> _hqBackgroundNoiseMic.value = fixed
+            AudioCaptureService.CaptureSource.ROOT -> _hqBackgroundNoiseRoot.value = fixed
+            AudioCaptureService.CaptureSource.VIZUALIZER -> _hqBackgroundNoiseVizualizer.value = fixed
+            AudioCaptureService.CaptureSource.NETWORK -> {}
+        }
+        MainActivity.serviceStatic?.setSourceHqBackgroundNoise(source, fixed)
         viewModelScope.launch(Dispatchers.IO) {
             ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("hq_background_noise", fixed) }
+                .edit { putFloat("hq_background_noise_${source.name.lowercase()}", fixed) }
         }
+    }
+
+    fun setCurrentSourceHqBackgroundNoise(value: Float) {
+        setSourceHqBackgroundNoise(captureSource.value, value)
     }
 
     fun setAlternateGlyphVizEnabled(enabled: Boolean) {
@@ -2895,6 +2941,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _overlayTopEnabled.value = get("overlay_top_enabled", true)
         _overlayBottomEnabled.value = get("overlay_bottom_enabled", false)
         _overlayWidth.value = get("overlay_width", 120)
+        _overlayBarCount.value = get("overlay_bar_count", 16)
         _emulateHdrOpacity.value = get("emulate_hdr_opacity", 0f)
         _overlayHeight.value = get("overlay_height", 12)
         _overlayHeightBottom.value = get("overlay_height_bottom", 12)
@@ -2936,7 +2983,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
         _alternateGlyphVizEnabled.value = get("alternate_glyph_viz_enabled", false)
         _highQualityAnalysis.value = get("high_quality_analysis", false)
-        _hqBackgroundNoise.value = get("hq_background_noise", 1.0f).coerceIn(0.5f, 2.0f)
+        val legacyHqBgNoise = get("hq_background_noise", 1.0f)
+        _hqBackgroundNoiseInternal.value = get("hq_background_noise_internal", legacyHqBgNoise).coerceIn(0.5f, 2.0f)
+        _hqBackgroundNoiseMic.value = get("hq_background_noise_mic", legacyHqBgNoise).coerceIn(0.5f, 2.0f)
+        _hqBackgroundNoiseRoot.value = get("hq_background_noise_root", legacyHqBgNoise).coerceIn(0.5f, 2.0f)
+        _hqBackgroundNoiseVizualizer.value = get("hq_background_noise_vizualizer", legacyHqBgNoise).coerceIn(0.5f, 2.0f)
         _onScreenVisualizersEnabled.value = get("on_screen_visualizers_enabled", false)
         _overlayStyle.value = safeValueOf(get("overlay_style", ""), VisualizerStyle.BARS)
         _edgeStyle.value = safeValueOf(get("edge_style", ""), VisualizerStyle.GLOW)

@@ -299,8 +299,8 @@ fun AudioScreen(
                 onSensitivityChanged = { viewModel.setCurrentSourceSensitivity(it) },
                 highQualityAnalysis = viewModel.highQualityAnalysis.collectAsStateWithLifecycle().value,
                 onHighQualityAnalysisChanged = { viewModel.setHighQualityAnalysis(it) },
-                hqBackgroundNoise = viewModel.hqBackgroundNoise.collectAsStateWithLifecycle().value,
-                onHqBackgroundNoiseChanged = { viewModel.setHqBackgroundNoise(it) },
+                hqBackgroundNoise = viewModel.currentSourceHqBackgroundNoise.collectAsStateWithLifecycle().value,
+                onHqBackgroundNoiseChanged = { viewModel.setCurrentSourceHqBackgroundNoise(it) },
                 microphoneMode = viewModel.microphoneMode.collectAsStateWithLifecycle().value,
                 onMicrophoneModeChanged = { viewModel.setMicrophoneMode(it) },
                 viewModel = viewModel

@@ -26,6 +26,8 @@
     <string name="speed_description">Controls how quickly the Glyphs fade out after an audio peak. Higher speed results in a more reactive and sharp visualization.</string>
     <string name="show_more_sliders">Show more sliders…</string>
     <string name="configure">Configure…</string>
+    <string name="done" tools:ignore="MissingTranslation">Done</string>
+    <string name="overlay_bar_count" tools:ignore="MissingTranslation">Bar Count</string>
     <string name="gamma_control">Gamma control</string>
     <string name="gamma_description">A higher gamma value gives a more punchy look, but with less subtle details and overall brightness. A lower one is brighter but less punchy.</string>
     <string name="light_gamma">Light Gamma:</string>
