@@ -141,6 +141,7 @@ public class AudioCaptureService extends Service {
     }
 
     public static final String ACTION_STOP = "com.better.nothing.music.vizualizer.action.STOP";
+    public static final String ACTION_NOTIFICATION_DISMISSED = "com.better.nothing.music.vizualizer.action.NOTIFICATION_DISMISSED";
     private String mNetworkHostIp = null;
     private int mNetworkHostPort = 8889;
 
@@ -504,6 +505,7 @@ public class AudioCaptureService extends Service {
             mWorkerHandler.post(this::scheduleForegroundCheckIfNeeded);
         }
     }
+    private int mNotificationSwipeCount = 0;
     private IconCompat mNotificationIcon;
     public volatile float mLensVisualizerRadius = 40f;
     public volatile float mLensVisualizerWidth = 0f;
@@ -845,7 +847,7 @@ public class AudioCaptureService extends Service {
                 long now = SystemClock.elapsedRealtime();
                 if (now - mLastNotifUpdateMs >= 1000) { 
                     mLastNotifUpdateMs = now;
-                    if (sIsRunning && mMaxBrightness > 0 && !mSessionOpen) {
+                    if (sIsRunning && mMaxBrightness > 0) {
                         mWorkerHandler.post(AudioCaptureService.this::ensureGlyphSession);
                     }
                 }
@@ -933,6 +935,7 @@ public class AudioCaptureService extends Service {
     public void onCreate() {
         super.onCreate();
         Log.i(TAG, "onCreate: Service starting");
+        mNotificationSwipeCount = 0;
         sInstance = this;
         PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
         mScreenOn = (pm == null) || pm.isInteractive();
@@ -1269,6 +1272,11 @@ public class AudioCaptureService extends Service {
         if (intent != null) {
             String intentAction = intent.getAction();
             if (ACTION_STOP.equals(intentAction)) { stopCapture(); stopSelf(); return START_NOT_STICKY; }
+            else if (ACTION_NOTIFICATION_DISMISSED.equals(intentAction)) {
+                mNotificationSwipeCount++;
+                refreshNotification();
+                return START_STICKY;
+            }
             else if (ACTION_START.equals(intentAction)) {
                 IdleBreathingService.requestStop(this);
                 String startSource = intent.getStringExtra(EXTRA_START_SOURCE);
@@ -1310,15 +1318,45 @@ public class AudioCaptureService extends Service {
             else if (ACTION_TOGGLE_OVERLAY.equals(intentAction) || ACTION_TOGGLE_EDGE.equals(intentAction) || ACTION_TOGGLE_LENS.equals(intentAction)) {
                 boolean anyEnabled = mOverlayEnabled || mEdgeVisualizerEnabled || mLensVisualizerEnabled;
                 boolean nextEnabled = intent.hasExtra(EXTRA_ENABLED) ? intent.getBooleanExtra(EXTRA_ENABLED, false) : !anyEnabled;
-                setOverlayEnabled(nextEnabled);
-                setEdgeVisualizerEnabled(nextEnabled);
-                setLensVisualizerEnabled(nextEnabled);
-                SharedPreferences.Editor editor = getSharedPreferences(APP_PREFS_NAME, MODE_PRIVATE).edit();
-                editor.putBoolean("overlay_enabled", nextEnabled);
-                editor.putBoolean("edge_visualizer_enabled", nextEnabled);
-                editor.putBoolean("lens_visualizer_enabled", nextEnabled);
-                editor.putBoolean("on_screen_visualizers_enabled", nextEnabled);
-                editor.apply();
+                
+                if (!nextEnabled) {
+                    prefs.edit()
+                            .putBoolean("saved_overlay_enabled", mOverlayEnabled)
+                            .putBoolean("saved_edge_enabled", mEdgeVisualizerEnabled)
+                            .putBoolean("saved_lens_enabled", mLensVisualizerEnabled)
+                            .putBoolean("overlay_enabled", false)
+                            .putBoolean("edge_visualizer_enabled", false)
+                            .putBoolean("lens_visualizer_enabled", false)
+                            .putBoolean("on_screen_visualizers_enabled", false)
+                            .apply();
+                    setOverlayEnabled(false);
+                    setEdgeVisualizerEnabled(false);
+                    setLensVisualizerEnabled(false);
+                } else {
+                    boolean savedOverlay = prefs.getBoolean("saved_overlay_enabled", prefs.getBoolean("overlay_enabled", false));
+                    boolean savedEdge = prefs.getBoolean("saved_edge_enabled", prefs.getBoolean("edge_visualizer_enabled", false));
+                    boolean savedLens = prefs.getBoolean("saved_lens_enabled", prefs.getBoolean("lens_visualizer_enabled", false));
+
+                    if (!savedOverlay && !savedEdge && !savedLens) {
+                        savedOverlay = prefs.getBoolean("overlay_enabled", false);
+                        savedEdge = prefs.getBoolean("edge_visualizer_enabled", false);
+                        savedLens = prefs.getBoolean("lens_visualizer_enabled", false);
+                        if (!savedOverlay && !savedEdge && !savedLens) {
+                            savedOverlay = true;
+                        }
+                    }
+
+                    setOverlayEnabled(savedOverlay);
+                    setEdgeVisualizerEnabled(savedEdge);
+                    setLensVisualizerEnabled(savedLens);
+
+                    prefs.edit()
+                            .putBoolean("overlay_enabled", savedOverlay)
+                            .putBoolean("edge_visualizer_enabled", savedEdge)
+                            .putBoolean("lens_visualizer_enabled", savedLens)
+                            .putBoolean("on_screen_visualizers_enabled", true)
+                            .apply();
+                }
             }
             else if (ACTION_TOGGLE_GLYPHS.equals(intentAction)) {
                 int nextVal;
@@ -1400,6 +1438,7 @@ public class AudioCaptureService extends Service {
 
     public void startVisualizer() {
         IdleBreathingService.requestStop(this);
+        mNotificationSwipeCount = 0;
         if (mCaptureSource == CaptureSource.MIC) startMicCapture();
         else if (mCaptureSource == CaptureSource.ROOT) startRootCapture();
         else if (mCaptureSource == CaptureSource.VIZUALIZER) startVizualizerCapture();
@@ -2552,12 +2591,17 @@ public class AudioCaptureService extends Service {
     private void ensureGlyphSession() {
         if (mMaxBrightness <= 0 || mSelectedDevice == DeviceProfile.DEVICE_UNKNOWN || !sIsRunning) return;
 
-        if (mGM == null || mGMM == null || !mGMConnected || !mGMMConnected) {
+        boolean isMatrixDevice = DeviceProfile.getMatrixWidth(mSelectedDevice) > 0;
+        if (mGM == null || !mGMConnected || (isMatrixDevice && (mGMM == null || !mGMMConnected))) {
             ensureGlyphManagerInitialized();
             return; // Callback will re-invoke this
         }
 
         try {
+            registerGlyphManager();
+            if (isMatrixDevice) {
+                registerGlyphMatrixManager();
+            }
             if (mGM != null) {
                 mGM.openSession();
                 mSessionOpen = true;
@@ -2612,20 +2656,38 @@ public class AudioCaptureService extends Service {
         ensureNotificationChannel();
         
         PendingIntent contentIntent = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent deleteIntent = PendingIntent.getService(
+                this, 99,
+                new Intent(this, AudioCaptureService.class).setAction(ACTION_NOTIFICATION_DISMISSED),
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
+        );
+
         long captureStartTime = System.currentTimeMillis() - getCaptureDurationMs();
-        String content = mMaxBrightness > 0 && mVisualizerConfig != null ? mVisualizerConfig.name : getString(R.string.notification_title);
+        
+        String baseContent = mMaxBrightness > 0 && mVisualizerConfig != null ? mVisualizerConfig.name : getString(R.string.notification_title);
+        String suffix = "";
+        if (mNotificationSwipeCount == 1) {
+            suffix = getString(R.string.notification_swipe_away_1);
+        } else if (mNotificationSwipeCount == 2) {
+            suffix = getString(R.string.notification_swipe_away_2);
+        } else if (mNotificationSwipeCount >= 3) {
+            suffix = getString(R.string.notification_swipe_away_3);
+        }
+        String content = baseContent + suffix;
         
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.notification_title))
             .setContentText(content)
             .setSmallIcon(getSafeNotificationIcon())
             .setContentIntent(contentIntent)
+            .setDeleteIntent(deleteIntent)
             .setUsesChronometer(true)
             .setWhen(captureStartTime)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setOnlyAlertOnce(true)
             .setOngoing(true)
+            .setAutoCancel(false)
             .setSilent(true);
             
         int addedButtons = 0;
