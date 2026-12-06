@@ -270,6 +270,9 @@
     <!-- Notification Extra -->
     <string name="notification_channel_name">BNMV Notification</string>
     <string name="notification_title">Better Nothing Music Visualizer</string>
+    <string name="notification_swipe_away_1" tools:ignore="MissingTranslation"> (Why did you swipe me away???)</string>
+    <string name="notification_swipe_away_2" tools:ignore="MissingTranslation"> (Don\'t clear me!!)</string>
+    <string name="notification_swipe_away_3" tools:ignore="MissingTranslation"> (No please keep me don\'t delete this notification 🥺)</string>
     <string name="notification_action_glyphs">glyphs</string>
     <string name="notification_action_haptics">haptics</string>
     <string name="notification_action_flash">flash</string>

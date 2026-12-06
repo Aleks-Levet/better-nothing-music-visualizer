@@ -102,8 +102,8 @@
 
     <!-- About Screen -->
     <string name="about_title">應用程式資訊與更新</string>
-    <string name="analytics_disclaimer_title">使用情況分析</string>
-    <string name="analytics_disclaimer_text">此應用程式使用 Google Analytics（Firebase）收集匿名使用統計和當機報告，以改善應用程式體驗。應用程式不會收集個人資料或音訊內容。</string>
+
+
     <string name="github_repository">GitHub 程式碼庫</string>
     <string name="version_info">版本 %1$s（%2$d）</string>
     <string name="zones_config_version">設定版本： %s</string>
