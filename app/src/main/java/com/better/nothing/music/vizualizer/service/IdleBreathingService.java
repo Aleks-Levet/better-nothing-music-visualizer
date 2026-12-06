@@ -475,6 +475,7 @@ public class IdleBreathingService extends Service {
                 .setSmallIcon(getSafeNotificationIcon())
                 .setContentIntent(contentIntent)
                 .setOngoing(true)
+                .setAutoCancel(false)
                 .setSilent(true)
                 .setOnlyAlertOnce(true)
                 .addAction(android.R.drawable.ic_media_previous, getString(R.string.notification_action_previous), previousIntent)
@@ -562,7 +563,9 @@ public class IdleBreathingService extends Service {
                 maybeStartAnimation();
             }
         } catch (Exception ignored) {
-            // Callback will handle session opening when connected if not ready yet
+            if (!mSessionOpen && sActive && !mStopping && !mFadeOutStarted) {
+                mHandler.postDelayed(this::tryOpenSessionDirectly, 1000);
+            }
         }
     }
 
