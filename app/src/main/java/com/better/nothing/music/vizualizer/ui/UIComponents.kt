@@ -759,8 +759,8 @@ fun LinkCard(
         else -> MaterialTheme.colorScheme.surface
     }
 
-    val iconContainerColor = if (isGlowing) glowColor.copy(alpha = 0.25f) else MaterialTheme.colorScheme.surfaceVariant
-    val iconContentColor = if (isGlowing) glowColor else MaterialTheme.colorScheme.primary
+    val iconContainerColor = if (isGlowing) glowColor.copy(alpha = 0.25f) else MaterialTheme.colorScheme.primaryContainer
+    val iconContentColor = if (isGlowing) glowColor else MaterialTheme.colorScheme.onPrimaryContainer
     val titleColor = if (isGlowing) glowColor else MaterialTheme.colorScheme.onSurface
 
     val isPureBlack = MaterialTheme.colorScheme.background == Color.Black
@@ -1050,8 +1050,8 @@ fun ExpandableExpressiveCard(
 
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         shadowElevation = iconSurfaceElevation,
                         modifier = Modifier.size(40.dp)
                     ) {
@@ -2389,6 +2389,15 @@ private fun formatSliderNumber(num: Float): String {
     }
 }
 
+private fun parseSliderInput(text: String): Float? {
+    val trimmed = text.trim()
+    if (trimmed.isEmpty()) return null
+    val normalized = trimmed
+        .replace(',', '.')
+        .let { if (it.startsWith('.')) "0$it" else it }
+    return normalized.toFloatOrNull()
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun BnmvAlertDialog(
@@ -2515,7 +2524,7 @@ private fun SliderValueInputDialog(
         if (trimmed.isEmpty()) {
             Triple(null, false, null)
         } else {
-            val parsed = trimmed.toFloatOrNull()
+            val parsed = parseSliderInput(inputText)
             if (parsed == null) {
                 Triple(invalidNumMsg, false, null)
             } else if (parsed !in valueRange) {
@@ -2623,8 +2632,8 @@ private fun RangeSliderValueInputDialog(
         val minTrimmed = minInputText.trim()
         val maxTrimmed = maxInputText.trim()
 
-        val parsedMin = minTrimmed.toFloatOrNull()
-        val parsedMax = maxTrimmed.toFloatOrNull()
+        val parsedMin = parseSliderInput(minInputText)
+        val parsedMax = parseSliderInput(maxInputText)
 
         val minErr = when {
             minTrimmed.isEmpty() -> null

@@ -2673,7 +2673,7 @@ public class AudioCaptureService extends Service {
         } else if (mNotificationSwipeCount >= 3) {
             suffix = getString(R.string.notification_swipe_away_3);
         }
-        String content = baseContent + suffix;
+        String content = suffix.isEmpty() ? baseContent : baseContent + " " + suffix;
         
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.notification_title))

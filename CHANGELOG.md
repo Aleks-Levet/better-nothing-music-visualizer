@@ -1,5 +1,32 @@
 # Changelog
 
+## V4.3 [2026-12-06]
+
+- **Glyphs**
+  - ***NEW MINI-PREVIEWS for Phone (3) and Phone (4a pro)***
+  - Added beta support for the Nothing Phone (3a) lite! (guys i need testers)
+- **Audio Processing**
+  - ROOT MODE!!! (someone do the docs on how it works)
+  - Use **SHIZUKU** to **bypass the screen share popup** ***FOREVER*** on BNMV!!!!!
+  - Audio processing is now faster (**Lower latency!!**)
+  - Fixed a crash that occured while changing sources while the service was running.
+  - **MORE AUDIO SETTINGS**, such as ***sensitivity*** and background treshold for the *HQ* mode! 
+- **General**
+  - Enhanced behaviour of the app when the screen recording popup is **bypassed**
+  - UI, color palette, and notification improvments
+  - Theme defaults to material you for non nothing phones
+  - More compact and adaptive main screen
+  - Less aggressive silence detection in the mic mode
+  - You can now customize the notification!
+  - In-app updates no longer require showing the system install prompt!
+  - New animation when starting the visualizer
+  - Enhanced the **glow** style for the overlays to be better!!!
+  - Rearranged some settings (no experimental section anymore)
+  - Enhanced the arrow button animation of the expandable cards
+- **Network**
+  - Enhanced network connection reliability between android devices
+  - Updated PC companion scripts (yes, BNMV on pc is possible)
+
 ## V4.2 [2026-11-15]
 
 - **Interface and performance**
