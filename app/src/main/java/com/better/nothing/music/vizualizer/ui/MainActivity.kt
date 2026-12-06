@@ -822,12 +822,12 @@ internal fun BetterVizApp(
     var predictiveBackInitialState by remember { mutableStateOf<Pair<Tab, Boolean>?>(null) }
 
     if (isFirstTime) {
-        AlertDialog(
+        val fullText = stringResource(id = R.string.first_time_help_mssg)
+        val parts = fullText.split("[info]")
+        BnmvAlertDialog(
             onDismissRequest = { viewModel.dismissFirstTime() },
-            title = { Text(text = stringResource(id = R.string.first_time_help_title)) },
-            text = {
-                val fullText = stringResource(id = R.string.first_time_help_mssg)
-                val parts = fullText.split("[info]")
+            title = stringResource(id = R.string.first_time_help_title),
+            content = {
                 if (parts.size > 1) {
                     val inlineContent = mapOf(
                         "info_icon" to InlineTextContent(
@@ -850,42 +850,36 @@ internal fun BetterVizApp(
                         appendInlineContent("info_icon", "[info]")
                         append(parts[1])
                     }
-                    Text(text = annotatedString, inlineContent = inlineContent)
+                    Text(
+                        text = annotatedString,
+                        inlineContent = inlineContent,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                 } else {
-                    Text(text = fullText)
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { viewModel.dismissFirstTime() }) {
-                    Text(text = stringResource(id = R.string.ok))
+                    Text(
+                        text = fullText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
                 }
             }
         )
     }
 
     if (isShowingOverlayDisclaimer) {
-        AlertDialog(
+        BnmvAlertDialog(
             onDismissRequest = { viewModel.dismissOverlayDisclaimer() },
-            title = { Text(text = stringResource(id = R.string.overlay_disclaimer_title)) },
-            text = { Text(text = stringResource(id = R.string.overlay_disclaimer_message)) },
-            confirmButton = {
-                TextButton(onClick = { viewModel.dismissOverlayDisclaimer() }) {
-                    Text(text = stringResource(id = R.string.overlay_disclaimer_dismiss))
-                }
-            }
+            title = stringResource(id = R.string.overlay_disclaimer_title),
+            bodyText = stringResource(id = R.string.overlay_disclaimer_message)
         )
     }
 
     if (isShowingFlashlightDisclaimer) {
-        AlertDialog(
+        BnmvAlertDialog(
             onDismissRequest = { viewModel.dismissFlashlightDisclaimer() },
-            title = { Text(text = stringResource(id = R.string.flashlight_disclaimer_title)) },
-            text = { Text(text = stringResource(id = R.string.flashlight_disclaimer_text)) },
-            confirmButton = {
-                TextButton(onClick = { viewModel.dismissFlashlightDisclaimer() }) {
-                    Text(text = stringResource(id = R.string.overlay_disclaimer_dismiss))
-                }
-            }
+            title = stringResource(id = R.string.flashlight_disclaimer_title),
+            bodyText = stringResource(id = R.string.flashlight_disclaimer_text)
         )
     }
 

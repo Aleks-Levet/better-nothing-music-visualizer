@@ -115,8 +115,12 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RangeSlider
 import androidx.compose.material3.Slider
@@ -2385,6 +2389,104 @@ private fun formatSliderNumber(num: Float): String {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun BnmvAlertDialog(
+    onDismissRequest: () -> Unit,
+    title: String,
+    modifier: Modifier = Modifier,
+    bodyText: String? = null,
+    dismissButtonText: String = stringResource(R.string.i_dont_give_a_fuck),
+    confirmButtonText: String = stringResource(R.string.ok),
+    onConfirm: () -> Unit = onDismissRequest,
+    onDismiss: () -> Unit = onDismissRequest,
+    confirmEnabled: Boolean = true,
+    showDismissButton: Boolean = true,
+    content: @Composable (ColumnScope.() -> Unit)? = null
+) {
+    BasicAlertDialog(
+        onDismissRequest = onDismissRequest,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+    ) {
+        val isPureBlack = MaterialTheme.colorScheme.background == Color.Black
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = if (isPureBlack) 0.dp else 6.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .widthIn(min = 360.dp, max = 580.dp)
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+
+                if (bodyText != null) {
+                    Text(
+                        text = bodyText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+
+                if (content != null) {
+                    content()
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val haptics = LocalHapticFeedback.current
+                    if (showDismissButton) {
+                        OutlinedButton(
+                            onClick = {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                onDismiss()
+                            },
+                            modifier = Modifier.weight(5f),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text(
+                                text = dismissButtonText,
+                                maxLines = 1
+                            )
+                        }
+                    }
+
+                    Button(
+                        onClick = {
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            onConfirm()
+                        },
+                        enabled = confirmEnabled,
+                        modifier = if (showDismissButton) Modifier.weight(1f) else Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        contentPadding = PaddingValues(0.dp)
+                    ) {
+                        Text(confirmButtonText)
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun SliderValueInputDialog(
     currentValue: Float,
@@ -2443,10 +2545,14 @@ private fun SliderValueInputDialog(
         }
     }
 
-    AlertDialog(
+    BnmvAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(R.string.set_precise_value)) },
-        text = {
+        title = stringResource(R.string.set_precise_value),
+        confirmButtonText = stringResource(R.string.dialog_set),
+        onDismiss = onDismiss,
+        onConfirm = submit,
+        confirmEnabled = isValid,
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = stringResource(R.string.current_value_format, formattedCurrent),
@@ -2482,19 +2588,6 @@ private fun SliderValueInputDialog(
                         color = MaterialTheme.colorScheme.error
                     )
                 }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = submit,
-                enabled = isValid
-            ) {
-                Text(stringResource(R.string.dialog_set))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.dialog_cancel))
             }
         }
     )
@@ -2566,10 +2659,14 @@ private fun RangeSliderValueInputDialog(
         }
     }
 
-    AlertDialog(
+    BnmvAlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(R.string.set_precise_value)) },
-        text = {
+        title = stringResource(R.string.set_precise_value),
+        confirmButtonText = stringResource(R.string.dialog_set),
+        onDismiss = onDismiss,
+        onConfirm = submit,
+        confirmEnabled = isValid,
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
                     text = stringResource(
@@ -2636,19 +2733,6 @@ private fun RangeSliderValueInputDialog(
                         color = MaterialTheme.colorScheme.error
                     )
                 }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = submit,
-                enabled = isValid
-            ) {
-                Text(stringResource(R.string.dialog_set))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.dialog_cancel))
             }
         }
     )
@@ -3070,7 +3154,7 @@ fun RowScope.FineTuneButton(
     )
 
     val containerColor by animateColorAsState(
-        targetValue = if (isAnimating) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        targetValue = if (isAnimating) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer,
         label = "color"
     )
 
@@ -3090,7 +3174,7 @@ fun RowScope.FineTuneButton(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
-                color = if (isAnimating) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
+                color = if (isAnimating) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimaryContainer,
                 fontWeight = FontWeight.Bold
             )
         }
