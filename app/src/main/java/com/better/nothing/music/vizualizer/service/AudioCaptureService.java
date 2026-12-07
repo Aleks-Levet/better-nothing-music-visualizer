@@ -365,6 +365,8 @@ public class AudioCaptureService extends Service {
 
     private boolean mIdleBreathingEnabled = false;
     private PowerManager.WakeLock mIdleBreathingWakeLock;
+    private volatile long mLastActivityTimeMs = 0L;
+    private volatile boolean mLastHasActivity = false;
     private boolean mOverlayEnabled = false;
     private boolean mEdgeVisualizerEnabled = false;
     private boolean mLensVisualizerEnabled = false;
@@ -1566,6 +1568,23 @@ public class AudioCaptureService extends Service {
         if (mGlyphRenderer != null) mGlyphRenderer.setIdleBreathingEnabled(enabled);
         if (!enabled) {
             updateIdleBreathingWakeLock(false);
+            if (mWorkerHandler != null) {
+                mWorkerHandler.post(() -> {
+                    long now = SystemClock.elapsedRealtime();
+                    boolean recentActivity = mLastHasActivity || (mLastActivityTimeMs > 0 && (now - mLastActivityTimeMs < 1000L));
+                    if (!recentActivity && mSessionOpen) {
+                        clearGlyphSession();
+                    }
+                });
+            }
+        } else {
+            if (mWorkerHandler != null) {
+                mWorkerHandler.post(() -> {
+                    if (mMaxBrightness > 0 && !mSessionOpen) {
+                        ensureGlyphSession();
+                    }
+                });
+            }
         }
     }
 
@@ -2286,10 +2305,17 @@ public class AudioCaptureService extends Service {
             if (mMaxBrightness > 0 && mSelectedDevice != DeviceProfile.DEVICE_UNKNOWN) {
                 boolean hasActivity = false;
                 if (fftraw != null) { for (int val : fftraw) if (val > 20) { hasActivity = true; break; } }
+                if (hasActivity) {
+                    mLastActivityTimeMs = now;
+                }
+                mLastHasActivity = hasActivity;
                 
-                boolean shouldMaintain = hasActivity || mIsAppInForeground || mIdleBreathingEnabled;
+                boolean recentActivity = hasActivity || (mLastActivityTimeMs > 0 && (now - mLastActivityTimeMs < 1000L));
+                boolean shouldMaintain = mIdleBreathingEnabled || recentActivity;
                 if (shouldMaintain) { 
                     if (!mSessionOpen) ensureGlyphSession(); 
+                } else {
+                    if (mSessionOpen) clearGlyphSession();
                 }
 
                 int[] processedFft = fftraw;
@@ -2590,6 +2616,14 @@ public class AudioCaptureService extends Service {
 
     private void ensureGlyphSession() {
         if (mMaxBrightness <= 0 || mSelectedDevice == DeviceProfile.DEVICE_UNKNOWN || !sIsRunning) return;
+
+        if (!mIdleBreathingEnabled) {
+            long now = SystemClock.elapsedRealtime();
+            boolean recentActivity = mLastHasActivity || (mLastActivityTimeMs > 0 && (now - mLastActivityTimeMs < 1000L));
+            if (!recentActivity) {
+                return;
+            }
+        }
 
         boolean isMatrixDevice = DeviceProfile.getMatrixWidth(mSelectedDevice) > 0;
         if (mGM == null || !mGMConnected || (isMatrixDevice && (mGMM == null || !mGMMConnected))) {

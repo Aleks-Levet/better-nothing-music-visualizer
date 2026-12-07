@@ -40,6 +40,7 @@ public class IdleBreathingTileService extends TileService {
             refresh(false);
         } else {
             Intent startIntent = new Intent(this, IdleBreathingService.class);
+            startIntent.putExtra(IdleBreathingService.EXTRA_START_SOURCE, "idle_breathing_started_qs_tile");
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 startForegroundService(startIntent);
             } else {

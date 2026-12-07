@@ -29,6 +29,7 @@ import com.better.nothing.music.vizualizer.R;
 import com.better.nothing.music.vizualizer.logic.IdleBreathingRenderer;
 import com.better.nothing.music.vizualizer.model.DeviceProfile;
 import com.better.nothing.music.vizualizer.ui.MainActivity;
+import com.google.firebase.analytics.FirebaseAnalytics;
 import com.nothing.ketchum.Glyph;
 import com.nothing.ketchum.GlyphManager;
 import com.nothing.ketchum.GlyphMatrixManager;
@@ -45,6 +46,7 @@ public class IdleBreathingService extends Service {
             "com.better.nothing.music.vizualizer.action.IDLE_NEXT_PATTERN";
     public static final String ACTION_STOP =
             "com.better.nothing.music.vizualizer.action.IDLE_STOP";
+    public static final String EXTRA_START_SOURCE = "start_source";
     private static final long FADE_DURATION_MS = 500L;
     private static final String[] IDLE_PATTERNS = {
             "static", "pulse", "wave", "rain", "zebra", "orbit", "heartbeat", "scanner"
@@ -377,6 +379,26 @@ public class IdleBreathingService extends Service {
         mStopping = false;
         sActive = true;
         startAsForegroundService();
+
+        String startSource = "idle_breathing_started";
+        if (intent != null) {
+            String extra = intent.getStringExtra(EXTRA_START_SOURCE);
+            if (extra != null) {
+                startSource = extra;
+            }
+        }
+        try {
+            FirebaseAnalytics analytics = FirebaseAnalytics.getInstance(getApplicationContext());
+            analytics.logEvent(startSource, null);
+            if (!"idle_breathing_started".equals(startSource)) {
+                analytics.logEvent("idle_breathing_started", null);
+            }
+            if (!"idle_breathing_start".equals(startSource)) {
+                analytics.logEvent("idle_breathing_start", null);
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "Failed to log Firebase analytics event", e);
+        }
         if (mRenderer == null) {
             if (!initializeAnimation()) {
                 sActive = false;
