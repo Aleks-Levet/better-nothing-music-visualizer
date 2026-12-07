@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import com.better.nothing.music.vizualizer.R
+import com.better.nothing.music.vizualizer.BuildConfig
 import com.better.nothing.music.vizualizer.ui.MicrophoneMode
 import com.better.nothing.music.vizualizer.model.DeviceProfile
 import com.better.nothing.music.vizualizer.ui.ExpressiveSlider
@@ -116,11 +117,6 @@ internal fun SettingsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             LinkCard(
-                title = stringResource(R.string.about_title),
-                icon = Icons.Default.Info,
-                onClick = { viewModel.showAbout() }
-            )
-            LinkCard(
                 title = stringResource(R.string.vizualizer_stats),
                 icon = Icons.Default.BarChart,
                 onClick = { viewModel.showStats() }
@@ -130,6 +126,7 @@ internal fun SettingsScreen(
         // ── App Theme ───────────────────────────────────────────────────────
         ExpandableExpressiveCard(
             title = stringResource(R.string.app_theme),
+            subtitle = stringResource(R.string.settings_subtitle_appearance),
             icon = Icons.Default.Palette,
             expanded = expandedCardId == "theme",
             onExpandedChange = { expandedCardId = if (it) "theme" else null }
@@ -549,6 +546,7 @@ internal fun SettingsScreen(
         // ── Notification Settings (Experimental) ─────────────────────────────
         ExpandableExpressiveCard(
             title = stringResource(R.string.notification_settings),
+            subtitle = stringResource(R.string.settings_subtitle_notification_buttons),
             icon = Icons.Default.Notifications,
             expanded = expandedCardId == "notification_settings",
             onExpandedChange = { expandedCardId = if (it) "notification_settings" else null }
@@ -657,10 +655,6 @@ internal fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     maxButtonsPerRow = 3
                 )
-                BodyText(
-                    text = stringResource(R.string.spoof_locale_description),
-                    size = 11.sp
-                )
             }
         }
 
@@ -683,6 +677,13 @@ internal fun SettingsScreen(
             onLongClick = {
                 viewModel.markDiscordClicked()
             }
+        )
+
+        LinkCard(
+            title = stringResource(R.string.about_title),
+            subtitle = stringResource(R.string.version_info, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+            icon = Icons.Default.Info,
+            onClick = { viewModel.showAbout() }
         )
 
 

@@ -38,6 +38,8 @@
     <!-- Settings Screen -->
     <string name="settings_title" translatable="false">@string/tab_settings</string>
     <string name="app_theme">App theme and font</string>
+    <string name="settings_subtitle_appearance" tools:ignore="MissingTranslation">Customize the appearance</string>
+    <string name="settings_subtitle_notification_buttons" tools:ignore="MissingTranslation">Customize notification buttons</string>
     <string name="theme_normal">Default</string>
     <string name="theme_liquorice">Liquorice Black</string>
     <string name="theme_nothing" translatable="false">Nothing</string>
