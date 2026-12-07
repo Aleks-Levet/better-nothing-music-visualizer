@@ -1635,6 +1635,14 @@ fun ExpressiveSwitch(
         targetValue = if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         label = "iconColor"
     )
+    val outlineColor by animateColorAsState(
+        targetValue = if (checked) MaterialTheme.colorScheme.primary else thumbColor,
+        label = "outlineColor"
+    )
+    val closeIconColor by animateColorAsState(
+        targetValue = if (checked) iconColor else MaterialTheme.colorScheme.surface,
+        label = "closeIconColor"
+    )
 
     // 5. Thumb Position & Icon Animation
     val thumbOffset by animateDpAsState(
@@ -1677,6 +1685,7 @@ fun ExpressiveSwitch(
             .shadow(elevation = animatedSwitchShadow, shape = CircleShape)
             .clip(CircleShape)
             .background(trackColor)
+            .border(width = 2.dp, color = outlineColor, shape = CircleShape)
             .hoverable(interactionSource)
             .pointerInput(Unit) {
                 awaitEachGesture {
@@ -1736,7 +1745,7 @@ fun ExpressiveSwitch(
                 Icon(
                     imageVector = Icons.Filled.Close,
                     contentDescription = null,
-                    tint = iconColor,
+                    tint = closeIconColor,
                     modifier = Modifier.graphicsLayer { alpha = iconAlphaClose }
                 )
             }
