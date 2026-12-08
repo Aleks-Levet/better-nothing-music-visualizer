@@ -19,9 +19,13 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.better.nothing.music.vizualizer.R
 import com.better.nothing.music.vizualizer.logic.*
+import com.better.nothing.music.vizualizer.logic.settings.*
 import com.better.nothing.music.vizualizer.model.*
 import com.better.nothing.music.vizualizer.service.AudioCaptureService
+import com.better.nothing.music.vizualizer.service.AudioFftManager
 import com.better.nothing.music.vizualizer.service.IdleBreathingService
+import com.better.nothing.music.vizualizer.service.NetworkSyncManager
+import com.better.nothing.music.vizualizer.updater.AppUpdateAndStatsManager
 import com.better.nothing.music.vizualizer.updater.SilentUpdateInstaller
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -92,6 +96,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     val ctx = application
+
+    val audioSettings = AudioSettingsManager(application)
+    val visualizerSettings = VisualizerSettingsManager(application)
+    val hapticSettings = HapticSettingsManager(application)
+    val flashlightSettings = FlashlightSettingsManager(application)
+    val themeManager = ThemeManager(application)
+    val visualizerParamManager = VisualizerParamManager(application)
+    val networkSyncManager = NetworkSyncManager(application)
+    val appUpdateAndStatsManager = AppUpdateAndStatsManager(application)
+    val audioFftManager = AudioFftManager(viewModelScope)
 
     val hasHapticMotor: Boolean by lazy {
         val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -2714,103 +2728,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _visualizerState.value = state
     }
 
-    val _hapticAmplitude = MutableStateFlow(0f)
-    val hapticAmplitude = _hapticAmplitude.asStateFlow()
+    val isFlashlightBeatDetected = audioFftManager.isFlashlightBeatDetected
+    var smoothedHapticAmplitude: Float
+        get() = audioFftManager.smoothedHapticAmplitude
+        set(value) { audioFftManager.smoothedHapticAmplitude = value }
+    val fftState = audioFftManager.fftState
+    val hapticAmplitude = audioFftManager.hapticAmplitude
+    val hapticMotorIntensity = audioFftManager.hapticMotorIntensity
+    val flashlightAmplitude = audioFftManager.flashlightAmplitude
+    val flashlightMotorIntensity = audioFftManager.flashlightMotorIntensity
+    val phone3aLiteMotorIntensity = audioFftManager.phone3aLiteMotorIntensity
+    val isBeatDetected = audioFftManager.isBeatDetected
+    val uiAmplitude = audioFftManager.uiAmplitude
 
-    val _hapticMotorIntensity = MutableStateFlow(0f)
-    val hapticMotorIntensity = _hapticMotorIntensity.asStateFlow()
-
-    val _uiAmplitude = MutableStateFlow(1f)
-    val uiAmplitude = _uiAmplitude.asStateFlow()
-
-    val _flashlightAmplitude = MutableStateFlow(0f)
-    val flashlightAmplitude = _flashlightAmplitude.asStateFlow()
-
-    val _flashlightMotorIntensity = MutableStateFlow(0f)
-    val flashlightMotorIntensity = _flashlightMotorIntensity.asStateFlow()
-
-    val _phone3aLiteMotorIntensity = MutableStateFlow(0f)
-    val phone3aLiteMotorIntensity = _phone3aLiteMotorIntensity.asStateFlow()
-
-    val _isBeatDetected = MutableStateFlow(false)
-    val isBeatDetected = _isBeatDetected.asStateFlow()
-
-    val _isFlashlightBeatDetected = MutableStateFlow(false)
-    val isFlashlightBeatDetected = _isFlashlightBeatDetected.asStateFlow()
-
-    var smoothedHapticAmplitude = 0f
-
-    val _fftState = MutableStateFlow(floatArrayOf())
-    val fftState = _fftState.asStateFlow()
-
-    private val manualDecayFft = FloatArray(512)
-
-    fun setFftData(raw: IntArray) {
-        if (raw.size == 512) {
-            for (i in 0 until 512) {
-                val fVal = raw[i] / 4095f
-                if (fVal > manualDecayFft[i]) {
-                    // Instant rise to peak
-                    manualDecayFft[i] = fVal
-                } else {
-                    // Exponential manual decay for UI
-                    manualDecayFft[i] = (manualDecayFft[i] - 0.05f).coerceAtLeast(fVal)
-                }
-            }
-            _fftState.value = manualDecayFft.copyOf()
-        }
-    }
+    fun setFftData(raw: IntArray) = audioFftManager.setFftData(raw)
 
     fun syncIntensities(hPeak: Float, hIntensity: Float, fPeak: Float, fIntensity: Float, p3aliteIntensity: Float, hBeat: Boolean, fBeat: Boolean) {
-        _hapticAmplitude.value = hPeak
-        _hapticMotorIntensity.value = hIntensity
-        _flashlightAmplitude.value = fPeak
-        _flashlightMotorIntensity.value = fIntensity
-        _phone3aLiteMotorIntensity.value = p3aliteIntensity
-
-        if (hBeat) {
-            _isBeatDetected.value = true
-            viewModelScope.launch { delay(50); _isBeatDetected.value = false }
-        }
-
-        if (fBeat) {
-            _isFlashlightBeatDetected.value = true
-            viewModelScope.launch { delay(50); _isFlashlightBeatDetected.value = false }
-        }
-        
-        // Handle UI amplitude - Direct mapping of 0..1 (from 0..4095) to 1.0..1.25
-        val service = MainActivity.serviceStatic
-        if (service != null) {
-            val uiPeak = service.latestUiPeak
-            val target = 0.8f + (uiPeak * 0.45f)
-            
-            val current = _uiAmplitude.value
-            val next = if (_uiAmplitudeSyncEnabled.value) target.coerceIn(0.8f, 1.25f) else 1.0f
-            
-            if (next > current) {
-                // Instant rise
-                _uiAmplitude.value = next
-            } else {
-                // Downward smoothing
-                _uiAmplitude.value = current * 0.88f + next * 0.12f
-            }
-        }
+        audioFftManager.syncIntensities(hPeak, hIntensity, fPeak, fIntensity, p3aliteIntensity, hBeat, fBeat, _uiAmplitudeSyncEnabled.value)
     }
 
-
-
-    fun setFftStateEmpty() {
-        manualDecayFft.fill(0f)
-        _fftState.value = floatArrayOf()
-        
-        _hapticAmplitude.value = 0f
-        _hapticMotorIntensity.value = 0f
-        _flashlightAmplitude.value = 0f
-        _flashlightMotorIntensity.value = 0f
-        _phone3aLiteMotorIntensity.value = 0f
-        _uiAmplitude.value = 1.0f
-        smoothedHapticAmplitude = 0f
-    }
+    fun setFftStateEmpty() = audioFftManager.setFftStateEmpty()
 
     fun phoneModelForDevice(device: Int): String {
         return when (device) {
