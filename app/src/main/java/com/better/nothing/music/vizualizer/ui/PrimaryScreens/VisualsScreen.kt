@@ -90,6 +90,13 @@ fun VisualsScreen(
     val lensOpacity by viewModel.lensOpacity.collectAsStateWithLifecycle()
     val emulateHdrOpacity by viewModel.emulateHdrOpacity.collectAsStateWithLifecycle()
 
+    val colorType by viewModel.visualizerColorType.collectAsStateWithLifecycle()
+    val visualizerGradients by viewModel.visualizerGradients.collectAsStateWithLifecycle()
+    val activeGradientId by viewModel.activeGradientId.collectAsStateWithLifecycle()
+    val gradientSpinToBeat by viewModel.gradientSpinToBeat.collectAsStateWithLifecycle()
+    val gradientSmoothness by viewModel.gradientSmoothness.collectAsStateWithLifecycle()
+    var showCreateGradientDialog by remember { mutableStateOf(false) }
+
     val scrollState = rememberScrollState()
 
     Column(
@@ -191,10 +198,89 @@ fun VisualsScreen(
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
-                    ExpressiveColorPicker(
-                        selectedColor = overlayColor,
-                        onColorSelected = { viewModel.setOverlayColor(it) }
+                    ExpressiveSplitButton(
+                        items = listOf("solid", "gradient"),
+                        selectedItem = colorType,
+                        onItemSelection = { viewModel.setVisualizerColorType(it) },
+                        labelProvider = { if (it == "solid") "Solid" else "Gradient" },
+                        modifier = Modifier.fillMaxWidth()
                     )
+
+                    AnimatedVisibility(
+                        visible = colorType == "solid",
+                        enter = expandVertically() + fadeIn(),
+                        exit = shrinkVertically() + fadeOut()
+                    ) {
+                        ExpressiveColorPicker(
+                            selectedColor = overlayColor,
+                            onColorSelected = { viewModel.setOverlayColor(it) }
+                        )
+                    }
+
+                    AnimatedVisibility(
+                        visible = colorType == "gradient",
+                        enter = expandVertically() + fadeIn(),
+                        exit = shrinkVertically() + fadeOut()
+                    ) {
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            com.better.nothing.music.vizualizer.ui.GradientSwatchPicker(
+                                gradients = visualizerGradients,
+                                activeGradientId = activeGradientId,
+                                onGradientSelected = { viewModel.setActiveGradientId(it) },
+                                onAddGradientClick = { showCreateGradientDialog = true },
+                                onDeleteGradient = { viewModel.deleteCustomGradient(it) }
+                            )
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Spin to the Beat",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                ExpressiveSwitch(
+                                    checked = gradientSpinToBeat,
+                                    onCheckedChange = { viewModel.setGradientSpinToBeat(it) }
+                                )
+                            }
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                                    Text(
+                                        text = "Gradient Smoothness",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.needs_more_processing),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                Text(
+                                    text = "${(gradientSmoothness * 100).toInt()}%",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            VisualSlider(
+                                value = gradientSmoothness,
+                                onValueChange = { viewModel.setGradientSmoothness(it) },
+                                valueRange = 0f..1f,
+                                fineTuneStep = 0.05f,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
 
                     AnimatedVisibility(
                         visible = overlayStyle == VisualizerStyle.GLOW,
@@ -579,6 +665,15 @@ fun VisualsScreen(
         }
 
         
+        if (showCreateGradientDialog) {
+            com.better.nothing.music.vizualizer.ui.CreateGradientDialog(
+                onDismissRequest = { showCreateGradientDialog = false },
+                onGradientCreated = { colors ->
+                    viewModel.addCustomGradient(colors)
+                }
+            )
+        }
+
         Spacer(modifier = Modifier.height(85.dp))
     }
 }

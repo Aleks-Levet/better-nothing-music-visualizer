@@ -33,6 +33,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.File
@@ -40,6 +41,7 @@ import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.InetAddress
 import java.net.URL
+import java.util.UUID
 import kotlin.math.pow
 
 enum class VisualizerStyle(val labelRes: Int) {
@@ -856,6 +858,117 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
                 .edit { putFloat("lens_opacity", opacity) }
         }
+    }
+
+    // ── Visualizer Gradient Glow Mode Properties ───────────────────────────
+    private val _visualizerColorType = MutableStateFlow("solid") // "solid" or "gradient"
+    val visualizerColorType = _visualizerColorType.asStateFlow()
+    fun setVisualizerColorType(type: String) {
+        _visualizerColorType.value = type
+        MainActivity.serviceStatic?.setVisualizerColorType(type)
+        viewModelScope.launch(Dispatchers.IO) {
+            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
+                .edit { putString("visualizer_color_type", type) }
+        }
+    }
+
+    private val _visualizerGradients = MutableStateFlow<List<VisualizerGradient>>(VisualizerGradient.DEFAULT_PRESETS)
+    val visualizerGradients = _visualizerGradients.asStateFlow()
+
+    private val _activeGradientId = MutableStateFlow("preset_nothing_red")
+    val activeGradientId = _activeGradientId.asStateFlow()
+    fun setActiveGradientId(id: String) {
+        _activeGradientId.value = id
+        val activeGrad = _visualizerGradients.value.find { it.id == id } ?: VisualizerGradient.DEFAULT_PRESETS.first()
+        MainActivity.serviceStatic?.setActiveGradientColors(activeGrad.colors.toIntArray())
+        viewModelScope.launch(Dispatchers.IO) {
+            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
+                .edit { putString("active_gradient_id", id) }
+        }
+    }
+
+    private val _gradientSpinToBeat = MutableStateFlow(true)
+    val gradientSpinToBeat = _gradientSpinToBeat.asStateFlow()
+    fun setGradientSpinToBeat(spin: Boolean) {
+        _gradientSpinToBeat.value = spin
+        MainActivity.serviceStatic?.setGradientSpinToBeat(spin)
+        viewModelScope.launch(Dispatchers.IO) {
+            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
+                .edit { putBoolean("gradient_spin_to_beat", spin) }
+        }
+    }
+
+    private val _gradientSmoothness = MutableStateFlow(0.7f)
+    val gradientSmoothness = _gradientSmoothness.asStateFlow()
+    fun setGradientSmoothness(smoothness: Float) {
+        _gradientSmoothness.value = smoothness
+        MainActivity.serviceStatic?.setGradientSmoothness(smoothness)
+        viewModelScope.launch(Dispatchers.IO) {
+            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
+                .edit { putFloat("gradient_smoothness", smoothness) }
+        }
+    }
+
+    fun addCustomGradient(colors: List<Int>) {
+        val newGrad = VisualizerGradient(colors = colors)
+        val current = _visualizerGradients.value.toMutableList()
+        current.add(newGrad)
+        _visualizerGradients.value = current
+        setActiveGradientId(newGrad.id)
+        saveCustomGradientsToPrefs(current.filter { !it.id.startsWith("preset_") })
+    }
+
+    fun deleteCustomGradient(id: String) {
+        if (id.startsWith("preset_")) return
+        val current = _visualizerGradients.value.toMutableList()
+        current.removeAll { it.id == id }
+        _visualizerGradients.value = current
+        if (_activeGradientId.value == id) {
+            setActiveGradientId(current.firstOrNull()?.id ?: "preset_nothing_red")
+        }
+        saveCustomGradientsToPrefs(current.filter { !it.id.startsWith("preset_") })
+    }
+
+    private fun saveCustomGradientsToPrefs(customs: List<VisualizerGradient>) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val jsonArray = JSONArray()
+            for (grad in customs) {
+                val obj = JSONObject()
+                obj.put("id", grad.id)
+                val colorsArr = JSONArray()
+                for (c in grad.colors) {
+                    colorsArr.put(c)
+                }
+                obj.put("colors", colorsArr)
+                jsonArray.put(obj)
+            }
+            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
+                .edit { putString("custom_visualizer_gradients", jsonArray.toString()) }
+        }
+    }
+
+    private fun loadCustomGradientsFromPrefs(): List<VisualizerGradient> {
+        val jsonStr = ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
+            .getString("custom_visualizer_gradients", null) ?: return emptyList()
+        val list = mutableListOf<VisualizerGradient>()
+        try {
+            val jsonArray = JSONArray(jsonStr)
+            for (i in 0 until jsonArray.length()) {
+                val obj = jsonArray.getJSONObject(i)
+                val id = obj.optString("id", UUID.randomUUID().toString())
+                val colorsArr = obj.optJSONArray("colors") ?: continue
+                val colors = mutableListOf<Int>()
+                for (j in 0 until colorsArr.length()) {
+                    colors.add(colorsArr.getInt(j))
+                }
+                if (colors.isNotEmpty()) {
+                    list.add(VisualizerGradient(id = id, colors = colors))
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return list
     }
 
     private val _selectedTheme = MutableStateFlow("Default")
@@ -2015,6 +2128,34 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1.0f)
 
+    private val _hqPunchinessInternal = MutableStateFlow(1.0f)
+    val hqPunchinessInternal = _hqPunchinessInternal.asStateFlow()
+
+    private val _hqPunchinessMic = MutableStateFlow(1.0f)
+    val hqPunchinessMic = _hqPunchinessMic.asStateFlow()
+
+    private val _hqPunchinessRoot = MutableStateFlow(1.0f)
+    val hqPunchinessRoot = _hqPunchinessRoot.asStateFlow()
+
+    private val _hqPunchinessVizualizer = MutableStateFlow(1.0f)
+    val hqPunchinessVizualizer = _hqPunchinessVizualizer.asStateFlow()
+
+    val currentSourceHqPunchiness: StateFlow<Float> = combine(
+        captureSource,
+        _hqPunchinessInternal,
+        _hqPunchinessMic,
+        _hqPunchinessRoot,
+        _hqPunchinessVizualizer
+    ) { source, internal, mic, root, viz ->
+        when (source) {
+            AudioCaptureService.CaptureSource.INTERNAL -> internal
+            AudioCaptureService.CaptureSource.MIC -> mic
+            AudioCaptureService.CaptureSource.ROOT -> root
+            AudioCaptureService.CaptureSource.VIZUALIZER -> viz
+            AudioCaptureService.CaptureSource.NETWORK -> 1.0f
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1.0f)
+
     fun setHighQualityAnalysis(enabled: Boolean) {
         _highQualityAnalysis.value = enabled
         MainActivity.serviceStatic?.setHighQualityAnalysis(enabled)
@@ -2042,6 +2183,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setCurrentSourceHqBackgroundNoise(value: Float) {
         setSourceHqBackgroundNoise(captureSource.value, value)
+    }
+
+    fun setSourceHqPunchiness(source: AudioCaptureService.CaptureSource, value: Float) {
+        val fixed = value.coerceIn(0.5f, 2.0f)
+        when (source) {
+            AudioCaptureService.CaptureSource.INTERNAL -> _hqPunchinessInternal.value = fixed
+            AudioCaptureService.CaptureSource.MIC -> _hqPunchinessMic.value = fixed
+            AudioCaptureService.CaptureSource.ROOT -> _hqPunchinessRoot.value = fixed
+            AudioCaptureService.CaptureSource.VIZUALIZER -> _hqPunchinessVizualizer.value = fixed
+            AudioCaptureService.CaptureSource.NETWORK -> {}
+        }
+        MainActivity.serviceStatic?.setSourceHqPunchiness(source, fixed)
+        viewModelScope.launch(Dispatchers.IO) {
+            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
+                .edit { putFloat("hq_punchiness_${source.name.lowercase()}", fixed) }
+        }
+    }
+
+    fun setCurrentSourceHqPunchiness(value: Float) {
+        setSourceHqPunchiness(captureSource.value, value)
     }
 
     fun setAlternateGlyphVizEnabled(enabled: Boolean) {
@@ -2988,11 +3149,23 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _hqBackgroundNoiseMic.value = get("hq_background_noise_mic", legacyHqBgNoise).coerceIn(0.5f, 2.0f)
         _hqBackgroundNoiseRoot.value = get("hq_background_noise_root", legacyHqBgNoise).coerceIn(0.5f, 2.0f)
         _hqBackgroundNoiseVizualizer.value = get("hq_background_noise_vizualizer", legacyHqBgNoise).coerceIn(0.5f, 2.0f)
+        val legacyHqPunchiness = get("hq_punchiness", 1.0f)
+        _hqPunchinessInternal.value = get("hq_punchiness_internal", legacyHqPunchiness).coerceIn(0.5f, 2.0f)
+        _hqPunchinessMic.value = get("hq_punchiness_mic", legacyHqPunchiness).coerceIn(0.5f, 2.0f)
+        _hqPunchinessRoot.value = get("hq_punchiness_root", legacyHqPunchiness).coerceIn(0.5f, 2.0f)
+        _hqPunchinessVizualizer.value = get("hq_punchiness_vizualizer", legacyHqPunchiness).coerceIn(0.5f, 2.0f)
         _onScreenVisualizersEnabled.value = get("on_screen_visualizers_enabled", false)
         _overlayStyle.value = safeValueOf(get("overlay_style", ""), VisualizerStyle.BARS)
         _edgeStyle.value = safeValueOf(get("edge_style", ""), VisualizerStyle.GLOW)
         _lensStyle.value = safeValueOf(get("lens_style", ""), VisualizerStyle.BARS)
         _roundedBarsEnabled.value = get("rounded_bars_enabled", false)
+
+        _visualizerColorType.value = get("visualizer_color_type", "solid")
+        val customs = loadCustomGradientsFromPrefs()
+        _visualizerGradients.value = VisualizerGradient.DEFAULT_PRESETS + customs
+        _activeGradientId.value = get("active_gradient_id", "preset_nothing_red")
+        _gradientSpinToBeat.value = get("gradient_spin_to_beat", true)
+        _gradientSmoothness.value = get("gradient_smoothness", 0.7f)
 
         _isFirstTime.value = get("first_time_v2", true)
         _discordClicked.value = get("discord_clicked", false)

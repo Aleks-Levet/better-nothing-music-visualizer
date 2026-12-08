@@ -594,6 +594,10 @@ class MainActivity : AppCompatActivity() {
             it.setSourceHqBackgroundNoise(AudioCaptureService.CaptureSource.MIC, viewModel.hqBackgroundNoiseMic.value)
             it.setSourceHqBackgroundNoise(AudioCaptureService.CaptureSource.ROOT, viewModel.hqBackgroundNoiseRoot.value)
             it.setSourceHqBackgroundNoise(AudioCaptureService.CaptureSource.VIZUALIZER, viewModel.hqBackgroundNoiseVizualizer.value)
+            it.setSourceHqPunchiness(AudioCaptureService.CaptureSource.INTERNAL, viewModel.hqPunchinessInternal.value)
+            it.setSourceHqPunchiness(AudioCaptureService.CaptureSource.MIC, viewModel.hqPunchinessMic.value)
+            it.setSourceHqPunchiness(AudioCaptureService.CaptureSource.ROOT, viewModel.hqPunchinessRoot.value)
+            it.setSourceHqPunchiness(AudioCaptureService.CaptureSource.VIZUALIZER, viewModel.hqPunchinessVizualizer.value)
             it.setSourceSensitivity(AudioCaptureService.CaptureSource.INTERNAL, viewModel.sensitivityInternal.value)
             it.setSourceSensitivity(AudioCaptureService.CaptureSource.MIC, viewModel.sensitivityMic.value)
             it.setSourceSensitivity(AudioCaptureService.CaptureSource.ROOT, viewModel.sensitivityRoot.value)
@@ -672,6 +676,14 @@ class MainActivity : AppCompatActivity() {
             it.setEdgeStyle(viewModel.edgeStyle.value)
             it.setEdgeOpacity(viewModel.edgeOpacity.value)
             it.setRoundedBarsEnabled(viewModel.roundedBarsEnabled.value)
+
+            it.setVisualizerColorType(viewModel.visualizerColorType.value)
+            val activeGrad = viewModel.visualizerGradients.value.find { g -> g.id == viewModel.activeGradientId.value }
+            if (activeGrad != null) {
+                it.setActiveGradientColors(activeGrad.colors.toIntArray())
+            }
+            it.setGradientSpinToBeat(viewModel.gradientSpinToBeat.value)
+            it.setGradientSmoothness(viewModel.gradientSmoothness.value)
         }
     }
 
