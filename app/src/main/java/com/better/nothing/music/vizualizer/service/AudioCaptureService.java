@@ -79,6 +79,7 @@ import androidx.core.app.NotificationCompat;
 import com.better.nothing.music.vizualizer.ui.MainViewModel;
 import com.better.nothing.music.vizualizer.ui.VisualizerStyle;
 import com.better.nothing.music.vizualizer.ui.UnifiedVisualizerView;
+import com.better.nothing.music.vizualizer.logic.BeatDetector;
 
 import com.nothing.ketchum.Glyph;
 import com.nothing.ketchum.GlyphException;
@@ -572,6 +573,37 @@ public class AudioCaptureService extends Service {
     private boolean mEdgeBottomEnabled = true;
     private int mEdgeColor = android.graphics.Color.WHITE;
     private float mEdgeOpacity = 1.0f;
+
+    // --- Gradient Glow Mode Properties ---
+    private String mVisualizerColorType = "solid";
+    private int[] mActiveGradientColors = new int[] { 0xFFD71921, 0xFF330000, 0xFFFFFFFF };
+    private boolean mGradientSpinToBeat = true;
+    private float mGradientSmoothness = 0.7f;
+    private float mGradientPhase = 0f;
+    private final BeatDetector mGradientBeatDetector = new BeatDetector();
+
+    public void setVisualizerColorType(String type) {
+        this.mVisualizerColorType = type;
+        updateUnifiedProperties();
+    }
+
+    public void setActiveGradientColors(int[] colors) {
+        if (colors != null && colors.length > 0) {
+            this.mActiveGradientColors = colors;
+        }
+        updateUnifiedProperties();
+    }
+
+    public void setGradientSpinToBeat(boolean spin) {
+        this.mGradientSpinToBeat = spin;
+        updateUnifiedProperties();
+    }
+
+    public void setGradientSmoothness(float smoothness) {
+        this.mGradientSmoothness = smoothness;
+        updateUnifiedProperties();
+    }
+
     private UnifiedVisualizerView mUnifiedVisualizerView;
     private WindowManager.LayoutParams mUnifiedLayoutParams;
     private WindowManager mWindowManager;
@@ -621,6 +653,10 @@ public class AudioCaptureService extends Service {
     private volatile float mHqBackgroundNoiseMic = 1.0f;
     private volatile float mHqBackgroundNoiseRoot = 1.0f;
     private volatile float mHqBackgroundNoiseVizualizer = 1.0f;
+    private volatile float mHqPunchinessInternal = 1.0f;
+    private volatile float mHqPunchinessMic = 1.0f;
+    private volatile float mHqPunchinessRoot = 1.0f;
+    private volatile float mHqPunchinessVizualizer = 1.0f;
 
     public void setSourceHqBackgroundNoise(CaptureSource source, float value) {
         float v = Math.max(0.5f, Math.min(2.0f, value));
@@ -639,6 +675,26 @@ public class AudioCaptureService extends Service {
         if (source == CaptureSource.MIC) return mHqBackgroundNoiseMic;
         if (source == CaptureSource.ROOT) return mHqBackgroundNoiseRoot;
         if (source == CaptureSource.VIZUALIZER) return mHqBackgroundNoiseVizualizer;
+        return 1.0f;
+    }
+
+    public void setSourceHqPunchiness(CaptureSource source, float value) {
+        float v = Math.max(0.5f, Math.min(2.0f, value));
+        if (source == CaptureSource.INTERNAL) mHqPunchinessInternal = v;
+        else if (source == CaptureSource.MIC) mHqPunchinessMic = v;
+        else if (source == CaptureSource.ROOT) mHqPunchinessRoot = v;
+        else if (source == CaptureSource.VIZUALIZER) mHqPunchinessVizualizer = v;
+
+        if (source == mCaptureSource && mAudioProcessor != null) {
+            mAudioProcessor.setHqPunchiness(v);
+        }
+    }
+
+    public float getHqPunchinessForSource(CaptureSource source) {
+        if (source == CaptureSource.INTERNAL) return mHqPunchinessInternal;
+        if (source == CaptureSource.MIC) return mHqPunchinessMic;
+        if (source == CaptureSource.ROOT) return mHqPunchinessRoot;
+        if (source == CaptureSource.VIZUALIZER) return mHqPunchinessVizualizer;
         return 1.0f;
     }
 
@@ -864,6 +920,12 @@ public class AudioCaptureService extends Service {
 
                 if (now - mLastSendMs >= MIN_SEND_INTERVAL_MS) {
                     if (mScreenOn) {
+                        if ("gradient".equals(mVisualizerColorType) && mGradientSpinToBeat && mLatestRawFFT != null && mLatestRawFFT.length > 0) {
+                            if (mGradientBeatDetector.detect(mLatestRawFFT, 0, 15)) {
+                                mGradientPhase = (mGradientPhase + 0.08f) % 1.0f;
+                                updateUnifiedProperties();
+                            }
+                        }
                         UnifiedVisualizerView v = mUnifiedVisualizerView;
                         if (v != null) v.updateMagnitudes(mLatestRawFFT);
                     }
@@ -1156,6 +1218,11 @@ public class AudioCaptureService extends Service {
         mHqBackgroundNoiseMic = getSafeFloat(appPrefs, "hq_background_noise_mic", legacyHqBgNoise);
         mHqBackgroundNoiseRoot = getSafeFloat(appPrefs, "hq_background_noise_root", legacyHqBgNoise);
         mHqBackgroundNoiseVizualizer = getSafeFloat(appPrefs, "hq_background_noise_vizualizer", legacyHqBgNoise);
+        float legacyHqPunchiness = getSafeFloat(appPrefs, "hq_punchiness", 1.0f);
+        mHqPunchinessInternal = getSafeFloat(appPrefs, "hq_punchiness_internal", legacyHqPunchiness);
+        mHqPunchinessMic = getSafeFloat(appPrefs, "hq_punchiness_mic", legacyHqPunchiness);
+        mHqPunchinessRoot = getSafeFloat(appPrefs, "hq_punchiness_root", legacyHqPunchiness);
+        mHqPunchinessVizualizer = getSafeFloat(appPrefs, "hq_punchiness_vizualizer", legacyHqPunchiness);
         setBroadcastEnabled(appPrefs.getBoolean("broadcast_enabled", false));
         
         setOverlayEnabled(appPrefs.getBoolean("overlay_enabled", false));
@@ -1453,6 +1520,7 @@ public class AudioCaptureService extends Service {
             mCaptureSource = source;
             if (mAudioProcessor != null) {
                 mAudioProcessor.setHqBackgroundNoise(getHqBackgroundNoiseForSource(source));
+                mAudioProcessor.setHqPunchiness(getHqPunchinessForSource(source));
             }
             if (sIsRunning) restartCapture();
             requestWidgetRefresh();
@@ -2257,6 +2325,7 @@ public class AudioCaptureService extends Service {
         if (mAudioProcessor != null) {
             mAudioProcessor.setHighQualityAnalysis(enabled);
             mAudioProcessor.setHqBackgroundNoise(getHqBackgroundNoiseForSource(mCaptureSource));
+            mAudioProcessor.setHqPunchiness(getHqPunchinessForSource(mCaptureSource));
         }
     }
 
@@ -2912,6 +2981,14 @@ public class AudioCaptureService extends Service {
                     mLensGlowBlurRadius,
                     mLensStyle,
                     mLensGlowSmooth
+            );
+
+            mUnifiedVisualizerView.setGradientProperties(
+                    mVisualizerColorType,
+                    mActiveGradientColors,
+                    mGradientSpinToBeat,
+                    mGradientSmoothness,
+                    mGradientPhase
             );
         });
     }
