@@ -81,6 +81,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.RemoveCircle
+import androidx.compose.material.ripple.rememberRipple
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
@@ -338,7 +344,7 @@ fun ExpressiveSplitButton(
             .fillMaxWidth()
             .height(56.dp)
             .background(
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.3f),
                 shape = RoundedCornerShape(20.dp)
             )
             .padding(4.dp),
@@ -378,7 +384,7 @@ fun ExpressiveSplitButton(
             enabled = enabled,
             interactionSource = secondaryInteraction,
             shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant,
+            color = MaterialTheme.colorScheme.surfaceContainerHighest,
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             shadowElevation = secondaryElevation,
             modifier = Modifier.weight(1f).fillMaxHeight()
@@ -445,9 +451,9 @@ fun FlowRowScope.OptionTile(
     // Color States - Base them on selection OR active expansion animation
     val isEffectivelySelected = (isSelected || isWeightExpanded) && enabled
     val backgroundColor by animateColorAsState(
-        if (!enabled) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+        if (!enabled) MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f)
         else if (isEffectivelySelected) MaterialTheme.colorScheme.primary
-        else MaterialTheme.colorScheme.surfaceVariant,
+        else MaterialTheme.colorScheme.surfaceContainerHighest,
         label = "backgroundColor"
     )
     val contentColor by animateColorAsState(
@@ -572,9 +578,9 @@ fun RowScope.CompactOptionTile(
     val isEffectivelySelected = (isSelected || isWeightExpanded) && enabled
     val backgroundColor by animateColorAsState(
         when {
-            !enabled -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+            !enabled -> MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f)
             isEffectivelySelected -> MaterialTheme.colorScheme.primary
-            else -> MaterialTheme.colorScheme.surfaceVariant
+            else -> MaterialTheme.colorScheme.surfaceContainerHighest
         },
         label = "compactOptionTileBackground"
     )
@@ -755,7 +761,7 @@ fun LinkCard(
     val surfaceColor = when {
         isGlowing && isPressed -> glowColor.copy(alpha = 0.4f)
         isGlowing -> glowColor.copy(alpha = 0.15f)
-        isPressed -> MaterialTheme.colorScheme.surfaceVariant
+        isPressed -> MaterialTheme.colorScheme.surfaceContainerHighest
         else -> MaterialTheme.colorScheme.surface
     }
 
@@ -1019,7 +1025,7 @@ fun ExpandableExpressiveCard(
             disabledElevation = 0.dp
         ),
         colors = CardDefaults.cardColors(
-            containerColor = if (isPressed) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface
+            containerColor = if (isPressed) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surface
         )
     ) {
         Column() {
@@ -1624,7 +1630,7 @@ fun ExpressiveSwitch(
 
     // 4. Color Animations
     val trackColor by animateColorAsState(
-        targetValue = if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
+        targetValue = if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
         label = "trackColor"
     )
     val thumbColor by animateColorAsState(
@@ -1870,7 +1876,7 @@ fun NativeBottomBar(
                                                 .height(32.dp)
                                                 .graphicsLayer { alpha = selectionFactor }
                                                 .background(
-                                                    color = MaterialTheme.colorScheme.surfaceVariant,
+                                                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
                                                     shape = CircleShape
                                                 )
                                         )
@@ -2063,7 +2069,7 @@ fun <T> ExpressiveSplitButton(
                         val targetContainerColor = if (isSelected) {
                             MaterialTheme.colorScheme.primary
                         } else {
-                            MaterialTheme.colorScheme.surfaceVariant
+                            MaterialTheme.colorScheme.surfaceContainerHighest
                         }
 
                         val targetContentColor = if (isSelected) {
@@ -2369,7 +2375,7 @@ fun ExpressiveSlider(
                     trackInsideCornerSize = 2.dp,
                     colors = SliderDefaults.colors(
                         activeTrackColor = MaterialTheme.colorScheme.primary,
-                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
+                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest
                     )
                 )
             }
@@ -2914,7 +2920,7 @@ fun ExpressiveRangeSlider(
                     drawStopIndicator = null,
                     colors = SliderDefaults.colors(
                         activeTrackColor = MaterialTheme.colorScheme.primary,
-                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant
+                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest
                     )
                 )
             }
@@ -3381,6 +3387,298 @@ sealed interface AppRibbonContent {
         val onDismiss: () -> Unit
     ) : AppRibbonContent
 }
+
+@Composable
+fun GradientSwatchTile(
+    colors: List<Color>,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    onDelete: (() -> Unit)? = null,
+    modifier: Modifier = Modifier
+) {
+    val haptics = LocalHapticFeedback.current
+    var isPressed by remember { mutableStateOf(false) }
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.92f else 1.0f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
+        label = "gradient_tile_scale"
+    )
+
+    Box(
+        modifier = modifier
+            .height(48.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clip(RoundedCornerShape(12.dp))
+            .background(
+                brush = androidx.compose.ui.graphics.Brush.linearGradient(colors = colors)
+            )
+            .border(
+                width = if (isSelected) 3.dp else 1.dp,
+                color = if (isSelected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.2f),
+                shape = RoundedCornerShape(12.dp)
+            )
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = androidx.compose.material3.ripple(),
+                onClick = {
+                    haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                    onClick()
+                }
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        if (isSelected) {
+            Icon(
+                imageVector = Icons.Default.Check,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier
+                    .size(20.dp)
+                    .background(Color.Black.copy(alpha = 0.4f), CircleShape)
+                    .padding(2.dp)
+            )
+        }
+        if (onDelete != null) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(2.dp)
+                    .size(18.dp)
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.6f))
+                    .clickable { onDelete() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(12.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun GradientSwatchPicker(
+    gradients: List<com.better.nothing.music.vizualizer.model.VisualizerGradient>,
+    activeGradientId: String,
+    onGradientSelected: (String) -> Unit,
+    onAddGradientClick: () -> Unit,
+    onDeleteGradient: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val itemsPerRow = 4
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        gradients.chunked(itemsPerRow).forEachIndexed { rowIndex, rowGradients ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                rowGradients.forEach { grad ->
+                    val isSelected = grad.id == activeGradientId
+                    val isCustom = !grad.id.startsWith("preset_")
+                    GradientSwatchTile(
+                        colors = grad.colors.map { Color(it) },
+                        isSelected = isSelected,
+                        onClick = { onGradientSelected(grad.id) },
+                        onDelete = if (isCustom) { { onDeleteGradient(grad.id) } } else null,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                if (rowIndex == gradients.chunked(itemsPerRow).lastIndex && rowGradients.size < itemsPerRow) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f))
+                            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+                            .clickable { onAddGradientClick() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = "Create Gradient",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                    val emptySlots = itemsPerRow - 1 - rowGradients.size
+                    repeat(emptySlots) {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+        if (gradients.size % itemsPerRow == 0) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f))
+                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+                        .clickable { onAddGradientClick() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "Create Gradient",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+                repeat(itemsPerRow - 1) {
+                    Spacer(modifier = Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun CreateGradientDialog(
+    onDismissRequest: () -> Unit,
+    onGradientCreated: (List<Int>) -> Unit
+) {
+    var colorStops by remember {
+        mutableStateOf(
+            listOf(
+                Color(0xFFD71921),
+                Color(0xFF00E3FF)
+            )
+        )
+    }
+    var selectedStopIndex by remember { mutableIntStateOf(0) }
+
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        title = {
+            Text(
+                text = "Create Custom Gradient",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+        },
+        text = {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(36.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(androidx.compose.ui.graphics.Brush.horizontalGradient(colorStops))
+                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), RoundedCornerShape(10.dp))
+                )
+
+                Text(
+                    text = "Color Stops (${colorStops.size}/5):",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary
+                )
+
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    colorStops.forEachIndexed { index, color ->
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .clip(CircleShape)
+                                .background(color)
+                                .border(
+                                    width = if (index == selectedStopIndex) 3.dp else 1.dp,
+                                    color = if (index == selectedStopIndex) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.3f),
+                                    shape = CircleShape
+                                )
+                                .clickable { selectedStopIndex = index }
+                        )
+                    }
+
+                    if (colorStops.size < 5) {
+                        IconButton(
+                            onClick = {
+                                if (colorStops.size < 5) {
+                                    val newStops = colorStops.toMutableList()
+                                    newStops.add(Color.Yellow)
+                                    colorStops = newStops
+                                    selectedStopIndex = newStops.lastIndex
+                                }
+                            },
+                            modifier = Modifier.size(36.dp)
+                        ) {
+                            Icon(Icons.Default.AddCircle, contentDescription = "Add Color Stop")
+                        }
+                    }
+
+                    if (colorStops.size > 2) {
+                        IconButton(
+                            onClick = {
+                                if (colorStops.size > 2) {
+                                    val newStops = colorStops.toMutableList()
+                                    newStops.removeAt(selectedStopIndex)
+                                    colorStops = newStops
+                                    selectedStopIndex = selectedStopIndex.coerceAtMost(newStops.lastIndex)
+                                }
+                            },
+                            modifier = Modifier.size(36.dp)
+                        ) {
+                            Icon(Icons.Default.RemoveCircle, contentDescription = "Remove Color Stop")
+                        }
+                    }
+                }
+
+                Text(
+                    text = "Pick Color for Stop #${selectedStopIndex + 1}:",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                ExpressiveColorPicker(
+                    selectedColor = colorStops[selectedStopIndex],
+                    onColorSelected = { selectedColor ->
+                        val newStops = colorStops.toMutableList()
+                        newStops[selectedStopIndex] = selectedColor
+                        colorStops = newStops
+                    }
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    onGradientCreated(colorStops.map { it.toArgb() })
+                    onDismissRequest()
+                }
+            ) {
+                Text(stringResource(R.string.dialog_set))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismissRequest) {
+                Text(stringResource(R.string.dialog_cancel))
+            }
+        }
+    )
+}
+
 
 
 

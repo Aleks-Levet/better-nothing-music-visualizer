@@ -302,6 +302,8 @@ fun AudioScreen(
                 onHighQualityAnalysisChanged = { viewModel.setHighQualityAnalysis(it) },
                 hqBackgroundNoise = viewModel.currentSourceHqBackgroundNoise.collectAsStateWithLifecycle().value,
                 onHqBackgroundNoiseChanged = { viewModel.setCurrentSourceHqBackgroundNoise(it) },
+                hqPunchiness = viewModel.currentSourceHqPunchiness.collectAsStateWithLifecycle().value,
+                onHqPunchinessChanged = { viewModel.setCurrentSourceHqPunchiness(it) },
                 microphoneMode = viewModel.microphoneMode.collectAsStateWithLifecycle().value,
                 onMicrophoneModeChanged = { viewModel.setMicrophoneMode(it) },
                 viewModel = viewModel
@@ -401,7 +403,7 @@ fun HostSelectionSheet(
                     hosts.forEach { host ->
                         ExpressiveCard(
                             modifier = Modifier.fillMaxWidth().clickable { onHostSelected(host) },
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f)
                         ) {
                             Row(
                                 modifier = Modifier.padding(12.dp),
@@ -1007,7 +1009,7 @@ fun LatencyCard(
                 .fillMaxWidth()
                 .height(48.dp)
                 .background(
-                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+                    MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f),
                     MaterialTheme.shapes.large
                 )
                 .padding(4.dp)
@@ -1131,6 +1133,8 @@ fun FFTSpectrumCard(
     onHighQualityAnalysisChanged: (Boolean) -> Unit,
     hqBackgroundNoise: Float,
     onHqBackgroundNoiseChanged: (Float) -> Unit,
+    hqPunchiness: Float,
+    onHqPunchinessChanged: (Float) -> Unit,
     microphoneMode: MicrophoneMode,
     onMicrophoneModeChanged: (MicrophoneMode) -> Unit,
     viewModel: MainViewModel
@@ -1154,7 +1158,7 @@ fun FFTSpectrumCard(
                         .sizeIn(maxWidth = 400.dp, maxHeight = 400.dp)
                         .aspectRatio(1f)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.3f)),
                     contentAlignment = Alignment.Center
                 ) {
                     AsyncImage(
@@ -1204,7 +1208,7 @@ fun FFTSpectrumCard(
                         .fillMaxWidth()
                         .height(160.dp)
                         .clip(MaterialTheme.shapes.small)
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                         .pointerInput(Unit) {
                             awaitEachGesture {
                                 val down = awaitFirstDown(requireUnconsumed = false)
@@ -1425,6 +1429,31 @@ fun FFTSpectrumCard(
                             ExpressiveSlider(
                                 value = hqBackgroundNoise,
                                 onValueChange = onHqBackgroundNoiseChanged,
+                                valueRange = 0.5f..2.0f,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.hq_punchiness),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = String.format(Locale.US, "%.1fx", hqPunchiness),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                            ExpressiveSlider(
+                                value = hqPunchiness,
+                                onValueChange = onHqPunchinessChanged,
                                 valueRange = 0.5f..2.0f,
                                 modifier = Modifier.fillMaxWidth()
                             )

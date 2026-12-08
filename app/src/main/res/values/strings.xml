@@ -165,6 +165,7 @@
     <string name="overlays">Overlays</string>
     <string name="higher_quality_audio_analysis">Higher quality audio analysis</string>
     <string name="hq_background_noise" tools:ignore="MissingTranslation">Background noise (expert)</string>
+    <string name="hq_punchiness" tools:ignore="MissingTranslation">Punchiness (expert)</string>
     <string name="rounded_bars">Rounded bars</string>
     <string name="style_bars">Bars</string>
     <string name="style_rounded_bars">Rounded</string>

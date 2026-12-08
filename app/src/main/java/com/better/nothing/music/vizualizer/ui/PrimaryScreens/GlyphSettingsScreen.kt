@@ -113,7 +113,7 @@ internal fun GlyphsScreen(
                         .sizeIn(maxWidth = 400.dp, maxHeight = 400.dp)
                         .aspectRatio(1f)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)),
+                        .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.3f)),
                     contentAlignment = Alignment.Center
                 ) {
                     AsyncImage(
@@ -551,7 +551,7 @@ internal fun GlyphsScreen(
 
             Surface(
                 shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.3f),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -964,7 +964,7 @@ fun GammaPreviewCard(gammaValue: Float) {
 
     Card(
         shape    = MaterialTheme.shapes.large,
-        colors   = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        colors   = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest),
         elevation = CardDefaults.cardElevation(
             defaultElevation = animatedElevation,
             pressedElevation = animatedElevation,

@@ -75,7 +75,7 @@ fun BetterVizTheme(
     val targetColorScheme = remember(themeName, isDark, musicPrimaryColor) {
         when (themeName) {
             "Material You" -> {
-                val base = if (isDark) {
+                if (isDark) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                         dynamicDarkColorScheme(context)
                     } else {
@@ -91,17 +91,6 @@ fun BetterVizTheme(
                             background = Color.White
                         )
                     }
-                }
-                
-                // Boost surface brightness for better contrast against background
-                if (isDark) {
-                    base.copy(
-                        surface = Color(ColorUtils.blendARGB(base.surface.toArgb(), Color.White.toArgb(), 0.1f)),
-                    )
-                } else {
-                    base.copy(
-                        surface = Color(ColorUtils.blendARGB(base.surface.toArgb(), Color.White.toArgb(), 0.5f)),
-                    )
                 }
             }
             "Nothing" -> {
@@ -120,7 +109,7 @@ fun BetterVizTheme(
                         onPrimary = Color.White,
                         onSecondary = Color.White,
                         onError = Color.White,
-                        surfaceVariant = Color(0xFF1A1A1A),
+                        surfaceContainerHighest = Color(0xFF1A1A1A),
                         onSurfaceVariant = Color(0xFFB3B3B3),
                         outline = Color(0xFF333333)
                     )
@@ -139,7 +128,7 @@ fun BetterVizTheme(
                         onPrimary = Color.White,
                         onSecondary = Color.White,
                         onError = Color.White,
-                        surfaceVariant = Color(0xFFE0E0E0),
+                        surfaceContainerHighest = Color(0xFFE0E0E0),
                         onSurfaceVariant = Color(0xFF757575),
                         outline = Color(0xFFBDBDBD)
                     )
@@ -160,7 +149,7 @@ fun BetterVizTheme(
                     onPrimary = Color.White,
                     onSecondary = Color.White,
                     onError = Color.White,
-                    surfaceVariant = Color(0xFF1A1A1A),
+                    surfaceContainerHighest = Color(0xFF1A1A1A),
                     onSurfaceVariant = Color(0xFFB3B3B3),
                     outline = Color(0xFF333333)
                 )
@@ -179,7 +168,7 @@ fun BetterVizTheme(
                     onPrimary = Color(0xFF1C1A1D),
                     onSecondary = Color(0xFF1C5A21),
                     onError = Color.White,
-                    surfaceVariant = Color(0xFF242424),
+                    surfaceContainerHighest = Color(0xFF242424),
                     onSurfaceVariant = Color(0xFF676767),
                     outline = Color(0xFF2C2C2C)
                 )
@@ -199,7 +188,7 @@ fun BetterVizTheme(
                         onPrimary = Color.White,
                         onSecondary = Color(0xFF1C5A21),
                         onError = Color.White,
-                        surfaceVariant = Color(0xFFE0E0E0),
+                        surfaceContainerHighest = Color(0xFFE0E0E0),
                         onSurfaceVariant = Color(0xFF757575),
                         outline = Color(0xFFBDBDBD)
                     )
@@ -217,7 +206,7 @@ fun BetterVizTheme(
                         onPrimary = Color(0xFF1C1A1D),
                         onSecondary = Color(0xFF1C5A21),
                         onError = Color.White,
-                        surfaceVariant = Color(0xFF3C3C3C),
+                        surfaceContainerHighest = Color(0xFF3C3C3C),
                         onSurfaceVariant = Color(0xFFA0A0A0),
                         outline = Color(0xFF2C2C2C)
                     )
@@ -237,7 +226,7 @@ fun BetterVizTheme(
         onBackground = animateColorAsState(targetColorScheme.onBackground, tween(500), label = "onBackground").value,
         surface = animateColorAsState(targetColorScheme.surface, tween(500), label = "surface").value,
         onSurface = animateColorAsState(targetColorScheme.onSurface, tween(500), label = "onSurface").value,
-        surfaceVariant = animateColorAsState(targetColorScheme.surfaceVariant, tween(500), label = "surfaceVariant").value,
+        surfaceContainerHighest = animateColorAsState(targetColorScheme.surfaceContainerHighest, tween(500), label = "surfaceContainerHighest").value,
         onSurfaceVariant = animateColorAsState(targetColorScheme.onSurfaceVariant, tween(500), label = "onSurfaceVariant").value,
         outline = animateColorAsState(targetColorScheme.outline, tween(500), label = "outline").value,
     )
