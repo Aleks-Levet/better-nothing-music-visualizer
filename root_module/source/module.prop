@@ -1,0 +1,6 @@
+id=BNMV_priv-app
+name=BNMV by Aleks-Levet
+version=4.3
+versionCode=43
+author=Aleks-Levet, mart93-de
+description=Installs Better Nothing Music Visualizer by Aleks Levet into /system/priv-app for internal audio capture
