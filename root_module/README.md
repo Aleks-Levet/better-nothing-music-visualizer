@@ -1,10 +1,6 @@
 ## Root Mode
-
-
-
 Root mode enables system-level integration via a root module (compatible with **KernelSU**, **KernelSU Next**, **Magisk**, **BakaSU** and **APatch**), allowing the app to operate without using screen capture.
-
-
+It also **bypasses spofify's restrictions on audio capture**, so you can make BNMV work with spotify consistently now!
 
 ### Prerequisites
 
@@ -12,11 +8,9 @@ Root mode enables system-level integration via a root module (compatible with **
 
 - The companion module located in /root-module/module/
 
-
-
 ### Installation
 
-1. Download and pack the module files from /root_module/source/ into a flashable Zip-archive (or download the prebuilt `BNMV\_priv-app.zip` inside /root_module/module/).
+1. Download the prebuilt `BNMV_priv-app_root_module.zip` inside the lates release (or download and pack the module files from /root_module/source/ into a flashable Zip-archive ***not recommended as the version will not match***) .
 
    Don't forget to put the latest BNMV.apk (Root supported since 4.3) inside /root_module/source/system/priv-app/ and also keep the exact folder structure inside /root_module/source intact the zip archive should only include module.prop along the system folder containing BNMV.apk and permissions xml).
    
@@ -36,17 +30,14 @@ Root mode enables system-level integration via a root module (compatible with **
 
 8. Press `START` to start the visualization.
 
-
-
-\### How It Works
+### How It Works
 
 - Privileged-App (`priv-app`) Permissions `CAPTURE\\\_AUDIO\\\_OUTPUT` and `MODIFY\\\_AUDIO\\\_ROUTING` permissions granted.
 
 - Systemless Design: All modifications are applied systemlessly through your root manager's mount/overlay mechanism and can be cleanly reverted at any time by disabling or removing the module and rebooting.
 
 
-
-\### Troubleshooting
+### Troubleshooting
 
 - Root mode not detected after reboot: Verify the module is enabled in your root manager and check that the app is actually installed as system. Check if you have uninstalled the BNMV user-app before.
 
