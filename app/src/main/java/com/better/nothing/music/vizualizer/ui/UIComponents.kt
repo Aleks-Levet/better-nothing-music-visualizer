@@ -2,6 +2,9 @@
 
 package com.better.nothing.music.vizualizer.ui
 
+import com.better.nothing.music.vizualizer.ui.*
+import com.better.nothing.music.vizualizer.ui.viewmodel.*
+
 import android.os.SystemClock
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
@@ -3259,7 +3262,7 @@ fun AppUpdateRibbon(
                             )
                         }
                         is AppRibbonContent.Update -> when (val status = content.status) {
-                            is MainViewModel.AppUpdateStatus.Available -> {
+                            is AppUpdateStatus.Available -> {
                                 Text(
                                     text = stringResource(R.string.update_available_label),
                                     style = MaterialTheme.typography.labelSmall,
@@ -3276,7 +3279,7 @@ fun AppUpdateRibbon(
                                     color = textColor
                                 )
                             }
-                            is MainViewModel.AppUpdateStatus.Downloading -> {
+                            is AppUpdateStatus.Downloading -> {
                                 val percent = (status.progress * 100).toInt()
                                 Text(
                                     text = stringResource(R.string.update_downloading, percent),
@@ -3346,7 +3349,7 @@ fun AppUpdateRibbon(
                 }
                 is AppRibbonContent.Update -> {
                     val status = content.status
-                    if (status is MainViewModel.AppUpdateStatus.Available) {
+                    if (status is AppUpdateStatus.Available) {
                         Spacer(modifier = Modifier.width(12.dp))
                         Button(
                             onClick = {
@@ -3377,8 +3380,8 @@ fun AppUpdateRibbon(
 
 sealed interface AppRibbonContent {
     data class Update(
-        val status: MainViewModel.AppUpdateStatus,
-        val onUpdateClick: (MainViewModel.AppUpdateStatus.Available) -> Unit
+        val status: AppUpdateStatus,
+        val onUpdateClick: (AppUpdateStatus.Available) -> Unit
     ) : AppRibbonContent
 
     data class Welcome(

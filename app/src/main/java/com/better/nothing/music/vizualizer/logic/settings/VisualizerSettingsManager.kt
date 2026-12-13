@@ -2,8 +2,8 @@ package com.better.nothing.music.vizualizer.logic.settings
 
 import android.content.Context
 import androidx.core.content.edit
-import com.better.nothing.music.vizualizer.ui.VisualizerStyle
 import com.better.nothing.music.vizualizer.logic.safeValueOf
+import com.better.nothing.music.vizualizer.ui.VisualizerStyle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

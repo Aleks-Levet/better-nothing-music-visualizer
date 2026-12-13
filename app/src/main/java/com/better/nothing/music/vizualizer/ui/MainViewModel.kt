@@ -27,6 +27,7 @@ import com.better.nothing.music.vizualizer.service.IdleBreathingService
 import com.better.nothing.music.vizualizer.service.NetworkSyncManager
 import com.better.nothing.music.vizualizer.updater.AppUpdateAndStatsManager
 import com.better.nothing.music.vizualizer.updater.SilentUpdateInstaller
+import com.better.nothing.music.vizualizer.ui.viewmodel.*
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.palette.graphics.Palette
@@ -47,43 +48,6 @@ import java.net.InetAddress
 import java.net.URL
 import java.util.UUID
 import kotlin.math.pow
-
-enum class VisualizerStyle(val labelRes: Int) {
-    BARS(R.string.style_bars),
-    ROUNDED_BARS(R.string.style_rounded_bars),
-    GLOW(R.string.style_glow)
-}
-
-enum class MicrophoneMode(val labelRes: Int, val descriptionRes: Int, val audioSource: Int) {
-    MIC(R.string.mic_mode_mic, R.string.mic_mode_mic_desc, 1),
-    VOICE_COMMUNICATION(R.string.mic_mode_voice_comm, R.string.mic_mode_voice_comm_desc, 7),
-    VOICE_PERFORMANCE(R.string.mic_mode_voice_perf, R.string.mic_mode_voice_perf_desc, 10),
-    VOICE_RECOGNITION(R.string.mic_mode_voice_rec, R.string.mic_mode_voice_rec_desc, 6),
-    UNPROCESSED(R.string.mic_mode_unprocessed, R.string.mic_mode_unprocessed_desc, 9),
-    CAMCORDER(R.string.mic_mode_camcorder, R.string.mic_mode_camcorder_desc, 5)
-}
-
-enum class Tab(val label: String, val labelRes: Int) {
-    Audio("Audio", R.string.tab_audio), 
-    Glyphs("Glyphs", R.string.tab_glyphs), 
-    Haptics("Haptics", R.string.tab_haptics), 
-    Flashlight("Flashlight", R.string.tab_flashlight), 
-    Visuals("Visuals", R.string.tab_visuals),
-    Settings("Settings", R.string.tab_settings);
-}
-
-data class AudioRoute(
-    val storageKey: String,
-    val displayName: String,
-)
-
-inline fun <reified T : Enum<T>> safeValueOf(value: String?, default: T): T {
-    return try {
-        if (value == null) default else enumValueOf<T>(value)
-    } catch (e: Exception) {
-        default
-    }
-}
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
     companion object {
@@ -133,73 +97,50 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         ctx.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)
     }
 
-    fun logEasterEggEvent(eventName: String) {
-        try {
-            FirebaseAnalytics.getInstance(ctx).logEvent(eventName, null)
-        } catch (e: Exception) {
-            Log.w("MainViewModel", "Failed to log easter egg event", e)
-        }
-    }
-
     val _flashlightIntensityLevels = MutableStateFlow(1)
     val flashlightIntensityLevels = _flashlightIntensityLevels.asStateFlow()
 
     val _flashlightLevel = MutableStateFlow(0)
     val flashlightLevel = _flashlightLevel.asStateFlow()
 
-    val _totalVisualizedTime = MutableStateFlow(0L)
+    internal val _totalVisualizedTime = MutableStateFlow(0L)
     val totalVisualizedTime = _totalVisualizedTime.asStateFlow()
 
-    val _totalIdleTime = MutableStateFlow(0L)
+    internal val _totalIdleTime = MutableStateFlow(0L)
     val totalIdleTime = _totalIdleTime.asStateFlow()
 
-    val _totalActiveTime = MutableStateFlow(0L)
+    internal val _totalActiveTime = MutableStateFlow(0L)
     val totalActiveTime = _totalActiveTime.asStateFlow()
 
-    val _totalGlyphTime = MutableStateFlow(0L)
+    internal val _totalGlyphTime = MutableStateFlow(0L)
     val totalGlyphTime = _totalGlyphTime.asStateFlow()
 
-    val _totalHapticTime = MutableStateFlow(0L)
+    internal val _totalHapticTime = MutableStateFlow(0L)
     val totalHapticTime = _totalHapticTime.asStateFlow()
 
-    val _totalFlashlightTime = MutableStateFlow(0L)
+    internal val _totalFlashlightTime = MutableStateFlow(0L)
     val totalFlashlightTime = _totalFlashlightTime.asStateFlow()
 
-    val _totalBroadcastingTime = MutableStateFlow(0L)
+    internal val _totalBroadcastingTime = MutableStateFlow(0L)
     val totalBroadcastingTime = _totalBroadcastingTime.asStateFlow()
 
-    val _totalOverlayTime = MutableStateFlow(0L)
+    internal val _totalOverlayTime = MutableStateFlow(0L)
     val totalOverlayTime = _totalOverlayTime.asStateFlow()
 
-    sealed class AppUpdateStatus {
-        object Idle : AppUpdateStatus()
-        object Checking : AppUpdateStatus()
-        data class Available(val version: String, val url: String, val apkUrl: String? = null) : AppUpdateStatus()
-        data class Downloading(val progress: Float) : AppUpdateStatus()
-        object UpToDate : AppUpdateStatus()
-        data class Error(val message: String) : AppUpdateStatus()
-    }
-    private val _appUpdateStatus = MutableStateFlow<AppUpdateStatus>(AppUpdateStatus.Idle)
+    internal val _appUpdateStatus = MutableStateFlow<AppUpdateStatus>(AppUpdateStatus.Idle)
     val appUpdateStatus = _appUpdateStatus.asStateFlow()
 
     init {
         checkAppUpdate()
     }
 
-    sealed class LicenseStatus {
-        object Loading : LicenseStatus()
-        data class Success(val content: String) : LicenseStatus()
-        data class Error(val message: String) : LicenseStatus()
-    }
-    private val _licenseStatus = MutableStateFlow<LicenseStatus>(LicenseStatus.Loading)
+    internal val _licenseStatus = MutableStateFlow<LicenseStatus>(LicenseStatus.Loading)
     val licenseStatus = _licenseStatus.asStateFlow()
 
-    private val _isShowingAbout = MutableStateFlow(false)
+    internal val _isShowingAbout = MutableStateFlow(false)
     val isShowingAbout = _isShowingAbout.asStateFlow()
-    fun showAbout() { _isShowingAbout.value = true }
-    fun hideAbout() { _isShowingAbout.value = false }
 
-    private val _isShowingLicense = MutableStateFlow(false)
+    internal val _isShowingLicense = MutableStateFlow(false)
     val isShowingLicense = _isShowingLicense.asStateFlow()
     fun showLicense() { 
         _isShowingLicense.value = true 
@@ -209,7 +150,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
     fun hideLicense() { _isShowingLicense.value = false }
 
-    private val _isFirstTime = MutableStateFlow(false)
+    internal val _isFirstTime = MutableStateFlow(false)
     val isFirstTime = _isFirstTime.asStateFlow()
     fun dismissFirstTime() {
         _isFirstTime.value = false
@@ -219,7 +160,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private val _discordClicked = MutableStateFlow(false)
+    internal val _discordClicked = MutableStateFlow(false)
     val discordClicked = _discordClicked.asStateFlow()
     fun markDiscordClicked() {
         _discordClicked.value = true
@@ -254,7 +195,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
 
-    private val _m3eEnabled = MutableStateFlow(true)
+    internal val _m3eEnabled = MutableStateFlow(true)
     val m3eEnabled = _m3eEnabled.asStateFlow()
     fun setM3EEnabled(enabled: Boolean) {
         _m3eEnabled.value = enabled
@@ -264,7 +205,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private val _uiAmplitudeSyncEnabled = MutableStateFlow(true)
+    internal val _uiAmplitudeSyncEnabled = MutableStateFlow(true)
     val uiAmplitudeSyncEnabled = _uiAmplitudeSyncEnabled.asStateFlow()
     fun setUiAmplitudeSyncEnabled(enabled: Boolean) {
         _uiAmplitudeSyncEnabled.value = enabled
@@ -274,10 +215,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private val _broadcastEnabled = MutableStateFlow(false)
+    internal val _broadcastEnabled = MutableStateFlow(false)
     val broadcastEnabled = _broadcastEnabled.asStateFlow()
 
-    private val _connectedClients = MutableStateFlow<Map<InetAddress, Int?>>(emptyMap())
+    internal val _connectedClients = MutableStateFlow<Map<InetAddress, Int?>>(emptyMap())
     val connectedClients = _connectedClients.asStateFlow()
 
     fun setBroadcastEnabled(enabled: Boolean, fromService: Boolean = false) {
@@ -293,10 +234,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         checkAnyOutputSelected()
     }
 
-    private val _discoveredHosts = MutableStateFlow<List<UdpNetworkSync.HostInfo>>(emptyList())
+    internal val _discoveredHosts = MutableStateFlow<List<UdpNetworkSync.HostInfo>>(emptyList())
     val discoveredHosts = _discoveredHosts.asStateFlow()
 
-    private val _isDiscovering = MutableStateFlow(false)
+    internal val _isDiscovering = MutableStateFlow(false)
     val isDiscovering = _isDiscovering.asStateFlow()
 
     fun startDiscovery() {
@@ -316,7 +257,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private val _selectedHost = MutableStateFlow<UdpNetworkSync.HostInfo?>(null)
+    internal val _selectedHost = MutableStateFlow<UdpNetworkSync.HostInfo?>(null)
     val selectedHost = _selectedHost.asStateFlow()
 
     fun connectToHost(host: UdpNetworkSync.HostInfo) {
@@ -337,653 +278,156 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private val _onScreenVisualizersEnabled = MutableStateFlow(false)
+    internal val _onScreenVisualizersEnabled = MutableStateFlow(false)
     val onScreenVisualizersEnabled = _onScreenVisualizersEnabled.asStateFlow()
 
-    private val _overlayStyle = MutableStateFlow(VisualizerStyle.BARS)
+    internal val _overlayStyle = MutableStateFlow(VisualizerStyle.BARS)
     val overlayStyle = _overlayStyle.asStateFlow()
-    fun setOverlayStyle(style: VisualizerStyle) {
-        _overlayStyle.value = style
-        MainActivity.serviceStatic?.setOverlayStyle(style)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putString("overlay_style", style.name) }
-        }
-    }
 
-    private val _edgeStyle = MutableStateFlow(VisualizerStyle.GLOW)
+    internal val _edgeStyle = MutableStateFlow(VisualizerStyle.GLOW)
     val edgeStyle = _edgeStyle.asStateFlow()
-    fun setEdgeStyle(style: VisualizerStyle) {
-        _edgeStyle.value = style
-        MainActivity.serviceStatic?.setEdgeStyle(style)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putString("edge_style", style.name) }
-        }
-    }
 
-    private val _lensStyle = MutableStateFlow(VisualizerStyle.BARS)
+    internal val _lensStyle = MutableStateFlow(VisualizerStyle.BARS)
     val lensStyle = _lensStyle.asStateFlow()
-    fun setLensStyle(style: VisualizerStyle) {
-        _lensStyle.value = style
-        MainActivity.serviceStatic?.setLensStyle(style)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putString("lens_style", style.name) }
-        }
-    }
 
-    private val _roundedBarsEnabled = MutableStateFlow(false)
+    internal val _roundedBarsEnabled = MutableStateFlow(false)
     val roundedBarsEnabled = _roundedBarsEnabled.asStateFlow()
 
-    fun setRoundedBarsEnabled(enabled: Boolean) {
-        _roundedBarsEnabled.value = enabled
-        MainActivity.serviceStatic?.setRoundedBarsEnabled(enabled)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putBoolean("rounded_bars_enabled", enabled) }
-        }
-    }
-
-    fun setOnScreenVisualizersEnabled(enabled: Boolean, context: Context, onPermissionRequired: () -> Unit) {
-        if (enabled && !android.provider.Settings.canDrawOverlays(context)) {
-            onPermissionRequired()
-            return
-        }
-        _onScreenVisualizersEnabled.value = enabled
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putBoolean("on_screen_visualizers_enabled", enabled) }
-        }
-        // If master switch is turned off, we should probably tell the service to hide everything
-        if (!enabled) {
-            MainActivity.serviceStatic?.setOverlayEnabled(false)
-            MainActivity.serviceStatic?.setEdgeVisualizerEnabled(false)
-            MainActivity.serviceStatic?.setLensVisualizerEnabled(false)
-        } else {
-            // Restore individual states
-            MainActivity.serviceStatic?.setOverlayEnabled(_overlayEnabled.value)
-            MainActivity.serviceStatic?.setEdgeVisualizerEnabled(_edgeVisualizerEnabled.value)
-            MainActivity.serviceStatic?.setLensVisualizerEnabled(_lensVisualizerEnabled.value)
-        }
-    }
-
-    private val _overlayWidth = MutableStateFlow(120)
+    internal val _overlayWidth = MutableStateFlow(120)
     val overlayWidth = _overlayWidth.asStateFlow()
-    fun setOverlayWidth(width: Int) {
-        _overlayWidth.value = width
-        MainActivity.serviceStatic?.setOverlayWidth(width)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putInt("overlay_width", width) }
-        }
-    }
 
-    private val _overlayBarCount = MutableStateFlow(16)
+    internal val _overlayBarCount = MutableStateFlow(16)
     val overlayBarCount = _overlayBarCount.asStateFlow()
-    fun setOverlayBarCount(count: Int) {
-        _overlayBarCount.value = count
-        MainActivity.serviceStatic?.setOverlayBarCount(count)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putInt("overlay_bar_count", count) }
-        }
-    }
 
-    private val _emulateHdrOpacity = MutableStateFlow(0f)
+    internal val _emulateHdrOpacity = MutableStateFlow(0f)
     val emulateHdrOpacity = _emulateHdrOpacity.asStateFlow()
-    fun setEmulateHdrOpacity(opacity: Float) {
-        _emulateHdrOpacity.value = opacity
-        MainActivity.serviceStatic?.setEmulateHdrOpacity(opacity)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("emulate_hdr_opacity", opacity) }
-        }
-    }
 
-    private val _overlayTopEnabled = MutableStateFlow(true)
+    internal val _overlayTopEnabled = MutableStateFlow(true)
     val overlayTopEnabled = _overlayTopEnabled.asStateFlow()
-    fun setOverlayTopEnabled(enabled: Boolean) {
-        _overlayTopEnabled.value = enabled
-        MainActivity.serviceStatic?.setOverlayTopEnabled(enabled)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putBoolean("overlay_top_enabled", enabled) }
-        }
-    }
 
-    private val _overlayBottomEnabled = MutableStateFlow(false)
+    internal val _overlayBottomEnabled = MutableStateFlow(false)
     val overlayBottomEnabled = _overlayBottomEnabled.asStateFlow()
-    fun setOverlayBottomEnabled(enabled: Boolean) {
-        _overlayBottomEnabled.value = enabled
-        MainActivity.serviceStatic?.setOverlayBottomEnabled(enabled)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putBoolean("overlay_bottom_enabled", enabled) }
-        }
-    }
 
-    private val _overlayHeight = MutableStateFlow(12)
+    internal val _overlayHeight = MutableStateFlow(12)
     val overlayHeight = _overlayHeight.asStateFlow()
-    fun setOverlayHeight(height: Int) {
-        _overlayHeight.value = height
-        MainActivity.serviceStatic?.setOverlayHeight(height)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putInt("overlay_height", height) }
-        }
-    }
 
-    private val _overlayHeightBottom = MutableStateFlow(12)
+    internal val _overlayHeightBottom = MutableStateFlow(12)
     val overlayHeightBottom = _overlayHeightBottom.asStateFlow()
-    fun setOverlayHeightBottom(height: Int) {
-        _overlayHeightBottom.value = height
-        MainActivity.serviceStatic?.setOverlayHeightBottom(height)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putInt("overlay_height_bottom", height) }
-        }
-    }
 
-    private val _tabletTabWidth = MutableStateFlow(400)
+    internal val _tabletTabWidth = MutableStateFlow(400)
     val tabletTabWidth = _tabletTabWidth.asStateFlow()
-    fun setTabletTabWidth(width: Int) {
-        _tabletTabWidth.value = width
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putInt("tablet_tab_width", width) }
-        }
-    }
 
-    private val _overlayYOffset = MutableStateFlow(2)
+    internal val _overlayYOffset = MutableStateFlow(2)
     val overlayYOffset = _overlayYOffset.asStateFlow()
-    fun setOverlayYOffset(offset: Int) {
-        _overlayYOffset.value = offset
-        MainActivity.serviceStatic?.setOverlayYOffset(offset)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putInt("overlay_y_offset", offset) }
-        }
-    }
 
-    private val _overlaySensitivity = MutableStateFlow(1.0f)
+    internal val _overlaySensitivity = MutableStateFlow(1.0f)
     val overlaySensitivity = _overlaySensitivity.asStateFlow()
-    fun setOverlaySensitivity(sensitivity: Float) {
-        val fixed = 1.0f
-        _overlaySensitivity.value = fixed
-        MainActivity.serviceStatic?.setOverlaySensitivity(fixed)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("overlay_sensitivity", fixed) }
-        }
-    }
 
-    private val _overlaySensitivityBottom = MutableStateFlow(1.0f)
+    internal val _overlaySensitivityBottom = MutableStateFlow(1.0f)
     val overlaySensitivityBottom = _overlaySensitivityBottom.asStateFlow()
-    fun setOverlaySensitivityBottom(sensitivity: Float) {
-        val fixed = 1.0f
-        _overlaySensitivityBottom.value = fixed
-        MainActivity.serviceStatic?.setOverlaySensitivityBottom(fixed)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("overlay_sensitivity_bottom", fixed) }
-        }
-    }
 
-    private val _overlayGlowBlurRadius = MutableStateFlow(24f)
+    internal val _overlayGlowBlurRadius = MutableStateFlow(24f)
     val overlayGlowBlurRadius = _overlayGlowBlurRadius.asStateFlow()
-    fun setOverlayGlowBlurRadius(radius: Float) {
-        _overlayGlowBlurRadius.value = radius
-        MainActivity.serviceStatic?.setOverlayGlowBlurRadius(radius)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("overlay_glow_blur_radius", radius) }
-        }
-    }
 
-    private val _overlayGlowSmooth = MutableStateFlow(true)
+    internal val _overlayGlowSmooth = MutableStateFlow(true)
     val overlayGlowSmooth = _overlayGlowSmooth.asStateFlow()
-    fun setOverlayGlowSmooth(smooth: Boolean) {
-        _overlayGlowSmooth.value = smooth
-        MainActivity.serviceStatic?.setOverlayGlowSmooth(smooth)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putBoolean("overlay_glow_smooth", smooth) }
-        }
-    }
 
-    private val _overlayColor = MutableStateFlow(Color.White)
+    internal val _overlayColor = MutableStateFlow(Color.White)
     val overlayColor = _overlayColor.asStateFlow()
-    fun setOverlayColor(color: Color) {
-        _overlayColor.value = color
-        MainActivity.serviceStatic?.setOverlayColor(color.toArgb())
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putInt("overlay_color", color.toArgb()) }
-        }
-    }
 
-    private val _overlayOpacity = MutableStateFlow(1.0f)
+    internal val _overlayOpacity = MutableStateFlow(1.0f)
     val overlayOpacity = _overlayOpacity.asStateFlow()
-    fun setOverlayOpacity(opacity: Float) {
-        _overlayOpacity.value = opacity
-        MainActivity.serviceStatic?.setOverlayOpacity(opacity)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("overlay_opacity", opacity) }
-        }
-    }
 
-    private val _edgeVisualizerEnabled = MutableStateFlow(false)
+    internal val _edgeVisualizerEnabled = MutableStateFlow(false)
     val edgeVisualizerEnabled = _edgeVisualizerEnabled.asStateFlow()
-    fun setEdgeVisualizerEnabled(enabled: Boolean, fromService: Boolean = false) {
-        if (fromService && !_onScreenVisualizersEnabled.value) return
-        if (_edgeVisualizerEnabled.value == enabled) return
-        _edgeVisualizerEnabled.value = enabled
-        if (_onScreenVisualizersEnabled.value && !fromService) {
-            MainActivity.serviceStatic?.setEdgeVisualizerEnabled(enabled)
-        }
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putBoolean("edge_visualizer_enabled", enabled) }
-        }
-        checkAnyOutputSelected()
-    }
 
-    private val _edgeThickness = MutableStateFlow(12)
+    internal val _edgeThickness = MutableStateFlow(12)
     val edgeThickness = _edgeThickness.asStateFlow()
-    fun setEdgeThickness(thickness: Int) {
-        _edgeThickness.value = thickness
-        MainActivity.serviceStatic?.setEdgeThickness(thickness)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putInt("edge_thickness", thickness) }
-        }
-    }
 
-    private val _edgeSensitivity = MutableStateFlow(1.0f)
+    internal val _edgeSensitivity = MutableStateFlow(1.0f)
     val edgeSensitivity = _edgeSensitivity.asStateFlow()
-    fun setEdgeSensitivity(sensitivity: Float) {
-        val fixed = 1.0f
-        _edgeSensitivity.value = fixed
-        MainActivity.serviceStatic?.setEdgeSensitivity(fixed)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("edge_sensitivity", fixed) }
-        }
-    }
 
-    private val _edgeBarCountHoriz = MutableStateFlow(45)
+    internal val _edgeBarCountHoriz = MutableStateFlow(45)
     val edgeBarCountHoriz = _edgeBarCountHoriz.asStateFlow()
-    fun setEdgeBarCountHoriz(count: Int) {
-        _edgeBarCountHoriz.value = count
-        MainActivity.serviceStatic?.setEdgeBarCounts(count, _edgeBarCountVert.value)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putInt("edge_bar_count_horiz", count) }
-        }
-    }
 
-    private val _edgeBarCountVert = MutableStateFlow(45)
+    internal val _edgeBarCountVert = MutableStateFlow(45)
     val edgeBarCountVert = _edgeBarCountVert.asStateFlow()
-    fun setEdgeBarCountVert(count: Int) {
-        _edgeBarCountVert.value = count
-        MainActivity.serviceStatic?.setEdgeBarCounts(_edgeBarCountHoriz.value, count)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putInt("edge_bar_count_vert", count) }
-        }
-    }
 
-    fun setEdgeBarCount(count: Int) {
-        _edgeBarCountHoriz.value = count
-        _edgeBarCountVert.value = count
-        MainActivity.serviceStatic?.setEdgeBarCounts(count, count)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit {
-                    putInt("edge_bar_count_horiz", count)
-                    putInt("edge_bar_count_vert", count)
-                }
-        }
-    }
-
-    private val _edgeCornerRadius = MutableStateFlow(0f)
+    internal val _edgeCornerRadius = MutableStateFlow(0f)
     val edgeCornerRadius = _edgeCornerRadius.asStateFlow()
-    fun setEdgeCornerRadius(radius: Float) {
-        _edgeCornerRadius.value = radius
-        MainActivity.serviceStatic?.setEdgeCornerRadius(radius)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("edge_corner_radius", radius) }
-        }
-    }
 
-    private val _edgeTopEnabled = MutableStateFlow(true)
+    internal val _edgeTopEnabled = MutableStateFlow(true)
     val edgeTopEnabled = _edgeTopEnabled.asStateFlow()
-    fun setEdgeTopEnabled(enabled: Boolean) {
-        _edgeTopEnabled.value = enabled
-        MainActivity.serviceStatic?.setEdgeTopEnabled(enabled)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putBoolean("edge_top_enabled", enabled) }
-        }
-    }
 
-    private val _edgeBottomEnabled = MutableStateFlow(true)
+    internal val _edgeBottomEnabled = MutableStateFlow(true)
     val edgeBottomEnabled = _edgeBottomEnabled.asStateFlow()
-    fun setEdgeBottomEnabled(enabled: Boolean) {
-        _edgeBottomEnabled.value = enabled
-        MainActivity.serviceStatic?.setEdgeBottomEnabled(enabled)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putBoolean("edge_bottom_enabled", enabled) }
-        }
-    }
 
-    private val _edgeGlowBlurRadius = MutableStateFlow(24f)
+    internal val _edgeGlowBlurRadius = MutableStateFlow(24f)
     val edgeGlowBlurRadius = _edgeGlowBlurRadius.asStateFlow()
-    fun setEdgeGlowBlurRadius(radius: Float) {
-        _edgeGlowBlurRadius.value = radius
-        MainActivity.serviceStatic?.setEdgeGlowBlurRadius(radius)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("edge_glow_blur_radius", radius) }
-        }
-    }
 
-    private val _edgeGlowSmooth = MutableStateFlow(true)
+    internal val _edgeGlowSmooth = MutableStateFlow(true)
     val edgeGlowSmooth = _edgeGlowSmooth.asStateFlow()
-    fun setEdgeGlowSmooth(smooth: Boolean) {
-        _edgeGlowSmooth.value = smooth
-        MainActivity.serviceStatic?.setEdgeGlowSmooth(smooth)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putBoolean("edge_glow_smooth", smooth) }
-        }
-    }
 
-    private val _edgeColor = MutableStateFlow(Color.White)
+    internal val _edgeColor = MutableStateFlow(Color.White)
     val edgeColor = _edgeColor.asStateFlow()
-    fun setEdgeColor(color: Color) {
-        _edgeColor.value = color
-        MainActivity.serviceStatic?.setEdgeColor(color.toArgb())
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putInt("edge_color", color.toArgb()) }
-        }
-    }
 
-    private val _edgeOpacity = MutableStateFlow(1.0f)
+    internal val _edgeOpacity = MutableStateFlow(1.0f)
     val edgeOpacity = _edgeOpacity.asStateFlow()
-    fun setEdgeOpacity(opacity: Float) {
-        _edgeOpacity.value = opacity
-        MainActivity.serviceStatic?.setEdgeOpacity(opacity)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("edge_opacity", opacity) }
-        }
-    }
 
-    private val _lensVisualizerEnabled = MutableStateFlow(false)
+    internal val _lensVisualizerEnabled = MutableStateFlow(false)
     val lensVisualizerEnabled = _lensVisualizerEnabled.asStateFlow()
-    fun setLensVisualizerEnabled(enabled: Boolean, fromService: Boolean = false) {
-        if (fromService && !_onScreenVisualizersEnabled.value) return
-        if (_lensVisualizerEnabled.value == enabled) return
-        _lensVisualizerEnabled.value = enabled
-        if (_onScreenVisualizersEnabled.value && !fromService) {
-            MainActivity.serviceStatic?.setLensVisualizerEnabled(enabled)
-        }
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putBoolean("lens_visualizer_enabled", enabled) }
-        }
-        checkAnyOutputSelected()
-    }
 
-    private val _lensVisualizerRadius = MutableStateFlow(16f)
+    internal val _lensVisualizerRadius = MutableStateFlow(16f)
     val lensVisualizerRadius = _lensVisualizerRadius.asStateFlow()
-    fun setLensVisualizerRadius(radius: Float) {
-        _lensVisualizerRadius.value = radius
-        MainActivity.serviceStatic?.setLensVisualizerRadius(radius)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("lens_visualizer_radius", radius) }
-        }
-    }
 
-    private val _lensVisualizerWidth = MutableStateFlow(0f)
+    internal val _lensVisualizerWidth = MutableStateFlow(0f)
     val lensVisualizerWidth = _lensVisualizerWidth.asStateFlow()
-    fun setLensVisualizerWidth(width: Float) {
-        _lensVisualizerWidth.value = width
-        MainActivity.serviceStatic?.setLensVisualizerWidth(width)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("lens_visualizer_width", width) }
-        }
-    }
 
-    private val _lensVisualizerX = MutableStateFlow(540f)
+    internal val _lensVisualizerX = MutableStateFlow(540f)
     val lensVisualizerX = _lensVisualizerX.asStateFlow()
-    fun setLensVisualizerX(x: Float) {
-        _lensVisualizerX.value = x
-        MainActivity.serviceStatic?.setLensVisualizerX(x)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("lens_visualizer_x_px", x) }
-        }
-    }
 
-    private val _lensVisualizerY = MutableStateFlow(72f)
+    internal val _lensVisualizerY = MutableStateFlow(72f)
     val lensVisualizerY = _lensVisualizerY.asStateFlow()
-    fun setLensVisualizerY(y: Float) {
-        _lensVisualizerY.value = y
-        MainActivity.serviceStatic?.setLensVisualizerY(y)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("lens_visualizer_y_px", y) }
-        }
-    }
 
-    private val _lensVisualizerBarWidth = MutableStateFlow(1f)
+    internal val _lensVisualizerBarWidth = MutableStateFlow(1f)
     val lensVisualizerBarWidth = _lensVisualizerBarWidth.asStateFlow()
-    fun setLensVisualizerBarWidth(width: Float) {
-        _lensVisualizerBarWidth.value = width
-        MainActivity.serviceStatic?.setLensVisualizerBarWidth(width)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("lens_visualizer_bar_width", width) }
-        }
-    }
 
-    private val _lensVisualizerMaxHeight = MutableStateFlow(5f)
+    internal val _lensVisualizerMaxHeight = MutableStateFlow(5f)
     val lensVisualizerMaxHeight = _lensVisualizerMaxHeight.asStateFlow()
-    fun setLensVisualizerMaxHeight(height: Float) {
-        _lensVisualizerMaxHeight.value = height
-        MainActivity.serviceStatic?.setLensVisualizerMaxHeight(height)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("lens_visualizer_max_height", height) }
-        }
-    }
 
-    private val _lensVisualizerBarCount = MutableStateFlow(35)
+    internal val _lensVisualizerBarCount = MutableStateFlow(35)
     val lensVisualizerBarCount = _lensVisualizerBarCount.asStateFlow()
-    fun setLensVisualizerBarCount(count: Int) {
-        _lensVisualizerBarCount.value = count
-        MainActivity.serviceStatic?.setLensVisualizerBarCount(count)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putInt("lens_visualizer_bar_count", count) }
-        }
-    }
 
-    private val _lensVisualizerSensitivity = MutableStateFlow(1.0f)
+    internal val _lensVisualizerSensitivity = MutableStateFlow(1.0f)
     val lensVisualizerSensitivity = _lensVisualizerSensitivity.asStateFlow()
-    fun setLensVisualizerSensitivity(sensitivity: Float) {
-        val fixed = 1.0f
-        _lensVisualizerSensitivity.value = fixed
-        MainActivity.serviceStatic?.setLensVisualizerSensitivity(fixed)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("lens_visualizer_sensitivity", fixed) }
-        }
-    }
 
-    private val _lensGlowBlurRadius = MutableStateFlow(24f)
+    internal val _lensGlowBlurRadius = MutableStateFlow(24f)
     val lensGlowBlurRadius = _lensGlowBlurRadius.asStateFlow()
-    fun setLensGlowBlurRadius(radius: Float) {
-        _lensGlowBlurRadius.value = radius
-        MainActivity.serviceStatic?.setLensGlowBlurRadius(radius)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("lens_glow_blur_radius", radius) }
-        }
-    }
 
-    private val _lensGlowSmooth = MutableStateFlow(true)
+    internal val _lensGlowSmooth = MutableStateFlow(true)
     val lensGlowSmooth = _lensGlowSmooth.asStateFlow()
-    fun setLensGlowSmooth(smooth: Boolean) {
-        _lensGlowSmooth.value = smooth
-        MainActivity.serviceStatic?.setLensGlowSmooth(smooth)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putBoolean("lens_glow_smooth", smooth) }
-        }
-    }
 
-    private val _lensColor = MutableStateFlow(Color.White)
+    internal val _lensColor = MutableStateFlow(Color.White)
     val lensColor = _lensColor.asStateFlow()
-    fun setLensColor(color: Color) {
-        _lensColor.value = color
-        MainActivity.serviceStatic?.setLensColor(color.toArgb())
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putInt("lens_color", color.toArgb()) }
-        }
-    }
 
-    private val _lensOpacity = MutableStateFlow(1.0f)
+    internal val _lensOpacity = MutableStateFlow(1.0f)
     val lensOpacity = _lensOpacity.asStateFlow()
-    fun setLensOpacity(opacity: Float) {
-        _lensOpacity.value = opacity
-        MainActivity.serviceStatic?.setLensOpacity(opacity)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("lens_opacity", opacity) }
-        }
-    }
 
     // ── Visualizer Gradient Glow Mode Properties ───────────────────────────
-    private val _visualizerColorType = MutableStateFlow("solid") // "solid" or "gradient"
+    internal val _visualizerColorType = MutableStateFlow("solid") // "solid" or "gradient"
     val visualizerColorType = _visualizerColorType.asStateFlow()
-    fun setVisualizerColorType(type: String) {
-        _visualizerColorType.value = type
-        MainActivity.serviceStatic?.setVisualizerColorType(type)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putString("visualizer_color_type", type) }
-        }
-    }
 
-    private val _visualizerGradients = MutableStateFlow<List<VisualizerGradient>>(VisualizerGradient.DEFAULT_PRESETS)
+    internal val _visualizerGradients = MutableStateFlow<List<VisualizerGradient>>(VisualizerGradient.DEFAULT_PRESETS)
     val visualizerGradients = _visualizerGradients.asStateFlow()
 
-    private val _activeGradientId = MutableStateFlow("preset_nothing_red")
+    internal val _activeGradientId = MutableStateFlow("preset_nothing_red")
     val activeGradientId = _activeGradientId.asStateFlow()
-    fun setActiveGradientId(id: String) {
-        _activeGradientId.value = id
-        val activeGrad = _visualizerGradients.value.find { it.id == id } ?: VisualizerGradient.DEFAULT_PRESETS.first()
-        MainActivity.serviceStatic?.setActiveGradientColors(activeGrad.colors.toIntArray())
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putString("active_gradient_id", id) }
-        }
-    }
 
-    private val _gradientSpinToBeat = MutableStateFlow(true)
+    internal val _gradientSpinToBeat = MutableStateFlow(true)
     val gradientSpinToBeat = _gradientSpinToBeat.asStateFlow()
-    fun setGradientSpinToBeat(spin: Boolean) {
-        _gradientSpinToBeat.value = spin
-        MainActivity.serviceStatic?.setGradientSpinToBeat(spin)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putBoolean("gradient_spin_to_beat", spin) }
-        }
-    }
 
-    private val _gradientSmoothness = MutableStateFlow(0.7f)
+    internal val _gradientSmoothness = MutableStateFlow(0.7f)
     val gradientSmoothness = _gradientSmoothness.asStateFlow()
-    fun setGradientSmoothness(smoothness: Float) {
-        _gradientSmoothness.value = smoothness
-        MainActivity.serviceStatic?.setGradientSmoothness(smoothness)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("gradient_smoothness", smoothness) }
-        }
-    }
-
-    fun addCustomGradient(colors: List<Int>) {
-        val newGrad = VisualizerGradient(colors = colors)
-        val current = _visualizerGradients.value.toMutableList()
-        current.add(newGrad)
-        _visualizerGradients.value = current
-        setActiveGradientId(newGrad.id)
-        saveCustomGradientsToPrefs(current.filter { !it.id.startsWith("preset_") })
-    }
-
-    fun deleteCustomGradient(id: String) {
-        if (id.startsWith("preset_")) return
-        val current = _visualizerGradients.value.toMutableList()
-        current.removeAll { it.id == id }
-        _visualizerGradients.value = current
-        if (_activeGradientId.value == id) {
-            setActiveGradientId(current.firstOrNull()?.id ?: "preset_nothing_red")
-        }
-        saveCustomGradientsToPrefs(current.filter { !it.id.startsWith("preset_") })
-    }
-
-    private fun saveCustomGradientsToPrefs(customs: List<VisualizerGradient>) {
-        viewModelScope.launch(Dispatchers.IO) {
-            val jsonArray = JSONArray()
-            for (grad in customs) {
-                val obj = JSONObject()
-                obj.put("id", grad.id)
-                val colorsArr = JSONArray()
-                for (c in grad.colors) {
-                    colorsArr.put(c)
-                }
-                obj.put("colors", colorsArr)
-                jsonArray.put(obj)
-            }
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putString("custom_visualizer_gradients", jsonArray.toString()) }
-        }
-    }
-
-    private fun loadCustomGradientsFromPrefs(): List<VisualizerGradient> {
-        val jsonStr = ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-            .getString("custom_visualizer_gradients", null) ?: return emptyList()
-        val list = mutableListOf<VisualizerGradient>()
-        try {
-            val jsonArray = JSONArray(jsonStr)
-            for (i in 0 until jsonArray.length()) {
-                val obj = jsonArray.getJSONObject(i)
-                val id = obj.optString("id", UUID.randomUUID().toString())
-                val colorsArr = obj.optJSONArray("colors") ?: continue
-                val colors = mutableListOf<Int>()
-                for (j in 0 until colorsArr.length()) {
-                    colors.add(colorsArr.getInt(j))
-                }
-                if (colors.isNotEmpty()) {
-                    list.add(VisualizerGradient(id = id, colors = colors))
-                }
-            }
-        } catch (e: Exception) {
-            e.printStackTrace()
-        }
-        return list
-    }
 
     private val _selectedTheme = MutableStateFlow("Default")
     val selectedTheme = _selectedTheme.asStateFlow()
@@ -1345,17 +789,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private val _isShowingStats = MutableStateFlow(false)
+    internal val _isShowingStats = MutableStateFlow(false)
     val isShowingStats = _isShowingStats.asStateFlow()
     fun showStats() { _isShowingStats.value = true }
     fun hideStats() { _isShowingStats.value = false }
 
-    private val _isShowingAppBlacklist = MutableStateFlow(false)
+    internal val _isShowingAppBlacklist = MutableStateFlow(false)
     val isShowingAppBlacklist = _isShowingAppBlacklist.asStateFlow()
     fun showAppBlacklist() { _isShowingAppBlacklist.value = true }
     fun hideAppBlacklist() { _isShowingAppBlacklist.value = false }
 
-    private val _isShowingOverlayDisclaimer = MutableStateFlow(false)
+    internal val _isShowingOverlayDisclaimer = MutableStateFlow(false)
     val isShowingOverlayDisclaimer = _isShowingOverlayDisclaimer.asStateFlow()
     fun dismissOverlayDisclaimer() {
         _isShowingOverlayDisclaimer.value = false
@@ -1365,7 +809,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private val _isShowingFlashlightDisclaimer = MutableStateFlow(false)
+    internal val _isShowingFlashlightDisclaimer = MutableStateFlow(false)
     val isShowingFlashlightDisclaimer = _isShowingFlashlightDisclaimer.asStateFlow()
     fun dismissFlashlightDisclaimer() {
         _isShowingFlashlightDisclaimer.value = false
@@ -1375,7 +819,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private val _isShowingHostPicker = MutableStateFlow(false)
+    internal val _isShowingHostPicker = MutableStateFlow(false)
     val isShowingHostPicker = _isShowingHostPicker.asStateFlow()
     fun showHostPicker() {
         startDiscovery()
@@ -1539,51 +983,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private val _overlayEnabled = MutableStateFlow(false)
+    internal val _overlayEnabled = MutableStateFlow(false)
     val overlayEnabled = _overlayEnabled.asStateFlow()
 
-    private val _overlayAppBlacklist = MutableStateFlow<Set<String>>(emptySet())
+    internal val _overlayAppBlacklist = MutableStateFlow<Set<String>>(emptySet())
     val overlayAppBlacklist = _overlayAppBlacklist.asStateFlow()
 
-    fun setOverlayAppBlacklist(blacklist: Set<String>) {
-        val newSet = blacklist.toSet()
-        _overlayAppBlacklist.value = newSet
-        MainActivity.serviceStatic?.setOverlayAppBlacklist(newSet)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putStringSet("overlay_app_blacklist", newSet) }
-        }
-    }
-
-    fun setOverlayEnabled(enabled: Boolean, fromService: Boolean = false) {
-        if (fromService && !_onScreenVisualizersEnabled.value) return
-        if (_overlayEnabled.value == enabled) return
-        _overlayEnabled.value = enabled
-        if (_onScreenVisualizersEnabled.value && !fromService) {
-            MainActivity.serviceStatic?.setOverlayEnabled(enabled)
-        }
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putBoolean("overlay_enabled", enabled) }
-        }
-        checkAnyOutputSelected()
-    }
-
-    val _idleBreathingEnabled = MutableStateFlow(false)
+    internal val _idleBreathingEnabled = MutableStateFlow(false)
     val idleBreathingEnabled = _idleBreathingEnabled.asStateFlow()
 
-    fun setIdleBreathingEnabled(enabled: Boolean) {
-        _idleBreathingEnabled.value = enabled
-        MainActivity.serviceStatic?.setIdleBreathingEnabled(enabled)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putBoolean("idle_breathing_enabled", enabled) }
-        }
-    }
-
-    val _idlePattern = MutableStateFlow("pulse")
+    internal val _idlePattern = MutableStateFlow("pulse")
     val idlePattern = _idlePattern.asStateFlow()
-    private val idlePatternPreferenceListener =
+    internal val idlePatternPreferenceListener =
         SharedPreferences.OnSharedPreferenceChangeListener { preferences, key ->
             if (key == "idle_pattern") {
                 preferences.getString(key, null)?.let { pattern ->
@@ -1593,51 +1004,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
 
-    fun setIdlePattern(pattern: String) {
-        _idlePattern.value = pattern
-        MainActivity.serviceStatic?.setIdlePattern(pattern)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putString("idle_pattern", pattern) }
-        }
-    }
-
-    val _idleBrightness = MutableStateFlow(0.4f)
+    internal val _idleBrightness = MutableStateFlow(0.4f)
     val idleBrightness = _idleBrightness.asStateFlow()
 
-    fun setIdleBrightness(value: Float) {
-        _idleBrightness.value = value
-        MainActivity.serviceStatic?.setIdleBrightness(value)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("idle_brightness", value) }
-        }
-    }
-
-    val _idleBackgroundBrightness = MutableStateFlow(0.02f)
+    internal val _idleBackgroundBrightness = MutableStateFlow(0.02f)
     val idleBackgroundBrightness = _idleBackgroundBrightness.asStateFlow()
 
-    fun setIdleBackgroundBrightness(value: Float) {
-        _idleBackgroundBrightness.value = value
-        MainActivity.serviceStatic?.setIdleBackgroundBrightness(value)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("idle_background_brightness", value) }
-        }
-    }
-
-    val _idleAnimationSpeed = MutableStateFlow(1.0f)
+    internal val _idleAnimationSpeed = MutableStateFlow(1.0f)
     val idleAnimationSpeed = _idleAnimationSpeed.asStateFlow()
-
-    fun setIdleAnimationSpeed(value: Float) {
-        val clampedValue = value.coerceIn(0.5f, 2.0f)
-        _idleAnimationSpeed.value = clampedValue
-        MainActivity.serviceStatic?.setIdleAnimationSpeed(clampedValue)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("idle_animation_speed", clampedValue) }
-        }
-    }
 
 
     val _musicThemeColor = MutableStateFlow(Color(0xFFD71921))
@@ -1759,7 +1133,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val _selectedTab = MutableStateFlow(Tab.Audio)
     val selectedTab = _selectedTab.asStateFlow()
     private val tabHistory = mutableListOf<Tab>()
-    private val _expandIdleBreathingSettings = MutableStateFlow(false)
+    internal val _expandIdleBreathingSettings = MutableStateFlow(false)
     val expandIdleBreathingSettings = _expandIdleBreathingSettings.asStateFlow()
 
     fun openIdleBreathingSettings() {
@@ -1947,60 +1321,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // ── Gamma ─────────────────────────────────────────────────────────────────
-    val _gammaValue = MutableStateFlow(2.5f)
+    internal val _gammaValue = MutableStateFlow(2.5f)
     val gammaValue = _gammaValue.asStateFlow()
 
-    fun setGammaValue(value: Float) {
-        _gammaValue.value = value
-        MainActivity.serviceStatic?.setGamma(value)
-    }
-
-    val _glyphThreshold = MutableStateFlow(0.0f)
+    internal val _glyphThreshold = MutableStateFlow(0.0f)
     val glyphThreshold = _glyphThreshold.asStateFlow()
 
-    fun setGlyphThreshold(value: Float) {
-        _glyphThreshold.value = value
-        MainActivity.serviceStatic?.setGlyphThreshold(value)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("glyph_threshold", value) }
-        }
-    }
-
-    val _glyphDecaySpeed = MutableStateFlow(0.75f)
+    internal val _glyphDecaySpeed = MutableStateFlow(0.75f)
     val glyphDecaySpeed = _glyphDecaySpeed.asStateFlow()
 
-    fun setGlyphDecaySpeed(value: Float) {
-        _glyphDecaySpeed.value = value
-        MainActivity.serviceStatic?.setGlyphDecaySpeed(value)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("glyph_decay_speed", value) }
-        }
-    }
-
-    val _spectrumGain = MutableStateFlow(4.0f)
+    internal val _spectrumGain = MutableStateFlow(4.0f)
     val spectrumGain = _spectrumGain.asStateFlow()
 
-    fun setSpectrumGain(value: Float) {
-        _spectrumGain.value = value
-        MainActivity.serviceStatic?.setSpectrumGain(value)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("spectrum_gain", value) }
-        }
-    }
-
-    private val _sensitivityInternal = MutableStateFlow(1.0f)
+    internal val _sensitivityInternal = MutableStateFlow(1.0f)
     val sensitivityInternal = _sensitivityInternal.asStateFlow()
 
-    private val _sensitivityMic = MutableStateFlow(1.0f)
+    internal val _sensitivityMic = MutableStateFlow(1.0f)
     val sensitivityMic = _sensitivityMic.asStateFlow()
 
-    private val _sensitivityRoot = MutableStateFlow(1.0f)
+    internal val _sensitivityRoot = MutableStateFlow(1.0f)
     val sensitivityRoot = _sensitivityRoot.asStateFlow()
 
-    private val _sensitivityVizualizer = MutableStateFlow(1.0f)
+    internal val _sensitivityVizualizer = MutableStateFlow(1.0f)
     val sensitivityVizualizer = _sensitivityVizualizer.asStateFlow()
 
     val currentSourceSensitivity: StateFlow<Float> = combine(
@@ -2019,74 +1361,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1.0f)
 
-    fun setSourceSensitivity(source: AudioCaptureService.CaptureSource, value: Float) {
-        val max = if (source == AudioCaptureService.CaptureSource.MIC) 6.0f else 3.0f
-        val fixed = value.coerceIn(0.5f, max)
-        when (source) {
-            AudioCaptureService.CaptureSource.INTERNAL -> _sensitivityInternal.value = fixed
-            AudioCaptureService.CaptureSource.MIC -> _sensitivityMic.value = fixed
-            AudioCaptureService.CaptureSource.ROOT -> _sensitivityRoot.value = fixed
-            AudioCaptureService.CaptureSource.VIZUALIZER -> _sensitivityVizualizer.value = fixed
-            AudioCaptureService.CaptureSource.NETWORK -> {}
-        }
-        MainActivity.serviceStatic?.setSourceSensitivity(source, fixed)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("sensitivity_${source.name.lowercase()}", fixed) }
-        }
-    }
-
-    fun setCurrentSourceSensitivity(value: Float) {
-        setSourceSensitivity(captureSource.value, value)
-    }
-
-    val _fftReadMethod = MutableStateFlow(AudioProcessor.ReadMethod.RMS)
+    internal val _fftReadMethod = MutableStateFlow(AudioProcessor.ReadMethod.RMS)
     val fftReadMethod = _fftReadMethod.asStateFlow()
 
-    fun setFftReadMethod(method: AudioProcessor.ReadMethod) {
-        _fftReadMethod.value = method
-        MainActivity.serviceStatic?.setReadMethod(method)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putString("fft_read_method", method.name) }
-        }
-    }
-
-    val _microphoneMode = MutableStateFlow(MicrophoneMode.UNPROCESSED)
+    internal val _microphoneMode = MutableStateFlow(MicrophoneMode.UNPROCESSED)
     val microphoneMode = _microphoneMode.asStateFlow()
 
-    fun setMicrophoneMode(mode: MicrophoneMode) {
-        _microphoneMode.value = mode
-        MainActivity.serviceStatic?.setMicrophoneMode(mode.audioSource)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putString("microphone_mode", mode.name) }
-        }
-    }
-
-    val _maxBrightness = MutableStateFlow(10000)
+    internal val _maxBrightness = MutableStateFlow(10000)
     val maxBrightness = _maxBrightness.asStateFlow()
 
-    val _glyphsEnabled = MutableStateFlow(true)
+    internal val _glyphsEnabled = MutableStateFlow(true)
     val glyphsEnabled = _glyphsEnabled.asStateFlow()
 
-    fun setGlyphsEnabled(enabled: Boolean, fromService: Boolean = false) {
-        if (selectedDevice.value == DeviceProfile.DEVICE_UNKNOWN && enabled) return
-        if (_glyphsEnabled.value == enabled) return
-        _glyphsEnabled.value = enabled
-        if (!fromService) {
-            viewModelScope.launch(Dispatchers.IO) {
-                ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                    .edit { putBoolean("glyphs_enabled", enabled) }
-            }
-            MainActivity.serviceStatic?.setMaxBrightness(if (enabled) _maxBrightness.value else 0)
-        }
-        AudioCaptureService.requestWidgetRefresh(ctx)
-        refreshPresets()
-        checkAnyOutputSelected()
-    }
-
-    private fun checkAnyOutputSelected() {
+    internal fun checkAnyOutputSelected() {
         val hasAnyOutput = _glyphsEnabled.value || _hapticMotorEnabled.value || _flashlightEnabled.value || 
                           _broadcastEnabled.value || _overlayEnabled.value || _edgeVisualizerEnabled.value || 
                           _lensVisualizerEnabled.value
@@ -2095,35 +1382,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun setMaxBrightness(value: Int) {
-        val clamped = value.coerceIn(50, 6143)
-        _maxBrightness.value = clamped
-        MainActivity.serviceStatic?.setMaxBrightness(clamped)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { 
-                    putInt("max_brightness", clamped)
-                    putInt("max_brightness_last", clamped)
-                }
-        }
-    }
-
-    private val _alternateGlyphVizEnabled = MutableStateFlow(false)
+    internal val _alternateGlyphVizEnabled = MutableStateFlow(false)
     val alternateGlyphVizEnabled = _alternateGlyphVizEnabled.asStateFlow()
 
-    private val _highQualityAnalysis = MutableStateFlow(false)
+    internal val _highQualityAnalysis = MutableStateFlow(false)
     val highQualityAnalysis = _highQualityAnalysis.asStateFlow()
 
-    private val _hqBackgroundNoiseInternal = MutableStateFlow(1.0f)
+    internal val _hqBackgroundNoiseInternal = MutableStateFlow(1.0f)
     val hqBackgroundNoiseInternal = _hqBackgroundNoiseInternal.asStateFlow()
 
-    private val _hqBackgroundNoiseMic = MutableStateFlow(1.0f)
+    internal val _hqBackgroundNoiseMic = MutableStateFlow(1.0f)
     val hqBackgroundNoiseMic = _hqBackgroundNoiseMic.asStateFlow()
 
-    private val _hqBackgroundNoiseRoot = MutableStateFlow(1.0f)
+    internal val _hqBackgroundNoiseRoot = MutableStateFlow(1.0f)
     val hqBackgroundNoiseRoot = _hqBackgroundNoiseRoot.asStateFlow()
 
-    private val _hqBackgroundNoiseVizualizer = MutableStateFlow(1.0f)
+    internal val _hqBackgroundNoiseVizualizer = MutableStateFlow(1.0f)
     val hqBackgroundNoiseVizualizer = _hqBackgroundNoiseVizualizer.asStateFlow()
 
     val currentSourceHqBackgroundNoise: StateFlow<Float> = combine(
@@ -2142,16 +1416,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1.0f)
 
-    private val _hqPunchinessInternal = MutableStateFlow(1.0f)
+    internal val _hqPunchinessInternal = MutableStateFlow(1.0f)
     val hqPunchinessInternal = _hqPunchinessInternal.asStateFlow()
 
-    private val _hqPunchinessMic = MutableStateFlow(1.0f)
+    internal val _hqPunchinessMic = MutableStateFlow(1.0f)
     val hqPunchinessMic = _hqPunchinessMic.asStateFlow()
 
-    private val _hqPunchinessRoot = MutableStateFlow(1.0f)
+    internal val _hqPunchinessRoot = MutableStateFlow(1.0f)
     val hqPunchinessRoot = _hqPunchinessRoot.asStateFlow()
 
-    private val _hqPunchinessVizualizer = MutableStateFlow(1.0f)
+    internal val _hqPunchinessVizualizer = MutableStateFlow(1.0f)
     val hqPunchinessVizualizer = _hqPunchinessVizualizer.asStateFlow()
 
     val currentSourceHqPunchiness: StateFlow<Float> = combine(
@@ -2170,67 +1444,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 1.0f)
 
-    fun setHighQualityAnalysis(enabled: Boolean) {
-        _highQualityAnalysis.value = enabled
-        MainActivity.serviceStatic?.setHighQualityAnalysis(enabled)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putBoolean("high_quality_analysis", enabled) }
-        }
-    }
-
-    fun setSourceHqBackgroundNoise(source: AudioCaptureService.CaptureSource, value: Float) {
-        val fixed = value.coerceIn(0.5f, 2.0f)
-        when (source) {
-            AudioCaptureService.CaptureSource.INTERNAL -> _hqBackgroundNoiseInternal.value = fixed
-            AudioCaptureService.CaptureSource.MIC -> _hqBackgroundNoiseMic.value = fixed
-            AudioCaptureService.CaptureSource.ROOT -> _hqBackgroundNoiseRoot.value = fixed
-            AudioCaptureService.CaptureSource.VIZUALIZER -> _hqBackgroundNoiseVizualizer.value = fixed
-            AudioCaptureService.CaptureSource.NETWORK -> {}
-        }
-        MainActivity.serviceStatic?.setSourceHqBackgroundNoise(source, fixed)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("hq_background_noise_${source.name.lowercase()}", fixed) }
-        }
-    }
-
-    fun setCurrentSourceHqBackgroundNoise(value: Float) {
-        setSourceHqBackgroundNoise(captureSource.value, value)
-    }
-
-    fun setSourceHqPunchiness(source: AudioCaptureService.CaptureSource, value: Float) {
-        val fixed = value.coerceIn(0.5f, 2.0f)
-        when (source) {
-            AudioCaptureService.CaptureSource.INTERNAL -> _hqPunchinessInternal.value = fixed
-            AudioCaptureService.CaptureSource.MIC -> _hqPunchinessMic.value = fixed
-            AudioCaptureService.CaptureSource.ROOT -> _hqPunchinessRoot.value = fixed
-            AudioCaptureService.CaptureSource.VIZUALIZER -> _hqPunchinessVizualizer.value = fixed
-            AudioCaptureService.CaptureSource.NETWORK -> {}
-        }
-        MainActivity.serviceStatic?.setSourceHqPunchiness(source, fixed)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("hq_punchiness_${source.name.lowercase()}", fixed) }
-        }
-    }
-
-    fun setCurrentSourceHqPunchiness(value: Float) {
-        setSourceHqPunchiness(captureSource.value, value)
-    }
-
-    fun setAlternateGlyphVizEnabled(enabled: Boolean) {
-        _alternateGlyphVizEnabled.value = enabled
-        MainActivity.serviceStatic?.setAlternateGlyphVizEnabled(enabled)
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putBoolean("alternate_glyph_viz_enabled", enabled) }
-        }
-    }
-
     val _runningState = MutableStateFlow(false)
     val runningState = _runningState.asStateFlow()
-    private val _visualizerStartCount = MutableStateFlow(0)
+    internal val _visualizerStartCount = MutableStateFlow(0)
     val visualizerStartCount = _visualizerStartCount.asStateFlow()
 
     fun setRunning(running: Boolean) {
@@ -2319,103 +1535,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val _hapticPulseDurationMs = MutableStateFlow(40)
     val hapticPulseDurationMs = _hapticPulseDurationMs.asStateFlow()
 
-    fun setHapticMotorEnabled(enabled: Boolean, fromService: Boolean = false) {
-        if (_hapticMotorEnabled.value == enabled) return
-        _hapticMotorEnabled.value = enabled
-        if (!fromService) {
-            viewModelScope.launch(Dispatchers.IO) {
-                ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                    .edit { putBoolean("haptic_motor_enabled", enabled) }
-            }
-            MainActivity.serviceStatic?.setHapticMotorEnabled(enabled)
-        }
-        checkAnyOutputSelected()
-    }
 
-    fun setHapticMode(mode: HapticMode) {
-        _hapticMode.value = mode
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putString("haptic_mode", mode.name) }
-        }
-        MainActivity.serviceStatic?.setHapticMode(mode)
-    }
-
-    fun setHapticFreqRange(min: Float, max: Float) {
-        _hapticFreqMin.value = min
-        _hapticFreqMax.value = max
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit {
-                    putInt("haptic_freq_min", min.toInt())
-                    putInt("haptic_freq_max", max.toInt())
-                }
-        }
-        MainActivity.serviceStatic?.setHapticFreqRange(min, max)
-    }
-
-    fun setHapticMultiplier(value: Float) {
-        _hapticMultiplier.value = value
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("haptic_multiplier", value) }
-        }
-        MainActivity.serviceStatic?.setHapticMultiplier(value)
-    }
-
-    fun setHapticAudioGain(value: Float) {
-        _hapticAudioGain.value = value
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("haptic_audio_gain", value) }
-        }
-        MainActivity.serviceStatic?.setHapticAudioGain(value)
-    }
-
-    fun setHapticGamma(value: Float) {
-        _hapticGamma.value = value
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("haptic_gamma", value) }
-        }
-        MainActivity.serviceStatic?.setHapticGamma(value)
-    }
-
-    fun setHapticBeatSensitivity(value: Float) {
-        _hapticBeatSensitivity.value = value
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("haptic_beat_sensitivity", value) }
-        }
-        MainActivity.serviceStatic?.setHapticBeatSensitivity(value)
-    }
-
-    fun setHapticBeatGamma(value: Float) {
-        _hapticBeatGamma.value = value
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("haptic_beat_gamma", value) }
-        }
-        MainActivity.serviceStatic?.setHapticBeatGamma(value)
-    }
-
-    fun setHapticBeatEngineMode(mode: BeatEngineMode) {
-        _hapticBeatEngineMode.value = mode
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putString("haptic_beat_engine_mode", mode.name) }
-        }
-        MainActivity.serviceStatic?.setHapticBeatEngineMode(mode)
-    }
-
-    fun setHapticPulseDurationMs(ms: Int) {
-        _hapticPulseDurationMs.value = ms
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putInt("haptic_pulse_duration_ms", ms) }
-        }
-        MainActivity.serviceStatic?.setHapticPulseDurationMs(ms)
-    }
 
     // ── Flashlight ────────────────────────────────────────────────────────────
     val _flashlightEnabled = MutableStateFlow(false)
@@ -2439,7 +1559,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val _flashlightBeatSensitivity = MutableStateFlow(1.0f)
     val flashlightBeatSensitivity = _flashlightBeatSensitivity.asStateFlow()
 
-    private val _flashlightBeatGamma = MutableStateFlow(12.0f)
+    internal val _flashlightBeatGamma = MutableStateFlow(12.0f)
     val flashlightBeatGamma = _flashlightBeatGamma.asStateFlow()
 
     val _flashlightBeatEngineMode = MutableStateFlow(BeatEngineMode.SMOOTH)
@@ -2450,28 +1570,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     val _flashlightMaxIntensity = MutableStateFlow(-1)
     val flashlightMaxIntensity = _flashlightMaxIntensity.asStateFlow()
-
-    fun setFlashlightEnabled(enabled: Boolean, fromService: Boolean = false) {
-        if (_flashlightEnabled.value == enabled) return
-        _flashlightEnabled.value = enabled
-        if (!fromService) {
-            viewModelScope.launch(Dispatchers.IO) {
-                ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                    .edit { putBoolean("flashlight_enabled", enabled) }
-            }
-            MainActivity.serviceStatic?.setFlashlightEnabled(enabled)
-        }
-        checkAnyOutputSelected()
-    }
-
-    fun setFlashlightMode(mode: TorchMode) {
-        _flashlightMode.value = mode
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putString("flashlight_mode", mode.name) }
-        }
-        MainActivity.serviceStatic?.setFlashlightMode(mode)
-    }
 
     // Phone 3a Lite independent actuator settings
     val _phone3aLiteMode = MutableStateFlow(TorchMode.BEAT_DETECTION)
@@ -2489,7 +1587,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val _phone3aLiteBeatSensitivity = MutableStateFlow(1.0f)
     val phone3aLiteBeatSensitivity = _phone3aLiteBeatSensitivity.asStateFlow()
 
-    private val _phone3aLiteBeatGamma = MutableStateFlow(12.0f)
+    internal val _phone3aLiteBeatGamma = MutableStateFlow(12.0f)
     val phone3aLiteBeatGamma = _phone3aLiteBeatGamma.asStateFlow()
 
     val _phone3aLiteBeatEngineMode = MutableStateFlow(BeatEngineMode.SMOOTH)
@@ -2498,227 +1596,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val _phone3aLitePulseDurationMs = MutableStateFlow(40)
     val phone3aLitePulseDurationMs = _phone3aLitePulseDurationMs.asStateFlow()
 
-    fun setPhone3aLiteMode(mode: TorchMode) {
-        _phone3aLiteMode.value = mode
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putString("phone3alite_mode", mode.name) }
-        }
-        MainActivity.serviceStatic?.setPhone3aLiteMode(mode)
-    }
-
-    fun setPhone3aLiteFreqRange(min: Float, max: Float) {
-        _phone3aLiteFreqMin.value = min
-        _phone3aLiteFreqMax.value = max
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit {
-                    putInt("phone3alite_freq_min", min.toInt())
-                    putInt("phone3alite_freq_max", max.toInt())
-                }
-        }
-        MainActivity.serviceStatic?.setPhone3aLiteFreqRange(min, max)
-    }
-
-    fun setPhone3aLiteThreshold(value: Float) {
-        _phone3aLiteThreshold.value = value
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("phone3alite_threshold", value) }
-        }
-        MainActivity.serviceStatic?.setPhone3aLiteThreshold(value)
-    }
-
-    fun setPhone3aLiteBeatSensitivity(value: Float) {
-        _phone3aLiteBeatSensitivity.value = value
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("phone3alite_beat_sensitivity", value) }
-        }
-        MainActivity.serviceStatic?.setPhone3aLiteBeatSensitivity(value)
-    }
-
-    fun setPhone3aLiteBeatGamma(value: Float) {
-        _phone3aLiteBeatGamma.value = value
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("phone3alite_beat_gamma", value) }
-        }
-        MainActivity.serviceStatic?.setPhone3aLiteBeatGamma(value)
-    }
-
-    fun setPhone3aLiteBeatEngineMode(mode: BeatEngineMode) {
-        _phone3aLiteBeatEngineMode.value = mode
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putString("phone3alite_beat_engine_mode", mode.name) }
-        }
-        MainActivity.serviceStatic?.setPhone3aLiteBeatEngineMode(mode)
-    }
-
-    fun setPhone3aLitePulseDurationMs(ms: Int) {
-        _phone3aLitePulseDurationMs.value = ms
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putInt("phone3alite_pulse_duration_ms", ms) }
-        }
-        MainActivity.serviceStatic?.setPhone3aLitePulseDurationMs(ms)
-    }
-
     // ── Notification Button Settings ──────────────────────────────────────────
-    private val _notificationButton1 = MutableStateFlow("glyphs")
+    internal val _notificationButton1 = MutableStateFlow("glyphs")
     val notificationButton1 = _notificationButton1.asStateFlow()
 
-    private val _notificationButton2 = MutableStateFlow("haptics")
+    internal val _notificationButton2 = MutableStateFlow("haptics")
     val notificationButton2 = _notificationButton2.asStateFlow()
 
-    private val _notificationButton3 = MutableStateFlow("torch")
+    internal val _notificationButton3 = MutableStateFlow("torch")
     val notificationButton3 = _notificationButton3.asStateFlow()
-
-    fun setNotificationButton1(action: String) {
-        if (_notificationButton1.value == action) return
-        _notificationButton1.value = action
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putString("notification_button_1", action) }
-        }
-        notifyServiceRefresh()
-    }
-
-    fun setNotificationButton2(action: String) {
-        if (_notificationButton2.value == action) return
-        _notificationButton2.value = action
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putString("notification_button_2", action) }
-        }
-        notifyServiceRefresh()
-    }
-
-    fun setNotificationButton3(action: String) {
-        if (_notificationButton3.value == action) return
-        _notificationButton3.value = action
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putString("notification_button_3", action) }
-        }
-        notifyServiceRefresh()
-    }
-
-    private fun notifyServiceRefresh() {
-        try {
-            val serviceIntent = Intent(ctx, AudioCaptureService::class.java).apply {
-                action = AudioCaptureService.ACTION_REFRESH_SETTINGS
-            }
-            ctx.startService(serviceIntent)
-        } catch (e: Exception) {
-            // ignore
-        }
-    }
-
-    fun setFlashlightFreqRange(min: Float, max: Float) {
-        _flashlightFreqMin.value = min
-        _flashlightFreqMax.value = max
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit {
-                    putInt("flashlight_freq_min", min.toInt())
-                    putInt("flashlight_freq_max", max.toInt())
-                }
-        }
-        MainActivity.serviceStatic?.setFlashlightFreqRange(min, max)
-    }
-
-    fun setFlashlightThreshold(value: Float) {
-        _flashlightThreshold.value = value
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("flashlight_threshold", value) }
-        }
-        MainActivity.serviceStatic?.setFlashlightThreshold(value)
-    }
-
-    fun setFlashlightSpeedMs(value: Float) {
-        _flashlightSpeedMs.value = value
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("flashlight_speed_ms", value) }
-        }
-        MainActivity.serviceStatic?.setFlashlightSpeedMs(value)
-    }
-
-    fun setFlashlightBeatSensitivity(value: Float) {
-        _flashlightBeatSensitivity.value = value
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("flashlight_beat_sensitivity", value) }
-        }
-        MainActivity.serviceStatic?.setFlashlightBeatSensitivity(value)
-    }
-
-    fun setFlashlightBeatGamma(value: Float) {
-        _flashlightBeatGamma.value = value
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putFloat("flashlight_beat_gamma", value) }
-        }
-        MainActivity.serviceStatic?.setFlashlightBeatGamma(value)
-    }
-
-    fun setFlashlightBeatEngineMode(mode: BeatEngineMode) {
-        _flashlightBeatEngineMode.value = mode
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putString("flashlight_beat_engine_mode", mode.name) }
-        }
-        MainActivity.serviceStatic?.setFlashlightBeatEngineMode(mode)
-    }
-
-    fun setFlashlightPulseDurationMs(ms: Int) {
-        _flashlightPulseDurationMs.value = ms
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putInt("flashlight_pulse_duration_ms", ms) }
-        }
-        MainActivity.serviceStatic?.setFlashlightPulseDurationMs(ms)
-    }
-
-    fun setFlashlightMaxIntensity(value: Int) {
-        _flashlightMaxIntensity.value = value
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putInt("flashlight_max_intensity", value) }
-        }
-        MainActivity.serviceStatic?.setFlashlightMaxIntensity(value)
-    }
-
-    fun setFlashlightIntensityLevels(levels: Int) {
-        _flashlightIntensityLevels.value = levels
-        reloadFlashlightSpeedForLevels()
-    }
-
-    fun reloadFlashlightSpeedForLevels() {
-        val currentLevels = _flashlightIntensityLevels.value
-        val currentSpeed = _flashlightSpeedMs.value
-        
-        val defaultVal = if (currentLevels > 1) 350f else 80f
-        
-        val min = if (currentLevels > 1) 150f else 20f
-        val max = if (currentLevels > 1) 700f else 150f
-
-        _flashlightSpeedMs.value = currentSpeed.coerceIn(min, max)
-    }
-
-    fun flashlightSpeedForUi(gamma: Float): Float {
-        val min = if (_flashlightIntensityLevels.value > 1) 150f else 20f
-        val max = if (_flashlightIntensityLevels.value > 1) 700f else 150f
-        val normalized = (gamma - min) / (max - min)
-
-        if (_flashlightIntensityLevels.value <= 1) {
-            return 150f - (normalized * 130f)
-        }
-        return gamma.coerceIn(20f, 150f)
-    }
 
     // ── Logic ─────────────────────────────────────────────────────────────────
     val _visualizerState = MutableStateFlow(floatArrayOf())
@@ -2771,12 +1657,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val _remoteConfigVersion = MutableStateFlow<String?>(null)
     val remoteConfigVersion = _remoteConfigVersion.asStateFlow()
 
-    sealed class ConfigUpdateStatus {
-        object Idle : ConfigUpdateStatus()
-        object Updating : ConfigUpdateStatus()
-        data class Success(val message: String) : ConfigUpdateStatus()
-        data class Error(val message: String) : ConfigUpdateStatus()
-    }
     val _configUpdateStatus = MutableStateFlow<ConfigUpdateStatus>(ConfigUpdateStatus.Idle)
     val configUpdateStatus = _configUpdateStatus.asStateFlow()
 
@@ -3143,7 +2023,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     val hasActivity = if (service != null) {
                         service.latestMagnitudes.any { it > 4 }
                     } else {
-                        _fftState.value.any { it > 0.001f }
+                        fftState.value.any { it > 0.001f }
                     }
                     if (hasActivity) {
                         _totalActiveTime.value += delta

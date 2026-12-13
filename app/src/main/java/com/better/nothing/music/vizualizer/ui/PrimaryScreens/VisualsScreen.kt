@@ -1,5 +1,7 @@
 package com.better.nothing.music.vizualizer.ui.PrimaryScreens
 
+import com.better.nothing.music.vizualizer.ui.viewmodel.*
+
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState

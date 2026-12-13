@@ -21,6 +21,8 @@ import com.better.nothing.music.vizualizer.ui.ExpressiveCard
 import com.better.nothing.music.vizualizer.ui.LocalAppSpacing
 import com.better.nothing.music.vizualizer.ui.MainViewModel
 import com.better.nothing.music.vizualizer.ui.ScreenTitle
+import com.better.nothing.music.vizualizer.ui.*
+import com.better.nothing.music.vizualizer.ui.viewmodel.fetchLicense
 
 @Composable
 internal fun LicenseScreen(
@@ -47,15 +49,15 @@ internal fun LicenseScreen(
 
             ExpressiveCard {
                 when (val status = licenseStatus) {
-                    is MainViewModel.LicenseStatus.Loading -> {
+                    is LicenseStatus.Loading -> {
                         Box(Modifier.fillMaxWidth().height(200.dp), contentAlignment = Alignment.Center) {
                             CircularProgressIndicator()
                         }
                     }
-                    is MainViewModel.LicenseStatus.Success -> {
+                    is LicenseStatus.Success -> {
                         DynamicLicenseText(status.content)
                     }
-                    is MainViewModel.LicenseStatus.Error -> {
+                    is LicenseStatus.Error -> {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(stringResource(R.string.failed_load_license), color = MaterialTheme.colorScheme.error)
                             Button(onClick = { viewModel.fetchLicense() }) {

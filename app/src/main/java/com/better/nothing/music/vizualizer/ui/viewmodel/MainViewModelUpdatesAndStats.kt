@@ -7,7 +7,7 @@ import androidx.core.content.edit
 import androidx.lifecycle.viewModelScope
 import com.better.nothing.music.vizualizer.R
 import com.better.nothing.music.vizualizer.ui.MainViewModel
-import com.better.nothing.music.vizualizer.ui.model.AppUpdateStatus
+import com.better.nothing.music.vizualizer.ui.*
 import com.better.nothing.music.vizualizer.updater.SilentUpdateInstaller
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay

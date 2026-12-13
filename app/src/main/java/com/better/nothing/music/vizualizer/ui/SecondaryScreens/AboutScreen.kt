@@ -28,6 +28,8 @@ import com.better.nothing.music.vizualizer.ui.MainActivity
 import com.better.nothing.music.vizualizer.ui.MainViewModel
 import com.better.nothing.music.vizualizer.ui.ScreenTitle
 import com.better.nothing.music.vizualizer.ui.SectionHeader
+import com.better.nothing.music.vizualizer.ui.*
+import com.better.nothing.music.vizualizer.ui.viewmodel.*
 
 @Composable
 internal fun AboutScreen(
@@ -125,11 +127,11 @@ internal fun AboutScreen(
 
                 // Update Action
                 val statusText = when (val status = appUpdateStatus) {
-                    is MainViewModel.AppUpdateStatus.Checking -> stringResource(R.string.update_checking)
-                    is MainViewModel.AppUpdateStatus.Available -> stringResource(R.string.update_available, status.version)
-                    is MainViewModel.AppUpdateStatus.Downloading -> stringResource(R.string.update_downloading, (status.progress * 100).toInt())
-                    is MainViewModel.AppUpdateStatus.UpToDate -> stringResource(R.string.update_uptodate)
-                    is MainViewModel.AppUpdateStatus.Error -> stringResource(R.string.update_error, status.message)
+                    is AppUpdateStatus.Checking -> stringResource(R.string.update_checking)
+                    is AppUpdateStatus.Available -> stringResource(R.string.update_available, status.version)
+                    is AppUpdateStatus.Downloading -> stringResource(R.string.update_downloading, (status.progress * 100).toInt())
+                    is AppUpdateStatus.UpToDate -> stringResource(R.string.update_uptodate)
+                    is AppUpdateStatus.Error -> stringResource(R.string.update_error, status.message)
                     else -> stringResource(R.string.check_software_updates)
                 }
 
@@ -139,30 +141,30 @@ internal fun AboutScreen(
                     subtitle = statusText,
                     onClick = {
                         val status = appUpdateStatus
-                        if (status is MainViewModel.AppUpdateStatus.Available) {
+                        if (status is AppUpdateStatus.Available) {
                             if (status.apkUrl != null) {
                                 viewModel.downloadAndInstallUpdate(status.apkUrl, status.version)
                             } else {
                                 uriHandler.openUri(status.url)
                             }
-                        } else if (status !is MainViewModel.AppUpdateStatus.Downloading) {
+                        } else if (status !is AppUpdateStatus.Downloading) {
                             viewModel.checkAppUpdate()
                         }
                     },
                     trailingContent = {
                         val status = appUpdateStatus
-                        if (status is MainViewModel.AppUpdateStatus.Checking) {
+                        if (status is AppUpdateStatus.Checking) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(20.dp),
                                 strokeWidth = 2.dp
                             )
-                        } else if (status is MainViewModel.AppUpdateStatus.Downloading) {
+                        } else if (status is AppUpdateStatus.Downloading) {
                             CircularProgressIndicator(
                                 progress = { status.progress },
                                 modifier = Modifier.size(20.dp),
                                 strokeWidth = 2.dp
                             )
-                        } else if (status is MainViewModel.AppUpdateStatus.Available) {
+                        } else if (status is AppUpdateStatus.Available) {
                             Surface(
                                 shape = MaterialTheme.shapes.small,
                                 color = MaterialTheme.colorScheme.error,

@@ -1,5 +1,7 @@
 package com.better.nothing.music.vizualizer.ui.PrimaryScreens
 
+import com.better.nothing.music.vizualizer.ui.viewmodel.*
+
 import android.app.StatusBarManager
 import android.content.ComponentName
 import android.graphics.drawable.Icon

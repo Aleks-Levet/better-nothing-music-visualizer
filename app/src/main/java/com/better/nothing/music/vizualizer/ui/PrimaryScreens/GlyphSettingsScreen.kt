@@ -2,6 +2,8 @@ package com.better.nothing.music.vizualizer.ui.PrimaryScreens
 
 import android.annotation.SuppressLint
 import android.widget.Toast
+import com.better.nothing.music.vizualizer.ui.*
+import com.better.nothing.music.vizualizer.ui.viewmodel.*
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.*
@@ -527,11 +529,11 @@ internal fun GlyphsScreen(
 
         LaunchedEffect(configStatus) {
             when (val status = configStatus) {
-                is com.better.nothing.music.vizualizer.ui.MainViewModel.ConfigUpdateStatus.Success -> {
+                is ConfigUpdateStatus.Success -> {
                     Toast.makeText(context, status.message, Toast.LENGTH_SHORT).show()
                     viewModel.resetConfigUpdateStatus()
                 }
-                is com.better.nothing.music.vizualizer.ui.MainViewModel.ConfigUpdateStatus.Error -> {
+                is ConfigUpdateStatus.Error -> {
                     Toast.makeText(context, status.message, Toast.LENGTH_LONG).show()
                     viewModel.resetConfigUpdateStatus()
                 }
@@ -611,12 +613,12 @@ internal fun GlyphsScreen(
 
             ExpressiveSplitButton(
                 primaryText = if (isUpdateAvailable) stringResource(R.string.update_now) else stringResource(R.string.check_github),
-                primaryIcon = if (configStatus is com.better.nothing.music.vizualizer.ui.MainViewModel.ConfigUpdateStatus.Updating) Icons.Default.Sync else Icons.Default.CloudDownload,
+                primaryIcon = if (configStatus is ConfigUpdateStatus.Updating) Icons.Default.Sync else Icons.Default.CloudDownload,
                 onPrimaryClick = { viewModel.updateZonesConfig() },
                 secondaryText = stringResource(R.string.local_config),
                 secondaryIcon = Icons.Default.FolderOpen,
                 onSecondaryClick = { filePickerLauncher.launch("*/*") },
-                enabled = configStatus is com.better.nothing.music.vizualizer.ui.MainViewModel.ConfigUpdateStatus.Idle,
+                enabled = configStatus is ConfigUpdateStatus.Idle,
                 modifier = Modifier.fillMaxWidth()
             )
 

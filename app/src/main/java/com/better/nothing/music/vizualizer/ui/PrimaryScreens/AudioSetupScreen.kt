@@ -1,5 +1,7 @@
 package com.better.nothing.music.vizualizer.ui.PrimaryScreens
 
+import com.better.nothing.music.vizualizer.ui.viewmodel.*
+
 import android.Manifest
 import android.content.Context
 import android.content.Intent
