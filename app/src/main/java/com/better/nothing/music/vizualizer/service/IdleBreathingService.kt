@@ -17,6 +17,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
+import android.os.PowerManager
 import android.os.Process
 import android.os.SystemClock
 import android.service.quicksettings.TileService
@@ -38,10 +39,30 @@ class IdleBreathingService : Service() {
 
     private var mAnimationThread: HandlerThread? = null
     private var mHandler: Handler? = null
+    private var mWakeLock: PowerManager.WakeLock? = null
     private val mSettingsListener = SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
         onSettingsChanged(prefs, key)
     }
     private var mStopping = false
+
+    private fun updateWakeLock(shouldHold: Boolean) {
+        val lock = mWakeLock ?: return
+        try {
+            if (shouldHold) {
+                if (!lock.isHeld) {
+                    lock.acquire()
+                    Log.d(TAG, "Acquired WakeLock for idle breathing animation")
+                }
+            } else {
+                if (lock.isHeld) {
+                    lock.release()
+                    Log.d(TAG, "Released WakeLock for idle breathing animation")
+                }
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Error updating idle breathing WakeLock", e)
+        }
+    }
     private var mCaptureShouldBeRunning = false
     private var mDeviceType = DeviceProfile.DEVICE_UNKNOWN
     private var mSessionOpen = false
@@ -119,6 +140,7 @@ class IdleBreathingService : Service() {
 
         override fun onServiceDisconnected(name: ComponentName?) {
             mSessionOpen = false
+            updateWakeLock(false)
             stopSelf()
         }
     }
@@ -138,12 +160,22 @@ class IdleBreathingService : Service() {
 
         override fun onServiceDisconnected(name: ComponentName?) {
             mMatrixConnected = false
+            updateWakeLock(false)
             stopSelf()
         }
     }
 
     override fun onCreate() {
         super.onCreate()
+        val pm = getSystemService(Context.POWER_SERVICE) as? PowerManager
+        if (pm != null) {
+            mWakeLock = pm.newWakeLock(
+                PowerManager.PARTIAL_WAKE_LOCK,
+                "BetterNothingMusicVisualizer:IdleBreathingWakeLock"
+            ).apply {
+                setReferenceCounted(false)
+            }
+        }
         mAnimationThread = HandlerThread("IdleBreathing", Process.THREAD_PRIORITY_DISPLAY).apply {
             start()
         }
@@ -541,6 +573,7 @@ class IdleBreathingService : Service() {
 
     private fun maybeStartAnimation() {
         if (!mSessionOpen || (mMatrixDevice && !mMatrixConnected)) return
+        updateWakeLock(true)
         mHandler?.removeCallbacks(mFrameRunnable)
         if (!mFadeInStarted) {
             mFadeStartUptimeMs = SystemClock.uptimeMillis()
@@ -565,6 +598,7 @@ class IdleBreathingService : Service() {
         if (mFadeOutStarted) return
         mFadeOutStarted = true
         sActive = false
+        updateWakeLock(false)
         mFadeStartUptimeMs = SystemClock.uptimeMillis()
         flushFinalStats()
         requestTileRefresh()
@@ -622,6 +656,7 @@ class IdleBreathingService : Service() {
     override fun onDestroy() {
         mStopping = true
         sActive = false
+        updateWakeLock(false)
         mHandler?.removeCallbacks(mFrameRunnable)
         mHandler?.removeCallbacks(mStopAfterFadeRunnable)
         flushFinalStats()

@@ -353,7 +353,7 @@ internal fun GlyphsScreen(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Text(
-                                    text = "Preview",
+                                    text = stringResource(R.string.glyph_preview_toggle),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.primary
                                 )

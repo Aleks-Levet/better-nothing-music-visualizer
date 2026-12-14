@@ -22,7 +22,7 @@ fun MainViewModel.setGlyphsEnabled(enabled: Boolean, fromService: Boolean = fals
         }
         MainActivity.serviceStatic?.setMaxBrightness(if (enabled) _maxBrightness.value else 0)
     }
-    AudioCaptureService.requestWidgetRefresh(ctx)
+    // AudioCaptureService.requestWidgetRefresh(ctx)
     refreshPresets()
     checkAnyOutputSelected()
 }

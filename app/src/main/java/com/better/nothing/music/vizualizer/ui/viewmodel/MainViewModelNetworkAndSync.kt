@@ -27,13 +27,14 @@ fun MainViewModel.setBroadcastEnabled(enabled: Boolean, fromService: Boolean = f
 fun MainViewModel.startDiscovery() {
     _isDiscovering.value = true
     _discoveredHosts.value = emptyList()
-    MainActivity.serviceStatic?.discoverHosts { host ->
+    MainActivity.serviceStatic?.discoverHosts { hostObj ->
+        val host = hostObj as? UdpNetworkSync.HostInfo ?: return@discoverHosts
         val current = _discoveredHosts.value.toMutableList()
         if (!current.any { it.ip == host.ip }) {
             current.add(host)
             _discoveredHosts.value = current
         }
-        return@discoverHosts kotlin.Unit
+        return@discoverHosts
     }
     viewModelScope.launch {
         delay(5000)

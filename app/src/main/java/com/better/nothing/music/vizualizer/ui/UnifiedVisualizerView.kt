@@ -401,7 +401,7 @@ class UnifiedVisualizerView @JvmOverloads constructor(
                 var endBin = (((k + 1).toFloat() / halfBars).toDouble().pow(1.5) * focusBins).toInt()
                 if (endBin <= startBin) endBin = startBin + 1
                 var maxInBar = 0
-                for (j in startBin until endBin && j < fftraw.size) {
+                for (j in startBin until endBin.coerceAtMost(fftraw.size)) {
                     if (fftraw[j] > maxInBar) maxInBar = fftraw[j]
                 }
                 val valFft = maxInBar / 4095f
@@ -429,7 +429,7 @@ class UnifiedVisualizerView @JvmOverloads constructor(
                 var endBin = (((i + 1).toFloat() / mLensBarCount).toDouble().pow(1.5) * focusBins).toInt()
                 if (endBin <= startBin) endBin = startBin + 1
                 var maxVal = 0
-                for (j in startBin until endBin && j < fftraw.size) {
+                for (j in startBin until endBin.coerceAtMost(fftraw.size)) {
                     if (fftraw[j] > maxVal) maxVal = fftraw[j]
                 }
                 val current = (maxVal / 4095f) * mLensSensitivity

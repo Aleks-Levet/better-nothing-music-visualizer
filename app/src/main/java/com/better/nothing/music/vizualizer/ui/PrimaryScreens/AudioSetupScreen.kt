@@ -807,7 +807,7 @@ fun CaptureSourceCard(
                         val result = ShizukuManager.execCommand(cmd)
                         withContext(Dispatchers.Main) {
                             if (result.isSuccess) {
-                                Toast.makeText(context, "Shizuku permission granted! Screen share prompt bypassed successfully.", Toast.LENGTH_LONG).show()
+                                Toast.makeText(context, context.getString(R.string.shizuku_permission_granted_toast), Toast.LENGTH_LONG).show()
                                 isProjectMediaAllowedState = isProjectMediaAllowed(context)
                                 try {
                                     FirebaseAnalytics.getInstance(context).logEvent("shizuku_bypass", null as android.os.Bundle?)
@@ -815,7 +815,7 @@ fun CaptureSourceCard(
                                     Log.e("AudioSetupScreen", "Failed to log Firebase analytics", e)
                                 }
                             } else {
-                                Toast.makeText(context, "Failed to bypass: ${result.error}", Toast.LENGTH_LONG).show()
+                                Toast.makeText(context, context.getString(R.string.shizuku_failed_to_bypass, result.error), Toast.LENGTH_LONG).show()
                             }
                         }
                     }
@@ -841,7 +841,7 @@ fun CaptureSourceCard(
                                 val result = ShizukuManager.execCommand(cmd)
                                 withContext(Dispatchers.Main) {
                                     if (result.isSuccess) {
-                                        Toast.makeText(context, "Screen share prompt bypassed successfully!", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, context.getString(R.string.shizuku_screen_share_success), Toast.LENGTH_SHORT).show()
                                         isProjectMediaAllowedState = isProjectMediaAllowed(context)
                                         try {
                                             FirebaseAnalytics.getInstance(context).logEvent("shizuku_bypass", null as android.os.Bundle?)
@@ -849,28 +849,28 @@ fun CaptureSourceCard(
                                             Log.e("AudioSetupScreen", "Failed to log Firebase analytics", e)
                                         }
                                     } else {
-                                        Toast.makeText(context, "Failed to bypass: ${result.error}", Toast.LENGTH_LONG).show()
+                                        Toast.makeText(context, context.getString(R.string.shizuku_failed_to_bypass, result.error), Toast.LENGTH_LONG).show()
                                     }
                                 }
                             }
                         } else if (ShizukuManager.isBinderAvailable()) {
                             ShizukuManager.requestPermission(1002)
-                            Toast.makeText(context, "Please grant Shizuku permission in the popup dialog", Toast.LENGTH_LONG).show()
+                            Toast.makeText(context, context.getString(R.string.shizuku_grant_permission_prompt), Toast.LENGTH_LONG).show()
                         } else if (ShizukuManager.isInstalled(context)) {
                             val intent = context.packageManager.getLaunchIntentForPackage(ShizukuManager.SHIZUKU_PACKAGE_NAME)
                             if (intent != null) {
                                 try {
                                     context.startActivity(intent)
-                                    Toast.makeText(context, "Shizuku service is not running. Please start Shizuku.", Toast.LENGTH_LONG).show()
+                                    Toast.makeText(context, context.getString(R.string.shizuku_service_not_running), Toast.LENGTH_LONG).show()
                                 } catch (e: Exception) {
-                                    Toast.makeText(context, "Failed to open Shizuku app", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, context.getString(R.string.shizuku_failed_to_open_app), Toast.LENGTH_SHORT).show()
                                 }
                             } else {
-                                Toast.makeText(context, "Opening Shizuku in Play Store...", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, context.getString(R.string.shizuku_opening_play_store), Toast.LENGTH_SHORT).show()
                                 openPlayStore(context)
                             }
                         } else {
-                            Toast.makeText(context, "Shizuku is not installed. Opening Play Store...", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.shizuku_not_installed), Toast.LENGTH_SHORT).show()
                             openPlayStore(context)
                         }
                     },
@@ -941,7 +941,7 @@ private fun openPlayStore(context: Context) {
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             context.startActivity(intent)
         } catch (ex: Exception) {
-            Toast.makeText(context, "Please install Shizuku from the Play Store", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, context.getString(R.string.shizuku_install_from_play_store), Toast.LENGTH_SHORT).show()
         }
     }
 }

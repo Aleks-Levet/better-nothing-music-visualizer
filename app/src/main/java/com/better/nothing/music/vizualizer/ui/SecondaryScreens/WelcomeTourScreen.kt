@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -107,7 +108,7 @@ fun WelcomeTourScreen(
                             Spacer(modifier = Modifier.height(32.dp))
 
                             Text(
-                                text = "Welcome to BNMV!",
+                                text = stringResource(R.string.welcome_tour_title_0),
                                 style = MaterialTheme.typography.headlineLarge,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center,
@@ -117,7 +118,7 @@ fun WelcomeTourScreen(
                             Spacer(modifier = Modifier.height(16.dp))
 
                             Text(
-                                text = "Here's a quick welcome tour if it's your first time using the app. If you're a nerd or already know how it works, feel free to skip it using the \"I don't give a fuck\" button.",
+                                text = stringResource(R.string.welcome_tour_desc_0),
                                 style = MaterialTheme.typography.bodyLarge,
                                 textAlign = TextAlign.Center,
                                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f)
@@ -136,7 +137,7 @@ fun WelcomeTourScreen(
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
                                     Text(
-                                        text = "Interactive Sliders Easter Egg",
+                                        text = stringResource(R.string.welcome_tour_title_1),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.primary,
                                         fontWeight = FontWeight.Bold
@@ -163,7 +164,7 @@ fun WelcomeTourScreen(
                             Spacer(modifier = Modifier.height(28.dp))
 
                             Text(
-                                text = "Caution, lots of sliders ahead!",
+                                text = stringResource(R.string.welcome_tour_subtitle_1),
                                 style = MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center,
@@ -173,7 +174,7 @@ fun WelcomeTourScreen(
                             Spacer(modifier = Modifier.height(12.dp))
 
                             Text(
-                                text = "Yes, there is a substantial amount of sliders in this app, so take time to play with each one of them to familiarize yourself and not be overwhelmed! I did my best to make it as simple as I can while still letting the app be flexible and customizable!",
+                                text = stringResource(R.string.welcome_tour_desc_1),
                                 style = MaterialTheme.typography.bodyMedium,
                                 textAlign = TextAlign.Center,
                                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f)
@@ -182,7 +183,7 @@ fun WelcomeTourScreen(
                         2 -> {
                             // Page 2: Placeholder
                             Text(
-                                text = "Tour Page 3 (Placeholder)",
+                                text = stringResource(R.string.welcome_tour_title_2),
                                 style = MaterialTheme.typography.headlineLarge,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center,
@@ -192,7 +193,7 @@ fun WelcomeTourScreen(
                             Spacer(modifier = Modifier.height(16.dp))
 
                             Text(
-                                text = "Placeholder for additional tour content. I'll explain the next pages later.",
+                                text = stringResource(R.string.welcome_tour_desc_2),
                                 style = MaterialTheme.typography.bodyLarge,
                                 textAlign = TextAlign.Center,
                                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
@@ -201,7 +202,7 @@ fun WelcomeTourScreen(
                         3 -> {
                             // Page 3: Placeholder
                             Text(
-                                text = "Tour Page 4 (Placeholder)",
+                                text = stringResource(R.string.welcome_tour_title_3),
                                 style = MaterialTheme.typography.headlineLarge,
                                 fontWeight = FontWeight.Bold,
                                 textAlign = TextAlign.Center,
@@ -211,7 +212,7 @@ fun WelcomeTourScreen(
                             Spacer(modifier = Modifier.height(16.dp))
 
                             Text(
-                                text = "Final placeholder page. Enjoy exploring BNMV!",
+                                text = stringResource(R.string.welcome_tour_desc_3),
                                 style = MaterialTheme.typography.bodyLarge,
                                 textAlign = TextAlign.Center,
                                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
@@ -257,7 +258,7 @@ fun WelcomeTourScreen(
                     onClick = onDismiss
                 ) {
                     Text(
-                        text = "I don't give a fuck",
+                        text = stringResource(R.string.welcome_tour_skip),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.error
@@ -281,7 +282,7 @@ fun WelcomeTourScreen(
                             }
                         },
                         icon = { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) },
-                        text = { Text("Back") },
+                        text = { Text(stringResource(R.string.back)) },
                         modifier = Modifier.align(Alignment.BottomStart),
                         containerColor = MaterialTheme.colorScheme.surfaceVariant,
                         contentColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -301,7 +302,7 @@ fun WelcomeTourScreen(
                         }
                     },
                     icon = { Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null) },
-                    text = { Text(if (isLastPage) "Finish" else "Next") },
+                    text = { Text(if (isLastPage) stringResource(R.string.finish) else stringResource(R.string.next)) },
                     modifier = Modifier.align(Alignment.BottomEnd),
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary

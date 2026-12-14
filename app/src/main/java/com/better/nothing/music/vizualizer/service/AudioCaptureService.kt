@@ -15,6 +15,7 @@ import android.os.IBinder
 import android.service.quicksettings.TileService
 import androidx.core.app.NotificationCompat
 import com.better.nothing.music.vizualizer.R
+import com.better.nothing.music.vizualizer.ui.AudioRoute
 import com.better.nothing.music.vizualizer.ui.MainActivity
 import com.better.nothing.music.vizualizer.ui.VisualizerStyle
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -81,7 +82,7 @@ class AudioCaptureService : Service() {
                 getString(R.string.app_name),
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Audio capture and visualization service"
+                description = getString(R.string.audio_capture_service_desc)
             }
             notificationManager?.createNotificationChannel(channel)
         }
@@ -94,7 +95,7 @@ class AudioCaptureService : Service() {
 
         val notification: Notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle(getString(R.string.app_name))
-            .setContentText("Visualizer is running")
+            .setContentText(getString(R.string.visualizer_is_running))
             .setSmallIcon(R.drawable.ic_qs_tile)
             .setContentIntent(pendingIntent)
             .setOngoing(true)
@@ -158,8 +159,19 @@ class AudioCaptureService : Service() {
     fun setHapticBeatEngineMode(mode: Any) {}
     fun setHapticPulseDurationMs(ms: Int) {}
     fun setBroadcastEnabled(enabled: Boolean) {}
-    fun getActiveAudioRouteKey(): String = "default"
-    fun setAudioRoute(route: String) {}
+    private var activeAudioRouteName: String = "Default"
+    private var activeAudioRouteKey: String = "default"
+
+    fun getActiveAudioRouteName(): String = activeAudioRouteName
+    fun getActiveAudioRouteKey(): String = activeAudioRouteKey
+    fun setAudioRoute(route: AudioRoute) {
+        activeAudioRouteName = route.displayName
+        activeAudioRouteKey = route.storageKey
+    }
+    fun setAudioRoute(route: String) {
+        activeAudioRouteName = route
+        activeAudioRouteKey = route
+    }
     fun setHighQualityAnalysis(enabled: Boolean) {}
 
     fun setOverlayStyle(style: VisualizerStyle) {}

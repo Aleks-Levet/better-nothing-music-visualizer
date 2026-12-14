@@ -465,4 +465,48 @@
     <string name="overlay_disclaimer_dismiss" tools:ignore="MissingTranslation">Got it</string>
     <string name="flashlight_disclaimer_title" tools:ignore="MissingTranslation">Safety Notice</string>
     <string name="flashlight_disclaimer_text" tools:ignore="MissingTranslation">Never look directly into the flashlight, it can be very harmful for your eyes. Flashlight mode is designed to project light (e.g., in a dark room).</string>
+
+    <!-- Newly Extracted Hardcoded Strings -->
+    <string name="welcome_tour_title_0" tools:ignore="MissingTranslation">Welcome to BNMV!</string>
+    <string name="welcome_tour_desc_0" tools:ignore="MissingTranslation">Here\'s a quick welcome tour if it\'s your first time using the app. If you\'re a nerd or already know how it works, feel free to skip it using the \"I don\'t give a fuck\" button.</string>
+    <string name="welcome_tour_title_1" tools:ignore="MissingTranslation">Interactive Sliders Easter Egg</string>
+    <string name="welcome_tour_subtitle_1" tools:ignore="MissingTranslation">Caution, lots of sliders ahead!</string>
+    <string name="welcome_tour_desc_1" tools:ignore="MissingTranslation">Yes, there is a substantial amount of sliders in this app, so take time to play with each one of them to familiarize yourself and not be overwhelmed! I did my best to make it as simple as I can while still letting the app be flexible and customizable!</string>
+    <string name="welcome_tour_title_2" tools:ignore="MissingTranslation">Tour Page 3 (Placeholder)</string>
+    <string name="welcome_tour_desc_2" tools:ignore="MissingTranslation">Placeholder for additional tour content. I\'ll explain the next pages later.</string>
+    <string name="welcome_tour_title_3" tools:ignore="MissingTranslation">Tour Page 4 (Placeholder)</string>
+    <string name="welcome_tour_desc_3" tools:ignore="MissingTranslation">Final placeholder page. Enjoy exploring BNMV!</string>
+    <string name="welcome_tour_skip" tools:ignore="MissingTranslation">I don\'t give a fuck</string>
+    <string name="next" tools:ignore="MissingTranslation">Next</string>
+    <string name="finish" tools:ignore="MissingTranslation">Finish</string>
+
+    <string name="local_network_permission_required" tools:ignore="MissingTranslation">Local network permission is required</string>
+    <string name="failed_to_launch_screen_capture" tools:ignore="MissingTranslation">Failed to launch screen capture prompt</string>
+
+    <string name="shizuku_permission_granted_toast" tools:ignore="MissingTranslation">Shizuku permission granted! Screen share prompt bypassed successfully.</string>
+    <string name="shizuku_failed_to_bypass" tools:ignore="MissingTranslation">Failed to bypass: %s</string>
+    <string name="shizuku_screen_share_success" tools:ignore="MissingTranslation">Screen share prompt bypassed successfully!</string>
+    <string name="shizuku_grant_permission_prompt" tools:ignore="MissingTranslation">Please grant Shizuku permission in the popup dialog</string>
+    <string name="shizuku_service_not_running" tools:ignore="MissingTranslation">Shizuku service is not running. Please start Shizuku.</string>
+    <string name="shizuku_failed_to_open_app" tools:ignore="MissingTranslation">Failed to open Shizuku app</string>
+    <string name="shizuku_opening_play_store" tools:ignore="MissingTranslation">Opening Shizuku in Play Store...</string>
+    <string name="shizuku_not_installed" tools:ignore="MissingTranslation">Shizuku is not installed. Opening Play Store...</string>
+    <string name="shizuku_install_from_play_store" tools:ignore="MissingTranslation">Please install Shizuku from the Play Store</string>
+
+    <string name="audio_capture_service_desc" tools:ignore="MissingTranslation">Audio capture and visualization service</string>
+    <string name="visualizer_is_running" tools:ignore="MissingTranslation">Visualizer is running</string>
+
+    <string name="visuals_spin_to_beat" tools:ignore="MissingTranslation">Spin to the Beat</string>
+    <string name="visuals_gradient_smoothness" tools:ignore="MissingTranslation">Gradient Smoothness</string>
+    <string name="glyph_preview_toggle" tools:ignore="MissingTranslation">Preview</string>
+
+    <string name="dialog_close" tools:ignore="MissingTranslation">Close</string>
+    <string name="create_gradient" tools:ignore="MissingTranslation">Create Gradient</string>
+    <string name="create_custom_gradient" tools:ignore="MissingTranslation">Create Custom Gradient</string>
+    <string name="color_stops_format" tools:ignore="MissingTranslation">Color Stops (%1$d/%2$d):</string>
+    <string name="add_color_stop" tools:ignore="MissingTranslation">Add Color Stop</string>
+    <string name="remove_color_stop" tools:ignore="MissingTranslation">Remove Color Stop</string>
+    <string name="pick_color_for_stop" tools:ignore="MissingTranslation">Pick Color for Stop #%d:</string>
+    <string name="welcome_tour_next" tools:ignore="MissingTranslation">Next</string>
+    <string name="welcome_tour_finish" tools:ignore="MissingTranslation">Finish</string>
 </resources>
