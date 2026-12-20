@@ -1,0 +1,528 @@
+package com.better.nothing.music.vizualizer.ui.SecondaryScreens
+
+import android.view.HapticFeedbackConstants
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.better.nothing.music.vizualizer.R
+import com.better.nothing.music.vizualizer.ui.ExpressiveCard
+import com.better.nothing.music.vizualizer.ui.ExpressiveSlider
+import com.better.nothing.music.vizualizer.ui.LocalUIAmplitude
+import kotlinx.coroutines.launch
+
+@Composable
+fun WelcomeTourScreen(
+    onDismiss: () -> Unit
+) {
+    // 5 pages total: 4 tour content pages (0..3) + 1 final invisible/transparent page (4) for smooth swipe exit
+    val pagerState = rememberPagerState(pageCount = { 5 })
+    val coroutineScope = rememberCoroutineScope()
+
+    // Smoothly dismiss when user reaches the 5th transparent page (index 4)
+    LaunchedEffect(pagerState.currentPage) {
+        if (pagerState.currentPage >= 4) {
+            onDismiss()
+        }
+    }
+
+    // Smooth intro animation for the splash icon on Page 0
+    var startIntroAnimation by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        startIntroAnimation = true
+    }
+
+    val iconOffsetY by animateFloatAsState(
+        targetValue = if (startIntroAnimation) 0f else 220f,
+        animationSpec = tween(durationMillis = 850, easing = EaseOutCubic),
+        label = "icon_offset_y"
+    )
+
+    val iconScaleAnim by animateFloatAsState(
+        targetValue = if (startIntroAnimation) 1f else 1.35f,
+        animationSpec = tween(durationMillis = 850, easing = EaseOutCubic),
+        label = "icon_scale"
+    )
+
+    // Wave animation for page 1 sliders
+    val infiniteTransition = rememberInfiniteTransition(label = "wave_sliders")
+    val time by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = (2f * Math.PI).toFloat(),
+        animationSpec = infiniteRepeatable(
+            animation = tween(2500, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "wave_time"
+    )
+
+    var sliderValues by remember { mutableStateOf(floatArrayOf(0.2f, 0.4f, 0.6f, 0.8f, 0.5f)) }
+    var isDragging by remember { mutableStateOf(booleanArrayOf(false, false, false, false, false)) }
+
+    LaunchedEffect(time) {
+        val newValues = sliderValues.copyOf()
+        var updated = false
+        for (i in 0..4) {
+            if (!isDragging[i]) {
+                val wave = (kotlin.math.sin(time.toDouble() + i * 0.7).toFloat() + 1f) / 2f
+                newValues[i] = wave
+                updated = true
+            }
+        }
+        if (updated) {
+            sliderValues = newValues
+        }
+    }
+
+    // Smooth fade out when swiping past page 3 into page 4
+    val tourAlpha = when {
+        pagerState.currentPage < 3 -> 1f
+        pagerState.currentPage == 3 -> (1f - pagerState.currentPageOffsetFraction.coerceAtLeast(0f)).coerceIn(0f, 1f)
+        else -> 0f
+    }
+
+    Surface(
+        modifier = Modifier
+            .fillMaxSize()
+            .graphicsLayer { alpha = tourAlpha },
+        color = MaterialTheme.colorScheme.background
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(),
+                key = { page -> page }
+            ) { page ->
+                val scrollState = rememberScrollState()
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            // Exact rotation and scale page transition as in main pager
+                            val pageOffset = (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
+                            val absOffset = pageOffset.coerceIn(-1f, 1f).let { kotlin.math.abs(it) }
+                            val fraction = 1f - absOffset
+
+                            val scale = 0.9f + (1f - 0.9f) * fraction
+                            scaleX = scale
+                            scaleY = scale
+                            alpha = fraction
+
+                            val maxRotation = 3f
+                            val rotationAmount = maxRotation * (1f - fraction)
+                            rotationZ = if (pageOffset > 0) -rotationAmount else rotationAmount
+                        }
+                ) {
+                    when (page) {
+                        0 -> {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 24.dp, vertical = 32.dp)
+                                    .verticalScroll(scrollState),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
+                                Spacer(modifier = Modifier.height(24.dp))
+
+                                // Page 0: Splash icon with smooth slide/scale intro + Welcome message
+                                Box(
+                                    modifier = Modifier
+                                        .graphicsLayer {
+                                            translationY = iconOffsetY
+                                            scaleX = iconScaleAnim
+                                            scaleY = iconScaleAnim
+                                        }
+                                        .size(110.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.ic_splash_icon),
+                                        contentDescription = null,
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentScale = ContentScale.Fit
+                                    )
+                                }
+
+                                Spacer(modifier = Modifier.height(32.dp))
+
+                                Text(
+                                    text = "Welcome to BNMV!",
+                                    style = MaterialTheme.typography.headlineLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.onBackground
+                                )
+
+                                Spacer(modifier = Modifier.height(16.dp))
+
+                                Text(
+                                    text = "Here's a quick welcome tour if it's your first time using the app. If you're a nerd or already know how it works, feel free to skip it using the \"Skip, i don't give a fuck\" button.",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f)
+                                )
+
+                                Spacer(modifier = Modifier.height(100.dp))
+                            }
+                        }
+                        1 -> {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 24.dp, vertical = 32.dp)
+                                    .verticalScroll(scrollState),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
+                                Spacer(modifier = Modifier.height(24.dp))
+
+                                // Page 1: 5 expressive sliders in wave animation (title removed)
+                                ExpressiveCard(
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        for (i in 0..4) {
+                                            ExpressiveSlider(
+                                                value = sliderValues[i],
+                                                onValueChange = { newVal ->
+                                                    val newDrag = isDragging.copyOf()
+                                                    newDrag[i] = true
+                                                    isDragging = newDrag
+
+                                                    val newVals = sliderValues.copyOf()
+                                                    newVals[i] = newVal
+                                                    sliderValues = newVals
+                                                },
+                                                valueRange = 0f..1f,
+                                                modifier = Modifier.fillMaxWidth()
+                                            )
+                                        }
+                                    }
+                                }
+
+                                Spacer(modifier = Modifier.height(28.dp))
+
+                                Text(
+                                    text = "Caution, lots of sliders ahead!",
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.onBackground
+                                )
+
+                                Spacer(modifier = Modifier.height(12.dp))
+
+                                Text(
+                                    text = "Yes, there is a substantial amount of sliders in this app, so take time to play with each one of them to familiarize yourself and not be overwhelmed! I did my best to make it as simple as I can while still letting the app be flexible and customizable!",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f)
+                                )
+
+                                Spacer(modifier = Modifier.height(100.dp))
+                            }
+                        }
+                        2 -> {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 24.dp, vertical = 32.dp)
+                                    .verticalScroll(scrollState),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
+                                Spacer(modifier = Modifier.height(24.dp))
+
+                                // Page 2: Placeholder
+                                Text(
+                                    text = "Tour Page 3 (Placeholder)",
+                                    style = MaterialTheme.typography.headlineLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.onBackground
+                                )
+
+                                Spacer(modifier = Modifier.height(16.dp))
+
+                                Text(
+                                    text = "Placeholder for additional tour content. I'll explain the next pages later.",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
+                                )
+
+                                Spacer(modifier = Modifier.height(100.dp))
+                            }
+                        }
+                        3 -> {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 24.dp, vertical = 32.dp)
+                                    .verticalScroll(scrollState),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
+                                Spacer(modifier = Modifier.height(24.dp))
+
+                                // Page 3: Placeholder
+                                Text(
+                                    text = "Tour Page 4 (Placeholder)",
+                                    style = MaterialTheme.typography.headlineLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.onBackground
+                                )
+
+                                Spacer(modifier = Modifier.height(16.dp))
+
+                                Text(
+                                    text = "Final placeholder page. Enjoy exploring BNMV!",
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
+                                )
+
+                                Spacer(modifier = Modifier.height(100.dp))
+                            }
+                        }
+                        4 -> {
+                            // Page 4: Transparent / invisible exit page
+                            Box(modifier = Modifier.fillMaxSize())
+                        }
+                    }
+                }
+            }
+
+            // Contained top bar with page indicators and skip button
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .statusBarsPadding()
+                    .padding(top = 8.dp)
+                    .align(Alignment.TopCenter),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = 6.dp,
+                shadowElevation = 4.dp
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    // Page indicator dots (4 dots for the 4 content pages)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        repeat(4) { index ->
+                            val isSelected = pagerState.currentPage.coerceAtMost(3) == index
+                            val width by animateDpAsState(
+                                targetValue = if (isSelected) 24.dp else 8.dp,
+                                label = "indicator_width"
+                            )
+                            Surface(
+                                modifier = Modifier
+                                    .height(8.dp)
+                                    .width(width),
+                                shape = RoundedCornerShape(4.dp),
+                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
+                            ) {}
+                        }
+                    }
+
+                    FilledTonalButton(
+                        onClick = onDismiss,
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer
+                        ),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = "Skip, i don't give a fuck",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+
+            // Bottom action buttons / FABs styled identically to StartStopButton
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp)
+                    .align(Alignment.BottomCenter)
+            ) {
+                // Bottom left: Back / last page button (when page != 0 and page < 4)
+                if (pagerState.currentPage > 0 && pagerState.currentPage < 4) {
+                    TourActionButton(
+                        text = "Back",
+                        icon = Icons.AutoMirrored.Filled.ArrowBack,
+                        onClick = {
+                            coroutineScope.launch {
+                                pagerState.animateScrollToPage(pagerState.currentPage - 1)
+                            }
+                        },
+                        isPrimary = false,
+                        modifier = Modifier.align(Alignment.BottomStart)
+                    )
+                }
+
+                // Bottom right: Next / Finish FAB
+                if (pagerState.currentPage < 4) {
+                    val isLastPage = pagerState.currentPage == 3
+                    TourActionButton(
+                        text = if (isLastPage) "Finish" else "Next",
+                        icon = Icons.AutoMirrored.Filled.ArrowForward,
+                        onClick = {
+                            coroutineScope.launch {
+                                pagerState.animateScrollToPage(pagerState.currentPage + 1)
+                            }
+                        },
+                        isPrimary = true,
+                        modifier = Modifier.align(Alignment.BottomEnd)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TourActionButton(
+    text: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    isPrimary: Boolean = true
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val isHovered by interactionSource.collectIsHoveredAsState()
+    val view = LocalView.current
+    val uiAmp = LocalUIAmplitude.current
+
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) 0.92f else 1.0f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessLow
+        ),
+        label = "tour_button_scale"
+    )
+
+    val fabElevationTarget = if (isHovered) 25.dp else 8.dp
+    val animatedFabElevation by animateDpAsState(
+        targetValue = fabElevationTarget,
+        animationSpec = tween(300),
+        label = "tour_fab_elevation"
+    )
+
+    val containerColor = if (isPrimary) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.surfaceVariant
+    val contentColor = if (isPrimary) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurfaceVariant
+
+    Box(
+        modifier = modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            },
+        contentAlignment = Alignment.Center
+    ) {
+        FloatingActionButton(
+            onClick = {
+                view.performHapticFeedback(HapticFeedbackConstants.GESTURE_THRESHOLD_ACTIVATE)
+                onClick()
+            },
+            interactionSource = interactionSource,
+            shape = RoundedCornerShape((18 + (uiAmp - 1) * 60).dp),
+            modifier = Modifier
+                .height(60.dp)
+                .widthIn(min = 130.dp),
+            containerColor = containerColor,
+            contentColor = contentColor,
+            elevation = FloatingActionButtonDefaults.elevation(
+                defaultElevation = animatedFabElevation,
+                pressedElevation = animatedFabElevation,
+                hoveredElevation = animatedFabElevation,
+                focusedElevation = animatedFabElevation
+            )
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                if (icon == Icons.AutoMirrored.Filled.ArrowBack) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        text = text.uppercase(),
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.sp
+                        )
+                    )
+                } else {
+                    Text(
+                        text = text.uppercase(),
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 1.sp
+                        )
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
+        }
+    }
+}
