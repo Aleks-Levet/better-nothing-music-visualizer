@@ -26,6 +26,7 @@ import com.better.nothing.music.vizualizer.ui.SecondaryScreens.AboutScreen as Ab
 import com.better.nothing.music.vizualizer.ui.SecondaryScreens.LicenseScreen
 import com.better.nothing.music.vizualizer.ui.SecondaryScreens.StatsScreen
 import com.better.nothing.music.vizualizer.ui.SecondaryScreens.AppBlacklistScreen
+import com.better.nothing.music.vizualizer.ui.SecondaryScreens.WelcomeTourScreen
 
 @Composable
 fun MainOverlays(
@@ -39,6 +40,8 @@ fun MainOverlays(
     val isShowingLicense by viewModel.isShowingLicense.collectAsStateWithLifecycle()
     val isShowingStats by viewModel.isShowingStats.collectAsStateWithLifecycle()
     val isShowingAppBlacklist by viewModel.isShowingAppBlacklist.collectAsStateWithLifecycle()
+    val isShowingWelcomeTour by viewModel.isShowingWelcomeTour.collectAsStateWithLifecycle()
+    val isFirstTime by viewModel.isFirstTime.collectAsStateWithLifecycle()
 
     var backTarget by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(backProgress > 0f) {
@@ -150,6 +153,23 @@ fun MainOverlays(
             AppBlacklistScreen(
                 viewModel = viewModel,
                 onDismiss = { viewModel.hideAppBlacklist() }
+            )
+        }
+
+        AnimatedVisibility(
+            visible = isFirstTime || isShowingWelcomeTour,
+            enter = enterTransition,
+            exit = exitTransition,
+            modifier = Modifier.fillMaxSize()
+        ) {
+            WelcomeTourScreen(
+                onDismiss = {
+                    if (isFirstTime) {
+                        viewModel.dismissFirstTime()
+                    } else {
+                        viewModel.hideWelcomeTour()
+                    }
+                }
             )
         }
     }
