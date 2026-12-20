@@ -268,6 +268,7 @@
 
     <!-- Settings Extra -->
     <string name="vizualizer_stats">Vizualizer Stats</string>
+    <string name="vizualizer_stats_subtitle" tools:ignore="MissingTranslation">See how much you\'ve used BNMV</string>
     <string name="tablet_width_title">Tablet Tab Width</string>
 
     <!-- Notification Extra -->

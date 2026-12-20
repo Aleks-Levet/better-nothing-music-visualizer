@@ -118,6 +118,7 @@ internal fun SettingsScreen(
         ) {
             LinkCard(
                 title = stringResource(R.string.vizualizer_stats),
+                subtitle = stringResource(R.string.vizualizer_stats_subtitle),
                 icon = Icons.Default.BarChart,
                 onClick = { viewModel.showStats() }
             )

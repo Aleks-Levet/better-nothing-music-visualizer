@@ -123,6 +123,17 @@ internal fun AboutScreen(
                     onClick = { viewModel.showLicense() }
                 )
 
+                // Welcome Tour Action
+                LinkCard(
+                    icon = Icons.Default.Explore,
+                    title = "Welcome Tour",
+                    subtitle = "Replay the app walkthrough and tour",
+                    onClick = {
+                        viewModel.hideAbout()
+                        viewModel.showWelcomeTour()
+                    }
+                )
+
                 // Update Action
                 val statusText = when (val status = appUpdateStatus) {
                     is MainViewModel.AppUpdateStatus.Checking -> stringResource(R.string.update_checking)
