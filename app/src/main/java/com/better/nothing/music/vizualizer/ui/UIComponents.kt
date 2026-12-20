@@ -32,6 +32,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -51,6 +52,8 @@ import kotlinx.coroutines.delay
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
@@ -77,6 +80,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.core.graphics.ColorUtils
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -687,10 +692,23 @@ fun ScreenTitle(
     }
 }
 @Composable
+fun rememberCardContainerColor(baseColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest): Color {
+    val isDark = isSystemInDarkTheme()
+    val isBackgroundDark = MaterialTheme.colorScheme.background.luminance() < 0.1f
+    return remember(baseColor, isDark, isBackgroundDark) {
+        if (isDark || isBackgroundDark) {
+            Color(ColorUtils.blendARGB(baseColor.toArgb(), Color.White.toArgb(), 0.14f))
+        } else {
+            baseColor
+        }
+    }
+}
+
+@Composable
 fun ExpressiveCard(
     modifier: Modifier = Modifier,
     shape: CornerBasedShape = MaterialTheme.shapes.large,
-    containerColor: Color = MaterialTheme.colorScheme.surface,
+    containerColor: Color = rememberCardContainerColor(),
     content: @Composable ColumnScope.() -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -758,11 +776,12 @@ fun LinkCard(
         label = "glowIntensity"
     )
 
+    val cardBg = rememberCardContainerColor()
     val surfaceColor = when {
         isGlowing && isPressed -> glowColor.copy(alpha = 0.4f)
         isGlowing -> glowColor.copy(alpha = 0.15f)
-        isPressed -> MaterialTheme.colorScheme.surfaceContainerHighest
-        else -> MaterialTheme.colorScheme.surface
+        isPressed -> cardBg
+        else -> cardBg
     }
 
     val iconContainerColor = if (isGlowing) glowColor.copy(alpha = 0.25f) else MaterialTheme.colorScheme.primaryContainer
@@ -788,47 +807,46 @@ fun LinkCard(
                 if (isGlowing) {
                     Modifier
                         .drawBehind {
-                        val ampScale = if (uiAmplitude > 0f) uiAmplitude else 1.0f
-                        val baseBlur = (12.dp + 8.dp * glowIntensity).toPx() * ampScale
-                        
-                        drawIntoCanvas { canvas ->
-                            val paint = Paint().apply {
-                                color = glowColor.copy(alpha = (0.15f + 0.15f * glowIntensity) * (ampScale.coerceAtMost(1.5f)))
-                                isAntiAlias = true
-                            }
-                            @Suppress("DEPRECATION")
-                            paint.asFrameworkPaint().maskFilter = android.graphics.BlurMaskFilter(
-                                baseBlur,
-                                android.graphics.BlurMaskFilter.Blur.NORMAL
-                            )
+                            val ampScale = if (uiAmplitude > 0f) uiAmplitude else 1.0f
+                            val baseBlur = (12.dp + 8.dp * glowIntensity).toPx() * ampScale
                             
-                            val rect = androidx.compose.ui.geometry.Rect(
-                                -baseBlur / 2f,
-                                -baseBlur / 2f,
-                                size.width + baseBlur / 2f,
-                                size.height + baseBlur / 2f
-                            )
-                            val cornerSize = 24.dp.toPx() + baseBlur / 2f
-                            canvas.drawRoundRect(
-                                left = rect.left,
-                                top = rect.top,
-                                right = rect.right,
-                                bottom = rect.bottom,
-                                radiusX = cornerSize,
-                                radiusY = cornerSize,
-                                paint = paint
+                            drawIntoCanvas { canvas ->
+                                val paint = android.graphics.Paint().apply {
+                                    color = glowColor.toArgb()
+                                    alpha = ((0.15f + 0.15f * glowIntensity) * (ampScale.coerceAtMost(1.5f)) * 255).toInt()
+                                    isAntiAlias = true
+                                    maskFilter = android.graphics.BlurMaskFilter(
+                                        baseBlur,
+                                        android.graphics.BlurMaskFilter.Blur.NORMAL
+                                    )
+                                }
+                                
+                                val rect = androidx.compose.ui.geometry.Rect(
+                                    -baseBlur / 2f,
+                                    -baseBlur / 2f,
+                                    size.width + baseBlur / 2f,
+                                    size.height + baseBlur / 2f
+                                )
+                                val cornerSize = 24.dp.toPx() + baseBlur / 2f
+                                canvas.nativeCanvas.drawRoundRect(
+                                    rect.left,
+                                    rect.top,
+                                    rect.right,
+                                    rect.bottom,
+                                    cornerSize,
+                                    cornerSize,
+                                    paint
+                                )
+                            }
+
+                            drawRoundRect(
+                                color = glowColor.copy(alpha = (0.4f + 0.3f * glowIntensity) * (ampScale.coerceAtMost(1.5f))),
+                                size = size,
+                                topLeft = Offset.Zero,
+                                cornerRadius = CornerRadius(24.dp.toPx()),
+                                style = Stroke(width = 2.dp.toPx() * ampScale)
                             )
                         }
-
-
-                        drawRoundRect(
-                            color = glowColor.copy(alpha = (0.4f + 0.3f * glowIntensity) * (ampScale.coerceAtMost(1.5f))),
-                            size = size,
-                            topLeft = Offset.Zero,
-                            cornerRadius = CornerRadius(24.dp.toPx()),
-                            style = Stroke(width = 2.dp.toPx() * ampScale)
-                        )
-                    }
                 } else Modifier
             )
             .combinedClickable(
@@ -1005,6 +1023,7 @@ fun ExpandableExpressiveCard(
         label = "expandableCardElevation"
     )
 
+    val cardBg = rememberCardContainerColor()
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -1025,7 +1044,7 @@ fun ExpandableExpressiveCard(
             disabledElevation = 0.dp
         ),
         colors = CardDefaults.cardColors(
-            containerColor = if (isPressed) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surface
+            containerColor = cardBg
         )
     ) {
         Column() {
@@ -1629,8 +1648,9 @@ fun ExpressiveSwitch(
     )
 
     // 4. Color Animations
+    val cardBg = rememberCardContainerColor()
     val trackColor by animateColorAsState(
-        targetValue = if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
+        targetValue = if (checked) MaterialTheme.colorScheme.primary else cardBg,
         label = "trackColor"
     )
     val thumbColor by animateColorAsState(
@@ -2306,9 +2326,15 @@ fun ExpressiveSlider(
             }
         }
     ) {
-        Slider(
+        val sliderState = rememberSliderState(
             value = animatedValue,
-            onValueChange = { newValue ->
+            valueRange = valueRange,
+            steps = steps
+        )
+
+        Slider(
+            state = sliderState,
+            onValueChange = { newValue: Float ->
                 if (newValue != value) {
                     if (!isDragged) {
                         view.performHapticFeedback(HapticFeedbackConstants.SEGMENT_TICK)
@@ -2316,9 +2342,6 @@ fun ExpressiveSlider(
                     onValueChange(newValue)
                 }
             },
-            valueRange = valueRange,
-            steps = steps,
-            interactionSource = interactionSource,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
@@ -2338,7 +2361,7 @@ fun ExpressiveSlider(
                     }
                     false
                 },
-            thumb = {
+            thumb = @Composable { _ ->
                 val isHovered by interactionSource.collectIsHoveredAsState()
                 val hoverThumbWidth = if (isHovered) 8.dp else (4.dp / animationFactor)
                 val animatedThumbWidth by animateDpAsState(
@@ -2362,13 +2385,13 @@ fun ExpressiveSlider(
                         )
                 )
             },
-            track = { sliderState ->
+            track = @Composable { sliderStateRef ->
                 // TRACK: Gets THICKER
                 // Radius: We want it to look like a pill when thin, but less rounded when thick
                 val trackHeight = 16.dp * animationFactor * uiAmp
 
                 SliderDefaults.Track(
-                    sliderState = sliderState,
+                    sliderState = sliderStateRef,
                     modifier = Modifier
                         .height(trackHeight),
                     thumbTrackGapSize = 4.dp,
@@ -2882,12 +2905,16 @@ fun ExpressiveRangeSlider(
             }
         }
     ) {
-        RangeSlider(
+        val rangeSliderState = rememberRangeSliderState(
             value = animatedStart..animatedEnd,
-            onValueChange = { newValue ->
+            valueRange = valueRange
+        )
+
+        RangeSlider(
+            state = rangeSliderState,
+            onValueChange = { newValue: ClosedFloatingPointRange<Float> ->
                 onValueChange(newValue)
             },
-            valueRange = valueRange,
             startInteractionSource = startInteractionSource,
             endInteractionSource = endInteractionSource,
             modifier = Modifier
@@ -2909,12 +2936,12 @@ fun ExpressiveRangeSlider(
                     }
                     false
                 },
-            startThumb = { ExpressiveThumb(factor = startThumbFactor, interactionSource = startInteractionSource) },
-            endThumb = { ExpressiveThumb(factor = endThumbFactor, interactionSource = endInteractionSource) },
-            track = { rangeSliderState ->
+            startThumb = @Composable { _ -> ExpressiveThumb(factor = startThumbFactor, interactionSource = startInteractionSource) },
+            endThumb = @Composable { _ -> ExpressiveThumb(factor = endThumbFactor, interactionSource = endInteractionSource) },
+            track = @Composable { rangeSliderStateRef ->
                 val trackHeight = 16.dp * animationFactor * uiAmp
                 SliderDefaults.Track(
-                    rangeSliderState = rangeSliderState,
+                    rangeSliderState = rangeSliderStateRef,
                     modifier = Modifier.height(trackHeight),
                     thumbTrackGapSize = 4.dp,
                     drawStopIndicator = null,

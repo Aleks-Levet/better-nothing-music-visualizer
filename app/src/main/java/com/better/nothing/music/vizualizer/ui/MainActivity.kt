@@ -63,6 +63,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -104,6 +105,7 @@ import com.better.nothing.music.vizualizer.ui.PrimaryScreens.HapticsScreen
 import com.better.nothing.music.vizualizer.ui.PrimaryScreens.HostSelectionSheet
 import com.better.nothing.music.vizualizer.ui.PrimaryScreens.SettingsScreen
 import com.better.nothing.music.vizualizer.ui.PrimaryScreens.VisualsScreen
+import com.better.nothing.music.vizualizer.ui.SecondaryScreens.WelcomeTourScreen
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -821,6 +823,7 @@ internal fun BetterVizApp(
     val flashlightEnabled by viewModel.flashlightEnabled.collectAsStateWithLifecycle()
     val onScreenVisualizersEnabled by viewModel.onScreenVisualizersEnabled.collectAsStateWithLifecycle()
     val isFirstTime by viewModel.isFirstTime.collectAsStateWithLifecycle()
+    val isShowingWelcomeTour by viewModel.isShowingWelcomeTour.collectAsStateWithLifecycle()
     val isShowingOverlayDisclaimer by viewModel.isShowingOverlayDisclaimer.collectAsStateWithLifecycle()
     val isShowingFlashlightDisclaimer by viewModel.isShowingFlashlightDisclaimer.collectAsStateWithLifecycle()
 
@@ -833,47 +836,13 @@ internal fun BetterVizApp(
 
     var predictiveBackInitialState by remember { mutableStateOf<Pair<Tab, Boolean>?>(null) }
 
-    if (isFirstTime) {
-        val fullText = stringResource(id = R.string.first_time_help_mssg)
-        val parts = fullText.split("[info]")
-        BnmvAlertDialog(
-            onDismissRequest = { viewModel.dismissFirstTime() },
-            title = stringResource(id = R.string.first_time_help_title),
-            content = {
-                if (parts.size > 1) {
-                    val inlineContent = mapOf(
-                        "info_icon" to InlineTextContent(
-                            Placeholder(
-                                width = 20.sp,
-                                height = 20.sp,
-                                placeholderVerticalAlign = PlaceholderVerticalAlign.Center
-                            )
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Info,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                    )
-                    val annotatedString = buildAnnotatedString {
-                        append(parts[0])
-                        appendInlineContent("info_icon", "[info]")
-                        append(parts[1])
-                    }
-                    Text(
-                        text = annotatedString,
-                        inlineContent = inlineContent,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+    if (isFirstTime || isShowingWelcomeTour) {
+        WelcomeTourScreen(
+            onDismiss = {
+                if (isFirstTime) {
+                    viewModel.dismissFirstTime()
                 } else {
-                    Text(
-                        text = fullText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+                    viewModel.hideWelcomeTour()
                 }
             }
         )
