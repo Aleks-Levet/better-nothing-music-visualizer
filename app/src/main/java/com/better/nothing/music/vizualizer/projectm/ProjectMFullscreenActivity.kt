@@ -21,13 +21,16 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import android.content.DialogInterface
 import android.content.Intent
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.better.nothing.music.vizualizer.service.AudioCaptureService
 import com.better.nothing.music.vizualizer.ui.MainViewModel
 import com.better.nothing.music.vizualizer.ui.TrampolineActivity
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -102,7 +105,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
             )
         }
 
-        visualizerView = ProjectMVisualizerView(this).apply {
+        visualizerView = ProjectMVisualizerView(this, renderResolution = projectMSettings.renderResolution).apply {
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -225,6 +228,39 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         setContentView(rootLayout)
 
         checkAndLoadPresets(loadingContainer)
+        showFlickerWarningDialogIfNeeded()
+    }
+
+    private fun showFlickerWarningDialogIfNeeded() {
+        if (projectMSettings.hasSeenFlickerWarning) return
+
+        projectMSettings.hasSeenFlickerWarning = true
+
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.fullscreen_flicker_warning_title)
+            .setMessage(R.string.fullscreen_flicker_warning_message)
+            .setPositiveButton(getString(R.string.fullscreen_flicker_warning_button_wait, 5), null)
+            .setCancelable(false)
+            .create()
+
+        dialog.setCanceledOnTouchOutside(false)
+        dialog.show()
+
+        val positiveButton = dialog.getButton(DialogInterface.BUTTON_POSITIVE)
+        positiveButton.isEnabled = false
+
+        lifecycleScope.launch {
+            for (seconds in 5 downTo 1) {
+                positiveButton.text = getString(R.string.fullscreen_flicker_warning_button_wait, seconds)
+                delay(1000L)
+            }
+            positiveButton.text = getString(R.string.fullscreen_flicker_warning_button_dismiss)
+            positiveButton.isEnabled = true
+        }
+
+        positiveButton.setOnClickListener {
+            dialog.dismiss()
+        }
     }
 
     private fun checkAndLoadPresets(loadingContainer: View) {

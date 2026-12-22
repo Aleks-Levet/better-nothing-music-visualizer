@@ -4,10 +4,12 @@ import android.content.Context
 import android.opengl.GLSurfaceView
 import android.util.AttributeSet
 import java.io.File
+import kotlin.math.roundToInt
 
 class ProjectMVisualizerView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
+    private val renderResolution: ProjectMSettings.RenderResolution = ProjectMSettings.DEFAULT_RENDER_RESOLUTION,
 ) : GLSurfaceView(context, attrs) {
 
     private val bridge = ProjectMBridge()
@@ -20,6 +22,16 @@ class ProjectMVisualizerView @JvmOverloads constructor(
         setEGLContextClientVersion(3)
         setRenderer(renderer)
         renderMode = RENDERMODE_CONTINUOUSLY
+    }
+
+    override fun onSizeChanged(width: Int, height: Int, oldWidth: Int, oldHeight: Int) {
+        super.onSizeChanged(width, height, oldWidth, oldHeight)
+        if (width > 0 && height > 0) {
+            holder.setFixedSize(
+                (width * renderResolution.scale).roundToInt().coerceAtLeast(1),
+                (height * renderResolution.scale).roundToInt().coerceAtLeast(1),
+            )
+        }
     }
 
     fun loadPreset(presetPath: String) {

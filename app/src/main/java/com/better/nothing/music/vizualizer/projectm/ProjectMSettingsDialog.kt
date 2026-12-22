@@ -17,6 +17,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +44,7 @@ import com.better.nothing.music.vizualizer.ui.CardHeader
 import com.better.nothing.music.vizualizer.ui.ExpressiveCard
 import com.better.nothing.music.vizualizer.ui.ExpressiveSlider
 import com.better.nothing.music.vizualizer.ui.ExpressiveSwitch
+import com.better.nothing.music.vizualizer.ui.ExpressiveSplitButton
 import com.better.nothing.music.vizualizer.ui.ExpandableExpressiveCard
 import com.better.nothing.music.vizualizer.ui.LocalAppSpacing
 import com.better.nothing.music.vizualizer.ui.ScreenTitle
@@ -59,6 +61,8 @@ fun ProjectMSettingsDialog(onDismiss: () -> Unit) {
         mutableIntStateOf(settings.autoSwitchDurationSeconds)
     }
     var autoSwitchExpanded by rememberSaveable { mutableStateOf(false) }
+    var qualityExpanded by rememberSaveable { mutableStateOf(false) }
+    var renderResolution by rememberSaveable { mutableStateOf(settings.renderResolution) }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -177,6 +181,38 @@ fun ProjectMSettingsDialog(onDismiss: () -> Unit) {
                             Text(stringResource(R.string.milkdrop_5_seconds), style = MaterialTheme.typography.labelSmall)
                             Text(stringResource(R.string.milkdrop_100_seconds), style = MaterialTheme.typography.labelSmall)
                         }
+                    }
+                }
+
+                ExpandableExpressiveCard(
+                    title = stringResource(R.string.milkdrop_visualizer_quality),
+                    subtitle = stringResource(R.string.milkdrop_visualizer_quality_desc),
+                    icon = Icons.Default.Tune,
+                    expanded = qualityExpanded,
+                    onExpandedChange = { qualityExpanded = it },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CardHeader(title = stringResource(R.string.milkdrop_render_resolution))
+                        ExpressiveSplitButton(
+                            items = ProjectMSettings.RenderResolution.entries,
+                            selectedItem = renderResolution,
+                            onItemSelection = { resolution ->
+                                renderResolution = resolution
+                                settings.setRenderResolution(resolution)
+                            },
+                            labelProvider = { resolution ->
+                                stringResource(
+                                    when (resolution) {
+                                        ProjectMSettings.RenderResolution.FULL -> R.string.milkdrop_resolution_full
+                                        ProjectMSettings.RenderResolution.HALF -> R.string.milkdrop_resolution_half
+                                        ProjectMSettings.RenderResolution.QUARTER -> R.string.milkdrop_resolution_quarter
+                                        ProjectMSettings.RenderResolution.ONE_EIGHTH -> R.string.milkdrop_resolution_one_eighth
+                                    }
+                                )
+                            },
+                            maxButtonsPerRow = 2,
+                        )
                     }
                 }
 

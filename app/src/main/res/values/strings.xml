@@ -500,6 +500,13 @@
     <string name="milkdrop_keep_screen_on_desc" tools:ignore="MissingTranslation">Prevent the display from sleeping during visualization.</string>
     <string name="milkdrop_auto_switch" tools:ignore="MissingTranslation">Auto-switch presets</string>
     <string name="milkdrop_auto_switch_desc" tools:ignore="MissingTranslation">Automatically switch to a random preset</string>
+    <string name="milkdrop_visualizer_quality" tools:ignore="MissingTranslation">Visualizer quality</string>
+    <string name="milkdrop_visualizer_quality_desc" tools:ignore="MissingTranslation">Lower the render resolution to reduce GPU load.</string>
+    <string name="milkdrop_render_resolution" tools:ignore="MissingTranslation">Render resolution</string>
+    <string name="milkdrop_resolution_full" tools:ignore="MissingTranslation">Full</string>
+    <string name="milkdrop_resolution_half" tools:ignore="MissingTranslation">Half</string>
+    <string name="milkdrop_resolution_quarter" tools:ignore="MissingTranslation">Quarter</string>
+    <string name="milkdrop_resolution_one_eighth" tools:ignore="MissingTranslation">One-eighth</string>
     <string name="milkdrop_switch_interval" tools:ignore="MissingTranslation">Switch interval</string>
     <string name="milkdrop_seconds_format" tools:ignore="MissingTranslation">%d seconds</string>
     <string name="milkdrop_5_seconds" tools:ignore="MissingTranslation">5 sec</string>
@@ -510,6 +517,10 @@
     <string name="milkdrop_added_to_favorites" tools:ignore="MissingTranslation">Added to favorites</string>
     <string name="milkdrop_removed_from_favorites" tools:ignore="MissingTranslation">Removed from favorites</string>
     <string name="milkdrop_favorite_status_format" tools:ignore="MissingTranslation">%1$s: %2$s</string>
+    <string name="fullscreen_flicker_warning_title" tools:ignore="MissingTranslation">Extreme Flicker Warning</string>
+    <string name="fullscreen_flicker_warning_message" tools:ignore="MissingTranslation">Warning: The full-screen visualizer features extreme flickering, strobe effects, and rapid color changes. This may cause discomfort or trigger seizures for photosensitive individuals.</string>
+    <string name="fullscreen_flicker_warning_button_wait" tools:ignore="MissingTranslation">I Understand (%d)</string>
+    <string name="fullscreen_flicker_warning_button_dismiss" tools:ignore="MissingTranslation">I Understand</string>
     <string name="color_solid" tools:ignore="MissingTranslation">Solid</string>
     <string name="color_gradient" tools:ignore="MissingTranslation">Gradient</string>
     <string name="spin_to_the_beat" tools:ignore="MissingTranslation">Spin to the Beat</string>

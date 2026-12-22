@@ -216,6 +216,26 @@ fun AudioScreen(
         }
     }
 
+    val broadcastNetworkLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            onBroadcastEnabledChanged(true)
+        } else {
+            Toast.makeText(context, R.string.local_network_permission_required, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    val handleBroadcastToggle: (Boolean) -> Unit = { enabled ->
+        if (!enabled || Build.VERSION.SDK_INT < 37 ||
+            ContextCompat.checkSelfPermission(context, "android.permission.ACCESS_LOCAL_NETWORK") == PackageManager.PERMISSION_GRANTED
+        ) {
+            onBroadcastEnabledChanged(enabled)
+        } else {
+            broadcastNetworkLauncher.launch("android.permission.ACCESS_LOCAL_NETWORK")
+        }
+    }
+
     val handleAutoToggle: (Boolean) -> Unit = { setEnabled ->
         if (setEnabled) {
             val status = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -401,7 +421,7 @@ fun AudioScreen(
 
         BroadcastCard(
             enabled = broadcastEnabled,
-            onEnabledChanged = onBroadcastEnabledChanged,
+            onEnabledChanged = handleBroadcastToggle,
             connectedClients = connectedClients,
             isRunning = isRunning
         )

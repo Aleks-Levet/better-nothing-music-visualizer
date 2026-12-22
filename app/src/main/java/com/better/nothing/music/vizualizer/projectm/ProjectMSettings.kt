@@ -20,6 +20,19 @@ class ProjectMSettings(context: Context) {
             .takeIf { it in AUTO_SWITCH_DURATIONS }
             ?: DEFAULT_AUTO_SWITCH_DURATION_SECONDS
 
+    val renderResolution: RenderResolution
+        get() = preferences.getString(KEY_RENDER_RESOLUTION, null)
+            ?.let { storedValue ->
+                RenderResolution.entries.firstOrNull { it.preferenceValue == storedValue }
+            }
+            ?: DEFAULT_RENDER_RESOLUTION
+
+    var hasSeenFlickerWarning: Boolean
+        get() = preferences.getBoolean(KEY_HAS_SEEN_FLICKER_WARNING, false)
+        set(value) {
+            preferences.edit().putBoolean(KEY_HAS_SEEN_FLICKER_WARNING, value).apply()
+        }
+
     fun setMaxScreenBrightness(enabled: Boolean) {
         preferences.edit().putBoolean(KEY_MAX_SCREEN_BRIGHTNESS, enabled).apply()
     }
@@ -37,14 +50,28 @@ class ProjectMSettings(context: Context) {
         preferences.edit().putInt(KEY_AUTO_SWITCH_DURATION_SECONDS, seconds).apply()
     }
 
+    fun setRenderResolution(resolution: RenderResolution) {
+        preferences.edit().putString(KEY_RENDER_RESOLUTION, resolution.preferenceValue).apply()
+    }
+
+    enum class RenderResolution(val scale: Float, internal val preferenceValue: String) {
+        FULL(1f, "full"),
+        HALF(0.5f, "half"),
+        QUARTER(0.25f, "quarter"),
+        ONE_EIGHTH(0.125f, "one_eighth"),
+    }
+
     companion object {
         private const val PREFERENCES_NAME = "projectm_prefs"
+        private const val KEY_HAS_SEEN_FLICKER_WARNING = "has_seen_flicker_warning"
         private const val KEY_MAX_SCREEN_BRIGHTNESS = "max_screen_brightness"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         private const val KEY_AUTO_SWITCH_PRESETS = "auto_switch_presets"
         private const val KEY_AUTO_SWITCH_DURATION_SECONDS = "auto_switch_duration_seconds"
+        private const val KEY_RENDER_RESOLUTION = "render_resolution"
 
         const val DEFAULT_AUTO_SWITCH_DURATION_SECONDS = 10
+        val DEFAULT_RENDER_RESOLUTION = RenderResolution.HALF
         val AUTO_SWITCH_DURATIONS = listOf(5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100)
     }
 }
