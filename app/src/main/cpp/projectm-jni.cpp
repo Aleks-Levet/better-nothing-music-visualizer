@@ -17,33 +17,83 @@ constexpr double kSyntheticSampleRate = 32000.0;
 constexpr double kPi = 3.14159265358979323846;
 constexpr float kMaximumWaveformRms = 0.35f;
 
+struct WaveformOscillator {
+    double phaseSine;
+    double phaseCosine;
+    double initialPhase;
+    double phaseStep;
+    double stepSine;
+    double stepCosine;
+    double frameStepSine;
+    double frameStepCosine;
+};
+
+std::array<WaveformOscillator, kSpectrumSamples> createWaveformOscillators() {
+    std::array<WaveformOscillator, kSpectrumSamples> oscillators{};
+    for (size_t bin = 0; bin < oscillators.size(); ++bin) {
+        const double frequency = 20.0 * std::pow(
+            15000.0 / 20.0, (static_cast<double>(bin) + 0.5) / kSpectrumSamples);
+        const double phaseStep = 2.0 * kPi * frequency / kSyntheticSampleRate;
+        const double initialPhase = static_cast<double>(bin) * 2.399963229728653;
+        const double framePhaseStep = phaseStep * kWaveformSamples;
+
+        oscillators[bin] = {
+            std::sin(initialPhase),
+            std::cos(initialPhase),
+            initialPhase,
+            phaseStep,
+            std::sin(phaseStep),
+            std::cos(phaseStep),
+            std::sin(framePhaseStep),
+            std::cos(framePhaseStep),
+        };
+    }
+    return oscillators;
+}
+
+std::array<WaveformOscillator, kSpectrumSamples>& waveformOscillators() {
+    static auto oscillators = createWaveformOscillators();
+    return oscillators;
+}
+
 std::array<float, kWaveformSamples> synthesizeWaveform(
     const std::array<float, kSpectrumSamples>& spectrum, uint64_t frame) {
     std::array<float, kWaveformSamples> waveform{};
+    auto& oscillators = waveformOscillators();
 
     for (size_t bin = 0; bin < kSpectrumSamples; ++bin) {
         const double amplitude = std::clamp(spectrum[bin] / 4095.0, 0.0, 1.0);
+        auto& oscillator = oscillators[bin];
+
+        if ((frame & 0xFF) == 0) {
+            const double phase = std::fmod(
+                static_cast<double>(frame) * kWaveformSamples * oscillator.phaseStep +
+                    oscillator.initialPhase,
+                2.0 * kPi);
+            oscillator.phaseSine = std::sin(phase);
+            oscillator.phaseCosine = std::cos(phase);
+        }
+
         if (amplitude == 0.0) {
+            const double nextSine = oscillator.phaseSine * oscillator.frameStepCosine +
+                oscillator.phaseCosine * oscillator.frameStepSine;
+            oscillator.phaseCosine = oscillator.phaseCosine * oscillator.frameStepCosine -
+                oscillator.phaseSine * oscillator.frameStepSine;
+            oscillator.phaseSine = nextSine;
             continue;
         }
-        const double frequency = 20.0 * std::pow(15000.0 / 20.0,
-                                                  (static_cast<double>(bin) + 0.5) / kSpectrumSamples);
-        const double phaseStep = 2.0 * kPi * frequency / kSyntheticSampleRate;
-        double phase = std::fmod(
-            static_cast<double>(frame) * kWaveformSamples * phaseStep +
-                static_cast<double>(bin) * 2.399963229728653,
-            2.0 * kPi);
-        double sine = std::sin(phase);
-        double cosine = std::cos(phase);
-        const double stepSine = std::sin(phaseStep);
-        const double stepCosine = std::cos(phaseStep);
+        double sine = oscillator.phaseSine;
+        double cosine = oscillator.phaseCosine;
 
         for (float& sample : waveform) {
             sample += static_cast<float>(amplitude * sine);
-            const double nextSine = sine * stepCosine + cosine * stepSine;
-            cosine = cosine * stepCosine - sine * stepSine;
+            const double nextSine = sine * oscillator.stepCosine +
+                cosine * oscillator.stepSine;
+            cosine = cosine * oscillator.stepCosine - sine * oscillator.stepSine;
             sine = nextSine;
         }
+        oscillator.phaseSine = sine;
+        oscillator.phaseCosine = cosine;
     }
 
     double meanSquare = 0.0;
