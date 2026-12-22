@@ -8,6 +8,9 @@
 # Usage:
 #   ./run-bnmv-stream.sh [--gain N] [--listen-port N]
 #
+# Optional env override:
+#   BNMV_BANNER=nerd|ascii   Force banner style (auto-detects Nerd Font by default)
+#
 # Setup on the phone side (one-time, done by whatever app/automation you use
 # to trigger BNMV, e.g. Tasker or your own app):
 #   Send BNMV the intent com.better.nothing.music.vizualizer.ACTION_CONNECT_UDP
@@ -25,8 +28,20 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PY_SCRIPT="$SCRIPT_DIR/bnmv_stream.py"
 
 # ---------------------------------------------------------------------------
-# 0. Banner
+# 0. Banner (Nerd Font when detected, clean box/block fallback otherwise)
 # ---------------------------------------------------------------------------
+has_nerd_font() {
+    case "${BNMV_BANNER:-auto}" in
+        nerd|nerdfont) return 0 ;;
+        ascii|fallback|plain) return 1 ;;
+    esac
+
+    command -v fc-list >/dev/null 2>&1 || return 1
+
+    fc-list : family style file 2>/dev/null \
+        | grep -qiE 'nerd[[:space:]-]*font|nf([[:space:]]|:|-)|symbols[[:space:]]*nerd[[:space:]]*font'
+}
+
 print_banner() {
     local c="" r=""
     if [ -t 1 ] && command -v tput >/dev/null 2>&1; then
@@ -34,20 +49,33 @@ print_banner() {
         r="$(tput sgr0)"
     fi
     printf '%s' "$c"
-    cat << "BANNER"
-+--------------------------------------+
-| BBBBBB   N     N  M     M  V     V   |
-| B     B  NN    N  MM   MM  V     V   |
-| B     B  N N   N  M M M M  V     V   |
-| BBBBBB   N  N  N  M  M  M   V   V    |
-| B     B  N   N N  M     M   V   V    |
-| B     B  N    NN  M     M    V V     |
-| BBBBBB   N     N  M     M     V      |
-|                                      |
-|      PC -> Phone Audio Streamer      |
-|         (Linux / PulseAudio)         |
-+--------------------------------------+
+
+    if has_nerd_font; then
+        cat << 'BANNER'
+╔══════════════════════════════════════════╗
+║                                          ║
+║  ██████╗ ███╗   ██╗███╗   ███╗██╗   ██╗  ║
+║  ██╔══██╗████╗  ██║████╗ ████║██║   ██║  ║
+║  ██████╔╝██╔██╗ ██║██╔████╔██║██║   ██║  ║
+║  ██╔══██╗██║╚██╗██║██║╚██╔╝██║╚██╗ ██╔╝  ║
+║  ██████╔╝██║ ╚████║██║ ╚═╝ ██║ ╚████╔╝   ║
+║  ╚═════╝ ╚═╝  ╚═══╝╚═╝     ╚═╝  ╚═══╝    ║
+║                                          ║
+║       PC ──▶ Phone Audio Streamer        ║
+║          (Linux / PulseAudio)            ║
+║                                          ║
+╚══════════════════════════════════════════╝
 BANNER
+    else
+        cat << 'BANNER'
+┌──────────────────────────────────────────┐
+│  █▀▀▄ █▄  █ █▄ ▄█ █   █   ▁▂▃▅▇▅▃▂▁      │
+│  █▀▀▄ █ █ █ █ █ █ █   █   PC -> Phone    │
+│  █▄▄▀ █  ▀█ █   █  ▀▄▀    PulseAudio     │
+└──────────────────────────────────────────┘
+BANNER
+    fi
+
     printf '%s\n' "$r"
 }
 
