@@ -10,6 +10,7 @@ class ProjectMVisualizerView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     private val renderResolution: ProjectMSettings.RenderResolution = ProjectMSettings.DEFAULT_RENDER_RESOLUTION,
+    startPaused: Boolean = false,
 ) : GLSurfaceView(context, attrs) {
 
     private val bridge = ProjectMBridge()
@@ -21,6 +22,10 @@ class ProjectMVisualizerView @JvmOverloads constructor(
     init {
         setEGLContextClientVersion(3)
         setRenderer(renderer)
+        renderMode = if (startPaused) RENDERMODE_WHEN_DIRTY else RENDERMODE_CONTINUOUSLY
+    }
+
+    fun startRendering() {
         renderMode = RENDERMODE_CONTINUOUSLY
     }
 
