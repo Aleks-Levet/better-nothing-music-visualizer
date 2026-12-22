@@ -190,6 +190,29 @@ fun WelcomeTourScreen(
                                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f)
                                 )
 
+                                Spacer(modifier = Modifier.height(24.dp))
+
+                                ExpressiveCard(modifier = Modifier.fillMaxWidth()) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.welcome_tour_backup_prompt),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            textAlign = TextAlign.Center,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        BackupRestoreControls(
+                                            viewModel = viewModel,
+                                            includeExport = false
+                                        )
+                                    }
+                                }
+
                                 Spacer(modifier = Modifier.height(100.dp))
                             }
                         }
@@ -229,6 +252,7 @@ fun WelcomeTourScreen(
                                                     sliderValues = newVals
                                                 },
                                                 valueRange = 0f..1f,
+                                                animateValueChanges = false,
                                                 modifier = Modifier.fillMaxWidth()
                                             )
                                         }
@@ -371,32 +395,19 @@ fun WelcomeTourScreen(
                         }
                     }
 
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    FilledTonalButton(
+                        onClick = onDismiss,
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer
+                        ),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                     ) {
-                        if (pagerState.currentPage == 0) {
-                            BackupRestoreControls(
-                                viewModel = viewModel,
-                                includeExport = false,
-                                modifier = Modifier.height(40.dp)
-                            )
-                        }
-
-                        FilledTonalButton(
-                            onClick = onDismiss,
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = MaterialTheme.colorScheme.errorContainer,
-                                contentColor = MaterialTheme.colorScheme.onErrorContainer
-                            ),
-                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.welcome_tour_skip),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
+                        Text(
+                            text = stringResource(R.string.welcome_tour_skip),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
             }

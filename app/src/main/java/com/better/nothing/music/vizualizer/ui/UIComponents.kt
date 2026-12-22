@@ -2253,7 +2253,8 @@ fun ExpressiveSlider(
     value: Float,
     onValueChange: (Float) -> Unit,
     valueRange: ClosedFloatingPointRange<Float>,
-    steps: Int = 0
+    steps: Int = 0,
+    animateValueChanges: Boolean = true
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val haptics = LocalHapticFeedback.current
@@ -2282,7 +2283,7 @@ fun ExpressiveSlider(
 
     val animatedValue by animateFloatAsState(
         targetValue = value,
-        animationSpec = if (isDragged) snap() else spring(
+        animationSpec = if (!animateValueChanges || isDragged) snap() else spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMediumLow
         ),
