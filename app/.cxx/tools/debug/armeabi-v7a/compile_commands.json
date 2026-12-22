@@ -1,0 +1,27 @@
+[
+{
+  "directory": "/data/Documents/GitProjects/better-nothing-music-visualizer/app/.cxx/Debug/6r5l5r3m/armeabi-v7a",
+  "command": "/home/aleks/SDKforAndroid/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=armv7-none-linux-androideabi26 --sysroot=/home/aleks/SDKforAndroid/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dprojectm_jni_EXPORTS -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -frtti -fexceptions -fno-limit-debug-info  -fPIC -o CMakeFiles/projectm-jni.dir/projectm-jni.cpp.o -c /data/Documents/GitProjects/better-nothing-music-visualizer/app/src/main/cpp/projectm-jni.cpp",
+  "file": "/data/Documents/GitProjects/better-nothing-music-visualizer/app/src/main/cpp/projectm-jni.cpp"
+},
+{
+  "directory": "/data/Documents/GitProjects/better-nothing-music-visualizer/app/.cxx/Debug/6r5l5r3m/armeabi-v7a",
+  "command": "/home/aleks/SDKforAndroid/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=armv7-none-linux-androideabi26 --sysroot=/home/aleks/SDKforAndroid/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dprojectm_jni_EXPORTS -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -frtti -fexceptions -fno-limit-debug-info  -fPIC -o CMakeFiles/projectm-jni.dir/ProjectMEngine.cpp.o -c /data/Documents/GitProjects/better-nothing-music-visualizer/app/src/main/cpp/ProjectMEngine.cpp",
+  "file": "/data/Documents/GitProjects/better-nothing-music-visualizer/app/src/main/cpp/ProjectMEngine.cpp"
+},
+{
+  "directory": "/data/Documents/GitProjects/better-nothing-music-visualizer/app/.cxx/Debug/6r5l5r3m/armeabi-v7a",
+  "command": "/home/aleks/SDKforAndroid/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=armv7-none-linux-androideabi26 --sysroot=/home/aleks/SDKforAndroid/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dprojectm_jni_EXPORTS -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -frtti -fexceptions -fno-limit-debug-info  -fPIC -o CMakeFiles/projectm-jni.dir/MilkdropParser.cpp.o -c /data/Documents/GitProjects/better-nothing-music-visualizer/app/src/main/cpp/MilkdropParser.cpp",
+  "file": "/data/Documents/GitProjects/better-nothing-music-visualizer/app/src/main/cpp/MilkdropParser.cpp"
+},
+{
+  "directory": "/data/Documents/GitProjects/better-nothing-music-visualizer/app/.cxx/Debug/6r5l5r3m/armeabi-v7a",
+  "command": "/home/aleks/SDKforAndroid/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=armv7-none-linux-androideabi26 --sysroot=/home/aleks/SDKforAndroid/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dprojectm_jni_EXPORTS -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -frtti -fexceptions -fno-limit-debug-info  -fPIC -o CMakeFiles/projectm-jni.dir/MilkdropExpression.cpp.o -c /data/Documents/GitProjects/better-nothing-music-visualizer/app/src/main/cpp/MilkdropExpression.cpp",
+  "file": "/data/Documents/GitProjects/better-nothing-music-visualizer/app/src/main/cpp/MilkdropExpression.cpp"
+},
+{
+  "directory": "/data/Documents/GitProjects/better-nothing-music-visualizer/app/.cxx/Debug/6r5l5r3m/armeabi-v7a",
+  "command": "/home/aleks/SDKforAndroid/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ --target=armv7-none-linux-androideabi26 --sysroot=/home/aleks/SDKforAndroid/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot -Dprojectm_jni_EXPORTS -g -DANDROID -fdata-sections -ffunction-sections -funwind-tables -fstack-protector-strong -no-canonical-prefixes -D_FORTIFY_SOURCE=2 -march=armv7-a -mthumb -Wformat -Werror=format-security  -std=c++17 -frtti -fexceptions -fno-limit-debug-info  -fPIC -o CMakeFiles/projectm-jni.dir/MilkdropRenderer.cpp.o -c /data/Documents/GitProjects/better-nothing-music-visualizer/app/src/main/cpp/MilkdropRenderer.cpp",
+  "file": "/data/Documents/GitProjects/better-nothing-music-visualizer/app/src/main/cpp/MilkdropRenderer.cpp"
+}
+]

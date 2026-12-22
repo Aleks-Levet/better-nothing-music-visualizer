@@ -1,0 +1,1 @@
+/data/Documents/GitProjects/better-nothing-music-visualizer/app/build/intermediates/cxx/RelWithDebInfo/5s383q5v/obj/armeabi-v7a

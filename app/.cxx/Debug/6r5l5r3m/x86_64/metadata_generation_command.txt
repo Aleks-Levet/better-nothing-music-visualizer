@@ -1,0 +1,19 @@
+                        -H/data/Documents/GitProjects/better-nothing-music-visualizer/app/src/main/cpp
+-DCMAKE_SYSTEM_NAME=Android
+-DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+-DCMAKE_SYSTEM_VERSION=26
+-DANDROID_PLATFORM=android-26
+-DANDROID_ABI=x86_64
+-DCMAKE_ANDROID_ARCH_ABI=x86_64
+-DANDROID_NDK=/home/aleks/SDKforAndroid/ndk/28.2.13676358
+-DCMAKE_ANDROID_NDK=/home/aleks/SDKforAndroid/ndk/28.2.13676358
+-DCMAKE_TOOLCHAIN_FILE=/home/aleks/SDKforAndroid/ndk/28.2.13676358/build/cmake/android.toolchain.cmake
+-DCMAKE_MAKE_PROGRAM=/home/aleks/SDKforAndroid/cmake/3.22.1/bin/ninja
+-DCMAKE_CXX_FLAGS=-std=c++17 -frtti -fexceptions
+-DCMAKE_LIBRARY_OUTPUT_DIRECTORY=/data/Documents/GitProjects/better-nothing-music-visualizer/app/build/intermediates/cxx/Debug/6r5l5r3m/obj/x86_64
+-DCMAKE_RUNTIME_OUTPUT_DIRECTORY=/data/Documents/GitProjects/better-nothing-music-visualizer/app/build/intermediates/cxx/Debug/6r5l5r3m/obj/x86_64
+-DCMAKE_BUILD_TYPE=Debug
+-B/data/Documents/GitProjects/better-nothing-music-visualizer/app/.cxx/Debug/6r5l5r3m/x86_64
+-GNinja
+                        Build command args: []
+                        Version: 2

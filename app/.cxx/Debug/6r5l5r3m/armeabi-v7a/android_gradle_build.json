@@ -1,0 +1,38 @@
+{
+  "buildFiles": [
+    "/data/Documents/GitProjects/better-nothing-music-visualizer/app/src/main/cpp/CMakeLists.txt"
+  ],
+  "cleanCommandsComponents": [
+    [
+      "/home/aleks/SDKforAndroid/cmake/3.22.1/bin/ninja",
+      "-C",
+      "/data/Documents/GitProjects/better-nothing-music-visualizer/app/.cxx/Debug/6r5l5r3m/armeabi-v7a",
+      "clean"
+    ]
+  ],
+  "buildTargetsCommandComponents": [
+    "/home/aleks/SDKforAndroid/cmake/3.22.1/bin/ninja",
+    "-C",
+    "/data/Documents/GitProjects/better-nothing-music-visualizer/app/.cxx/Debug/6r5l5r3m/armeabi-v7a",
+    "{LIST_OF_TARGETS_TO_BUILD}"
+  ],
+  "libraries": {
+    "projectm-jni::@6890427a1f51a3e7e1df": {
+      "toolchain": "toolchain",
+      "abi": "armeabi-v7a",
+      "artifactName": "projectm-jni",
+      "output": "/data/Documents/GitProjects/better-nothing-music-visualizer/app/build/intermediates/cxx/Debug/6r5l5r3m/obj/armeabi-v7a/libprojectm-jni.so",
+      "runtimeFiles": []
+    }
+  },
+  "toolchains": {
+    "toolchain": {
+      "cCompilerExecutable": "/home/aleks/SDKforAndroid/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang.lld",
+      "cppCompilerExecutable": "/home/aleks/SDKforAndroid/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++.lld"
+    }
+  },
+  "cFileExtensions": [],
+  "cppFileExtensions": [
+    "cpp"
+  ]
+}
