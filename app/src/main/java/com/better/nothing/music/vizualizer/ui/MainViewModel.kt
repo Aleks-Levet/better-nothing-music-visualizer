@@ -1716,7 +1716,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun importStatsFromBase64(base64: String): Boolean {
         return try {
-            val jsonString = w2(base64)
+            val trimmedInput = base64.trim()
+            val encodedStats = if (trimmedInput.startsWith("{")) {
+                JSONObject(trimmedInput).getString("statistics")
+            } else {
+                trimmedInput
+            }
+            val jsonString = w2(encodedStats)
             val json = JSONObject(jsonString)
             
             _totalVisualizedTime.value = json.optLong("total_visualized_time", 0L)

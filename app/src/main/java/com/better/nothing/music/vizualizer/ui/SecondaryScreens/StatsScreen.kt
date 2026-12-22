@@ -1,5 +1,6 @@
 package com.better.nothing.music.vizualizer.ui.SecondaryScreens
 
+import android.content.Context
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -29,6 +30,7 @@ import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,15 +51,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.better.nothing.music.vizualizer.R
+import com.better.nothing.music.vizualizer.projectm.ProjectMPresetManager
 import com.better.nothing.music.vizualizer.ui.ExpressiveCard
 import com.better.nothing.music.vizualizer.ui.LocalUIAmplitude
 import com.better.nothing.music.vizualizer.ui.MainViewModel
 import com.better.nothing.music.vizualizer.ui.ScreenTitle
 import com.better.nothing.music.vizualizer.ui.SectionHeader
 import kotlinx.coroutines.launch
+import org.json.JSONArray
+import org.json.JSONObject
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.util.concurrent.TimeUnit
+
+private val APP_PREFERENCES_NAMES = listOf("viz_prefs", "visualizer_prefs", "projectm_prefs")
+private const val PROJECTM_PREFERENCES_NAME = "projectm_prefs"
+private const val FAVORITE_PRESETS_KEY = "favorite_presets"
 
 @Composable
 internal fun StatsScreen(
@@ -101,6 +110,9 @@ internal fun StatsScreen(
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val presetManager = remember(context) {
+        ProjectMPresetManager(context.applicationContext)
+    }
 
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json"),
@@ -110,9 +122,31 @@ internal fun StatsScreen(
                     try {
                         val base64 = viewModel.getStatsJsonBase64()
                         if (base64 != null) {
-                            context.contentResolver.openOutputStream(it)?.use { outputStream ->
-                                OutputStreamWriter(outputStream).use { writer ->
-                                    writer.write(base64)
+                            val exportJson = JSONObject().apply {
+                                put("statistics", base64)
+                                put("settings", JSONObject().apply {
+                                    for (preferencesName in APP_PREFERENCES_NAMES) {
+                                        val values = context
+                                            .getSharedPreferences(preferencesName, Context.MODE_PRIVATE)
+                                            .all
+                                            .filterKeys { key ->
+                                                !key.startsWith("total_") &&
+                                                    !(preferencesName == PROJECTM_PREFERENCES_NAME &&
+                                                        key == FAVORITE_PRESETS_KEY)
+                                            }
+                                        put(preferencesName, JSONObject(values))
+                                    }
+                                })
+                                put(
+                                    "favorite_milkdrop_presets",
+                                    JSONArray(presetManager.getFavoritePresetPathsForExport())
+                                )
+                            }
+                            val outputStream = context.contentResolver.openOutputStream(it)
+                                ?: throw IllegalStateException("Unable to open export destination")
+                            outputStream.use { stream ->
+                                OutputStreamWriter(stream).use { writer ->
+                                    writer.write(exportJson.toString(2))
                                 }
                             }
                         } else {

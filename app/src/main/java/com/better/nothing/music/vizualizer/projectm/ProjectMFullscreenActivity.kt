@@ -96,7 +96,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         projectMSettings = ProjectMSettings(this)
 
         // Preload available presets immediately if already downloaded
-        presetFiles = presetManager.getAvailablePresets().sortedBy { it.absolutePath }
+        presetFiles = getSwitchablePresets()
 
         val rootLayout = FrameLayout(this).apply {
             layoutParams = ViewGroup.LayoutParams(
@@ -286,7 +286,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
                 }
             }
 
-            presetFiles = presetManager.getAvailablePresets().sortedBy { it.absolutePath }
+            presetFiles = getSwitchablePresets()
             if (presetFiles.isNotEmpty()) {
                 val vibrantPreset = presetFiles.firstOrNull { file ->
                     val path = file.absolutePath.lowercase()
@@ -304,9 +304,19 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         }
     }
 
+    private fun getSwitchablePresets(): List<File> {
+        return presetManager.getAvailablePresets()
+            .filterNot { preset ->
+                preset.relativeTo(presetManager.presetsDir).path
+                    .substringBefore(File.separatorChar)
+                    .equals(TRANSITION_PRESET_CATEGORY, ignoreCase = true)
+            }
+            .sortedBy { it.absolutePath }
+    }
+
     private fun switchPreset(direction: Int) {
         if (presetFiles.isEmpty()) {
-            presetFiles = presetManager.getAvailablePresets().sortedBy { it.absolutePath }
+            presetFiles = getSwitchablePresets()
         }
         if (presetFiles.isEmpty()) return
 
@@ -316,7 +326,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
 
     private fun switchToRandomPreset(showFeedback: Boolean = true) {
         if (presetFiles.isEmpty()) {
-            presetFiles = presetManager.getAvailablePresets().sortedBy { it.absolutePath }
+            presetFiles = getSwitchablePresets()
         }
         if (presetFiles.size < 2) return
 
@@ -456,6 +466,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
 
     companion object {
         private const val TAG = "ProjectMFullscreen"
+        private const val TRANSITION_PRESET_CATEGORY = "! Transition"
         private const val GRAVITY_FILTER_ALPHA = 0.8f
         private const val SHAKE_THRESHOLD = 12f
         private const val SHAKE_COOLDOWN_MS = 1_200L
