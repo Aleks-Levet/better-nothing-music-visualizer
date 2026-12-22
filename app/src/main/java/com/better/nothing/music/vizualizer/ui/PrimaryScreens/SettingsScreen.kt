@@ -47,7 +47,6 @@ import com.better.nothing.music.vizualizer.ui.ShowMoreSlidersSubCard
 import com.better.nothing.music.vizualizer.ui.LinkCard
 import com.better.nothing.music.vizualizer.ui.LocalAppSpacing
 import com.better.nothing.music.vizualizer.ui.MainViewModel
-import com.better.nothing.music.vizualizer.ui.OptionTile
 import com.better.nothing.music.vizualizer.ui.ScreenTitle
 import com.better.nothing.music.vizualizer.service.IdleBreathingTileService
 import com.better.nothing.music.vizualizer.ui.SecondaryScreens.BackupRestoreControls
@@ -266,50 +265,21 @@ internal fun SettingsScreen(
                         }
                     }
 
-                    // Theme Options
-                    val themeOptions = listOf(
-                        Triple(
-                            "Default",
-                            stringResource(R.string.theme_normal),
-                            ImageVector.vectorResource(R.drawable.ic_notif_monochrome)
-                        ),
-                        Triple(
-                            "Liquorice Black",
-                            stringResource(R.string.theme_liquorice),
-                            Icons.Default.DarkMode
-                        ),
-                        Triple(
-                            "Nothing",
-                            stringResource(R.string.theme_nothing),
-                            ImageVector.vectorResource(R.drawable.ic_nav_glyphs)
-                        ),
-                        Triple(
-                            "Material You",
-                            stringResource(R.string.theme_material_you),
-                            Icons.Default.Android
-                        )
-                    )
-
-                    FlowRow(
+                    ExpressiveSplitButton(
+                        items = listOf("Default", "Nothing", "Material You"),
+                        selectedItem = selectedTheme,
+                        onItemSelection = { viewModel.setSelectedTheme(it) },
+                        labelProvider = {
+                            when (it) {
+                                "Default" -> stringResource(R.string.theme_normal)
+                                "Nothing" -> stringResource(R.string.theme_nothing)
+                                "Material You" -> stringResource(R.string.theme_material_you)
+                                else -> it
+                            }
+                        },
                         modifier = Modifier.fillMaxWidth(),
-                        maxItemsInEachRow = 2,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        themeOptions.forEach { (key, label, icon) ->
-                            val isSelected = selectedTheme == key
-                            OptionTile(
-                                label = label,
-                                icon = icon,
-                                isSelected = isSelected,
-                                onClick = {
-                                    viewModel.setSelectedTheme(key)
-                                },
-                                modifier = Modifier.height(64.dp),
-                                maxLines = 1
-                            )
-                        }
-                    }
+                        maxButtonsPerRow = 3
+                    )
 
                     // Tablet Mode Settings
                     if (isTablet) {

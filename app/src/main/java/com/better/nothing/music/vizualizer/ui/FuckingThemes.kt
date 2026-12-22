@@ -171,25 +171,6 @@ fun BetterVizTheme(
                     outline = Color(0xFF333333)
                 )
             }
-            "Liquorice Black" -> {
-                androidx.compose.material3.darkColorScheme(
-                    background = Color(0xFF0F0F0F),
-                    surface = Color(0xFF1A1A1A),
-                    primary = Color(0xFFD8D3DA),
-                    primaryContainer = Color(0xFF2E2A2F),
-                    onPrimaryContainer = Color.White,
-                    secondary = Color(0xFFA0FFA3),
-                    error = Color(0xFFC83B3B),
-                    onBackground = Color.White,
-                    onSurface = Color.White,
-                    onPrimary = Color(0xFF1C1A1D),
-                    onSecondary = Color(0xFF1C5A21),
-                    onError = Color.White,
-                    surfaceContainerHighest = Color(0xFF242424),
-                    onSurfaceVariant = Color(0xFF676767),
-                    outline = Color(0xFF2C2C2C)
-                )
-            }
             else -> { // Default / OLED Black
                 if (themeName == "Default" && !isDark) {
                     androidx.compose.material3.lightColorScheme(

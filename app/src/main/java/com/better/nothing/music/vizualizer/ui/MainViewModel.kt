@@ -1047,10 +1047,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _selectedTheme = MutableStateFlow("Default")
     val selectedTheme = _selectedTheme.asStateFlow()
     fun setSelectedTheme(theme: String) {
-        _selectedTheme.value = theme
+        val normalizedTheme = normalizeThemeName(theme, "Default")
+        _selectedTheme.value = normalizedTheme
         viewModelScope.launch(Dispatchers.IO) {
             ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putString("selected_theme", theme) }
+                .edit { putString("selected_theme", normalizedTheme) }
         }
     }
 
@@ -3155,9 +3156,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _microphoneMode.value = safeValueOf(get("microphone_mode", ""), MicrophoneMode.UNPROCESSED)
         _glyphsEnabled.value = get("glyphs_enabled", true)
         _selectedPreset.value = get("selected_preset", "Default")
-        _selectedTheme.value = get(
-            "selected_theme",
+        val defaultTheme =
             if (DeviceProfile.detectDevice() == DeviceProfile.DEVICE_UNKNOWN) "Material You" else "Default"
+        _selectedTheme.value = normalizeThemeName(
+            get("selected_theme", defaultTheme),
+            defaultTheme
         )
         _selectedFont.value = get("selected_font", "Google Sans Flex")
         _broadcastEnabled.value = get("broadcast_enabled", false)
