@@ -1256,6 +1256,7 @@ public class AudioCaptureService extends Service {
         mOverlayGlowSmooth = appPrefs.getBoolean("overlay_glow_smooth", true);
         mOverlayColor = getSafeInt(appPrefs, "overlay_color", android.graphics.Color.WHITE);
         mOverlayOpacity = getSafeFloat(appPrefs, "overlay_opacity", 1.0f);
+        mOverlayGradientColors = getAlbumArtGradientColors(appPrefs, mOverlayColor);
 
         setEdgeVisualizerEnabled(appPrefs.getBoolean("edge_visualizer_enabled", false));
         mEdgeThickness = getSafeInt(appPrefs, "edge_thickness", 12);
@@ -3027,6 +3028,20 @@ public class AudioCaptureService extends Service {
 
     public static void requestWidgetRefresh(Context context) { Intent intent = new Intent("com.better.nothing.music.vizualizer.REFRESH_WIDGET"); intent.setPackage(context.getPackageName()); context.sendBroadcast(intent); }
     private void requestWidgetRefresh() { requestWidgetRefresh(this); }
+    private static int[] getAlbumArtGradientColors(SharedPreferences prefs, int fallbackColor) {
+        String encoded = prefs.getString("album_art_gradient_colors", null);
+        if (encoded == null) return new int[] { fallbackColor, fallbackColor, fallbackColor };
+        String[] parts = encoded.split(",");
+        if (parts.length != 3) return new int[] { fallbackColor, fallbackColor, fallbackColor };
+        try {
+            return new int[] {
+                    Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2])
+            };
+        } catch (NumberFormatException ignored) {
+            return new int[] { fallbackColor, fallbackColor, fallbackColor };
+        }
+    }
+
     public static float getSafeFloat(SharedPreferences prefs, String key, float defValue) {
         if (prefs == null) return defValue;
         try {

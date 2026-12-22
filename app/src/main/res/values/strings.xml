@@ -497,10 +497,10 @@
     <string name="welcome_tour_intro" tools:ignore="MissingTranslation">Here\'s a quick welcome tour if it\'s your first time using the app. If you\'re a nerd or already know how it works, feel free to skip it using the \"Skip, i don\'t give a fuck\" button.</string>
     <string name="welcome_tour_sliders_title" tools:ignore="MissingTranslation">Caution, lots of sliders ahead!</string>
     <string name="welcome_tour_sliders_body" tools:ignore="MissingTranslation">Yes, there is a substantial amount of sliders in this app, so take time to play with each one of them to familiarize yourself and not be overwhelmed! I did my best to make it as simple as I can while still letting the app be flexible and customizable!</string>
-    <string name="welcome_tour_page3_title" tools:ignore="MissingTranslation">Tour Page 3 (Placeholder)</string>
-    <string name="welcome_tour_page3_body" tools:ignore="MissingTranslation">Placeholder for additional tour content. I\'ll explain the next pages later.</string>
-    <string name="welcome_tour_page4_title" tools:ignore="MissingTranslation">Tour Page 4 (Placeholder)</string>
-    <string name="welcome_tour_page4_body" tools:ignore="MissingTranslation">Final placeholder page. Enjoy exploring BNMV!</string>
+    <string name="welcome_tour_media_projection_title" tools:ignore="MissingTranslation">About the screen-share prompt</string>
+    <string name="welcome_tour_media_projection_body" tools:ignore="MissingTranslation">Media Projection is Android\'s proper, high-quality audio source. Its screen-share prompt can look scary, but BNMV only receives the audio stream: it does not record or save your screen.\n\nSome apps, including Spotify and TikTok, may block audio capture. BNMV cannot bypass that restriction without root access.\n\nOptional: after a one-time setup with Shizuku, use Audio Setup → Bypass Screen Share Popup to hide this prompt. Root is not needed for the Shizuku step.</string>
+    <string name="welcome_tour_getting_started_title" tools:ignore="MissingTranslation">Ready to visualize</string>
+    <string name="welcome_tour_getting_started_body" tools:ignore="MissingTranslation">Open Audio Setup, select Media Projection, then accept Android\'s prompt and start playing audio. Return to the visualizer to choose a style and tune the sliders.\n\nYou can revisit this tour from About at any time.</string>
     <string name="welcome_tour_backup_title" tools:ignore="MissingTranslation">Restore your BNMV backup</string>
     <string name="welcome_tour_backup_body" tools:ignore="MissingTranslation">If you have a backup from another install, import it now to restore your app settings, usage statistics, and Milkdrop favorites.</string>
     <string name="welcome_tour_backup_prompt" tools:ignore="MissingTranslation">Choose an existing BNMV backup file to restore.</string>
@@ -544,6 +544,12 @@
     <string name="fullscreen_flicker_warning_button_dismiss" tools:ignore="MissingTranslation">I Understand</string>
     <string name="color_solid" tools:ignore="MissingTranslation">Solid</string>
     <string name="color_gradient" tools:ignore="MissingTranslation">Gradient</string>
+    <string name="color_album_art" tools:ignore="MissingTranslation">Album art</string>
+    <string name="album_art_listener_label" tools:ignore="MissingTranslation">Album art colors</string>
+    <string name="album_art_permission_title" tools:ignore="MissingTranslation">Allow access to media notifications?</string>
+    <string name="album_art_permission_message" tools:ignore="MissingTranslation">Album art colors needs Notification access to read the artwork from the currently playing media. Your selected solid color is used when artwork is unavailable.</string>
+    <string name="album_art_permission_continue" tools:ignore="MissingTranslation">Continue</string>
+    <string name="album_art_fallback_color" tools:ignore="MissingTranslation">Fallback color</string>
     <string name="spin_to_the_beat" tools:ignore="MissingTranslation">Spin to the Beat</string>
     <string name="gradient_smoothness" tools:ignore="MissingTranslation">Gradient Smoothness</string>
     <string name="preview" tools:ignore="MissingTranslation">Preview</string>

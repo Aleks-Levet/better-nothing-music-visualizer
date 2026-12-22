@@ -1,5 +1,7 @@
 package com.better.nothing.music.vizualizer.ui.PrimaryScreens
 
+import android.content.Intent
+import android.provider.Settings
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -18,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.core.app.NotificationManagerCompat
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,6 +49,7 @@ fun VisualsScreen(
     onOverlayPermissionRequest: () -> Unit,
     padding: PaddingValues = PaddingValues(),
 ) {
+    val context = LocalContext.current
     val overlayWidth by viewModel.overlayWidth.collectAsStateWithLifecycle()
     val overlayHeight by viewModel.overlayHeight.collectAsStateWithLifecycle()
     val overlayHeightBottom by viewModel.overlayHeightBottom.collectAsStateWithLifecycle()
@@ -99,6 +103,7 @@ fun VisualsScreen(
     val gradientSmoothness by viewModel.gradientSmoothness.collectAsStateWithLifecycle()
     var showCreateGradientDialog by remember { mutableStateOf(false) }
     var createGradientTarget by remember { mutableStateOf(GradientTarget.OVERLAY) }
+    var showAlbumArtPermissionDialog by remember { mutableStateOf(false) }
 
     val scrollState = rememberScrollState()
 
@@ -202,22 +207,43 @@ fun VisualsScreen(
                         color = MaterialTheme.colorScheme.primary
                     )
                     ExpressiveSplitButton(
-                        items = listOf("solid", "gradient"),
+                        items = listOf("solid", "gradient", "album_art"),
                         selectedItem = colorType,
-                        onItemSelection = { viewModel.setVisualizerColorType(it) },
-                        labelProvider = { if (it == "solid") stringResource(R.string.color_solid) else stringResource(R.string.color_gradient) },
+                        onItemSelection = { type ->
+                            if (type == "album_art" && !NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)) {
+                                showAlbumArtPermissionDialog = true
+                            } else {
+                                viewModel.setVisualizerColorType(type)
+                            }
+                        },
+                        labelProvider = {
+                            when (it) {
+                                "solid" -> stringResource(R.string.color_solid)
+                                "gradient" -> stringResource(R.string.color_gradient)
+                                else -> stringResource(R.string.color_album_art)
+                            }
+                        },
                         modifier = Modifier.fillMaxWidth()
                     )
 
                     AnimatedVisibility(
-                        visible = colorType == "solid",
+                        visible = colorType == "solid" || colorType == "album_art",
                         enter = expandVertically() + fadeIn(),
                         exit = shrinkVertically() + fadeOut()
                     ) {
-                        ExpressiveColorPicker(
-                            selectedColor = overlayColor,
-                            onColorSelected = { viewModel.setOverlayColor(it) }
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (colorType == "album_art") {
+                                Text(
+                                    text = stringResource(R.string.album_art_fallback_color),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                            ExpressiveColorPicker(
+                                selectedColor = overlayColor,
+                                onColorSelected = { viewModel.setOverlayColor(it) }
+                            )
+                        }
                     }
 
                     AnimatedVisibility(
@@ -421,15 +447,19 @@ fun VisualsScreen(
                         color = MaterialTheme.colorScheme.primary
                     )
                     ExpressiveSplitButton(
-                        items = listOf("solid", "gradient"),
+                        items = listOf("solid", "gradient", "album_art"),
                         selectedItem = colorType,
-                        onItemSelection = { viewModel.setVisualizerColorType(it) },
-                        labelProvider = { if (it == "solid") "Solid" else "Gradient" },
+                        onItemSelection = { type ->
+                            if (type == "album_art" && !NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)) {
+                                showAlbumArtPermissionDialog = true
+                            } else viewModel.setVisualizerColorType(type)
+                        },
+                        labelProvider = { if (it == "solid") stringResource(R.string.color_solid) else if (it == "gradient") stringResource(R.string.color_gradient) else stringResource(R.string.color_album_art) },
                         modifier = Modifier.fillMaxWidth()
                     )
 
                     AnimatedVisibility(
-                        visible = colorType == "solid",
+                        visible = colorType == "solid" || colorType == "album_art",
                         enter = expandVertically() + fadeIn(),
                         exit = shrinkVertically() + fadeOut()
                     ) {
@@ -591,15 +621,19 @@ fun VisualsScreen(
                         color = MaterialTheme.colorScheme.primary
                     )
                     ExpressiveSplitButton(
-                        items = listOf("solid", "gradient"),
+                        items = listOf("solid", "gradient", "album_art"),
                         selectedItem = colorType,
-                        onItemSelection = { viewModel.setVisualizerColorType(it) },
-                        labelProvider = { if (it == "solid") "Solid" else "Gradient" },
+                        onItemSelection = { type ->
+                            if (type == "album_art" && !NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)) {
+                                showAlbumArtPermissionDialog = true
+                            } else viewModel.setVisualizerColorType(type)
+                        },
+                        labelProvider = { if (it == "solid") stringResource(R.string.color_solid) else if (it == "gradient") stringResource(R.string.color_gradient) else stringResource(R.string.color_album_art) },
                         modifier = Modifier.fillMaxWidth()
                     )
 
                     AnimatedVisibility(
-                        visible = colorType == "solid",
+                        visible = colorType == "solid" || colorType == "album_art",
                         enter = expandVertically() + fadeIn(),
                         exit = shrinkVertically() + fadeOut()
                     ) {
@@ -730,6 +764,26 @@ fun VisualsScreen(
                     )
                 }
             }
+        }
+
+        if (showAlbumArtPermissionDialog) {
+            AlertDialog(
+                onDismissRequest = { showAlbumArtPermissionDialog = false },
+                title = { Text(stringResource(R.string.album_art_permission_title)) },
+                text = { Text(stringResource(R.string.album_art_permission_message)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        showAlbumArtPermissionDialog = false
+                        viewModel.setVisualizerColorType("album_art")
+                        context.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                    }) { Text(stringResource(R.string.album_art_permission_continue)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showAlbumArtPermissionDialog = false }) {
+                        Text(stringResource(R.string.close))
+                    }
+                }
+            )
         }
 
         
