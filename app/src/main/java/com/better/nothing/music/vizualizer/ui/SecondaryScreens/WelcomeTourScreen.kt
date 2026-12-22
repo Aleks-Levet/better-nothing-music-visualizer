@@ -45,7 +45,7 @@ fun WelcomeTourScreen(
     val pagerState = rememberPagerState(pageCount = { 5 })
     val coroutineScope = rememberCoroutineScope()
 
-    // Smoothly dismiss when user reaches the 5th transparent page (index 4)
+    // Smoothly dismiss when user reaches the transparent exit page (index 4)
     LaunchedEffect(pagerState.currentPage) {
         if (pagerState.currentPage >= 4) {
             onDismiss()
@@ -100,7 +100,7 @@ fun WelcomeTourScreen(
         }
     }
 
-    // Smooth fade out when swiping past page 3 into page 4
+    // Smooth fade out when swiping from the last content page to the exit page
     val tourAlpha = when {
         pagerState.currentPage < 3 -> 1f
         pagerState.currentPage == 3 -> (1f - pagerState.currentPageOffsetFraction.coerceAtLeast(0f)).coerceIn(0f, 1f)
@@ -269,9 +269,9 @@ fun WelcomeTourScreen(
                                 Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
                                 Spacer(modifier = Modifier.height(24.dp))
 
-                                // Page 2: Placeholder
+                                // Page 2: Media-projection explanation and compatibility notice
                                 Text(
-                                    text = stringResource(R.string.welcome_tour_page3_title),
+                                    text = stringResource(R.string.welcome_tour_media_projection_title),
                                     style = MaterialTheme.typography.headlineLarge,
                                     fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.Center,
@@ -281,7 +281,7 @@ fun WelcomeTourScreen(
                                 Spacer(modifier = Modifier.height(16.dp))
 
                                 Text(
-                                    text = stringResource(R.string.welcome_tour_page3_body),
+                                    text = stringResource(R.string.welcome_tour_media_projection_body),
                                     style = MaterialTheme.typography.bodyLarge,
                                     textAlign = TextAlign.Center,
                                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
@@ -302,9 +302,8 @@ fun WelcomeTourScreen(
                                 Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
                                 Spacer(modifier = Modifier.height(24.dp))
 
-                                // Page 3: Backup restore prompt
                                 Text(
-                                    text = stringResource(R.string.welcome_tour_backup_title),
+                                    text = stringResource(R.string.welcome_tour_getting_started_title),
                                     style = MaterialTheme.typography.headlineLarge,
                                     fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.Center,
@@ -314,39 +313,17 @@ fun WelcomeTourScreen(
                                 Spacer(modifier = Modifier.height(16.dp))
 
                                 Text(
-                                    text = stringResource(R.string.welcome_tour_backup_body),
+                                    text = stringResource(R.string.welcome_tour_getting_started_body),
                                     style = MaterialTheme.typography.bodyLarge,
                                     textAlign = TextAlign.Center,
                                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
                                 )
 
-                                Spacer(modifier = Modifier.height(20.dp))
-
-                                ExpressiveCard(modifier = Modifier.fillMaxWidth()) {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(16.dp),
-                                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.welcome_tour_backup_prompt),
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            textAlign = TextAlign.Center,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                        BackupRestoreControls(
-                                            viewModel = viewModel,
-                                            includeExport = false
-                                        )
-                                    }
-                                }
-
                                 Spacer(modifier = Modifier.height(100.dp))
                             }
                         }
                         4 -> {
-                            // Page 4: Transparent / invisible exit page
+                            // Transparent / invisible exit page
                             Box(modifier = Modifier.fillMaxSize())
                         }
                     }
@@ -394,19 +371,32 @@ fun WelcomeTourScreen(
                         }
                     }
 
-                    FilledTonalButton(
-                        onClick = onDismiss,
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = MaterialTheme.colorScheme.errorContainer,
-                            contentColor = MaterialTheme.colorScheme.onErrorContainer
-                        ),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = stringResource(R.string.welcome_tour_skip),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold
-                        )
+                        if (pagerState.currentPage == 0) {
+                            BackupRestoreControls(
+                                viewModel = viewModel,
+                                includeExport = false,
+                                modifier = Modifier.height(40.dp)
+                            )
+                        }
+
+                        FilledTonalButton(
+                            onClick = onDismiss,
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = MaterialTheme.colorScheme.errorContainer,
+                                contentColor = MaterialTheme.colorScheme.onErrorContainer
+                            ),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.welcome_tour_skip),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
                     }
                 }
             }
