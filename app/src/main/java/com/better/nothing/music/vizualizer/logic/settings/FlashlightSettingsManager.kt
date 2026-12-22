@@ -19,6 +19,14 @@ class FlashlightSettingsManager(context: Context) {
     )
     val flashlightMode: StateFlow<TorchMode> = _flashlightMode.asStateFlow()
 
+    fun reloadFromPreferences() {
+        _flashlightEnabled.value = prefs.getBoolean("flashlight_enabled", false)
+        _flashlightMode.value = safeValueOf(
+            prefs.getString("flashlight_mode", null),
+            TorchMode.BEAT_DETECTION
+        )
+    }
+
     fun setFlashlightEnabled(enabled: Boolean) {
         _flashlightEnabled.value = enabled
         prefs.edit { putBoolean("flashlight_enabled", enabled) }

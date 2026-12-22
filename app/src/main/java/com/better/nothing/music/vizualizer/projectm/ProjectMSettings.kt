@@ -20,6 +20,13 @@ class ProjectMSettings(context: Context) {
             .takeIf { it in AUTO_SWITCH_DURATIONS }
             ?: DEFAULT_AUTO_SWITCH_DURATION_SECONDS
 
+    val presetFilter: PresetFilter
+        get() = preferences.getString(KEY_PRESET_FILTER, null)
+            ?.let { storedValue ->
+                PresetFilter.entries.firstOrNull { it.preferenceValue == storedValue }
+            }
+            ?: DEFAULT_PRESET_FILTER
+
     val renderResolution: RenderResolution
         get() = preferences.getString(KEY_RENDER_RESOLUTION, null)
             ?.let { storedValue ->
@@ -50,8 +57,18 @@ class ProjectMSettings(context: Context) {
         preferences.edit().putInt(KEY_AUTO_SWITCH_DURATION_SECONDS, seconds).apply()
     }
 
+    fun setPresetFilter(filter: PresetFilter) {
+        preferences.edit().putString(KEY_PRESET_FILTER, filter.preferenceValue).apply()
+    }
+
     fun setRenderResolution(resolution: RenderResolution) {
         preferences.edit().putString(KEY_RENDER_RESOLUTION, resolution.preferenceValue).apply()
+    }
+
+    enum class PresetFilter(internal val preferenceValue: String) {
+        FAVORITES_ONLY("favorites_only"),
+        BNMV_OPTIMIZED("bnmv_optimized"),
+        ALL_PRESETS("all_presets"),
     }
 
     enum class RenderResolution(val scale: Float, internal val preferenceValue: String) {
@@ -68,9 +85,11 @@ class ProjectMSettings(context: Context) {
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         private const val KEY_AUTO_SWITCH_PRESETS = "auto_switch_presets"
         private const val KEY_AUTO_SWITCH_DURATION_SECONDS = "auto_switch_duration_seconds"
+        private const val KEY_PRESET_FILTER = "preset_filter"
         private const val KEY_RENDER_RESOLUTION = "render_resolution"
 
         const val DEFAULT_AUTO_SWITCH_DURATION_SECONDS = 10
+        val DEFAULT_PRESET_FILTER = PresetFilter.BNMV_OPTIMIZED
         val DEFAULT_RENDER_RESOLUTION = RenderResolution.HALF
         val AUTO_SWITCH_DURATIONS = listOf(5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100)
     }

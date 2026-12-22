@@ -1,6 +1,8 @@
 #include <jni.h>
 #include <algorithm>
 #include <array>
+#include <cmath>
+#include <cstdint>
 #include <string>
 
 #include <android/log.h>
@@ -9,6 +11,56 @@
 
 namespace {
 constexpr char kLogTag[] = "libprojectM";
+constexpr size_t kSpectrumSamples = 512;
+constexpr size_t kWaveformSamples = 480;
+constexpr double kSyntheticSampleRate = 32000.0;
+constexpr double kPi = 3.14159265358979323846;
+constexpr float kMaximumWaveformRms = 0.35f;
+
+std::array<float, kWaveformSamples> synthesizeWaveform(
+    const std::array<float, kSpectrumSamples>& spectrum, uint64_t frame) {
+    std::array<float, kWaveformSamples> waveform{};
+
+    for (size_t bin = 0; bin < kSpectrumSamples; ++bin) {
+        const double amplitude = std::clamp(spectrum[bin] / 4095.0, 0.0, 1.0);
+        if (amplitude == 0.0) {
+            continue;
+        }
+        const double frequency = 20.0 * std::pow(15000.0 / 20.0,
+                                                  (static_cast<double>(bin) + 0.5) / kSpectrumSamples);
+        const double phaseStep = 2.0 * kPi * frequency / kSyntheticSampleRate;
+        double phase = std::fmod(
+            static_cast<double>(frame) * kWaveformSamples * phaseStep +
+                static_cast<double>(bin) * 2.399963229728653,
+            2.0 * kPi);
+        double sine = std::sin(phase);
+        double cosine = std::cos(phase);
+        const double stepSine = std::sin(phaseStep);
+        const double stepCosine = std::cos(phaseStep);
+
+        for (float& sample : waveform) {
+            sample += static_cast<float>(amplitude * sine);
+            const double nextSine = sine * stepCosine + cosine * stepSine;
+            cosine = cosine * stepCosine - sine * stepSine;
+            sine = nextSine;
+        }
+    }
+
+    double meanSquare = 0.0;
+    double peak = 0.0;
+    for (float sample : waveform) {
+        meanSquare += static_cast<double>(sample) * sample;
+        peak = std::max(peak, std::abs(static_cast<double>(sample)));
+    }
+    const double rms = std::sqrt(meanSquare / kWaveformSamples);
+    if (rms > 0.0) {
+        const double scale = std::min({1.0, kMaximumWaveformRms / rms, 0.9 / peak});
+        for (float& sample : waveform) {
+            sample = static_cast<float>(sample * scale);
+        }
+    }
+    return waveform;
+}
 
 void onPresetLoadFailed(const char* presetFilename, const char* message, void*) {
     __android_log_print(ANDROID_LOG_ERROR, kLogTag, "Failed to load preset '%s': %s",
@@ -67,17 +119,24 @@ JNIEXPORT void JNICALL
 Java_com_better_nothing_music_vizualizer_projectm_ProjectMBridge_nativeFeedFft512(
     JNIEnv* env, jobject thiz, jlong handle, jintArray fftArray) {
     auto projectM = reinterpret_cast<projectm_handle>(handle);
-    if (projectM == nullptr || fftArray == nullptr || env->GetArrayLength(fftArray) != 512) {
+    if (projectM == nullptr || fftArray == nullptr ||
+        env->GetArrayLength(fftArray) != static_cast<jsize>(kSpectrumSamples)) {
         return;
     }
 
-    std::array<jint, 512> rawBins{};
-    std::array<float, 512> bins{};
+    static uint64_t waveformFrame = 0;
+    std::array<jint, kSpectrumSamples> rawBins{};
+    std::array<float, kSpectrumSamples> bins{};
     env->GetIntArrayRegion(fftArray, 0, static_cast<jsize>(rawBins.size()), rawBins.data());
     if (!env->ExceptionCheck()) {
         std::transform(rawBins.begin(), rawBins.end(), bins.begin(),
                        [](jint value) { return static_cast<float>(value); });
         projectm_pcm_set_spectrum(projectM, bins.data(), static_cast<unsigned int>(bins.size()));
+
+        // Supply waveform data synthesized from the FFT magnitudes, never captured PCM.
+        const auto waveform = synthesizeWaveform(bins, waveformFrame++);
+        projectm_pcm_add_float(projectM, waveform.data(), static_cast<unsigned int>(waveform.size()),
+                               PROJECTM_MONO);
     }
 }
 

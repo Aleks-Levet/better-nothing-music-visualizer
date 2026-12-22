@@ -39,6 +39,20 @@ class ProjectMPresetManager(private val context: Context) {
             .sorted()
     }
 
+    fun restoreFavoritePresetPaths(paths: List<String>): Boolean {
+        val presetRoot = presetsDir.canonicalFile.toPath()
+        val absolutePaths = paths.map { path ->
+            val relativePath = File(path)
+            require(!relativePath.isAbsolute && relativePath.extension.equals("milk", ignoreCase = true))
+            val presetFile = File(presetsDir, path).canonicalFile
+            require(presetFile.toPath().startsWith(presetRoot))
+            presetFile.absolutePath
+        }.toSet()
+        return favoritesPreferences.edit()
+            .putStringSet(FAVORITES_KEY, absolutePaths)
+            .commit()
+    }
+
     fun hasPresets(): Boolean {
         return getAvailablePresets().isNotEmpty()
     }
@@ -58,6 +72,25 @@ class ProjectMPresetManager(private val context: Context) {
         }
         walk(presetsDir)
         return results
+    }
+
+    fun filterPresets(presets: List<File>, filter: ProjectMSettings.PresetFilter): List<File> {
+        return when (filter) {
+            ProjectMSettings.PresetFilter.FAVORITES_ONLY -> {
+                val favorites = favoritesPreferences.getStringSet(FAVORITES_KEY, emptySet()).orEmpty()
+                presets.filter { it.absolutePath in favorites }
+            }
+            ProjectMSettings.PresetFilter.BNMV_OPTIMIZED -> {
+                if (BNMV_OPTIMIZED_PRESET_PATHS.isEmpty()) {
+                    presets
+                } else {
+                    presets.filter {
+                        it.relativeToOrSelf(presetsDir).path in BNMV_OPTIMIZED_PRESET_PATHS
+                    }
+                }
+            }
+            ProjectMSettings.PresetFilter.ALL_PRESETS -> presets
+        }
     }
 
     fun getPresetFile(presetName: String): File? {
@@ -173,6 +206,8 @@ class ProjectMPresetManager(private val context: Context) {
         private const val TAG = "ProjectMPresetManager"
         private const val FAVORITES_KEY = "favorite_presets"
         private val EXCLUDED_PRESET_CATEGORIES = setOf("sparkle", "supernova")
+        // Keep all presets available until the curated relative paths are added.
+        private val BNMV_OPTIMIZED_PRESET_PATHS = emptySet<String>()
 
         const val GITHUB_REPO_URL =
             "https://github.com/projectM-visualizer/presets-cream-of-the-crop"

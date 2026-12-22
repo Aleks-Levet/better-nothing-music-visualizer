@@ -50,6 +50,7 @@ import com.better.nothing.music.vizualizer.ui.MainViewModel
 import com.better.nothing.music.vizualizer.ui.OptionTile
 import com.better.nothing.music.vizualizer.ui.ScreenTitle
 import com.better.nothing.music.vizualizer.service.IdleBreathingTileService
+import com.better.nothing.music.vizualizer.ui.SecondaryScreens.BackupRestoreControls
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -612,6 +613,23 @@ internal fun SettingsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     maxButtonsPerRow = 4
                 )
+            }
+        }
+
+        ExpandableExpressiveCard(
+            title = stringResource(R.string.backup_restore_title),
+            subtitle = stringResource(R.string.backup_restore_subtitle),
+            icon = Icons.Default.Backup,
+            expanded = expandedCardId == "backup_restore",
+            onExpandedChange = { expandedCardId = if (it) "backup_restore" else null }
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(
+                    text = stringResource(R.string.backup_restore_description),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                BackupRestoreControls(viewModel = viewModel, includeExport = true)
             }
         }
 

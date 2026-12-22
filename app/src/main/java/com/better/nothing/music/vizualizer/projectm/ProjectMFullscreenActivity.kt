@@ -49,6 +49,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
     private var presetFiles: List<File> = emptyList()
     private var currentPresetIndex = 0
     private var currentPresetFile: File? = null
+    private var activePresetFilter: ProjectMSettings.PresetFilter? = null
     private var longPressActive = false
     private val sensorManager by lazy { getSystemService(SENSOR_SERVICE) as SensorManager }
     private val gravity = FloatArray(3)
@@ -94,6 +95,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
 
         presetManager = ProjectMPresetManager(this)
         projectMSettings = ProjectMSettings(this)
+        activePresetFilter = projectMSettings.presetFilter
 
         // Preload available presets immediately if already downloaded
         presetFiles = getSwitchablePresets()
@@ -305,13 +307,29 @@ class ProjectMFullscreenActivity : ComponentActivity() {
     }
 
     private fun getSwitchablePresets(): List<File> {
-        return presetManager.getAvailablePresets()
+        val switchablePresets = presetManager.getAvailablePresets()
             .filterNot { preset ->
                 preset.relativeTo(presetManager.presetsDir).path
                     .substringBefore(File.separatorChar)
                     .equals(TRANSITION_PRESET_CATEGORY, ignoreCase = true)
             }
             .sortedBy { it.absolutePath }
+        return presetManager.filterPresets(switchablePresets, projectMSettings.presetFilter)
+    }
+
+    private fun refreshPresetsForFilter() {
+        val currentPreset = currentPresetFile
+        presetFiles = getSwitchablePresets()
+        val currentIndex = currentPreset?.let(presetFiles::indexOf) ?: -1
+        if (currentIndex >= 0) {
+            currentPresetIndex = currentIndex
+        } else if (presetFiles.isNotEmpty()) {
+            currentPresetIndex = 0
+            displayPreset(presetFiles[currentPresetIndex], showFeedback = false)
+        } else {
+            currentPresetIndex = 0
+            loadFallbackPreset()
+        }
     }
 
     private fun switchPreset(direction: Int) {
@@ -364,6 +382,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
             getString(R.string.milkdrop_favorite_status_format, status, preset.nameWithoutExtension),
             Toast.LENGTH_SHORT
         ).show()
+        refreshPresetsForFilter()
     }
 
     private fun handleAccelerometer(event: SensorEvent) {
@@ -396,6 +415,11 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         MainViewModel.instance?.setFullscreenActive(true)
         activityResumed = true
         hasGravityEstimate = false
+        val presetFilter = projectMSettings.presetFilter
+        if (presetFilter != activePresetFilter) {
+            activePresetFilter = presetFilter
+            refreshPresetsForFilter()
+        }
         visualizerView.keepScreenOn = projectMSettings.keepScreenOn
         window.attributes = window.attributes.apply {
             screenBrightness = if (projectMSettings.maxScreenBrightness) {

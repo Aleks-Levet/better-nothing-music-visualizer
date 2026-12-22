@@ -1,0 +1,123 @@
+package com.better.nothing.music.vizualizer.ui.SecondaryScreens
+
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.better.nothing.music.vizualizer.R
+import com.better.nothing.music.vizualizer.ui.MainViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.InputStreamReader
+import java.io.OutputStreamWriter
+
+@Composable
+internal fun BackupRestoreControls(
+    viewModel: MainViewModel,
+    includeExport: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json"),
+        onResult = { uri ->
+            uri?.let { destination ->
+                scope.launch {
+                    try {
+                        val backup = viewModel.getBackupJson()
+                            ?: throw IllegalStateException("Unable to create backup")
+                        withContext(Dispatchers.IO) {
+                            val outputStream = context.contentResolver.openOutputStream(destination)
+                                ?: throw IllegalStateException("Unable to open backup destination")
+                            outputStream.use { stream ->
+                                OutputStreamWriter(stream).use { writer ->
+                                    writer.write(backup)
+                                }
+                            }
+                        }
+                    } catch (e: Exception) {
+                        Toast.makeText(context, R.string.backup_export_error, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
+    )
+
+    val importLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument(),
+        onResult = { uri ->
+            uri?.let { source ->
+                scope.launch {
+                    try {
+                        val backup = withContext(Dispatchers.IO) {
+                            val inputStream = context.contentResolver.openInputStream(source)
+                                ?: throw IllegalStateException("Unable to open backup file")
+                            inputStream.use { stream ->
+                                InputStreamReader(stream).use { reader -> reader.readText() }
+                            }
+                        }
+                        if (viewModel.importBackupJson(backup)) {
+                            Toast.makeText(context, R.string.backup_import_success, Toast.LENGTH_LONG).show()
+                        } else {
+                            Toast.makeText(context, R.string.backup_import_error, Toast.LENGTH_SHORT).show()
+                        }
+                    } catch (e: Exception) {
+                        Toast.makeText(context, R.string.backup_import_error, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
+    )
+
+    val importButton: @Composable (Modifier) -> Unit = { buttonModifier ->
+        FilledTonalButton(
+            onClick = {
+                importLauncher.launch(arrayOf("application/json", "application/octet-stream", "*/*"))
+            },
+            modifier = buttonModifier
+        ) {
+            Icon(Icons.Default.FileUpload, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.backup_import_button))
+        }
+    }
+
+    if (includeExport) {
+        Row(
+            modifier = modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            OutlinedButton(
+                onClick = { exportLauncher.launch("bnmv_settings_backup.json") },
+                modifier = Modifier.weight(1f)
+            ) {
+                Icon(Icons.Default.FileDownload, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.backup_export_button))
+            }
+            importButton(Modifier.weight(1f))
+        }
+    } else {
+        importButton(modifier.fillMaxWidth())
+    }
+}

@@ -19,6 +19,14 @@ class HapticSettingsManager(context: Context) {
     )
     val hapticMode: StateFlow<HapticMode> = _hapticMode.asStateFlow()
 
+    fun reloadFromPreferences() {
+        _hapticMotorEnabled.value = prefs.getBoolean("haptic_motor_enabled", false)
+        _hapticMode.value = safeValueOf(
+            prefs.getString("haptic_mode", null),
+            HapticMode.BEAT_DETECTION
+        )
+    }
+
     fun setHapticMotorEnabled(enabled: Boolean) {
         _hapticMotorEnabled.value = enabled
         prefs.edit { putBoolean("haptic_motor_enabled", enabled) }

@@ -1,16 +1,11 @@
 package com.better.nothing.music.vizualizer.ui.SecondaryScreens
 
-import android.content.Context
-import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -20,8 +15,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BlurCircular
-import androidx.compose.material.icons.filled.FileDownload
-import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Timer
@@ -30,8 +23,6 @@ import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,7 +33,6 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
@@ -51,22 +41,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.better.nothing.music.vizualizer.R
-import com.better.nothing.music.vizualizer.projectm.ProjectMPresetManager
 import com.better.nothing.music.vizualizer.ui.ExpressiveCard
 import com.better.nothing.music.vizualizer.ui.LocalUIAmplitude
 import com.better.nothing.music.vizualizer.ui.MainViewModel
 import com.better.nothing.music.vizualizer.ui.ScreenTitle
 import com.better.nothing.music.vizualizer.ui.SectionHeader
-import kotlinx.coroutines.launch
-import org.json.JSONArray
-import org.json.JSONObject
-import java.io.InputStreamReader
-import java.io.OutputStreamWriter
 import java.util.concurrent.TimeUnit
-
-private val APP_PREFERENCES_NAMES = listOf("viz_prefs", "visualizer_prefs", "projectm_prefs")
-private const val PROJECTM_PREFERENCES_NAME = "projectm_prefs"
-private const val FAVORITE_PRESETS_KEY = "favorite_presets"
 
 @Composable
 internal fun StatsScreen(
@@ -107,82 +87,6 @@ internal fun StatsScreen(
         )
     val isFullscreenActiveState by viewModel.isFullscreenActive.collectAsStateWithLifecycle()
     val isFullscreenActive = !isRunning or isFullscreenActiveState
-
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val presetManager = remember(context) {
-        ProjectMPresetManager(context.applicationContext)
-    }
-
-    val exportLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.CreateDocument("application/json"),
-        onResult = { uri ->
-            uri?.let {
-                scope.launch {
-                    try {
-                        val base64 = viewModel.getStatsJsonBase64()
-                        if (base64 != null) {
-                            val exportJson = JSONObject().apply {
-                                put("statistics", base64)
-                                put("settings", JSONObject().apply {
-                                    for (preferencesName in APP_PREFERENCES_NAMES) {
-                                        val values = context
-                                            .getSharedPreferences(preferencesName, Context.MODE_PRIVATE)
-                                            .all
-                                            .filterKeys { key ->
-                                                !key.startsWith("total_") &&
-                                                    !(preferencesName == PROJECTM_PREFERENCES_NAME &&
-                                                        key == FAVORITE_PRESETS_KEY)
-                                            }
-                                        put(preferencesName, JSONObject(values))
-                                    }
-                                })
-                                put(
-                                    "favorite_milkdrop_presets",
-                                    JSONArray(presetManager.getFavoritePresetPathsForExport())
-                                )
-                            }
-                            val outputStream = context.contentResolver.openOutputStream(it)
-                                ?: throw IllegalStateException("Unable to open export destination")
-                            outputStream.use { stream ->
-                                OutputStreamWriter(stream).use { writer ->
-                                    writer.write(exportJson.toString(2))
-                                }
-                            }
-                        } else {
-                            Toast.makeText(context, R.string.stats_export_error, Toast.LENGTH_SHORT).show()
-                        }
-                    } catch (e: Exception) {
-                        Toast.makeText(context, R.string.stats_export_error, Toast.LENGTH_SHORT).show()
-                    }
-                }
-            }
-        }
-    )
-
-    val importLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument(),
-        onResult = { uri ->
-            uri?.let {
-                scope.launch {
-                    try {
-                        context.contentResolver.openInputStream(it)?.use { inputStream ->
-                            InputStreamReader(inputStream).use { reader ->
-                                val base64 = reader.readText()
-                                if (viewModel.importStatsFromBase64(base64)) {
-                                    Toast.makeText(context, R.string.stats_import_success, Toast.LENGTH_SHORT).show()
-                                } else {
-                                    Toast.makeText(context, R.string.stats_import_error, Toast.LENGTH_SHORT).show()
-                                }
-                            }
-                        }
-                    } catch (e: Exception) {
-                        Toast.makeText(context, R.string.stats_import_error, Toast.LENGTH_SHORT).show()
-                    }
-                }
-            }
-        }
-    )
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -290,45 +194,6 @@ internal fun StatsScreen(
                             isRunning = isRunning // Pass the running state
                         )
                     }
-                }
-            }
-
-            // Export/Import Buttons
-            val uiAmp = LocalUIAmplitude.current
-            val buttonBorderWidth = (1.dp + 2.dp * (uiAmp - 1.0f)).coerceAtLeast(1.dp)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                OutlinedButton(
-                    onClick = { exportLauncher.launch("stats_export.json") },
-                    modifier = Modifier.weight(1f),
-                    border = BorderStroke(
-                        buttonBorderWidth,
-                        MaterialTheme.colorScheme.outline.copy(
-                            alpha = (0.5f + (uiAmp - 1.0f) * 0.5f).coerceIn(0.3f, 1.0f)
-                        )
-                    ),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Icon(Icons.Default.FileDownload, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.export_stats))
-                }
-                OutlinedButton(
-                    onClick = { importLauncher.launch(arrayOf("application/json", "application/octet-stream", "*/*")) },
-                    modifier = Modifier.weight(1f),
-                    border = BorderStroke(
-                        buttonBorderWidth,
-                        MaterialTheme.colorScheme.outline.copy(
-                            alpha = (0.5f + (uiAmp - 1.0f) * 0.5f).coerceIn(0.3f, 1.0f)
-                        )
-                    ),
-                    shape = RoundedCornerShape(16.dp)
-                ) {
-                    Icon(Icons.Default.FileUpload, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.import_stats))
                 }
             }
 

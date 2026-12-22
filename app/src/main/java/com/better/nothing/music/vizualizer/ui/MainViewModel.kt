@@ -25,6 +25,7 @@ import com.better.nothing.music.vizualizer.service.AudioCaptureService
 import com.better.nothing.music.vizualizer.service.AudioFftManager
 import com.better.nothing.music.vizualizer.service.IdleBreathingService
 import com.better.nothing.music.vizualizer.service.NetworkSyncManager
+import com.better.nothing.music.vizualizer.projectm.ProjectMPresetManager
 import com.better.nothing.music.vizualizer.updater.AppUpdateAndStatsManager
 import com.better.nothing.music.vizualizer.updater.SilentUpdateInstaller
 import androidx.compose.ui.graphics.Color
@@ -89,6 +90,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     companion object {
         var instance: MainViewModel? = null
             private set
+
+        private val BACKUP_PREFERENCES_NAMES =
+            listOf("viz_prefs", "visualizer_prefs", "projectm_prefs")
+        private const val PROJECTM_PREFERENCES_NAME = "projectm_prefs"
+        private const val FAVORITE_PRESETS_KEY = "favorite_presets"
     }
 
     init {
@@ -1714,6 +1720,107 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun getBackupJson(): String? {
+        return try {
+            val statistics = getStatsJsonBase64() ?: return null
+            val settings = JSONObject().apply {
+                for (preferencesName in BACKUP_PREFERENCES_NAMES) {
+                    val values = ctx.getSharedPreferences(preferencesName, Context.MODE_PRIVATE)
+                        .all
+                        .filterKeys { key ->
+                            !key.startsWith("total_") &&
+                                !(preferencesName == PROJECTM_PREFERENCES_NAME &&
+                                    key == FAVORITE_PRESETS_KEY)
+                        }
+                    put(preferencesName, JSONObject(values))
+                }
+            }
+            val favorites = ProjectMPresetManager(ctx).getFavoritePresetPathsForExport()
+            JSONObject().apply {
+                put("statistics", statistics)
+                put("settings", settings)
+                put("favorite_milkdrop_presets", JSONArray(favorites))
+            }.toString(2)
+        } catch (e: Exception) {
+            Log.e("MainViewModel", "Failed to create settings backup", e)
+            null
+        }
+    }
+
+    fun importBackupJson(backup: String): Boolean {
+        return try {
+            val input = backup.trim()
+            if (!input.startsWith("{")) {
+                return importStatsFromBase64(input)
+            }
+
+            val root = JSONObject(input)
+            if (!root.has("settings") || !root.has("favorite_milkdrop_presets")) {
+                return importStatsFromBase64(input)
+            }
+
+            val statistics = root.getString("statistics")
+            JSONObject(w2(statistics))
+
+            val settings = root.getJSONObject("settings")
+            val restoredPreferences = BACKUP_PREFERENCES_NAMES.associateWith { preferencesName ->
+                val preferenceObject = settings.getJSONObject(preferencesName)
+                val values = mutableMapOf<String, Any>()
+                val keys = preferenceObject.keys()
+                while (keys.hasNext()) {
+                    val key = keys.next()
+                    if (key.startsWith("total_") ||
+                        (preferencesName == PROJECTM_PREFERENCES_NAME &&
+                            key == FAVORITE_PRESETS_KEY)
+                    ) {
+                        continue
+                    }
+                    values[key] = preferenceObject.get(key).toPreferenceValue()
+                }
+                values
+            }
+
+            val favoriteJson = root.getJSONArray("favorite_milkdrop_presets")
+            val favoritePaths = buildList {
+                for (index in 0 until favoriteJson.length()) {
+                    add(favoriteJson.getString(index))
+                }
+            }
+
+            for ((preferencesName, values) in restoredPreferences) {
+                val preferences = ctx.getSharedPreferences(preferencesName, Context.MODE_PRIVATE)
+                val editor = preferences.edit().clear()
+                for ((key, value) in values) {
+                    when (value) {
+                        is Boolean -> editor.putBoolean(key, value)
+                        is Int -> editor.putInt(key, value)
+                        is Long -> editor.putLong(key, value)
+                        is Float -> editor.putFloat(key, value)
+                        is String -> editor.putString(key, value)
+                        is Set<*> -> {
+                            @Suppress("UNCHECKED_CAST")
+                            editor.putStringSet(key, value as Set<String>)
+                        }
+                        else -> throw IllegalArgumentException("Unsupported setting value for $key")
+                    }
+                }
+                if (!editor.commit()) {
+                    return false
+                }
+            }
+
+            if (!ProjectMPresetManager(ctx).restoreFavoritePresetPaths(favoritePaths)) {
+                return false
+            }
+
+            reloadSettingsFromPreferences()
+            importStatsFromBase64(statistics)
+        } catch (e: Exception) {
+            Log.e("MainViewModel", "Failed to restore settings backup", e)
+            false
+        }
+    }
+
     fun importStatsFromBase64(base64: String): Boolean {
         return try {
             val trimmedInput = base64.trim()
@@ -1740,6 +1847,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         } catch (e: Exception) {
             false
         }
+    }
+
+    private fun Any?.toPreferenceValue(): Any = when (this) {
+        is Boolean, is Int, is Long, is String -> this
+        is Double -> toFloat()
+        is JSONArray -> {
+            buildSet {
+                for (index in 0 until length()) {
+                    add(getString(index))
+                }
+            }
+        }
+        else -> throw IllegalArgumentException("Unsupported setting value in backup")
     }
 
     private fun q7(value: String): String {
@@ -2903,6 +3023,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     init {
+        reloadSettingsFromPreferences(initialLoad = true)
+    }
+
+    private fun reloadSettingsFromPreferences(initialLoad: Boolean = false) {
         IdleBreathingService.setViewModelActive(true)
         val prefs = ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
         val all = prefs.all
@@ -3141,92 +3265,104 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val savedTab = get("selected_tab", Tab.Audio.name)
         _selectedTab.value = safeValueOf(savedTab, Tab.Audio)
 
-        // Launch background tasks - deferred slightly to prioritize UI
-        viewModelScope.launch {
-            delay(1000)
-            var lastUpdate = SystemClock.elapsedRealtime()
-            var lastSave = lastUpdate
-            while (true) {
-                val isStatsVisible = _isShowingStats.value
-                val loopDelay = if (isStatsVisible) 50L else 1000L
-                delay(loopDelay)
-                val now = SystemClock.elapsedRealtime()
-                val delta = now - lastUpdate
-                lastUpdate = now
+        if (initialLoad) {
+            // Launch background tasks - deferred slightly to prioritize UI
+            viewModelScope.launch {
+                delay(1000)
+                var lastUpdate = SystemClock.elapsedRealtime()
+                var lastSave = lastUpdate
+                while (true) {
+                    val isStatsVisible = _isShowingStats.value
+                    val loopDelay = if (isStatsVisible) 50L else 1000L
+                    delay(loopDelay)
+                    val now = SystemClock.elapsedRealtime()
+                    val delta = now - lastUpdate
+                    lastUpdate = now
 
-                val service = MainActivity.serviceStatic
-                val isCapturing = service?.isVisualizerRunning() ?: _runningState.value
-                val isIdleBreathingActive = IdleBreathingService.isActive()
+                    val service = MainActivity.serviceStatic
+                    val isCapturing = service?.isVisualizerRunning() ?: _runningState.value
+                    val isIdleBreathingActive = IdleBreathingService.isActive()
 
-                if (_isFullscreenActive.value) {
-                    _totalFullscreenTime.value += delta
-                    _totalVisualizedTime.value += delta
-                }
-                if (isCapturing) {
-                    _totalVisualizedTime.value += delta
-                    val isOverlayActive = service?.isOverlayVisualizerActive()
-                        ?: (_onScreenVisualizersEnabled.value &&
-                            (_overlayEnabled.value || _edgeVisualizerEnabled.value || _lensVisualizerEnabled.value))
-                    if (isOverlayActive) {
-                        _totalOverlayTime.value += delta
+                    if (_isFullscreenActive.value) {
+                        _totalFullscreenTime.value += delta
+                        _totalVisualizedTime.value += delta
                     }
-                    val hasActivity = if (service != null) {
-                        service.latestMagnitudes.any { it > 4 }
-                    } else {
-                        fftState.value.any { it > 0.001f }
-                    }
-                    if (hasActivity) {
-                        _totalActiveTime.value += delta
-                        if (_hapticMotorEnabled.value) _totalHapticTime.value += delta
-                        if (_flashlightEnabled.value) _totalFlashlightTime.value += delta
-                        if (_glyphsEnabled.value && _maxBrightness.value > 0) _totalGlyphTime.value += delta
-                        if (_broadcastEnabled.value) _totalBroadcastingTime.value += delta
-                    } else {
+                    if (isCapturing) {
+                        _totalVisualizedTime.value += delta
+                        val isOverlayActive = service?.isOverlayVisualizerActive()
+                            ?: (_onScreenVisualizersEnabled.value &&
+                                (_overlayEnabled.value || _edgeVisualizerEnabled.value || _lensVisualizerEnabled.value))
+                        if (isOverlayActive) {
+                            _totalOverlayTime.value += delta
+                        }
+                        val hasActivity = if (service != null) {
+                            service.latestMagnitudes.any { it > 4 }
+                        } else {
+                            fftState.value.any { it > 0.001f }
+                        }
+                        if (hasActivity) {
+                            _totalActiveTime.value += delta
+                            if (_hapticMotorEnabled.value) _totalHapticTime.value += delta
+                            if (_flashlightEnabled.value) _totalFlashlightTime.value += delta
+                            if (_glyphsEnabled.value && _maxBrightness.value > 0) _totalGlyphTime.value += delta
+                            if (_broadcastEnabled.value) _totalBroadcastingTime.value += delta
+                        } else {
+                            _totalIdleTime.value += delta
+                            if (_idleBreathingEnabled.value && _glyphsEnabled.value && _maxBrightness.value > 0) {
+                                _totalGlyphTime.value += delta
+                            }
+                        }
+                        if (now - lastSave >= 5000) {
+                            lastSave = now
+                            saveStatsLocally()
+                        }
+                    } else if (isIdleBreathingActive) {
+                        _totalVisualizedTime.value += delta
                         _totalIdleTime.value += delta
-                        if (_idleBreathingEnabled.value && _glyphsEnabled.value && _maxBrightness.value > 0) {
-                            _totalGlyphTime.value += delta
+                        _totalGlyphTime.value += delta
+                        if (now - lastSave >= 5000) {
+                            lastSave = now
+                            saveStatsLocally()
                         }
                     }
-                    if (now - lastSave >= 5000) {
-                        lastSave = now
-                        saveStatsLocally()
-                    }
-                } else if (isIdleBreathingActive) {
-                    _totalVisualizedTime.value += delta
-                    _totalIdleTime.value += delta
-                    _totalGlyphTime.value += delta
-                    if (now - lastSave >= 5000) {
-                        lastSave = now
-                        saveStatsLocally()
-                    }
                 }
             }
-        }
 
-        viewModelScope.launch {
-            delay(1500)
-            while (true) {
-                MainActivity.serviceStatic?.let { s ->
-                    if ((hasFlashlight || _spoofFlashlightLevels.value != null)
-                        && _flashlightEnabled.value
-                        && s.isVisualizerRunning()
-                    ) {
-                        _flashlightIntensityLevels.value = s.flashlightIntensityLevels
-                        _flashlightLevel.value = s.flashlightCurrentLevel
-                    } else {
-                        _flashlightLevel.value = 0
+            viewModelScope.launch {
+                delay(1500)
+                while (true) {
+                    MainActivity.serviceStatic?.let { s ->
+                        if ((hasFlashlight || _spoofFlashlightLevels.value != null)
+                            && _flashlightEnabled.value
+                            && s.isVisualizerRunning()
+                        ) {
+                            _flashlightIntensityLevels.value = s.flashlightIntensityLevels
+                            _flashlightLevel.value = s.flashlightCurrentLevel
+                        } else {
+                            _flashlightLevel.value = 0
+                        }
                     }
+                    delay(250)
                 }
-                delay(250)
             }
+
+            // Final initialization calls
+            reloadFlashlightSpeedForLevels()
+            updateSelectedDevice()
+            refreshPresets()
+            downloadCustomFont()
+            MainActivity.serviceStatic?.setMicrophoneMode(_microphoneMode.value.audioSource)
         }
 
-        // Final initialization calls
-        reloadFlashlightSpeedForLevels()
-        updateSelectedDevice()
-        refreshPresets()
-        downloadCustomFont()
-        MainActivity.serviceStatic?.setMicrophoneMode(_microphoneMode.value.audioSource)
+        audioSettings.reloadFromPreferences()
+        visualizerSettings.reloadFromPreferences()
+        hapticSettings.reloadFromPreferences()
+        flashlightSettings.reloadFromPreferences()
+        themeManager.reloadFromPreferences()
+        visualizerParamManager.reloadFromPreferences()
+        if (!initialLoad) {
+            MainActivity.reapplyServiceSettings()
+        }
     }
 
     override fun onCleared() {

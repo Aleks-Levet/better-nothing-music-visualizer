@@ -163,6 +163,7 @@ fun MainOverlays(
             modifier = Modifier.fillMaxSize()
         ) {
             WelcomeTourScreen(
+                viewModel = viewModel,
                 onDismiss = {
                     if (isFirstTime) {
                         viewModel.dismissFirstTime()

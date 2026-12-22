@@ -15,6 +15,11 @@ class ThemeManager(context: Context) {
     private val _selectedFont = MutableStateFlow(prefs.getString("selected_font", "Google Sans") ?: "Google Sans")
     val selectedFont: StateFlow<String> = _selectedFont.asStateFlow()
 
+    fun reloadFromPreferences() {
+        _selectedTheme.value = prefs.getString("selected_theme", "Nothing") ?: "Nothing"
+        _selectedFont.value = prefs.getString("selected_font", "Google Sans") ?: "Google Sans"
+    }
+
     fun setSelectedTheme(theme: String) {
         _selectedTheme.value = theme
         prefs.edit { putString("selected_theme", theme) }

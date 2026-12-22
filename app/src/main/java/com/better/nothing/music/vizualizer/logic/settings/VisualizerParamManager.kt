@@ -18,6 +18,12 @@ class VisualizerParamManager(context: Context) {
     private val _edgeThickness = MutableStateFlow(prefs.getInt("edge_thickness", 20))
     val edgeThickness: StateFlow<Int> = _edgeThickness.asStateFlow()
 
+    fun reloadFromPreferences() {
+        _overlayWidth.value = prefs.getInt("overlay_width", 1000)
+        _overlayBarCount.value = prefs.getInt("overlay_bar_count", 32)
+        _edgeThickness.value = prefs.getInt("edge_thickness", 20)
+    }
+
     fun setOverlayWidth(width: Int) {
         _overlayWidth.value = width
         prefs.edit { putInt("overlay_width", width) }

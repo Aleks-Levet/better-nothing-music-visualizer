@@ -40,6 +40,22 @@ class AudioSettingsManager(context: Context) {
     private val _highQualityAnalysis = MutableStateFlow(prefs.getBoolean("high_quality_analysis", true))
     val highQualityAnalysis: StateFlow<Boolean> = _highQualityAnalysis.asStateFlow()
 
+    fun reloadFromPreferences() {
+        _captureSource.value = safeValueOf(
+            prefs.getString("capture_source", null),
+            AudioCaptureService.CaptureSource.MIC
+        )
+        _microphoneMode.value = safeValueOf(
+            prefs.getString("microphone_mode", null),
+            MicrophoneMode.VOICE_COMMUNICATION
+        )
+        _fftReadMethod.value = safeValueOf(
+            prefs.getString("fft_read_method", null),
+            AudioProcessor.ReadMethod.RMS
+        )
+        _highQualityAnalysis.value = prefs.getBoolean("high_quality_analysis", true)
+    }
+
     fun setCaptureSource(source: AudioCaptureService.CaptureSource) {
         _captureSource.value = source
         prefs.edit { putString("capture_source", source.name) }

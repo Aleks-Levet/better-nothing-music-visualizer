@@ -26,6 +26,21 @@ class VisualizerSettingsManager(context: Context) {
     )
     val lensStyle: StateFlow<VisualizerStyle> = _lensStyle.asStateFlow()
 
+    fun reloadFromPreferences() {
+        _overlayStyle.value = safeValueOf(
+            prefs.getString("overlay_style", null),
+            VisualizerStyle.BARS
+        )
+        _edgeStyle.value = safeValueOf(
+            prefs.getString("edge_style", null),
+            VisualizerStyle.BARS
+        )
+        _lensStyle.value = safeValueOf(
+            prefs.getString("lens_style", null),
+            VisualizerStyle.BARS
+        )
+    }
+
     fun setOverlayStyle(style: VisualizerStyle) {
         _overlayStyle.value = style
         prefs.edit { putString("overlay_style", style.name) }

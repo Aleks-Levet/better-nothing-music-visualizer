@@ -133,6 +133,11 @@ class MainActivity : AppCompatActivity() {
         internal const val CHANGELOG_URL =
             "https://github.com/Aleks-Levet/better-nothing-music-visualizer/blob/main/CHANGELOG.md"
         var serviceStatic: AudioCaptureService? = null
+        private var currentInstance: MainActivity? = null
+
+        fun reapplyServiceSettings() {
+            currentInstance?.applyServiceSettings()
+        }
     }
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -271,6 +276,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
         super.onCreate(savedInstanceState)
+        currentInstance = this
         if (!isTrampoline) {
             showWelcomeRibbon = savedInstanceState?.getBoolean(STATE_SHOW_WELCOME_RIBBON)
                 ?: run {
@@ -756,6 +762,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        if (currentInstance === this) {
+            currentInstance = null
+        }
         try {
             unbindService(serviceConnection)
         } catch (_: Exception) {}
@@ -842,6 +851,7 @@ internal fun BetterVizApp(
 
     if (isFirstTime || isShowingWelcomeTour) {
         WelcomeTourScreen(
+            viewModel = viewModel,
             onDismiss = {
                 if (isFirstTime) {
                     viewModel.dismissFirstTime()

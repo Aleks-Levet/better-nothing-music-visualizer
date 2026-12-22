@@ -33,10 +33,12 @@ import com.better.nothing.music.vizualizer.R
 import com.better.nothing.music.vizualizer.ui.ExpressiveCard
 import com.better.nothing.music.vizualizer.ui.ExpressiveSlider
 import com.better.nothing.music.vizualizer.ui.LocalUIAmplitude
+import com.better.nothing.music.vizualizer.ui.MainViewModel
 import kotlinx.coroutines.launch
 
 @Composable
 fun WelcomeTourScreen(
+    viewModel: MainViewModel,
     onDismiss: () -> Unit
 ) {
     // 5 pages total: 4 tour content pages (0..3) + 1 final invisible/transparent page (4) for smooth swipe exit
@@ -300,9 +302,9 @@ fun WelcomeTourScreen(
                                 Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
                                 Spacer(modifier = Modifier.height(24.dp))
 
-                                // Page 3: Placeholder
+                                // Page 3: Backup restore prompt
                                 Text(
-                                    text = stringResource(R.string.welcome_tour_page4_title),
+                                    text = stringResource(R.string.welcome_tour_backup_title),
                                     style = MaterialTheme.typography.headlineLarge,
                                     fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.Center,
@@ -312,11 +314,33 @@ fun WelcomeTourScreen(
                                 Spacer(modifier = Modifier.height(16.dp))
 
                                 Text(
-                                    text = stringResource(R.string.welcome_tour_page4_body),
+                                    text = stringResource(R.string.welcome_tour_backup_body),
                                     style = MaterialTheme.typography.bodyLarge,
                                     textAlign = TextAlign.Center,
                                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
                                 )
+
+                                Spacer(modifier = Modifier.height(20.dp))
+
+                                ExpressiveCard(modifier = Modifier.fillMaxWidth()) {
+                                    Column(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.welcome_tour_backup_prompt),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            textAlign = TextAlign.Center,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        BackupRestoreControls(
+                                            viewModel = viewModel,
+                                            includeExport = false
+                                        )
+                                    }
+                                }
 
                                 Spacer(modifier = Modifier.height(100.dp))
                             }

@@ -62,6 +62,8 @@ fun ProjectMSettingsDialog(onDismiss: () -> Unit) {
     }
     var autoSwitchExpanded by rememberSaveable { mutableStateOf(false) }
     var qualityExpanded by rememberSaveable { mutableStateOf(false) }
+    var presetFilterExpanded by rememberSaveable { mutableStateOf(false) }
+    var presetFilter by rememberSaveable { mutableStateOf(settings.presetFilter) }
     var renderResolution by rememberSaveable { mutableStateOf(settings.renderResolution) }
 
     Dialog(
@@ -181,6 +183,38 @@ fun ProjectMSettingsDialog(onDismiss: () -> Unit) {
                             Text(stringResource(R.string.milkdrop_5_seconds), style = MaterialTheme.typography.labelSmall)
                             Text(stringResource(R.string.milkdrop_100_seconds), style = MaterialTheme.typography.labelSmall)
                         }
+                    }
+                }
+
+                ExpandableExpressiveCard(
+                    title = stringResource(R.string.milkdrop_filter_presets),
+                    subtitle = stringResource(R.string.milkdrop_filter_presets_desc),
+                    icon = Icons.Default.Tune,
+                    expanded = presetFilterExpanded,
+                    onExpandedChange = { presetFilterExpanded = it },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        ExpressiveSplitButton(
+                            items = ProjectMSettings.PresetFilter.entries,
+                            selectedItem = presetFilter,
+                            onItemSelection = { filter ->
+                                presetFilter = filter
+                                settings.setPresetFilter(filter)
+                            },
+                            labelProvider = { filter ->
+                                stringResource(
+                                    when (filter) {
+                                        ProjectMSettings.PresetFilter.FAVORITES_ONLY ->
+                                            R.string.milkdrop_filter_favorites_only
+                                        ProjectMSettings.PresetFilter.BNMV_OPTIMIZED ->
+                                            R.string.milkdrop_filter_bnmv_optimized
+                                        ProjectMSettings.PresetFilter.ALL_PRESETS ->
+                                            R.string.milkdrop_filter_all_presets
+                                    }
+                                )
+                            },
+                        )
                     }
                 }
 

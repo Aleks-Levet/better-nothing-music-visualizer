@@ -316,6 +316,14 @@
     <string name="stats_import_success">Stats imported successfully</string>
     <string name="stats_import_error">Failed to import stats</string>
     <string name="stats_export_error">Failed to export stats</string>
+    <string name="backup_restore_title" tools:ignore="MissingTranslation">Backup &amp; Restore BNMV</string>
+    <string name="backup_restore_subtitle" tools:ignore="MissingTranslation">Save or restore your app setup</string>
+    <string name="backup_restore_description" tools:ignore="MissingTranslation">The backup contains usage statistics, all app settings, and favorited Milkdrop presets. Statistics remain encrypted; settings and favorites are readable JSON.</string>
+    <string name="backup_export_button" tools:ignore="MissingTranslation">Export Backup</string>
+    <string name="backup_import_button" tools:ignore="MissingTranslation">Import Backup</string>
+    <string name="backup_export_error" tools:ignore="MissingTranslation">Failed to export backup</string>
+    <string name="backup_import_success" tools:ignore="MissingTranslation">Backup imported successfully</string>
+    <string name="backup_import_error" tools:ignore="MissingTranslation">Failed to import backup</string>
 
     <!-- Glyphs Screen Extra -->
     <string name="update_required">Update Required</string>
@@ -489,6 +497,9 @@
     <string name="welcome_tour_page3_body" tools:ignore="MissingTranslation">Placeholder for additional tour content. I\'ll explain the next pages later.</string>
     <string name="welcome_tour_page4_title" tools:ignore="MissingTranslation">Tour Page 4 (Placeholder)</string>
     <string name="welcome_tour_page4_body" tools:ignore="MissingTranslation">Final placeholder page. Enjoy exploring BNMV!</string>
+    <string name="welcome_tour_backup_title" tools:ignore="MissingTranslation">Restore your BNMV backup</string>
+    <string name="welcome_tour_backup_body" tools:ignore="MissingTranslation">If you have a backup from another install, import it now to restore your app settings, usage statistics, and Milkdrop favorites.</string>
+    <string name="welcome_tour_backup_prompt" tools:ignore="MissingTranslation">Choose an existing BNMV backup file to restore.</string>
     <string name="welcome_tour_skip" tools:ignore="MissingTranslation">Skip, i don\'t give a fuck</string>
     <string name="finish" tools:ignore="MissingTranslation">Finish</string>
     <string name="full_screen_visualizer" tools:ignore="MissingTranslation">Full-screen vizualizer</string>
@@ -500,6 +511,11 @@
     <string name="milkdrop_keep_screen_on_desc" tools:ignore="MissingTranslation">Prevent the display from sleeping during visualization.</string>
     <string name="milkdrop_auto_switch" tools:ignore="MissingTranslation">Auto-switch presets</string>
     <string name="milkdrop_auto_switch_desc" tools:ignore="MissingTranslation">Automatically switch to a random preset</string>
+    <string name="milkdrop_filter_presets" tools:ignore="MissingTranslation">Filter Presets</string>
+    <string name="milkdrop_filter_presets_desc" tools:ignore="MissingTranslation">Choose which presets are available when switching.</string>
+    <string name="milkdrop_filter_favorites_only" tools:ignore="MissingTranslation">Favorites Only</string>
+    <string name="milkdrop_filter_bnmv_optimized" tools:ignore="MissingTranslation">BNMV Optimized</string>
+    <string name="milkdrop_filter_all_presets" tools:ignore="MissingTranslation">All Presets</string>
     <string name="milkdrop_visualizer_quality" tools:ignore="MissingTranslation">Visualizer quality</string>
     <string name="milkdrop_visualizer_quality_desc" tools:ignore="MissingTranslation">Lower the render resolution to reduce GPU load.</string>
     <string name="milkdrop_render_resolution" tools:ignore="MissingTranslation">Render resolution</string>
