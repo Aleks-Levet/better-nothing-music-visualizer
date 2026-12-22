@@ -73,6 +73,11 @@
             android:noHistory="true"
             android:taskAffinity="" />
 
+        <activity
+            android:name=".projectm.ProjectMFullscreenActivity"
+            android:exported="false"
+            android:theme="@style/Theme.BetterGlyph" />
+
         <service
             android:name=".service.AudioCaptureService"
             android:exported="false"

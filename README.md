@@ -262,6 +262,12 @@ https://www.virustotal.com/gui/url/c92c1ff82b56eb60bfd1e159592d09f949f0ea2d195e0
   </tr>
 </table>
 
+## 🧩 Third-Party Libraries & Acknowledgments
+- **[libprojectM](https://github.com/projectM-visualizer/projectm)**: Licensed under the **GNU Lesser General Public License (LGPL v2.1+)**, used for the Milkdrop (`.milk`) full-screen audio visualization engine. Presets are downloaded on-demand from [projectM-visualizer/presets-cream-of-the-crop](https://github.com/projectM-visualizer/presets-cream-of-the-crop).
+- **Nothing Glyph Matrix SDK**: Provided by Nothing Technology Limited for Glyph Interface hardware control.
+
+For full license details, please see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ### <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Travel%20and%20places/Star.png" alt="Star" width="25" height="25" />Star History
 <a href="https://www.star-history.com/?repos=Aleks-Levet%2Fbetter-nothing-music-visualizer&type=date&legend=top-left">
  <picture>

@@ -35,6 +35,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -54,6 +55,8 @@ import kotlinx.coroutines.delay
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
@@ -80,6 +83,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.core.graphics.ColorUtils
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -347,7 +352,7 @@ fun ExpressiveSplitButton(
             .fillMaxWidth()
             .height(56.dp)
             .background(
-                color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.3f),
+                color = MaterialTheme.colorScheme.surfaceBright.copy(alpha = 0.3f),
                 shape = RoundedCornerShape(20.dp)
             )
             .padding(4.dp),
@@ -387,7 +392,7 @@ fun ExpressiveSplitButton(
             enabled = enabled,
             interactionSource = secondaryInteraction,
             shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            color = MaterialTheme.colorScheme.surfaceBright,
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             shadowElevation = secondaryElevation,
             modifier = Modifier.weight(1f).fillMaxHeight()
@@ -454,9 +459,9 @@ fun FlowRowScope.OptionTile(
     // Color States - Base them on selection OR active expansion animation
     val isEffectivelySelected = (isSelected || isWeightExpanded) && enabled
     val backgroundColor by animateColorAsState(
-        if (!enabled) MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f)
+        if (!enabled) MaterialTheme.colorScheme.surfaceBright.copy(alpha = 0.5f)
         else if (isEffectivelySelected) MaterialTheme.colorScheme.primary
-        else MaterialTheme.colorScheme.surfaceContainerHighest,
+        else MaterialTheme.colorScheme.surfaceBright,
         label = "backgroundColor"
     )
     val contentColor by animateColorAsState(
@@ -581,9 +586,9 @@ fun RowScope.CompactOptionTile(
     val isEffectivelySelected = (isSelected || isWeightExpanded) && enabled
     val backgroundColor by animateColorAsState(
         when {
-            !enabled -> MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f)
+            !enabled -> MaterialTheme.colorScheme.surfaceBright.copy(alpha = 0.5f)
             isEffectivelySelected -> MaterialTheme.colorScheme.primary
-            else -> MaterialTheme.colorScheme.surfaceContainerHighest
+            else -> MaterialTheme.colorScheme.surfaceBright
         },
         label = "compactOptionTileBackground"
     )
@@ -693,7 +698,7 @@ fun ScreenTitle(
 fun ExpressiveCard(
     modifier: Modifier = Modifier,
     shape: CornerBasedShape = MaterialTheme.shapes.large,
-    containerColor: Color = MaterialTheme.colorScheme.surface,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -742,7 +747,8 @@ fun LinkCard(
     glowColor: Color = Color(0xFF9146FF),
     trailingContent: @Composable (RowScope.() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
-    uiAmplitude: Float = 1.0f
+    uiAmplitude: Float = 1.0f,
+    containerColor: Color? = null,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
@@ -761,11 +767,12 @@ fun LinkCard(
         label = "glowIntensity"
     )
 
+    val cardBg = containerColor ?: MaterialTheme.colorScheme.surfaceContainerHighest
     val surfaceColor = when {
         isGlowing && isPressed -> glowColor.copy(alpha = 0.4f)
         isGlowing -> glowColor.copy(alpha = 0.15f)
-        isPressed -> MaterialTheme.colorScheme.surfaceContainerHighest
-        else -> MaterialTheme.colorScheme.surface
+        isPressed -> cardBg
+        else -> cardBg
     }
 
     val iconContainerColor = if (isGlowing) glowColor.copy(alpha = 0.25f) else MaterialTheme.colorScheme.primaryContainer
@@ -791,47 +798,46 @@ fun LinkCard(
                 if (isGlowing) {
                     Modifier
                         .drawBehind {
-                        val ampScale = if (uiAmplitude > 0f) uiAmplitude else 1.0f
-                        val baseBlur = (12.dp + 8.dp * glowIntensity).toPx() * ampScale
-                        
-                        drawIntoCanvas { canvas ->
-                            val paint = Paint().apply {
-                                color = glowColor.copy(alpha = (0.15f + 0.15f * glowIntensity) * (ampScale.coerceAtMost(1.5f)))
-                                isAntiAlias = true
-                            }
-                            @Suppress("DEPRECATION")
-                            paint.asFrameworkPaint().maskFilter = android.graphics.BlurMaskFilter(
-                                baseBlur,
-                                android.graphics.BlurMaskFilter.Blur.NORMAL
-                            )
+                            val ampScale = if (uiAmplitude > 0f) uiAmplitude else 1.0f
+                            val baseBlur = (12.dp + 8.dp * glowIntensity).toPx() * ampScale
                             
-                            val rect = androidx.compose.ui.geometry.Rect(
-                                -baseBlur / 2f,
-                                -baseBlur / 2f,
-                                size.width + baseBlur / 2f,
-                                size.height + baseBlur / 2f
-                            )
-                            val cornerSize = 24.dp.toPx() + baseBlur / 2f
-                            canvas.drawRoundRect(
-                                left = rect.left,
-                                top = rect.top,
-                                right = rect.right,
-                                bottom = rect.bottom,
-                                radiusX = cornerSize,
-                                radiusY = cornerSize,
-                                paint = paint
+                            drawIntoCanvas { canvas ->
+                                val paint = android.graphics.Paint().apply {
+                                    color = glowColor.toArgb()
+                                    alpha = ((0.15f + 0.15f * glowIntensity) * (ampScale.coerceAtMost(1.5f)) * 255).toInt()
+                                    isAntiAlias = true
+                                    maskFilter = android.graphics.BlurMaskFilter(
+                                        baseBlur,
+                                        android.graphics.BlurMaskFilter.Blur.NORMAL
+                                    )
+                                }
+                                
+                                val rect = androidx.compose.ui.geometry.Rect(
+                                    -baseBlur / 2f,
+                                    -baseBlur / 2f,
+                                    size.width + baseBlur / 2f,
+                                    size.height + baseBlur / 2f
+                                )
+                                val cornerSize = 24.dp.toPx() + baseBlur / 2f
+                                canvas.nativeCanvas.drawRoundRect(
+                                    rect.left,
+                                    rect.top,
+                                    rect.right,
+                                    rect.bottom,
+                                    cornerSize,
+                                    cornerSize,
+                                    paint
+                                )
+                            }
+
+                            drawRoundRect(
+                                color = glowColor.copy(alpha = (0.4f + 0.3f * glowIntensity) * (ampScale.coerceAtMost(1.5f))),
+                                size = size,
+                                topLeft = Offset.Zero,
+                                cornerRadius = CornerRadius(24.dp.toPx()),
+                                style = Stroke(width = 2.dp.toPx() * ampScale)
                             )
                         }
-
-
-                        drawRoundRect(
-                            color = glowColor.copy(alpha = (0.4f + 0.3f * glowIntensity) * (ampScale.coerceAtMost(1.5f))),
-                            size = size,
-                            topLeft = Offset.Zero,
-                            cornerRadius = CornerRadius(24.dp.toPx()),
-                            style = Stroke(width = 2.dp.toPx() * ampScale)
-                        )
-                    }
                 } else Modifier
             )
             .combinedClickable(
@@ -1008,6 +1014,7 @@ fun ExpandableExpressiveCard(
         label = "expandableCardElevation"
     )
 
+    val cardBg = MaterialTheme.colorScheme.surfaceContainerHighest
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -1028,7 +1035,7 @@ fun ExpandableExpressiveCard(
             disabledElevation = 0.dp
         ),
         colors = CardDefaults.cardColors(
-            containerColor = if (isPressed) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surface
+            containerColor = cardBg
         )
     ) {
         Column() {
@@ -1632,8 +1639,9 @@ fun ExpressiveSwitch(
     )
 
     // 4. Color Animations
+    val cardBg = MaterialTheme.colorScheme.surfaceContainerHighest
     val trackColor by animateColorAsState(
-        targetValue = if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
+        targetValue = if (checked) MaterialTheme.colorScheme.primary else cardBg,
         label = "trackColor"
     )
     val thumbColor by animateColorAsState(
@@ -1879,7 +1887,7 @@ fun NativeBottomBar(
                                                 .height(32.dp)
                                                 .graphicsLayer { alpha = selectionFactor }
                                                 .background(
-                                                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                                    color = MaterialTheme.colorScheme.surfaceBright,
                                                     shape = CircleShape
                                                 )
                                         )
@@ -2311,7 +2319,7 @@ fun ExpressiveSlider(
     ) {
         Slider(
             value = animatedValue,
-            onValueChange = { newValue ->
+            onValueChange = { newValue: Float ->
                 if (newValue != value) {
                     if (!isDragged) {
                         view.performHapticFeedback(HapticFeedbackConstants.SEGMENT_TICK)
@@ -2341,7 +2349,7 @@ fun ExpressiveSlider(
                     }
                     false
                 },
-            thumb = {
+            thumb = @Composable {
                 val isHovered by interactionSource.collectIsHoveredAsState()
                 val hoverThumbWidth = if (isHovered) 8.dp else (4.dp / animationFactor)
                 val animatedThumbWidth by animateDpAsState(
@@ -2365,7 +2373,7 @@ fun ExpressiveSlider(
                         )
                 )
             },
-            track = { sliderState ->
+            track = @Composable { sliderState ->
                 // TRACK: Gets THICKER
                 // Radius: We want it to look like a pill when thin, but less rounded when thick
                 val trackHeight = 16.dp * animationFactor * uiAmp
@@ -2378,7 +2386,7 @@ fun ExpressiveSlider(
                     trackInsideCornerSize = 2.dp,
                     colors = SliderDefaults.colors(
                         activeTrackColor = MaterialTheme.colorScheme.primary,
-                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHigh
                     )
                 )
             }
@@ -2887,7 +2895,7 @@ fun ExpressiveRangeSlider(
     ) {
         RangeSlider(
             value = animatedStart..animatedEnd,
-            onValueChange = { newValue ->
+            onValueChange = { newValue: ClosedFloatingPointRange<Float> ->
                 onValueChange(newValue)
             },
             valueRange = valueRange,
@@ -2912,9 +2920,9 @@ fun ExpressiveRangeSlider(
                     }
                     false
                 },
-            startThumb = { ExpressiveThumb(factor = startThumbFactor, interactionSource = startInteractionSource) },
-            endThumb = { ExpressiveThumb(factor = endThumbFactor, interactionSource = endInteractionSource) },
-            track = { rangeSliderState ->
+            startThumb = @Composable { ExpressiveThumb(factor = startThumbFactor, interactionSource = startInteractionSource) },
+            endThumb = @Composable { ExpressiveThumb(factor = endThumbFactor, interactionSource = endInteractionSource) },
+            track = @Composable { rangeSliderState ->
                 val trackHeight = 16.dp * animationFactor * uiAmp
                 SliderDefaults.Track(
                     rangeSliderState = rangeSliderState,
@@ -2923,7 +2931,7 @@ fun ExpressiveRangeSlider(
                     drawStopIndicator = null,
                     colors = SliderDefaults.colors(
                         activeTrackColor = MaterialTheme.colorScheme.primary,
-                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHigh
                     )
                 )
             }
@@ -3425,175 +3433,65 @@ fun GradientSwatchPicker(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                rowItems.forEach { item ->
-                    when (item) {
-                        is GradientPickerItem.Swatch -> {
-                            val grad = item.gradient
-                            val isSelected = grad.id == activeGradientId
-                            val isCustom = !grad.id.startsWith("preset_")
-                            val colors = remember(grad.colors) { grad.colors.map { Color(it) } }
 
-                            val interactionSource = remember { MutableInteractionSource() }
-                            val isHovered by interactionSource.collectIsHoveredAsState()
-
-                            var isActuallyPressed by remember { mutableStateOf(false) }
-                            var visuallyPressed by remember { mutableStateOf(false) }
-                            var pressStartTime by remember { mutableLongStateOf(0L) }
-
-                            LaunchedEffect(isActuallyPressed) {
-                                if (isActuallyPressed) {
-                                    pressStartTime = System.currentTimeMillis()
-                                    visuallyPressed = true
-                                } else {
-                                    val elapsedTime = System.currentTimeMillis() - pressStartTime
-                                    if (elapsedTime < 150L) {
-                                        delay(150L - elapsedTime)
-                                    }
-                                    visuallyPressed = false
-                                }
-                            }
-
-                            val baseTargetWeight = when {
-                                isSelected && visuallyPressed -> 2.5f
-                                isSelected && isHovered -> 3.2f
-                                isSelected -> 3.0f
-                                visuallyPressed -> 2.0f
-                                isHovered -> 1.4f
-                                else -> 1.0f
-                            }
-
-                            val animatedBaseWeight by animateFloatAsState(
-                                targetValue = baseTargetWeight,
-                                animationSpec = spring(
-                                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                                    stiffness = Spring.StiffnessLow
-                                ),
-                                label = "gradient_weight"
-                            )
-
-                            val animatedWeight = 1.0f + (animatedBaseWeight - 1.0f) * uiAmp
-                            val view = LocalView.current
-
-                            Box(
-                                modifier = Modifier
-                                    .weight(animatedWeight)
-                                    .height(42.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        brush = Brush.horizontalGradient(colors),
-                                        shape = CircleShape
-                                    )
-                                    .hoverable(interactionSource)
-                                    .then(
-                                        if (isSelected) Modifier.border(
-                                            width = 3.dp,
-                                            color = MaterialTheme.colorScheme.primary,
-                                            shape = CircleShape
-                                        ) else Modifier.border(
-                                            width = 1.dp,
-                                            color = Color.Gray.copy(alpha = 0.3f),
-                                            shape = CircleShape
-                                        )
-                                    )
-                                    .pointerInput(grad.id) {
-                                        detectTapGestures(
-                                            onPress = {
-                                                isActuallyPressed = true
-                                                val released = tryAwaitRelease()
-                                                isActuallyPressed = false
-                                                if (released) {
-                                                    view.performHapticFeedback(HapticFeedbackConstants.SEGMENT_TICK)
-                                                    onGradientSelected(grad.id)
-                                                }
-                                            },
-                                            onLongPress = if (isCustom) {
-                                                {
-                                                    view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                                                    onDeleteGradient(grad.id)
-                                                }
-                                            } else null
-                                        )
-                                    }
-                            )
-                        }
-                        is GradientPickerItem.AddButton -> {
-                            val interactionSource = remember { MutableInteractionSource() }
-                            val isHovered by interactionSource.collectIsHoveredAsState()
-
-                            var isActuallyPressed by remember { mutableStateOf(false) }
-                            var visuallyPressed by remember { mutableStateOf(false) }
-                            var pressStartTime by remember { mutableLongStateOf(0L) }
-
-                            LaunchedEffect(isActuallyPressed) {
-                                if (isActuallyPressed) {
-                                    pressStartTime = System.currentTimeMillis()
-                                    visuallyPressed = true
-                                } else {
-                                    val elapsedTime = System.currentTimeMillis() - pressStartTime
-                                    if (elapsedTime < 150L) {
-                                        delay(150L - elapsedTime)
-                                    }
-                                    visuallyPressed = false
-                                }
-                            }
-
-                            val baseTargetWeight = when {
-                                visuallyPressed -> 2.0f
-                                isHovered -> 1.4f
-                                else -> 1.0f
-                            }
-
-                            val animatedBaseWeight by animateFloatAsState(
-                                targetValue = baseTargetWeight,
-                                animationSpec = spring(
-                                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                                    stiffness = Spring.StiffnessLow
-                                ),
-                                label = "add_gradient_weight"
-                            )
-
-                            val animatedWeight = 1.0f + (animatedBaseWeight - 1.0f) * uiAmp
-                            val view = LocalView.current
-
-                            Box(
-                                modifier = Modifier
-                                    .weight(animatedWeight)
-                                    .height(42.dp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                        shape = CircleShape
-                                    )
-                                    .hoverable(interactionSource)
-                                    .border(
-                                        width = 1.dp,
-                                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
-                                        shape = CircleShape
-                                    )
-                                    .pointerInput(Unit) {
-                                        detectTapGestures(
-                                            onPress = {
-                                                isActuallyPressed = true
-                                                val released = tryAwaitRelease()
-                                                isActuallyPressed = false
-                                                if (released) {
-                                                    view.performHapticFeedback(HapticFeedbackConstants.SEGMENT_TICK)
-                                                    onAddGradientClick()
-                                                }
-                                            }
-                                        )
-                                    },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Add,
-                                    contentDescription = stringResource(R.string.create_gradient),
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
+                rowGradients.forEach { grad ->
+                    val isSelected = grad.id == activeGradientId
+                    val isCustom = !grad.id.startsWith("preset_")
+                    GradientSwatchTile(
+                        colors = grad.colors.map { Color(it) },
+                        isSelected = isSelected,
+                        onClick = { onGradientSelected(grad.id) },
+                        onDelete = if (isCustom) { { onDeleteGradient(grad.id) } } else null,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                if (rowIndex == gradients.chunked(itemsPerRow).lastIndex && rowGradients.size < itemsPerRow) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(48.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.surfaceBright.copy(alpha = 0.5f))
+                            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+                            .clickable { onAddGradientClick() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Add,
+                            contentDescription = "Create Gradient",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
                     }
+                    val emptySlots = itemsPerRow - 1 - rowGradients.size
+                    repeat(emptySlots) {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+        if (gradients.size % itemsPerRow == 0) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(48.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surfaceBright.copy(alpha = 0.5f))
+                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+                        .clickable { onAddGradientClick() },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "Create Gradient",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+                repeat(itemsPerRow - 1) {
+                    Spacer(modifier = Modifier.weight(1f))
                 }
             }
         }

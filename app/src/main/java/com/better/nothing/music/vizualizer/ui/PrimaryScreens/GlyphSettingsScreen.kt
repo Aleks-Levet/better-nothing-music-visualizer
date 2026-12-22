@@ -332,15 +332,11 @@ internal fun GlyphsScreen(
 
         var showPresetPreviews by rememberSaveable { mutableStateOf(false) }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.Top
-        ) {
-            ExpressiveCard(
-                modifier = Modifier
-                    .weight(if (isSlimDevice) 0.72f else 1f)
-                    .then(if (isSlimDevice && isRunning) Modifier.heightIn(min = 300.dp) else Modifier)
+        if (presets.isNotEmpty() || configVersion.contains(".simple")) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.Top
             ) {
                 CardHeader(
                     title = stringResource(
@@ -363,144 +359,138 @@ internal fun GlyphsScreen(
                                 )
                             }
                         }
-                    }
-                )
-
-                if (presets.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    val vizStateState = viewModel.visualizerState.collectAsStateWithLifecycle()
-                    val presetStates = remember { mutableStateOf<Map<String, FloatArray>>(emptyMap()) }
-                    LaunchedEffect(showPresetPreviews, isMatrixDevice, presets, isRunning) {
-                        if (showPresetPreviews && isMatrixDevice && isRunning) {
-                            while (true) {
-                                val s = AudioCaptureService.sInstance
-                                if (s != null) {
-                                    val map = mutableMapOf<String, FloatArray>()
-                                    for (preset in presets) {
-                                        val state = s.getLightStateForPreset(preset.key)
-                                        map[preset.key] = state.copyOf()
-                                    }
-                                    presetStates.value = map
-                                }
-                                delay(16.milliseconds)
-                            }
-                        }
-                    }
-
-                    ExpressiveSplitButton(
-                        items = presets,
-                        selectedItem = presets.firstOrNull { it.key == selectedPreset }
-                            ?: presets.first(),
-                        onItemSelection = { preset -> onPresetSelected(preset.key) },
-                        labelProvider = { preset -> preset.name },
-                        modifier = Modifier.fillMaxWidth(),
-                        maxButtonsPerRow = if (isSlimDevice) 2 else 3,
-                        showPreview = showPresetPreviews && isMatrixDevice && isRunning,
-                        previewContent = if (isMatrixDevice) {
-                            { preset ->
-                                GlyphPreview(
-                                    vizStateProvider = { presetStates.value[preset.key] ?: vizStateState.value },
-                                    device = selectedDevice,
-                                    enableClick = false,
-                                    force60Fps = true,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(85.dp)
-                                )
-                            }
-                        } else {
-                            null
-                        }
                     )
 
-                    Spacer(modifier = Modifier.weight(1f))
-
-                    AnimatedContent(
-                        targetState = selectedPreset,
-                        transitionSpec = {
-                            fadeIn(animationSpec = tween(200)) togetherWith fadeOut(animationSpec = tween(200)) using
-                                    SizeTransform(
-                                        clip = true,
-                                        sizeAnimationSpec = { _, _ ->
-                                            spring(
-                                                dampingRatio = Spring.DampingRatioLowBouncy,
-                                                stiffness = Spring.StiffnessLow
-                                            )
+                    if (presets.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        val vizStateState = viewModel.visualizerState.collectAsStateWithLifecycle()
+                        val presetStates = remember { mutableStateOf<Map<String, FloatArray>>(emptyMap()) }
+                        LaunchedEffect(showPresetPreviews, isMatrixDevice, presets, isRunning) {
+                            if (showPresetPreviews && isMatrixDevice && isRunning) {
+                                while (true) {
+                                    val s = AudioCaptureService.sInstance
+                                    if (s != null) {
+                                        val map = mutableMapOf<String, FloatArray>()
+                                        for (preset in presets) {
+                                            val state = s.getLightStateForPreset(preset.key)
+                                            map[preset.key] = state.copyOf()
                                         }
-                                    )
-                        },
-                        label = "PresetTransition",
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 12.dp)
-                    ) { presetKey ->
-                        val preset = remember(presetKey, presets) {
-                            presets.firstOrNull { it.key == presetKey }
-                                ?: presets.firstOrNull { it.key == selectedPreset }
-                                ?: presets.firstOrNull()
+                                        presetStates.value = map
+                                    }
+                                    delay(16.milliseconds)
+                                }
+                            }
                         }
 
-                        Column {
-                            if (preset != null && preset.description != preset.key) {
+                        ExpressiveSplitButton(
+                            items = presets,
+                            selectedItem = presets.firstOrNull { it.key == selectedPreset }
+                                ?: presets.first(),
+                            onItemSelection = { preset -> onPresetSelected(preset.key) },
+                            labelProvider = { preset -> preset.name },
+                            modifier = Modifier.fillMaxWidth(),
+                            maxButtonsPerRow = if (isSlimDevice) 2 else 3,
+                            showPreview = showPresetPreviews && isMatrixDevice && isRunning,
+                            previewContent = if (isMatrixDevice) {
+                                { preset ->
+                                    GlyphPreview(
+                                        vizStateProvider = { presetStates.value[preset.key] ?: vizStateState.value },
+                                        device = selectedDevice,
+                                        enableClick = false,
+                                        force60Fps = true,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(85.dp)
+                                    )
+                                }
+                            } else {
+                                null
+                            }
+                        )
+
+                        Spacer(modifier = Modifier.weight(1f))
+
+                        AnimatedContent(
+                            targetState = selectedPreset,
+                            transitionSpec = {
+                                fadeIn(animationSpec = tween(200)) togetherWith fadeOut(animationSpec = tween(200)) using
+                                        SizeTransform(
+                                            clip = true,
+                                            sizeAnimationSpec = { _, _ ->
+                                                spring(
+                                                    dampingRatio = Spring.DampingRatioLowBouncy,
+                                                    stiffness = Spring.StiffnessLow
+                                                )
+                                            }
+                                        )
+                            },
+                            label = "PresetTransition",
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 12.dp)
+                        ) { presetKey ->
+                            val preset = remember(presetKey, presets) {
+                                presets.firstOrNull { it.key == presetKey }
+                                    ?: presets.firstOrNull { it.key == selectedPreset }
+                                    ?: presets.firstOrNull()
+                            }
+
+                            Column {
+                                if (preset != null && preset.description != preset.key) {
+                                    Text(
+                                        text = stringResource(R.string.preset_description),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.padding(bottom = 4.dp)
+                                    )
+                                }
                                 Text(
-                                    text = stringResource(R.string.preset_description),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.padding(bottom = 4.dp)
+                                    text = preset?.description ?: stringResource(R.string.glyph_no_config),
+                                    style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 22.sp),
+                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 4.dp)
                                 )
                             }
-                            Text(
-                                text = preset?.description ?: stringResource(R.string.glyph_no_config),
-                                style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 22.sp),
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.9f),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 4.dp)
-                            )
                         }
-                    }
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .padding(20.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (configVersion.contains(".simple")) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(
-                                    stringResource(R.string.update_required),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = MaterialTheme.colorScheme.error
-                                )
-                                Text(
-                                    stringResource(R.string.download_full_config),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                    } else {
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                                .padding(20.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (configVersion.contains(".simple")) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(
+                                        stringResource(R.string.update_required),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                    Text(
+                                        stringResource(R.string.download_full_config),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
-                        } else {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(24.dp),
-                                strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.primary
-                            )
                         }
                     }
                 }
-            }
 
-            AnimatedVisibility(isSlimDevice && isRunning) {
-                val vizStateState = viewModel.visualizerState.collectAsStateWithLifecycle()
-                GlyphPreview(
-                    vizStateProvider = { vizStateState.value },
-                    device = selectedDevice,
-                    force60Fps = true,
-                    modifier = Modifier
-                        .width(60.dp)
-                        .height(300.dp)
-                )
+                AnimatedVisibility(isSlimDevice && isRunning) {
+                    val vizStateState = viewModel.visualizerState.collectAsStateWithLifecycle()
+                    GlyphPreview(
+                        vizStateProvider = { vizStateState.value },
+                        device = selectedDevice,
+                        force60Fps = true,
+                        modifier = Modifier
+                            .width(60.dp)
+                            .height(300.dp)
+                    )
+                }
             }
         }
 

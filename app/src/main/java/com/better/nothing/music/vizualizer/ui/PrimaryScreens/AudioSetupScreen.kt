@@ -139,6 +139,9 @@ import com.better.nothing.music.vizualizer.ui.ShowMoreSlidersSubCard
 import com.better.nothing.music.vizualizer.ui.ExpressiveSplitButton
 import com.better.nothing.music.vizualizer.ui.LocalAppSpacing
 import com.better.nothing.music.vizualizer.ui.MainViewModel
+import com.better.nothing.music.vizualizer.ui.LinkCard
+import com.better.nothing.music.vizualizer.projectm.ProjectMFullscreenActivity
+import androidx.compose.material.icons.filled.BlurCircular
 import java.util.Locale
 import java.net.InetAddress
 import kotlin.math.log10
@@ -311,6 +314,27 @@ fun AudioScreen(
                 viewModel = viewModel
             )
         }
+
+        val projectPrefs = remember { context.getSharedPreferences("projectm_prefs", Context.MODE_PRIVATE) }
+        var isLinkCardPressed by remember {
+            mutableStateOf(projectPrefs.getBoolean("link_card_pressed", false))
+        }
+
+        LinkCard(
+            title = "Full-screen vizualizer",
+            subtitle = "Milkdrop presets visualized in full screen",
+            icon = Icons.Default.BlurCircular,
+            containerColor = if (!isLinkCardPressed) MaterialTheme.colorScheme.onSecondary else null,
+            onClick = {
+                if (!isLinkCardPressed) {
+                    isLinkCardPressed = true
+                    projectPrefs.edit().putBoolean("link_card_pressed", true).apply()
+                }
+                val intent = Intent(context, ProjectMFullscreenActivity::class.java)
+                context.startActivity(intent)
+            },
+            modifier = Modifier.fillMaxWidth()
+        )
 
         OutputSelectionCard(
             glyphsEnabled = glyphsEnabled,

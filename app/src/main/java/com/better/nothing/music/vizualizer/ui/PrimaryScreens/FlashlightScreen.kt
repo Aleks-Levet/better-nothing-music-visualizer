@@ -29,6 +29,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -208,34 +209,38 @@ fun FlashlightScreen(
                     val baseRadius = 15.dp.toPx() * dotScale
 
                     drawIntoCanvas { canvas ->
-                        val paint = Paint().apply {
-                            color = Color.White.copy(alpha = dotAlpha * 0.3f)
+                        val paint = android.graphics.Paint().apply {
+                            color = android.graphics.Color.WHITE
+                            alpha = (dotAlpha * 0.3f * 255).toInt()
                             isAntiAlias = true
+                            maskFilter = BlurMaskFilter(
+                                150f * dotScale,
+                                BlurMaskFilter.Blur.NORMAL
+                            )
                         }
-                        paint.asFrameworkPaint().maskFilter = BlurMaskFilter(
-                            150f * dotScale,
-                            BlurMaskFilter.Blur.NORMAL
-                        )
-                        canvas.drawCircle(
-                            center = center,
-                            radius = baseRadius * 5f,
-                            paint = paint
+                        canvas.nativeCanvas.drawCircle(
+                            center.x,
+                            center.y,
+                            baseRadius * 5f,
+                            paint
                         )
                     }
 
                     drawIntoCanvas { canvas ->
-                        val paint = Paint().apply {
-                            color = Color.White.copy(alpha = dotAlpha * 0.7f)
+                        val paint = android.graphics.Paint().apply {
+                            color = android.graphics.Color.WHITE
+                            alpha = (dotAlpha * 0.7f * 255).toInt()
                             isAntiAlias = true
+                            maskFilter = BlurMaskFilter(
+                                40f * dotScale,
+                                BlurMaskFilter.Blur.NORMAL
+                            )
                         }
-                        paint.asFrameworkPaint().maskFilter = BlurMaskFilter(
-                            40f * dotScale,
-                            BlurMaskFilter.Blur.NORMAL
-                        )
-                        canvas.drawCircle(
-                            center = center,
-                            radius = baseRadius * 2f,
-                            paint = paint
+                        canvas.nativeCanvas.drawCircle(
+                            center.x,
+                            center.y,
+                            baseRadius * 2f,
+                            paint
                         )
                     }
 

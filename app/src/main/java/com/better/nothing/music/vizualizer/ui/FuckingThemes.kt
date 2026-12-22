@@ -77,18 +77,32 @@ fun BetterVizTheme(
             "Material You" -> {
                 if (isDark) {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        dynamicDarkColorScheme(context)
+                        val dynamic = dynamicDarkColorScheme(context)
+                        dynamic.copy(
+                            surface = dynamic.surfaceContainerLow,
+                            surfaceBright = dynamic.surfaceContainerLow,
+                            surfaceContainerHigh = dynamic.surfaceContainerLow
+                        )
                     } else {
                         androidx.compose.material3.darkColorScheme(
-                            background = Color.Black
+                            background = Color.Black,
+                            surface = Color(0xFF141414),
+                            surfaceContainerHighest = Color(0xFF242424)
                         )
                     }
                 } else {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                        dynamicLightColorScheme(context)
+                        val dynamic = dynamicLightColorScheme(context)
+                        dynamic.copy(
+                            surface = dynamic.surfaceContainer,
+                            surfaceBright = dynamic.surfaceContainerLow,
+                            surfaceContainerHigh = dynamic.surfaceContainerLow
+                        )
                     } else {
                         androidx.compose.material3.lightColorScheme(
-                            background = Color.White
+                            background = Color.White,
+                            surface = Color(0xFFF5F5F5),
+                            surfaceContainerHighest = Color(0xFFE0E0E0)
                         )
                     }
                 }
@@ -195,9 +209,9 @@ fun BetterVizTheme(
                 } else {
                     androidx.compose.material3.darkColorScheme(
                         background = Color.Black,
-                        surface = Color(0xFF282828),
+                        surface = Color(0xFF141414),
                         primary = Color(0xFFDCDCDC),
-                        primaryContainer = Color(0xFF333333),
+                        primaryContainer = Color(0xFF262626),
                         onPrimaryContainer = Color.White,
                         secondary = Color(0xFFA0FFA3),
                         error = Color(0xFFC83B3B),
@@ -206,7 +220,7 @@ fun BetterVizTheme(
                         onPrimary = Color(0xFF1C1A1D),
                         onSecondary = Color(0xFF1C5A21),
                         onError = Color.White,
-                        surfaceContainerHighest = Color(0xFF3C3C3C),
+                        surfaceContainerHighest = Color(0xFF242424),
                         onSurfaceVariant = Color(0xFFA0A0A0),
                         outline = Color(0xFF2C2C2C)
                     )

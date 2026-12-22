@@ -13,6 +13,7 @@ import com.google.firebase.analytics.FirebaseAnalytics
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class BetterVizApplication : Application() {
@@ -23,6 +24,9 @@ class BetterVizApplication : Application() {
         super.onCreate()
         
         appScope.launch {
+            // Yield briefly to prioritize initial cold start frame render
+            delay(300)
+
             // Pre-warm SharedPreferences on background thread to prevent UI thread disk lock
             this@BetterVizApplication.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
 

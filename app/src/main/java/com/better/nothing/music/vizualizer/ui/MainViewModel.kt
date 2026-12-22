@@ -152,8 +152,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     internal val _isFirstTime = MutableStateFlow(false)
     val isFirstTime = _isFirstTime.asStateFlow()
+
+    private val _isShowingWelcomeTour = MutableStateFlow(false)
+    val isShowingWelcomeTour = _isShowingWelcomeTour.asStateFlow()
+    fun showWelcomeTour() { _isShowingWelcomeTour.value = true }
+    fun hideWelcomeTour() { _isShowingWelcomeTour.value = false }
+
     fun dismissFirstTime() {
         _isFirstTime.value = false
+        _isShowingWelcomeTour.value = false
         viewModelScope.launch(Dispatchers.IO) {
             ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
                 .edit { putBoolean("first_time_v2", false) }

@@ -30,6 +30,7 @@ import androidx.compose.animation.core.EaseOutCubic
 import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -317,7 +318,9 @@ class MainActivity : AppCompatActivity() {
                 val isShowingHostPicker by viewModel.isShowingHostPicker.collectAsStateWithLifecycle()
                 val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
 
-                val shouldIntercept = isShowingAbout || isShowingLicense || isShowingStats || isShowingAppBlacklist || isShowingHostPicker || selectedTab != Tab.Audio
+                val shouldIntercept by remember {
+                    derivedStateOf { isShowingAbout || isShowingLicense || isShowingStats || isShowingAppBlacklist || isShowingHostPicker || selectedTab != Tab.Audio }
+                }
 
                 var backProgress by remember { mutableStateOf(0f) }
 
