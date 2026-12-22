@@ -102,6 +102,7 @@ fun BetterVizTheme(
                         androidx.compose.material3.lightColorScheme(
                             background = Color.White,
                             surface = Color(0xFFF5F5F5),
+                            surfaceContainerHigh = Color(0xFFF0F0F0),
                             surfaceContainerHighest = Color(0xFFE0E0E0)
                         )
                     }
@@ -132,6 +133,7 @@ fun BetterVizTheme(
                     androidx.compose.material3.lightColorScheme(
                         background = Color.White,
                         surface = Color(0xFFF5F5F5),
+                        surfaceBright = Color.White,
                         primary = Color(0xFF000000),
                         primaryContainer = Color(0xFFE0E0E0),
                         onPrimaryContainer = Color.Black,
@@ -142,6 +144,7 @@ fun BetterVizTheme(
                         onPrimary = Color.White,
                         onSecondary = Color.White,
                         onError = Color.White,
+                        surfaceContainerHigh = Color(0xFFF0F0F0),
                         surfaceContainerHighest = Color(0xFFE0E0E0),
                         onSurfaceVariant = Color(0xFF757575),
                         outline = Color(0xFFBDBDBD)
@@ -192,6 +195,7 @@ fun BetterVizTheme(
                     androidx.compose.material3.lightColorScheme(
                         background = Color.White,
                         surface = Color(0xFFF5F5F5),
+                        surfaceBright = Color.White,
                         primary = Color(0xFF000000),
                         primaryContainer = Color(0xFFE0E0E0),
                         onPrimaryContainer = Color.Black,
@@ -202,6 +206,7 @@ fun BetterVizTheme(
                         onPrimary = Color.White,
                         onSecondary = Color(0xFF1C5A21),
                         onError = Color.White,
+                        surfaceContainerHigh = Color(0xFFF0F0F0),
                         surfaceContainerHighest = Color(0xFFE0E0E0),
                         onSurfaceVariant = Color(0xFF757575),
                         outline = Color(0xFFBDBDBD)

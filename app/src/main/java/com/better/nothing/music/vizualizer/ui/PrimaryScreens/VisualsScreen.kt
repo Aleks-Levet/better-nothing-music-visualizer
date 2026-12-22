@@ -92,10 +92,13 @@ fun VisualsScreen(
 
     val colorType by viewModel.visualizerColorType.collectAsStateWithLifecycle()
     val visualizerGradients by viewModel.visualizerGradients.collectAsStateWithLifecycle()
-    val activeGradientId by viewModel.activeGradientId.collectAsStateWithLifecycle()
+    val overlayGradientId by viewModel.overlayGradientId.collectAsStateWithLifecycle()
+    val edgeGradientId by viewModel.edgeGradientId.collectAsStateWithLifecycle()
+    val lensGradientId by viewModel.lensGradientId.collectAsStateWithLifecycle()
     val gradientSpinToBeat by viewModel.gradientSpinToBeat.collectAsStateWithLifecycle()
     val gradientSmoothness by viewModel.gradientSmoothness.collectAsStateWithLifecycle()
     var showCreateGradientDialog by remember { mutableStateOf(false) }
+    var createGradientTarget by remember { mutableStateOf(GradientTarget.OVERLAY) }
 
     val scrollState = rememberScrollState()
 
@@ -227,9 +230,12 @@ fun VisualsScreen(
                         ) {
                             com.better.nothing.music.vizualizer.ui.GradientSwatchPicker(
                                 gradients = visualizerGradients,
-                                activeGradientId = activeGradientId,
-                                onGradientSelected = { viewModel.setActiveGradientId(it) },
-                                onAddGradientClick = { showCreateGradientDialog = true },
+                                activeGradientId = overlayGradientId,
+                                onGradientSelected = { viewModel.setOverlayGradientId(it) },
+                                onAddGradientClick = {
+                                    createGradientTarget = GradientTarget.OVERLAY
+                                    showCreateGradientDialog = true
+                                },
                                 onDeleteGradient = { viewModel.deleteCustomGradient(it) }
                             )
 
@@ -440,9 +446,12 @@ fun VisualsScreen(
                     ) {
                         com.better.nothing.music.vizualizer.ui.GradientSwatchPicker(
                             gradients = visualizerGradients,
-                            activeGradientId = activeGradientId,
-                            onGradientSelected = { viewModel.setActiveGradientId(it) },
-                            onAddGradientClick = { showCreateGradientDialog = true },
+                            activeGradientId = edgeGradientId,
+                            onGradientSelected = { viewModel.setEdgeGradientId(it) },
+                            onAddGradientClick = {
+                                createGradientTarget = GradientTarget.EDGE
+                                showCreateGradientDialog = true
+                            },
                             onDeleteGradient = { viewModel.deleteCustomGradient(it) }
                         )
                     }
@@ -607,9 +616,12 @@ fun VisualsScreen(
                     ) {
                         com.better.nothing.music.vizualizer.ui.GradientSwatchPicker(
                             gradients = visualizerGradients,
-                            activeGradientId = activeGradientId,
-                            onGradientSelected = { viewModel.setActiveGradientId(it) },
-                            onAddGradientClick = { showCreateGradientDialog = true },
+                            activeGradientId = lensGradientId,
+                            onGradientSelected = { viewModel.setLensGradientId(it) },
+                            onAddGradientClick = {
+                                createGradientTarget = GradientTarget.LENS
+                                showCreateGradientDialog = true
+                            },
                             onDeleteGradient = { viewModel.deleteCustomGradient(it) }
                         )
                     }
@@ -725,7 +737,12 @@ fun VisualsScreen(
             com.better.nothing.music.vizualizer.ui.CreateGradientDialog(
                 onDismissRequest = { showCreateGradientDialog = false },
                 onGradientCreated = { colors ->
-                    viewModel.addCustomGradient(colors)
+                    val id = viewModel.addCustomGradient(colors)
+                    when (createGradientTarget) {
+                        GradientTarget.OVERLAY -> viewModel.setOverlayGradientId(id)
+                        GradientTarget.EDGE -> viewModel.setEdgeGradientId(id)
+                        GradientTarget.LENS -> viewModel.setLensGradientId(id)
+                    }
                 }
             )
         }
@@ -735,6 +752,8 @@ fun VisualsScreen(
 }
 
 private fun Int.divideByToOne(): Float = this.toFloat()
+
+private enum class GradientTarget { OVERLAY, EDGE, LENS }
 
 @Composable
 private fun VisualSliderWithFineTune(

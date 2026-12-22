@@ -688,9 +688,16 @@ class MainActivity : AppCompatActivity() {
             it.setRoundedBarsEnabled(viewModel.roundedBarsEnabled.value)
 
             it.setVisualizerColorType(viewModel.visualizerColorType.value)
-            val activeGrad = viewModel.visualizerGradients.value.find { g -> g.id == viewModel.activeGradientId.value }
-            if (activeGrad != null) {
-                it.setActiveGradientColors(activeGrad.colors.toIntArray())
+            val audioService = it
+            val gradients = viewModel.visualizerGradients.value
+            gradients.find { g -> g.id == viewModel.overlayGradientId.value }?.let { gradient ->
+                audioService.setOverlayGradientColors(gradient.colors.toIntArray())
+            }
+            gradients.find { g -> g.id == viewModel.edgeGradientId.value }?.let { gradient ->
+                audioService.setEdgeGradientColors(gradient.colors.toIntArray())
+            }
+            gradients.find { g -> g.id == viewModel.lensGradientId.value }?.let { gradient ->
+                audioService.setLensGradientColors(gradient.colors.toIntArray())
             }
             it.setGradientSpinToBeat(viewModel.gradientSpinToBeat.value)
             it.setGradientSmoothness(viewModel.gradientSmoothness.value)

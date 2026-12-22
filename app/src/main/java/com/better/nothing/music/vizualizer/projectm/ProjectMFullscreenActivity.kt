@@ -23,6 +23,8 @@ import android.widget.TextView
 import android.widget.Toast
 import android.content.DialogInterface
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.better.nothing.music.vizualizer.service.AudioCaptureService
 import com.better.nothing.music.vizualizer.ui.MainViewModel
@@ -43,6 +45,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
     private lateinit var visualizerView: ProjectMVisualizerView
     private lateinit var progressBar: ProgressBar
     private lateinit var statusText: TextView
+    private lateinit var swipeHintView: TextView
     private lateinit var presetManager: ProjectMPresetManager
     private lateinit var projectMSettings: ProjectMSettings
 
@@ -227,6 +230,30 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         loadingContainer.addView(statusText)
         rootLayout.addView(loadingContainer)
 
+        swipeHintView = TextView(this).apply {
+            text = getString(R.string.milkdrop_swipe_preset_hint)
+            contentDescription = text
+            textSize = 16f
+            setTextColor(Color.WHITE)
+            gravity = android.view.Gravity.CENTER
+            setPadding(20.dp, 12.dp, 20.dp, 12.dp)
+            background = GradientDrawable().apply {
+                setColor(0x99000000.toInt())
+                cornerRadius = 24.dp.toFloat()
+            }
+            isClickable = false
+            isFocusable = false
+            visibility = View.GONE
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL
+            ).apply {
+                bottomMargin = 72.dp
+            }
+        }
+        rootLayout.addView(swipeHintView)
+
         setContentView(rootLayout)
 
         checkAndLoadPresets(loadingContainer)
@@ -299,6 +326,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
                 currentPresetIndex = presetFiles.indexOf(vibrantPreset).coerceAtLeast(0)
                 currentPresetFile = vibrantPreset
                 visualizerView.loadPreset(vibrantPreset.absolutePath)
+                showSwipePresetHintIfNeeded()
                 scheduleAutoSwitch()
             } else {
                 loadFallbackPreset()
@@ -333,6 +361,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
     }
 
     private fun switchPreset(direction: Int) {
+        swipeHintView.visibility = View.GONE
         if (presetFiles.isEmpty()) {
             presetFiles = getSwitchablePresets()
         }
@@ -340,6 +369,13 @@ class ProjectMFullscreenActivity : ComponentActivity() {
 
         currentPresetIndex = (currentPresetIndex + direction + presetFiles.size) % presetFiles.size
         displayPreset(presetFiles[currentPresetIndex])
+    }
+
+    private fun showSwipePresetHintIfNeeded() {
+        if (!projectMSettings.hasSeenSwipePresetHint && presetFiles.size > 1) {
+            swipeHintView.visibility = View.VISIBLE
+            projectMSettings.hasSeenSwipePresetHint = true
+        }
     }
 
     private fun switchToRandomPreset(showFeedback: Boolean = true) {
@@ -495,4 +531,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         private const val SHAKE_THRESHOLD = 12f
         private const val SHAKE_COOLDOWN_MS = 1_200L
     }
+
+    private val Int.dp: Int
+        get() = (this * resources.displayMetrics.density).toInt()
 }

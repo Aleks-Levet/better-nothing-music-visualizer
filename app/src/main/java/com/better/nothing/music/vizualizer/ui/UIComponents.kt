@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.lerp
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
@@ -86,6 +87,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AddCircle
 import androidx.compose.material.icons.filled.RemoveCircle
@@ -766,8 +769,8 @@ fun LinkCard(
 
     val cardBg = containerColor ?: MaterialTheme.colorScheme.surfaceContainerHighest
     val surfaceColor = when {
-        isGlowing && isPressed -> glowColor.copy(alpha = 0.4f)
-        isGlowing -> glowColor.copy(alpha = 0.15f)
+        isGlowing && isPressed -> lerp(cardBg, glowColor, 0.4f)
+        isGlowing -> lerp(cardBg, glowColor, 0.15f)
         isPressed -> cardBg
         else -> cardBg
     }
@@ -836,20 +839,6 @@ fun LinkCard(
                             )
                         }
                 } else Modifier
-            )
-            .combinedClickable(
-                interactionSource = interactionSource,
-                indication = androidx.compose.foundation.LocalIndication.current,
-                onClick = {
-                    view.performHapticFeedback(HapticFeedbackConstants.TEXT_HANDLE_MOVE)
-                    onClick()
-                },
-                onLongClick = onLongClick?.let {
-                    {
-                        view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                        it()
-                    }
-                }
             ),
         shape = RoundedCornerShape(24.dp),
         color = surfaceColor,
@@ -857,7 +846,22 @@ fun LinkCard(
     ) {
 
         Box(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .combinedClickable(
+                    interactionSource = interactionSource,
+                    indication = androidx.compose.foundation.LocalIndication.current,
+                    onClick = {
+                        view.performHapticFeedback(HapticFeedbackConstants.TEXT_HANDLE_MOVE)
+                        onClick()
+                    },
+                    onLongClick = onLongClick?.let {
+                        {
+                            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                            it()
+                        }
+                    }
+                ),
             contentAlignment = Alignment.CenterStart
         ) {
             Row(
@@ -3696,11 +3700,51 @@ fun CreateGradientDialog(
                     }
                 }
 
-                Text(
-                    text = stringResource(R.string.pick_color_stop_format, selectedStopIndex + 1),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Row(
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    IconButton(
+                        onClick = {
+                            val newIndex = selectedStopIndex - 1
+                            if (newIndex >= 0) {
+                                val newStops = colorStops.toMutableList()
+                                newStops.add(newIndex, newStops.removeAt(selectedStopIndex))
+                                colorStops = newStops
+                                selectedStopIndex = newIndex
+                            }
+                        },
+                        enabled = selectedStopIndex > 0
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.move_color_stop_left)
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.pick_color_stop_format, selectedStopIndex + 1),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    IconButton(
+                        onClick = {
+                            val newIndex = selectedStopIndex + 1
+                            if (newIndex < colorStops.size) {
+                                val newStops = colorStops.toMutableList()
+                                newStops.add(newIndex, newStops.removeAt(selectedStopIndex))
+                                colorStops = newStops
+                                selectedStopIndex = newIndex
+                            }
+                        },
+                        enabled = selectedStopIndex < colorStops.lastIndex
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                            contentDescription = stringResource(R.string.move_color_stop_right)
+                        )
+                    }
+                }
                 ExpressiveColorPicker(
                     selectedColor = colorStops[selectedStopIndex],
                     onColorSelected = { selectedColor ->

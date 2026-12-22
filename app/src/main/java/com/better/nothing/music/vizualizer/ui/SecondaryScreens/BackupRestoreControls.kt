@@ -1,6 +1,7 @@
 package com.better.nothing.music.vizualizer.ui.SecondaryScreens
 
 import android.widget.Toast
+import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +36,7 @@ internal fun BackupRestoreControls(
     includeExport: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val tag = "BackupRestoreControls"
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -45,10 +47,10 @@ internal fun BackupRestoreControls(
                 scope.launch {
                     try {
                         val backup = viewModel.getBackupJson()
-                            ?: throw IllegalStateException("Unable to create backup")
+                            ?: throw IllegalStateException(context.getString(R.string.backup_creation_error))
                         withContext(Dispatchers.IO) {
                             val outputStream = context.contentResolver.openOutputStream(destination)
-                                ?: throw IllegalStateException("Unable to open backup destination")
+                                ?: throw IllegalStateException(context.getString(R.string.backup_destination_error))
                             outputStream.use { stream ->
                                 OutputStreamWriter(stream).use { writer ->
                                     writer.write(backup)
@@ -56,6 +58,7 @@ internal fun BackupRestoreControls(
                             }
                         }
                     } catch (e: Exception) {
+                        Log.e(tag, "Backup export failed", e)
                         Toast.makeText(context, R.string.backup_export_error, Toast.LENGTH_SHORT).show()
                     }
                 }
@@ -71,7 +74,7 @@ internal fun BackupRestoreControls(
                     try {
                         val backup = withContext(Dispatchers.IO) {
                             val inputStream = context.contentResolver.openInputStream(source)
-                                ?: throw IllegalStateException("Unable to open backup file")
+                                ?: throw IllegalStateException(context.getString(R.string.backup_source_error))
                             inputStream.use { stream ->
                                 InputStreamReader(stream).use { reader -> reader.readText() }
                             }
@@ -82,6 +85,7 @@ internal fun BackupRestoreControls(
                             Toast.makeText(context, R.string.backup_import_error, Toast.LENGTH_SHORT).show()
                         }
                     } catch (e: Exception) {
+                        Log.e(tag, "Backup import failed", e)
                         Toast.makeText(context, R.string.backup_import_error, Toast.LENGTH_SHORT).show()
                     }
                 }

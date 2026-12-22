@@ -110,15 +110,30 @@ public class UnifiedVisualizerView extends View {
 
     // --- Gradient Properties ---
     private String mVisualizerColorType = "solid";
-    private int[] mActiveGradientColors = new int[] { Color.WHITE };
+    private int[] mOverlayGradientColors = new int[] { Color.WHITE };
+    private int[] mEdgeGradientColors = new int[] { Color.WHITE };
+    private int[] mLensGradientColors = new int[] { Color.WHITE };
     private boolean mGradientSpinToBeat = true;
     private float mGradientSmoothness = 0.7f;
     private float mGradientPhase = 0f;
 
-    public void setGradientProperties(String colorType, int[] colors, boolean spinToBeat, float smoothness, float phase) {
+    public void setGradientProperties(
+            String colorType,
+            int[] overlayColors,
+            int[] edgeColors,
+            int[] lensColors,
+            boolean spinToBeat,
+            float smoothness,
+            float phase) {
         this.mVisualizerColorType = colorType;
-        if (colors != null && colors.length > 0) {
-            this.mActiveGradientColors = colors;
+        if (overlayColors != null && overlayColors.length > 0) {
+            this.mOverlayGradientColors = overlayColors;
+        }
+        if (edgeColors != null && edgeColors.length > 0) {
+            this.mEdgeGradientColors = edgeColors;
+        }
+        if (lensColors != null && lensColors.length > 0) {
+            this.mLensGradientColors = lensColors;
         }
         this.mGradientSpinToBeat = spinToBeat;
         this.mGradientSmoothness = smoothness;
@@ -126,25 +141,25 @@ public class UnifiedVisualizerView extends View {
         invalidate();
     }
 
-    public int calculateGradientColor(float positionNormalized, int defaultColor) {
-        if (!"gradient".equals(mVisualizerColorType) || mActiveGradientColors == null || mActiveGradientColors.length == 0) {
+    public int calculateGradientColor(float positionNormalized, int defaultColor, int[] gradientColors) {
+        if (!"gradient".equals(mVisualizerColorType) || gradientColors == null || gradientColors.length == 0) {
             return defaultColor;
         }
-        if (mActiveGradientColors.length == 1) {
-            return mActiveGradientColors[0];
+        if (gradientColors.length == 1) {
+            return gradientColors[0];
         }
 
         float pos = (positionNormalized + mGradientPhase) % 1.0f;
         if (pos < 0f) pos += 1.0f;
 
-        int numColors = mActiveGradientColors.length;
+        int numColors = gradientColors.length;
         float scaledPos = pos * (numColors - 1);
         int index1 = (int) Math.floor(scaledPos);
         int index2 = Math.min(index1 + 1, numColors - 1);
         float fraction = scaledPos - index1;
 
         if (mGradientSmoothness <= 0.01f) {
-            return fraction < 0.5f ? mActiveGradientColors[index1] : mActiveGradientColors[index2];
+            return fraction < 0.5f ? gradientColors[index1] : gradientColors[index2];
         }
 
         float blendFraction = fraction;
@@ -154,8 +169,8 @@ public class UnifiedVisualizerView extends View {
             blendFraction = fraction * (1f - factor) + cosBlend * factor;
         }
 
-        int c1 = mActiveGradientColors[index1];
-        int c2 = mActiveGradientColors[index2];
+        int c1 = gradientColors[index1];
+        int c2 = gradientColors[index2];
 
         int a1 = Color.alpha(c1), r1 = Color.red(c1), g1 = Color.green(c1), b1 = Color.blue(c1);
         int a2 = Color.alpha(c2), r2 = Color.red(c2), g2 = Color.green(c2), b2 = Color.blue(c2);
@@ -191,15 +206,15 @@ public class UnifiedVisualizerView extends View {
         );
     }
 
-    private int[] getShiftedGradientColors() {
-        if (mActiveGradientColors == null || mActiveGradientColors.length == 0) {
+    private int[] getShiftedGradientColors(int[] gradientColors) {
+        if (gradientColors == null || gradientColors.length == 0) {
             return new int[] { Color.WHITE, Color.WHITE };
         }
-        int num = mActiveGradientColors.length;
+        int num = gradientColors.length;
         int[] result = new int[num + 1];
         for (int i = 0; i <= num; i++) {
             float t = (float) i / num;
-            result[i] = calculateGradientColor(t, Color.WHITE);
+            result[i] = calculateGradientColor(t, Color.WHITE, gradientColors);
         }
         return result;
     }
@@ -508,7 +523,7 @@ public class UnifiedVisualizerView extends View {
 
         if (mEdgeStyle == VisualizerStyle.GLOW) {
             if ("gradient".equals(mVisualizerColorType)) {
-                mGlowPaint.setShader(new android.graphics.SweepGradient(w / 2f, h / 2f, getShiftedGradientColors(), null));
+                mGlowPaint.setShader(new android.graphics.SweepGradient(w / 2f, h / 2f, getShiftedGradientColors(mEdgeGradientColors), null));
             } else {
                 mGlowPaint.setShader(null);
                 mGlowPaint.setColor(mEdgeColor);
@@ -565,7 +580,7 @@ public class UnifiedVisualizerView extends View {
         mPaint.setMaskFilter(null);
         mPaint.setStyle(Paint.Style.FILL);
         int[] edgeGradientColors = "gradient".equals(mVisualizerColorType)
-                ? getShiftedGradientColors() : null;
+                ? getShiftedGradientColors(mEdgeGradientColors) : null;
 
         for (int i = 0; i < totalBars; i++) {
             float dist = i * step + step / 2f;
@@ -620,7 +635,7 @@ public class UnifiedVisualizerView extends View {
         if (mOverlayStyle == VisualizerStyle.GLOW) {
             float lastX = startX + mOverlayBarCount * barWidth;
             if ("gradient".equals(mVisualizerColorType)) {
-                mGlowPaint.setShader(new android.graphics.LinearGradient(startX, 0, lastX, 0, getShiftedGradientColors(), null, android.graphics.Shader.TileMode.CLAMP));
+                mGlowPaint.setShader(new android.graphics.LinearGradient(startX, 0, lastX, 0, getShiftedGradientColors(mOverlayGradientColors), null, android.graphics.Shader.TileMode.CLAMP));
             } else {
                 mGlowPaint.setShader(null);
                 mGlowPaint.setColor(mOverlayColor);
@@ -709,7 +724,7 @@ public class UnifiedVisualizerView extends View {
             float left = startX + i * barWidth + spacing;
             float right = startX + (i + 1) * barWidth - spacing;
             float t = (float) i / mOverlayBarCount;
-            mPaint.setColor(calculateGradientColor(t, mOverlayColor));
+            mPaint.setColor(calculateGradientColor(t, mOverlayColor, mOverlayGradientColors));
             mPaint.setAlpha((int) (255 * mOverlayOpacity));
             if (mOverlayTopEnabled) {
                 float hT = Math.max(1.0f, Math.min(mSmoothedOverlayTop[i] * mOverlayHeightTopPx, mOverlayHeightTopPx));
@@ -799,7 +814,7 @@ public class UnifiedVisualizerView extends View {
 
         if (mLensStyle == VisualizerStyle.GLOW) {
             if ("gradient".equals(mVisualizerColorType)) {
-                mGlowPaint.setShader(new android.graphics.SweepGradient(0, 0, getShiftedGradientColors(), null));
+                mGlowPaint.setShader(new android.graphics.SweepGradient(0, 0, getShiftedGradientColors(mLensGradientColors), null));
             } else {
                 mGlowPaint.setShader(null);
                 mGlowPaint.setColor(mLensColor);
@@ -855,7 +870,7 @@ public class UnifiedVisualizerView extends View {
         mPaint.setMaskFilter(null);
         mPaint.setStyle(Paint.Style.FILL);
         int[] lensGradientColors = "gradient".equals(mVisualizerColorType)
-                ? getShiftedGradientColors() : null;
+                ? getShiftedGradientColors(mLensGradientColors) : null;
 
         canvas.save();
         canvas.translate(centerX, centerY);

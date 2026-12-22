@@ -911,17 +911,44 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _visualizerGradients = MutableStateFlow<List<VisualizerGradient>>(VisualizerGradient.DEFAULT_PRESETS)
     val visualizerGradients = _visualizerGradients.asStateFlow()
 
-    private val _activeGradientId = MutableStateFlow("preset_nothing_red")
-    val activeGradientId = _activeGradientId.asStateFlow()
-    fun setActiveGradientId(id: String) {
-        _activeGradientId.value = id
-        val activeGrad = _visualizerGradients.value.find { it.id == id } ?: VisualizerGradient.DEFAULT_PRESETS.first()
-        MainActivity.serviceStatic?.setActiveGradientColors(activeGrad.colors.toIntArray())
+    private val _overlayGradientId = MutableStateFlow("preset_nothing_red")
+    val overlayGradientId = _overlayGradientId.asStateFlow()
+    fun setOverlayGradientId(id: String) {
+        _overlayGradientId.value = id
+        val activeGrad = gradientForId(id)
+        MainActivity.serviceStatic?.setOverlayGradientColors(activeGrad.colors.toIntArray())
         viewModelScope.launch(Dispatchers.IO) {
             ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putString("active_gradient_id", id) }
+                .edit { putString("overlay_gradient_id", id) }
         }
     }
+
+    private val _edgeGradientId = MutableStateFlow("preset_nothing_red")
+    val edgeGradientId = _edgeGradientId.asStateFlow()
+    fun setEdgeGradientId(id: String) {
+        _edgeGradientId.value = id
+        val activeGrad = gradientForId(id)
+        MainActivity.serviceStatic?.setEdgeGradientColors(activeGrad.colors.toIntArray())
+        viewModelScope.launch(Dispatchers.IO) {
+            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
+                .edit { putString("edge_gradient_id", id) }
+        }
+    }
+
+    private val _lensGradientId = MutableStateFlow("preset_nothing_red")
+    val lensGradientId = _lensGradientId.asStateFlow()
+    fun setLensGradientId(id: String) {
+        _lensGradientId.value = id
+        val activeGrad = gradientForId(id)
+        MainActivity.serviceStatic?.setLensGradientColors(activeGrad.colors.toIntArray())
+        viewModelScope.launch(Dispatchers.IO) {
+            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
+                .edit { putString("lens_gradient_id", id) }
+        }
+    }
+
+    private fun gradientForId(id: String): VisualizerGradient =
+        _visualizerGradients.value.find { it.id == id } ?: VisualizerGradient.DEFAULT_PRESETS.first()
 
     private val _gradientSpinToBeat = MutableStateFlow(true)
     val gradientSpinToBeat = _gradientSpinToBeat.asStateFlow()
@@ -945,13 +972,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun addCustomGradient(colors: List<Int>) {
+    fun addCustomGradient(colors: List<Int>): String {
         val newGrad = VisualizerGradient(colors = colors)
         val current = _visualizerGradients.value.toMutableList()
         current.add(newGrad)
         _visualizerGradients.value = current
-        setActiveGradientId(newGrad.id)
         saveCustomGradientsToPrefs(current.filter { !it.id.startsWith("preset_") })
+        return newGrad.id
     }
 
     fun deleteCustomGradient(id: String) {
@@ -959,9 +986,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         val current = _visualizerGradients.value.toMutableList()
         current.removeAll { it.id == id }
         _visualizerGradients.value = current
-        if (_activeGradientId.value == id) {
-            setActiveGradientId(current.firstOrNull()?.id ?: "preset_nothing_red")
-        }
+        val fallbackId = current.firstOrNull()?.id ?: "preset_nothing_red"
+        if (_overlayGradientId.value == id) setOverlayGradientId(fallbackId)
+        if (_edgeGradientId.value == id) setEdgeGradientId(fallbackId)
+        if (_lensGradientId.value == id) setLensGradientId(fallbackId)
         saveCustomGradientsToPrefs(current.filter { !it.id.startsWith("preset_") })
     }
 
@@ -1859,7 +1887,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
         }
-        else -> throw IllegalArgumentException("Unsupported setting value in backup")
+        else -> throw IllegalArgumentException(ctx.getString(R.string.backup_unsupported_setting_value))
     }
 
     private fun q7(value: String): String {
@@ -3250,7 +3278,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _visualizerColorType.value = get("visualizer_color_type", "solid")
         val customs = loadCustomGradientsFromPrefs()
         _visualizerGradients.value = VisualizerGradient.DEFAULT_PRESETS + customs
-        _activeGradientId.value = get("active_gradient_id", "preset_nothing_red")
+        val legacyGradientId = get("active_gradient_id", "preset_nothing_red")
+        _overlayGradientId.value = get("overlay_gradient_id", legacyGradientId)
+        _edgeGradientId.value = get("edge_gradient_id", legacyGradientId)
+        _lensGradientId.value = get("lens_gradient_id", legacyGradientId)
         _gradientSpinToBeat.value = get("gradient_spin_to_beat", true)
         _gradientSmoothness.value = get("gradient_smoothness", 0.7f)
 

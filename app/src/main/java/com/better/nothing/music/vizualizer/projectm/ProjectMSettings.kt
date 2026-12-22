@@ -40,6 +40,12 @@ class ProjectMSettings(context: Context) {
             preferences.edit().putBoolean(KEY_HAS_SEEN_FLICKER_WARNING, value).apply()
         }
 
+    var hasSeenSwipePresetHint: Boolean
+        get() = preferences.getBoolean(KEY_HAS_SEEN_SWIPE_PRESET_HINT, false)
+        set(value) {
+            preferences.edit().putBoolean(KEY_HAS_SEEN_SWIPE_PRESET_HINT, value).apply()
+        }
+
     fun setMaxScreenBrightness(enabled: Boolean) {
         preferences.edit().putBoolean(KEY_MAX_SCREEN_BRIGHTNESS, enabled).apply()
     }
@@ -81,6 +87,7 @@ class ProjectMSettings(context: Context) {
     companion object {
         private const val PREFERENCES_NAME = "projectm_prefs"
         private const val KEY_HAS_SEEN_FLICKER_WARNING = "has_seen_flicker_warning"
+        private const val KEY_HAS_SEEN_SWIPE_PRESET_HINT = "has_seen_swipe_preset_hint"
         private const val KEY_MAX_SCREEN_BRIGHTNESS = "max_screen_brightness"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         private const val KEY_AUTO_SWITCH_PRESETS = "auto_switch_presets"

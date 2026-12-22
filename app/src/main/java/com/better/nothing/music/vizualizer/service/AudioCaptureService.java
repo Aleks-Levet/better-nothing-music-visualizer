@@ -576,7 +576,9 @@ public class AudioCaptureService extends Service {
 
     // --- Gradient Glow Mode Properties ---
     private String mVisualizerColorType = "solid";
-    private int[] mActiveGradientColors = new int[] { 0xFFD71921, 0xFF330000, 0xFFFFFFFF };
+    private int[] mOverlayGradientColors = new int[] { 0xFFD71921, 0xFF330000, 0xFFFFFFFF };
+    private int[] mEdgeGradientColors = new int[] { 0xFFD71921, 0xFF330000, 0xFFFFFFFF };
+    private int[] mLensGradientColors = new int[] { 0xFFD71921, 0xFF330000, 0xFFFFFFFF };
     private boolean mGradientSpinToBeat = true;
     private float mGradientSmoothness = 0.7f;
     private float mGradientPhase = 0f;
@@ -587,9 +589,23 @@ public class AudioCaptureService extends Service {
         updateUnifiedProperties();
     }
 
-    public void setActiveGradientColors(int[] colors) {
+    public void setOverlayGradientColors(int[] colors) {
         if (colors != null && colors.length > 0) {
-            this.mActiveGradientColors = colors;
+            this.mOverlayGradientColors = colors;
+        }
+        updateUnifiedProperties();
+    }
+
+    public void setEdgeGradientColors(int[] colors) {
+        if (colors != null && colors.length > 0) {
+            this.mEdgeGradientColors = colors;
+        }
+        updateUnifiedProperties();
+    }
+
+    public void setLensGradientColors(int[] colors) {
+        if (colors != null && colors.length > 0) {
+            this.mLensGradientColors = colors;
         }
         updateUnifiedProperties();
     }
@@ -2986,7 +3002,9 @@ public class AudioCaptureService extends Service {
 
             mUnifiedVisualizerView.setGradientProperties(
                     mVisualizerColorType,
-                    mActiveGradientColors,
+                    mOverlayGradientColors,
+                    mEdgeGradientColors,
+                    mLensGradientColors,
                     mGradientSpinToBeat,
                     mGradientSmoothness,
                     mGradientPhase

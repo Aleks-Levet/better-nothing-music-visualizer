@@ -143,7 +143,7 @@ import com.better.nothing.music.vizualizer.ui.IndicatorPill
 import com.better.nothing.music.vizualizer.ui.TrampolineActivity
 import com.better.nothing.music.vizualizer.projectm.ProjectMFullscreenActivity
 import com.better.nothing.music.vizualizer.projectm.ProjectMSettingsDialog
-import androidx.compose.material.icons.filled.BlurCircular
+import androidx.compose.material.icons.filled.Fullscreen
 import java.util.Locale
 import java.net.InetAddress
 import kotlin.math.log10
@@ -365,17 +365,9 @@ fun AudioScreen(
             )
         }
 
-        val projectPrefs = remember { context.getSharedPreferences("projectm_prefs", Context.MODE_PRIVATE) }
-        var isLinkCardPressed by remember {
-            mutableStateOf(projectPrefs.getBoolean("link_card_pressed", false))
-        }
         var showProjectMSettings by rememberSaveable { mutableStateOf(false) }
 
         val openProjectMVisualizer = {
-            if (!isLinkCardPressed) {
-                isLinkCardPressed = true
-                projectPrefs.edit().putBoolean("link_card_pressed", true).apply()
-            }
             if (!AudioCaptureService.isRunning()) {
                 val startIntent = Intent(context, TrampolineActivity::class.java).apply {
                     putExtra(AudioCaptureService.EXTRA_START_SOURCE, "viz_started_fullscreen_button")
@@ -390,8 +382,7 @@ fun AudioScreen(
         LinkCard(
             title = stringResource(R.string.full_screen_visualizer),
             subtitle = stringResource(R.string.milkdrop_visualizer_subtitle),
-            icon = Icons.Default.BlurCircular,
-            containerColor = if (!isLinkCardPressed) MaterialTheme.colorScheme.onSecondary else null,
+            icon = Icons.Default.Fullscreen,
             onClick = openProjectMVisualizer,
             modifier = Modifier.fillMaxWidth(),
             trailingContent = {
@@ -1289,7 +1280,7 @@ fun FFTSpectrumCard(
                         .fillMaxWidth()
                         .height(160.dp)
                         .clip(MaterialTheme.shapes.small)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                        .background(MaterialTheme.colorScheme.surfaceBright)
                         .pointerInput(Unit) {
                             awaitEachGesture {
                                 val down = awaitFirstDown(requireUnconsumed = false)

@@ -65,7 +65,7 @@ class ProjectMGlRenderer(
         } else {
             val silentSince = silenceStartedAtMs ?: now.also { silenceStartedAtMs = it }
             if (now - silentSince >= SILENCE_DELAY_MS) {
-                bridge.feedFft512(createSyntheticFft(now))
+                bridge.feedFft512(ZERO_FFT)
             } else if (rawFft != null && rawFft.size == FFT_BIN_COUNT) {
                 bridge.feedFft512(rawFft)
             }
@@ -102,25 +102,12 @@ class ProjectMGlRenderer(
         pendingPresetContent = presetContent
     }
 
-    private fun createSyntheticFft(nowMs: Long): IntArray {
-        val bins = IntArray(FFT_BIN_COUNT)
-        val phase = nowMs / SYNTHETIC_CYCLE_STEP_MS
-        val center = (phase % FFT_BIN_COUNT).toInt()
-        for (index in bins.indices) {
-            val distance = minOf(kotlin.math.abs(index - center), FFT_BIN_COUNT - kotlin.math.abs(index - center))
-            bins[index] = (SYNTHETIC_BASE + (SYNTHETIC_PEAK * kotlin.math.exp(-distance * distance / 180.0))).toInt()
-        }
-        return bins
-    }
-
     companion object {
         private const val TAG = "ProjectMGlRenderer"
         private const val FFT_BIN_COUNT = 512
         private const val SILENCE_BIN_THRESHOLD = 20
         private const val SILENCE_DELAY_MS = 4_000L
-        private const val SYNTHETIC_CYCLE_STEP_MS = 32L
-        private const val SYNTHETIC_BASE = 100
-        private const val SYNTHETIC_PEAK = 2_500
         private const val TOUCH_TYPE_RANDOM = 0
+        private val ZERO_FFT = IntArray(FFT_BIN_COUNT)
     }
 }
