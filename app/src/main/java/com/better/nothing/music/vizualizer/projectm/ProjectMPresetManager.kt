@@ -32,6 +32,13 @@ class ProjectMPresetManager(private val context: Context) {
         return isFavorite
     }
 
+    fun getFavoritePresetPathsForExport(): List<String> {
+        return favoritesPreferences.getStringSet(FAVORITES_KEY, emptySet())
+            .orEmpty()
+            .map { File(it).relativeToOrSelf(presetsDir).path }
+            .sorted()
+    }
+
     fun hasPresets(): Boolean {
         return getAvailablePresets().isNotEmpty()
     }
@@ -41,7 +48,9 @@ class ProjectMPresetManager(private val context: Context) {
         fun walk(dir: File) {
             dir.listFiles()?.forEach { file ->
                 if (file.isDirectory) {
-                    walk(file)
+                    if (!isExcludedCategory(file.relativeTo(presetsDir).path)) {
+                        walk(file)
+                    }
                 } else if (file.name.lowercase().endsWith(".milk")) {
                     results.add(file)
                 }
@@ -91,7 +100,7 @@ class ProjectMPresetManager(private val context: Context) {
                     val parts = entry.name.split('/')
                     val relativePath = if (parts.size > 1) parts.drop(1).joinToString("/") else entry.name
 
-                    if (relativePath.isNotBlank()) {
+                    if (relativePath.isNotBlank() && !isExcludedCategory(relativePath)) {
                         val targetDir = if (entryName.endsWith(".milk")) presetsDir else texturesDir
                         val targetFile = File(targetDir, relativePath)
                         targetFile.parentFile?.mkdirs()
@@ -163,6 +172,7 @@ class ProjectMPresetManager(private val context: Context) {
     companion object {
         private const val TAG = "ProjectMPresetManager"
         private const val FAVORITES_KEY = "favorite_presets"
+        private val EXCLUDED_PRESET_CATEGORIES = setOf("sparkle", "supernova")
 
         const val GITHUB_REPO_URL =
             "https://github.com/projectM-visualizer/presets-cream-of-the-crop"
@@ -172,5 +182,9 @@ class ProjectMPresetManager(private val context: Context) {
 
         const val RAW_PRESET_BASE_URL =
             "https://raw.githubusercontent.com/projectM-visualizer/presets-cream-of-the-crop/master/"
+    }
+
+    private fun isExcludedCategory(relativePath: String): Boolean {
+        return relativePath.substringBefore('/').lowercase() in EXCLUDED_PRESET_CATEGORIES
     }
 }
