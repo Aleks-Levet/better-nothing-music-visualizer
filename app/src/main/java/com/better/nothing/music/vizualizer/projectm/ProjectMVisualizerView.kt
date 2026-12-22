@@ -20,7 +20,6 @@ class ProjectMVisualizerView @JvmOverloads constructor(
         setEGLContextClientVersion(3)
         setRenderer(renderer)
         renderMode = RENDERMODE_CONTINUOUSLY
-        keepScreenOn = true
     }
 
     fun loadPreset(presetPath: String) {

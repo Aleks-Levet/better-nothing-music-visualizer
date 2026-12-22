@@ -1,0 +1,185 @@
+package com.better.nothing.music.vizualizer.projectm
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.verticalScroll
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.better.nothing.music.vizualizer.ui.BodyText
+import com.better.nothing.music.vizualizer.ui.CardHeader
+import com.better.nothing.music.vizualizer.ui.ExpressiveCard
+import com.better.nothing.music.vizualizer.ui.ExpressiveSlider
+import com.better.nothing.music.vizualizer.ui.ExpressiveSwitch
+import com.better.nothing.music.vizualizer.ui.ExpandableExpressiveCard
+import com.better.nothing.music.vizualizer.ui.LocalAppSpacing
+import com.better.nothing.music.vizualizer.ui.ScreenTitle
+import kotlin.math.roundToInt
+
+@Composable
+fun ProjectMSettingsDialog(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val settings = remember(context) { ProjectMSettings(context) }
+    var maxScreenBrightness by rememberSaveable { mutableStateOf(settings.maxScreenBrightness) }
+    var keepScreenOn by rememberSaveable { mutableStateOf(settings.keepScreenOn) }
+    var autoSwitchPresets by rememberSaveable { mutableStateOf(settings.autoSwitchPresets) }
+    var autoSwitchDurationSeconds by rememberSaveable {
+        mutableIntStateOf(settings.autoSwitchDurationSeconds)
+    }
+    var autoSwitchExpanded by rememberSaveable { mutableStateOf(false) }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = LocalAppSpacing.current.edge)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(onClick = onDismiss) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = "Back",
+                        )
+                    }
+                    ScreenTitle(
+                        text = "Milkdrop visualizer settings",
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+
+                ExpressiveCard(modifier = Modifier.fillMaxWidth()) {
+                    CardHeader(
+                        title = "Maximum screen brightness",
+                        trailingContent = {
+                            ExpressiveSwitch(
+                                checked = maxScreenBrightness,
+                                onCheckedChange = {
+                                    maxScreenBrightness = it
+                                    settings.setMaxScreenBrightness(it)
+                                },
+                            )
+                        },
+                    )
+                    BodyText("Use full brightness while the fullscreen visualizer is open.")
+                }
+
+                ExpressiveCard(modifier = Modifier.fillMaxWidth()) {
+                    CardHeader(
+                        title = "Keep screen on",
+                        trailingContent = {
+                            ExpressiveSwitch(
+                                checked = keepScreenOn,
+                                onCheckedChange = {
+                                    keepScreenOn = it
+                                    settings.setKeepScreenOn(it)
+                                },
+                            )
+                        },
+                    )
+                    BodyText("Prevent the display from sleeping during visualization.")
+                }
+
+                ExpandableExpressiveCard(
+                    title = "Auto-switch presets",
+                    subtitle = "Automatically switch to a random preset",
+                    icon = Icons.Default.Timer,
+                    expanded = autoSwitchExpanded,
+                    onExpandedChange = { autoSwitchExpanded = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    trailingContent = {
+                        ExpressiveSwitch(
+                            checked = autoSwitchPresets,
+                            onCheckedChange = {
+                                autoSwitchPresets = it
+                                settings.setAutoSwitchPresets(it)
+                            },
+                        )
+                    },
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        val durationIndex = ProjectMSettings.AUTO_SWITCH_DURATIONS
+                            .indexOf(autoSwitchDurationSeconds)
+                            .coerceAtLeast(0)
+                        CardHeader(
+                            title = "Switch interval",
+                            trailingContent = {
+                                Text(
+                                    text = "$autoSwitchDurationSeconds seconds",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            },
+                        )
+                        ExpressiveSlider(
+                            value = durationIndex.toFloat(),
+                            onValueChange = { value ->
+                                val index = value.roundToInt()
+                                    .coerceIn(ProjectMSettings.AUTO_SWITCH_DURATIONS.indices)
+                                val seconds = ProjectMSettings.AUTO_SWITCH_DURATIONS[index]
+                                if (seconds != autoSwitchDurationSeconds) {
+                                    autoSwitchDurationSeconds = seconds
+                                    settings.setAutoSwitchDurationSeconds(seconds)
+                                }
+                            },
+                            valueRange = 0f..(ProjectMSettings.AUTO_SWITCH_DURATIONS.lastIndex.toFloat()),
+                            steps = ProjectMSettings.AUTO_SWITCH_DURATIONS.size - 2,
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text("5 sec", style = MaterialTheme.typography.labelSmall)
+                            Text("100 sec", style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+
+                Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
+            }
+        }
+    }
+}

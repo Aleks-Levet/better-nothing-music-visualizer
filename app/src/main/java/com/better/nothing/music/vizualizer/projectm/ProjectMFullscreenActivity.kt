@@ -4,6 +4,8 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.os.Handler
+import android.os.Looper
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
@@ -12,6 +14,7 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -33,6 +36,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var statusText: TextView
     private lateinit var presetManager: ProjectMPresetManager
+    private lateinit var projectMSettings: ProjectMSettings
 
     private var presetFiles: List<File> = emptyList()
     private var currentPresetIndex = 0
@@ -42,6 +46,13 @@ class ProjectMFullscreenActivity : ComponentActivity() {
     private val gravity = FloatArray(3)
     private var hasGravityEstimate = false
     private var lastShakeAtMs = 0L
+    private var activityResumed = false
+    private val autoSwitchHandler = Handler(Looper.getMainLooper())
+    private val autoSwitchRunnable = Runnable {
+        if (activityResumed) {
+            switchToRandomPreset(showFeedback = false)
+        }
+    }
 
     private val shakeSensorListener = object : SensorEventListener {
         override fun onSensorChanged(event: SensorEvent) {
@@ -66,6 +77,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         )
 
         presetManager = ProjectMPresetManager(this)
+        projectMSettings = ProjectMSettings(this)
 
         // Preload available presets immediately if already downloaded
         presetFiles = presetManager.getAvailablePresets().sortedBy { it.absolutePath }
@@ -236,6 +248,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
                 currentPresetIndex = presetFiles.indexOf(vibrantPreset).coerceAtLeast(0)
                 currentPresetFile = vibrantPreset
                 visualizerView.loadPreset(vibrantPreset.absolutePath)
+                scheduleAutoSwitch()
             } else {
                 loadFallbackPreset()
             }
@@ -252,7 +265,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         displayPreset(presetFiles[currentPresetIndex])
     }
 
-    private fun switchToRandomPreset() {
+    private fun switchToRandomPreset(showFeedback: Boolean = true) {
         if (presetFiles.isEmpty()) {
             presetFiles = presetManager.getAvailablePresets().sortedBy { it.absolutePath }
         }
@@ -261,14 +274,17 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         val currentIndex = currentPresetIndex.coerceIn(presetFiles.indices)
         val randomOffset = Random.nextInt(presetFiles.size - 1)
         currentPresetIndex = if (randomOffset >= currentIndex) randomOffset + 1 else randomOffset
-        displayPreset(presetFiles[currentPresetIndex])
+        displayPreset(presetFiles[currentPresetIndex], showFeedback)
     }
 
-    private fun displayPreset(preset: File) {
+    private fun displayPreset(preset: File, showFeedback: Boolean = true) {
         currentPresetFile = preset
         visualizerView.loadPreset(preset.absolutePath)
-        visualizerView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-        Toast.makeText(this, preset.nameWithoutExtension, Toast.LENGTH_SHORT).show()
+        if (showFeedback) {
+            visualizerView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            Toast.makeText(this, preset.nameWithoutExtension, Toast.LENGTH_SHORT).show()
+        }
+        scheduleAutoSwitch()
     }
 
     private fun toggleCurrentFavorite() {
@@ -311,7 +327,17 @@ class ProjectMFullscreenActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        activityResumed = true
         hasGravityEstimate = false
+        visualizerView.keepScreenOn = projectMSettings.keepScreenOn
+        window.attributes = window.attributes.apply {
+            screenBrightness = if (projectMSettings.maxScreenBrightness) {
+                WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL
+            } else {
+                WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+            }
+        }
+        scheduleAutoSwitch()
         val sensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
         if (sensor == null) {
             Log.w(TAG, "Accelerometer unavailable; shake-to-switch is disabled")
@@ -326,9 +352,25 @@ class ProjectMFullscreenActivity : ComponentActivity() {
     }
 
     override fun onPause() {
+        activityResumed = false
+        autoSwitchHandler.removeCallbacks(autoSwitchRunnable)
         sensorManager.unregisterListener(shakeSensorListener)
         hasGravityEstimate = false
+        visualizerView.keepScreenOn = false
+        window.attributes = window.attributes.apply {
+            screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+        }
         super.onPause()
+    }
+
+    private fun scheduleAutoSwitch() {
+        autoSwitchHandler.removeCallbacks(autoSwitchRunnable)
+        if (!activityResumed || !projectMSettings.autoSwitchPresets || presetFiles.size < 2) return
+
+        autoSwitchHandler.postDelayed(
+            autoSwitchRunnable,
+            projectMSettings.autoSwitchDurationSeconds * 1_000L,
+        )
     }
 
     private fun loadFallbackPreset() {

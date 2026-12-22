@@ -48,6 +48,7 @@ import androidx.compose.material.icons.filled.Leaderboard
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Wifi
@@ -138,7 +139,9 @@ import com.better.nothing.music.vizualizer.ui.ExpressiveSplitButton
 import com.better.nothing.music.vizualizer.ui.LocalAppSpacing
 import com.better.nothing.music.vizualizer.ui.MainViewModel
 import com.better.nothing.music.vizualizer.ui.LinkCard
+import com.better.nothing.music.vizualizer.ui.IndicatorPill
 import com.better.nothing.music.vizualizer.projectm.ProjectMFullscreenActivity
+import com.better.nothing.music.vizualizer.projectm.ProjectMSettingsDialog
 import androidx.compose.material.icons.filled.BlurCircular
 import java.util.Locale
 import java.net.InetAddress
@@ -317,22 +320,48 @@ fun AudioScreen(
         var isLinkCardPressed by remember {
             mutableStateOf(projectPrefs.getBoolean("link_card_pressed", false))
         }
+        var showProjectMSettings by rememberSaveable { mutableStateOf(false) }
+
+        val openProjectMVisualizer = {
+            if (!isLinkCardPressed) {
+                isLinkCardPressed = true
+                projectPrefs.edit().putBoolean("link_card_pressed", true).apply()
+            }
+            val intent = Intent(context, ProjectMFullscreenActivity::class.java)
+            context.startActivity(intent)
+        }
 
         LinkCard(
             title = "Full-screen vizualizer",
             subtitle = "Milkdrop presets visualized in full screen",
             icon = Icons.Default.BlurCircular,
             containerColor = if (!isLinkCardPressed) MaterialTheme.colorScheme.onSecondary else null,
-            onClick = {
-                if (!isLinkCardPressed) {
-                    isLinkCardPressed = true
-                    projectPrefs.edit().putBoolean("link_card_pressed", true).apply()
+            onClick = openProjectMVisualizer,
+            modifier = Modifier.fillMaxWidth(),
+            trailingContent = {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IndicatorPill(
+                        isExpanded = false,
+                        isLink = true,
+                        onClick = { showProjectMSettings = true },
+                        icon = Icons.Default.Settings,
+                        contentDescription = "Milkdrop visualizer settings",
+                    )
+                    IndicatorPill(
+                        isExpanded = false,
+                        isLink = true,
+                        onClick = openProjectMVisualizer,
+                    )
                 }
-                val intent = Intent(context, ProjectMFullscreenActivity::class.java)
-                context.startActivity(intent)
             },
-            modifier = Modifier.fillMaxWidth()
         )
+
+        if (showProjectMSettings) {
+            ProjectMSettingsDialog(onDismiss = { showProjectMSettings = false })
+        }
 
         OutputSelectionCard(
             glyphsEnabled = glyphsEnabled,
