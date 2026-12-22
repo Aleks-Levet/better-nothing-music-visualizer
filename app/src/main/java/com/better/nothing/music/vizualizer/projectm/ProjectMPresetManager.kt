@@ -161,21 +161,26 @@ class ProjectMPresetManager(private val context: Context) {
 
                     if (relativePath.isNotBlank() && !isExcludedCategory(relativePath)) {
                         val targetDir = if (entryName.endsWith(".milk")) presetsDir else texturesDir
-                        val targetFile = File(targetDir, relativePath)
-                        targetFile.parentFile?.mkdirs()
+                        val targetFile = safeTargetFile(targetDir, relativePath)
+                        if (targetFile == null) {
+                            Log.w(TAG, "Skipping preset archive entry outside target directory: ${entry.name}")
+                        } else {
+                            targetFile.parentFile?.mkdirs()
 
-                        FileOutputStream(targetFile).use { out ->
-                            var count: Int
-                            while (zipStream.read(buffer).also { count = it } != -1) {
-                                out.write(buffer, 0, count)
-                                downloadedBytes += count
-                                if (totalLength > 0) {
-                                    val percent = ((downloadedBytes.toDouble() / totalLength) * 100).toInt().coerceIn(0, 99)
-                                    onProgress(percent)
+                            FileOutputStream(targetFile).use { out ->
+                                var count: Int
+                                while (zipStream.read(buffer).also { count = it } != -1) {
+                                    out.write(buffer, 0, count)
+                                    downloadedBytes += count
+                                    if (totalLength > 0) {
+                                        val percent = ((downloadedBytes.toDouble() / totalLength) * 100)
+                                            .toInt().coerceIn(0, 99)
+                                        onProgress(percent)
+                                    }
                                 }
                             }
+                            extractedCount++
                         }
-                        extractedCount++
                     }
                 }
                 zipStream.closeEntry()
@@ -200,7 +205,12 @@ class ProjectMPresetManager(private val context: Context) {
         fileUrl: String
     ): Result<File> = withContext(Dispatchers.IO) {
         try {
-            val targetFile = File(presetsDir, presetName)
+            if (!presetName.endsWith(".milk", ignoreCase = true)) {
+                return@withContext Result.failure(IllegalArgumentException("Invalid preset file name"))
+            }
+            val targetFile = safeTargetFile(presetsDir, presetName)
+                ?: return@withContext Result.failure(IllegalArgumentException("Invalid preset file name"))
+            targetFile.parentFile?.mkdirs()
             val url = URL(fileUrl)
             val connection = url.openConnection() as HttpURLConnection
             connection.connectTimeout = 10000
@@ -343,5 +353,11 @@ class ProjectMPresetManager(private val context: Context) {
 
     private fun isExcludedCategory(relativePath: String): Boolean {
         return relativePath.substringBefore('/').lowercase() in EXCLUDED_PRESET_CATEGORIES
+    }
+
+    private fun safeTargetFile(targetDir: File, relativePath: String): File? {
+        val root = targetDir.canonicalFile.toPath()
+        val target = File(targetDir, relativePath).canonicalFile.toPath()
+        return target.takeIf { it.startsWith(root) }?.toFile()
     }
 }

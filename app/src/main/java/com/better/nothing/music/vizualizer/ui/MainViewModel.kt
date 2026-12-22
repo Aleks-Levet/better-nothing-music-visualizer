@@ -27,7 +27,7 @@ import com.better.nothing.music.vizualizer.service.IdleBreathingService
 import com.better.nothing.music.vizualizer.service.NetworkSyncManager
 import com.better.nothing.music.vizualizer.projectm.ProjectMPresetManager
 import com.better.nothing.music.vizualizer.updater.AppUpdateAndStatsManager
-import com.better.nothing.music.vizualizer.updater.SilentUpdateInstaller
+import com.better.nothing.music.vizualizer.updater.ApkUpdateInstaller
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.palette.graphics.Palette
@@ -1397,7 +1397,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun installApk(file: File) {
         try {
-            SilentUpdateInstaller.install(ctx, file)
+            ApkUpdateInstaller.install(ctx, file)
         } catch (e: Exception) {
             Log.e("MainViewModel", "Installation failed", e)
             Toast.makeText(ctx, ctx.getString(R.string.installation_failed, e.message), Toast.LENGTH_SHORT).show()
