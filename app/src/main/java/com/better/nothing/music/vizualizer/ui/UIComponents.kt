@@ -1152,7 +1152,9 @@ fun IndicatorPill(
     isExpanded: Boolean,
     modifier: Modifier = Modifier,
     isLink: Boolean = false,
-    onClick: (() -> Unit)? = null
+    onClick: (() -> Unit)? = null,
+    icon: ImageVector? = null,
+    contentDescription: String? = null,
 ) {
     val view = LocalView.current
     val interactionSource = remember { MutableInteractionSource() }
@@ -1252,8 +1254,8 @@ fun IndicatorPill(
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
-                imageVector = if (isLink) Icons.Default.ChevronRight else Icons.Default.ExpandMore,
-                contentDescription = null,
+                imageVector = icon ?: if (isLink) Icons.Default.ChevronRight else Icons.Default.ExpandMore,
+                contentDescription = contentDescription,
                 modifier = Modifier
                     .size(20.dp)
                     .graphicsLayer {
@@ -1833,6 +1835,22 @@ fun NativeBottomBar(
                             label = "nav_tab_alpha"
                         )
 
+                        val animatedOffsetY by animateDpAsState(
+                            targetValue = if (isVisible) 0.dp else 24.dp,
+                            animationSpec = if (isVisible) {
+                                spring(
+                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                    stiffness = Spring.StiffnessMediumLow
+                                )
+                            } else {
+                                tween(
+                                    durationMillis = 400,
+                                    easing = EaseOutCubic
+                                )
+                            },
+                            label = "nav_tab_offset"
+                        )
+
                         val selectionScale by animateFloatAsState(
                             targetValue = if (isSelected) 1.12f else 0.95f,
                             animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium),
@@ -1850,7 +1868,10 @@ fun NativeBottomBar(
                             NavigationBarItem(
                                 modifier = Modifier
                                     .weight(animatedWeight)
-                                    .graphicsLayer { alpha = animatedAlpha },
+                                    .graphicsLayer {
+                                        alpha = animatedAlpha
+                                        translationY = animatedOffsetY.toPx()
+                                    },
                                 selected = isSelected,
                                 onClick = {
                                     haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
