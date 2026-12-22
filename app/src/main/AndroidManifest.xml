@@ -89,6 +89,16 @@
         </service>
 
         <service
+            android:name=".service.AlbumArtNotificationListenerService"
+            android:exported="true"
+            android:label="@string/album_art_listener_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <service
             android:name=".service.VisualizerTileService"
             android:exported="true"
             android:icon="@drawable/ic_qs_tile"
