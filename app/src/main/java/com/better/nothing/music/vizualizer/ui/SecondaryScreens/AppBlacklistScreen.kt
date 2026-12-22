@@ -232,7 +232,7 @@ internal fun AppBlacklistScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "${filteredApps.size} apps (${selectedPackages.size} blacklisted)",
+                        text = stringResource(R.string.app_blacklist_summary_format, filteredApps.size, selectedPackages.size),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.secondary
                     )

@@ -466,4 +466,61 @@
     <string name="overlay_disclaimer_dismiss" tools:ignore="MissingTranslation">Got it</string>
     <string name="flashlight_disclaimer_title" tools:ignore="MissingTranslation">Safety Notice</string>
     <string name="flashlight_disclaimer_text" tools:ignore="MissingTranslation">Never look directly into the flashlight, it can be very harmful for your eyes. Flashlight mode is designed to project light (e.g., in a dark room).</string>
+
+    <!-- Recently discovered user-visible strings -->
+    <string name="local_network_permission_required" tools:ignore="MissingTranslation">Local network permission is required</string>
+    <string name="screen_capture_prompt_failed" tools:ignore="MissingTranslation">Failed to launch screen capture prompt</string>
+    <string name="shizuku_permission_granted" tools:ignore="MissingTranslation">Shizuku permission granted! Screen share prompt bypassed successfully.</string>
+    <string name="shizuku_bypass_failed" tools:ignore="MissingTranslation">Failed to bypass: %s</string>
+    <string name="screen_share_bypassed" tools:ignore="MissingTranslation">Screen share prompt bypassed successfully!</string>
+    <string name="shizuku_grant_permission_prompt" tools:ignore="MissingTranslation">Please grant Shizuku permission in the popup dialog</string>
+    <string name="shizuku_not_running" tools:ignore="MissingTranslation">Shizuku service is not running. Please start Shizuku.</string>
+    <string name="shizuku_failed_open_app" tools:ignore="MissingTranslation">Failed to open Shizuku app</string>
+    <string name="shizuku_opening_play_store" tools:ignore="MissingTranslation">Opening Shizuku in Play Store...</string>
+    <string name="shizuku_not_installed" tools:ignore="MissingTranslation">Shizuku is not installed. Opening Play Store...</string>
+    <string name="shizuku_install_prompt" tools:ignore="MissingTranslation">Please install Shizuku from the Play Store</string>
+    <string name="welcome_tour_title" tools:ignore="MissingTranslation">Welcome Tour</string>
+    <string name="welcome_tour_subtitle" tools:ignore="MissingTranslation">Replay the app walkthrough and tour</string>
+    <string name="welcome_tour_welcome" tools:ignore="MissingTranslation">Welcome to BNMV!</string>
+    <string name="welcome_tour_intro" tools:ignore="MissingTranslation">Here\'s a quick welcome tour if it\'s your first time using the app. If you\'re a nerd or already know how it works, feel free to skip it using the \"Skip, i don\'t give a fuck\" button.</string>
+    <string name="welcome_tour_sliders_title" tools:ignore="MissingTranslation">Caution, lots of sliders ahead!</string>
+    <string name="welcome_tour_sliders_body" tools:ignore="MissingTranslation">Yes, there is a substantial amount of sliders in this app, so take time to play with each one of them to familiarize yourself and not be overwhelmed! I did my best to make it as simple as I can while still letting the app be flexible and customizable!</string>
+    <string name="welcome_tour_page3_title" tools:ignore="MissingTranslation">Tour Page 3 (Placeholder)</string>
+    <string name="welcome_tour_page3_body" tools:ignore="MissingTranslation">Placeholder for additional tour content. I\'ll explain the next pages later.</string>
+    <string name="welcome_tour_page4_title" tools:ignore="MissingTranslation">Tour Page 4 (Placeholder)</string>
+    <string name="welcome_tour_page4_body" tools:ignore="MissingTranslation">Final placeholder page. Enjoy exploring BNMV!</string>
+    <string name="welcome_tour_skip" tools:ignore="MissingTranslation">Skip, i don\'t give a fuck</string>
+    <string name="finish" tools:ignore="MissingTranslation">Finish</string>
+    <string name="full_screen_visualizer" tools:ignore="MissingTranslation">Full-screen vizualizer</string>
+    <string name="milkdrop_visualizer_subtitle" tools:ignore="MissingTranslation">Milkdrop presets visualized in full screen</string>
+    <string name="milkdrop_visualizer_settings" tools:ignore="MissingTranslation">Milkdrop visualizer settings</string>
+    <string name="milkdrop_max_brightness" tools:ignore="MissingTranslation">Maximum screen brightness</string>
+    <string name="milkdrop_max_brightness_desc" tools:ignore="MissingTranslation">Use full brightness while the fullscreen visualizer is open.</string>
+    <string name="milkdrop_keep_screen_on" tools:ignore="MissingTranslation">Keep screen on</string>
+    <string name="milkdrop_keep_screen_on_desc" tools:ignore="MissingTranslation">Prevent the display from sleeping during visualization.</string>
+    <string name="milkdrop_auto_switch" tools:ignore="MissingTranslation">Auto-switch presets</string>
+    <string name="milkdrop_auto_switch_desc" tools:ignore="MissingTranslation">Automatically switch to a random preset</string>
+    <string name="milkdrop_switch_interval" tools:ignore="MissingTranslation">Switch interval</string>
+    <string name="milkdrop_seconds_format" tools:ignore="MissingTranslation">%d seconds</string>
+    <string name="milkdrop_5_seconds" tools:ignore="MissingTranslation">5 sec</string>
+    <string name="milkdrop_100_seconds" tools:ignore="MissingTranslation">100 sec</string>
+    <string name="milkdrop_downloading_presets" tools:ignore="MissingTranslation">Downloading Milkdrop preset pack...</string>
+    <string name="milkdrop_downloading_presets_progress" tools:ignore="MissingTranslation">Downloading Milkdrop preset pack (%d%%)...</string>
+    <string name="milkdrop_no_preset_favorite" tools:ignore="MissingTranslation">No Milkdrop preset to favorite</string>
+    <string name="milkdrop_added_to_favorites" tools:ignore="MissingTranslation">Added to favorites</string>
+    <string name="milkdrop_removed_from_favorites" tools:ignore="MissingTranslation">Removed from favorites</string>
+    <string name="milkdrop_favorite_status_format" tools:ignore="MissingTranslation">%1$s: %2$s</string>
+    <string name="color_solid" tools:ignore="MissingTranslation">Solid</string>
+    <string name="color_gradient" tools:ignore="MissingTranslation">Gradient</string>
+    <string name="spin_to_the_beat" tools:ignore="MissingTranslation">Spin to the Beat</string>
+    <string name="gradient_smoothness" tools:ignore="MissingTranslation">Gradient Smoothness</string>
+    <string name="preview" tools:ignore="MissingTranslation">Preview</string>
+    <string name="close" tools:ignore="MissingTranslation">Close</string>
+    <string name="create_gradient" tools:ignore="MissingTranslation">Create Gradient</string>
+    <string name="create_custom_gradient" tools:ignore="MissingTranslation">Create Custom Gradient</string>
+    <string name="color_stops_format" tools:ignore="MissingTranslation">Color Stops (%d/5):</string>
+    <string name="add_color_stop" tools:ignore="MissingTranslation">Add Color Stop</string>
+    <string name="remove_color_stop" tools:ignore="MissingTranslation">Remove Color Stop</string>
+    <string name="pick_color_stop_format" tools:ignore="MissingTranslation">Pick Color for Stop #%d:</string>
+    <string name="app_blacklist_summary_format" tools:ignore="MissingTranslation">%1$d apps (%2$d blacklisted)</string>
 </resources>

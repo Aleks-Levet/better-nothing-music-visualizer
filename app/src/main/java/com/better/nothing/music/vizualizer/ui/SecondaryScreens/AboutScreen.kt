@@ -126,8 +126,8 @@ internal fun AboutScreen(
                 // Welcome Tour Action
                 LinkCard(
                     icon = Icons.Default.Explore,
-                    title = "Welcome Tour",
-                    subtitle = "Replay the app walkthrough and tour",
+                    title = stringResource(R.string.welcome_tour_title),
+                    subtitle = stringResource(R.string.welcome_tour_subtitle),
                     onClick = {
                         viewModel.hideAbout()
                         viewModel.showWelcomeTour()

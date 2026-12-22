@@ -62,7 +62,7 @@ class TrampolineActivity : AppCompatActivity() {
         if (isGranted) {
             startServiceDirectly(startSource)
         } else {
-            Toast.makeText(this, "Local network permission is required", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.local_network_permission_required), Toast.LENGTH_SHORT).show()
             AudioCaptureService.requestTileRefresh(this)
             finishWithNoAnimation()
         }
@@ -115,7 +115,7 @@ class TrampolineActivity : AppCompatActivity() {
                     try {
                         projectionLauncher.launch(projectionManager.createScreenCaptureIntent())
                     } catch (e: Exception) {
-                        Toast.makeText(this, "Failed to launch screen capture prompt", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, getString(R.string.screen_capture_prompt_failed), Toast.LENGTH_SHORT).show()
                         AudioCaptureService.requestTileRefresh(this)
                         finishWithNoAnimation()
                     }

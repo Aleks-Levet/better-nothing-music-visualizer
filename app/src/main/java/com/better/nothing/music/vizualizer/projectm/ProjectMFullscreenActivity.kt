@@ -204,7 +204,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
             setTextColor(android.graphics.Color.WHITE)
             textSize = 14f
             setPadding(0, 16, 0, 0)
-            text = "Downloading Milkdrop preset pack..."
+            text = getString(R.string.milkdrop_downloading_presets)
         }
         loadingContainer.addView(statusText)
         rootLayout.addView(loadingContainer)
@@ -223,7 +223,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
                 val result = presetManager.downloadPresetPack { progress ->
                     lifecycleScope.launch(Dispatchers.Main) {
                         progressBar.progress = progress
-                        statusText.text = "Downloading Milkdrop preset pack ($progress%)..."
+                        statusText.text = getString(R.string.milkdrop_downloading_presets_progress, progress)
                     }
                 }
                 withContext(Dispatchers.Main) {
@@ -290,14 +290,21 @@ class ProjectMFullscreenActivity : ComponentActivity() {
     private fun toggleCurrentFavorite() {
         val preset = currentPresetFile
         if (preset == null) {
-            Toast.makeText(this, "No Milkdrop preset to favorite", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.milkdrop_no_preset_favorite), Toast.LENGTH_SHORT).show()
             return
         }
 
         val isFavorite = presetManager.toggleFavorite(preset)
-        val status = if (isFavorite) "Added to favorites" else "Removed from favorites"
+        val status = getString(
+            if (isFavorite) R.string.milkdrop_added_to_favorites
+            else R.string.milkdrop_removed_from_favorites
+        )
         visualizerView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-        Toast.makeText(this, "$status: ${preset.nameWithoutExtension}", Toast.LENGTH_SHORT).show()
+        Toast.makeText(
+            this,
+            getString(R.string.milkdrop_favorite_status_format, status, preset.nameWithoutExtension),
+            Toast.LENGTH_SHORT
+        ).show()
     }
 
     private fun handleAccelerometer(event: SensorEvent) {

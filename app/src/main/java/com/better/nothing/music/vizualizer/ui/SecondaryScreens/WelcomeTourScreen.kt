@@ -171,7 +171,7 @@ fun WelcomeTourScreen(
                                 Spacer(modifier = Modifier.height(32.dp))
 
                                 Text(
-                                    text = "Welcome to BNMV!",
+                                    text = stringResource(R.string.welcome_tour_welcome),
                                     style = MaterialTheme.typography.headlineLarge,
                                     fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.Center,
@@ -181,7 +181,7 @@ fun WelcomeTourScreen(
                                 Spacer(modifier = Modifier.height(16.dp))
 
                                 Text(
-                                    text = "Here's a quick welcome tour if it's your first time using the app. If you're a nerd or already know how it works, feel free to skip it using the \"Skip, i don't give a fuck\" button.",
+                                    text = stringResource(R.string.welcome_tour_intro),
                                     style = MaterialTheme.typography.bodyLarge,
                                     textAlign = TextAlign.Center,
                                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f)
@@ -235,7 +235,7 @@ fun WelcomeTourScreen(
                                 Spacer(modifier = Modifier.height(28.dp))
 
                                 Text(
-                                    text = "Caution, lots of sliders ahead!",
+                                    text = stringResource(R.string.welcome_tour_sliders_title),
                                     style = MaterialTheme.typography.headlineMedium,
                                     fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.Center,
@@ -245,7 +245,7 @@ fun WelcomeTourScreen(
                                 Spacer(modifier = Modifier.height(12.dp))
 
                                 Text(
-                                    text = "Yes, there is a substantial amount of sliders in this app, so take time to play with each one of them to familiarize yourself and not be overwhelmed! I did my best to make it as simple as I can while still letting the app be flexible and customizable!",
+                                    text = stringResource(R.string.welcome_tour_sliders_body),
                                     style = MaterialTheme.typography.bodyMedium,
                                     textAlign = TextAlign.Center,
                                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f)
@@ -268,7 +268,7 @@ fun WelcomeTourScreen(
 
                                 // Page 2: Placeholder
                                 Text(
-                                    text = "Tour Page 3 (Placeholder)",
+                                    text = stringResource(R.string.welcome_tour_page3_title),
                                     style = MaterialTheme.typography.headlineLarge,
                                     fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.Center,
@@ -278,7 +278,7 @@ fun WelcomeTourScreen(
                                 Spacer(modifier = Modifier.height(16.dp))
 
                                 Text(
-                                    text = "Placeholder for additional tour content. I'll explain the next pages later.",
+                                    text = stringResource(R.string.welcome_tour_page3_body),
                                     style = MaterialTheme.typography.bodyLarge,
                                     textAlign = TextAlign.Center,
                                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
@@ -301,7 +301,7 @@ fun WelcomeTourScreen(
 
                                 // Page 3: Placeholder
                                 Text(
-                                    text = "Tour Page 4 (Placeholder)",
+                                    text = stringResource(R.string.welcome_tour_page4_title),
                                     style = MaterialTheme.typography.headlineLarge,
                                     fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.Center,
@@ -311,7 +311,7 @@ fun WelcomeTourScreen(
                                 Spacer(modifier = Modifier.height(16.dp))
 
                                 Text(
-                                    text = "Final placeholder page. Enjoy exploring BNMV!",
+                                    text = stringResource(R.string.welcome_tour_page4_body),
                                     style = MaterialTheme.typography.bodyLarge,
                                     textAlign = TextAlign.Center,
                                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
@@ -378,7 +378,7 @@ fun WelcomeTourScreen(
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                     ) {
                         Text(
-                            text = "Skip, i don't give a fuck",
+                            text = stringResource(R.string.welcome_tour_skip),
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold
                         )
@@ -396,7 +396,7 @@ fun WelcomeTourScreen(
                 // Bottom left: Back / last page button (when page != 0 and page < 4)
                 if (pagerState.currentPage > 0 && pagerState.currentPage < 4) {
                     TourActionButton(
-                        text = "Back",
+                        text = stringResource(R.string.back),
                         icon = Icons.AutoMirrored.Filled.ArrowBack,
                         onClick = {
                             coroutineScope.launch {
@@ -412,7 +412,7 @@ fun WelcomeTourScreen(
                 if (pagerState.currentPage < 4) {
                     val isLastPage = pagerState.currentPage == 3
                     TourActionButton(
-                        text = if (isLastPage) "Finish" else "Next",
+                        text = stringResource(if (isLastPage) R.string.finish else R.string.notification_action_next),
                         icon = Icons.AutoMirrored.Filled.ArrowForward,
                         onClick = {
                             coroutineScope.launch {

@@ -202,7 +202,7 @@ fun VisualsScreen(
                         items = listOf("solid", "gradient"),
                         selectedItem = colorType,
                         onItemSelection = { viewModel.setVisualizerColorType(it) },
-                        labelProvider = { if (it == "solid") "Solid" else "Gradient" },
+                        labelProvider = { if (it == "solid") stringResource(R.string.color_solid) else stringResource(R.string.color_gradient) },
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -239,7 +239,7 @@ fun VisualsScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = "Spin to the Beat",
+                                    text = stringResource(R.string.spin_to_the_beat),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -256,7 +256,7 @@ fun VisualsScreen(
                             ) {
                                 Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                                     Text(
-                                        text = "Gradient Smoothness",
+                                        text = stringResource(R.string.gradient_smoothness),
                                         style = MaterialTheme.typography.labelLarge,
                                         color = MaterialTheme.colorScheme.primary
                                     )

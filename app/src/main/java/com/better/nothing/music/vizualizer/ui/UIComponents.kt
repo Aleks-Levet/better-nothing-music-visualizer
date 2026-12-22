@@ -3366,7 +3366,7 @@ fun AppUpdateRibbon(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "Close",
+                                contentDescription = stringResource(R.string.close),
                                 tint = textColor,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -3559,7 +3559,7 @@ fun GradientSwatchPicker(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Add,
-                            contentDescription = "Create Gradient",
+                            contentDescription = stringResource(R.string.create_gradient),
                             tint = MaterialTheme.colorScheme.primary
                         )
                     }
@@ -3587,7 +3587,7 @@ fun GradientSwatchPicker(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Add,
-                        contentDescription = "Create Gradient",
+                        contentDescription = stringResource(R.string.create_gradient),
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -3618,7 +3618,7 @@ fun CreateGradientDialog(
         onDismissRequest = onDismissRequest,
         title = {
             Text(
-                text = "Create Custom Gradient",
+                text = stringResource(R.string.create_custom_gradient),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -3638,7 +3638,7 @@ fun CreateGradientDialog(
                 )
 
                 Text(
-                    text = "Color Stops (${colorStops.size}/5):",
+                    text = stringResource(R.string.color_stops_format, colorStops.size),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary
                 )
@@ -3675,7 +3675,7 @@ fun CreateGradientDialog(
                             },
                             modifier = Modifier.size(36.dp)
                         ) {
-                            Icon(Icons.Default.AddCircle, contentDescription = "Add Color Stop")
+                            Icon(Icons.Default.AddCircle, contentDescription = stringResource(R.string.add_color_stop))
                         }
                     }
 
@@ -3691,13 +3691,13 @@ fun CreateGradientDialog(
                             },
                             modifier = Modifier.size(36.dp)
                         ) {
-                            Icon(Icons.Default.RemoveCircle, contentDescription = "Remove Color Stop")
+                            Icon(Icons.Default.RemoveCircle, contentDescription = stringResource(R.string.remove_color_stop))
                         }
                     }
                 }
 
                 Text(
-                    text = "Pick Color for Stop #${selectedStopIndex + 1}:",
+                    text = stringResource(R.string.pick_color_stop_format, selectedStopIndex + 1),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

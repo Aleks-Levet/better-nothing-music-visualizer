@@ -81,18 +81,18 @@ fun ProjectMSettingsDialog(onDismiss: () -> Unit) {
                     IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Back",
+                            contentDescription = stringResource(R.string.back),
                         )
                     }
                     ScreenTitle(
-                        text = "Milkdrop visualizer settings",
+                        text = stringResource(R.string.milkdrop_visualizer_settings),
                         modifier = Modifier.weight(1f),
                     )
                 }
 
                 ExpressiveCard(modifier = Modifier.fillMaxWidth()) {
                     CardHeader(
-                        title = "Maximum screen brightness",
+                        title = stringResource(R.string.milkdrop_max_brightness),
                         trailingContent = {
                             ExpressiveSwitch(
                                 checked = maxScreenBrightness,
@@ -103,12 +103,12 @@ fun ProjectMSettingsDialog(onDismiss: () -> Unit) {
                             )
                         },
                     )
-                    BodyText("Use full brightness while the fullscreen visualizer is open.")
+                    BodyText(stringResource(R.string.milkdrop_max_brightness_desc))
                 }
 
                 ExpressiveCard(modifier = Modifier.fillMaxWidth()) {
                     CardHeader(
-                        title = "Keep screen on",
+                        title = stringResource(R.string.milkdrop_keep_screen_on),
                         trailingContent = {
                             ExpressiveSwitch(
                                 checked = keepScreenOn,
@@ -119,12 +119,12 @@ fun ProjectMSettingsDialog(onDismiss: () -> Unit) {
                             )
                         },
                     )
-                    BodyText("Prevent the display from sleeping during visualization.")
+                    BodyText(stringResource(R.string.milkdrop_keep_screen_on_desc))
                 }
 
                 ExpandableExpressiveCard(
-                    title = "Auto-switch presets",
-                    subtitle = "Automatically switch to a random preset",
+                    title = stringResource(R.string.milkdrop_auto_switch),
+                    subtitle = stringResource(R.string.milkdrop_auto_switch_desc),
                     icon = Icons.Default.Timer,
                     expanded = autoSwitchExpanded,
                     onExpandedChange = { autoSwitchExpanded = it },
@@ -144,10 +144,10 @@ fun ProjectMSettingsDialog(onDismiss: () -> Unit) {
                             .indexOf(autoSwitchDurationSeconds)
                             .coerceAtLeast(0)
                         CardHeader(
-                            title = "Switch interval",
+                            title = stringResource(R.string.milkdrop_switch_interval),
                             trailingContent = {
                                 Text(
-                                    text = "$autoSwitchDurationSeconds seconds",
+                                    text = stringResource(R.string.milkdrop_seconds_format, autoSwitchDurationSeconds),
                                     style = MaterialTheme.typography.labelLarge,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary,
@@ -172,8 +172,8 @@ fun ProjectMSettingsDialog(onDismiss: () -> Unit) {
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
-                            Text("5 sec", style = MaterialTheme.typography.labelSmall)
-                            Text("100 sec", style = MaterialTheme.typography.labelSmall)
+                            Text(stringResource(R.string.milkdrop_5_seconds), style = MaterialTheme.typography.labelSmall)
+                            Text(stringResource(R.string.milkdrop_100_seconds), style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
