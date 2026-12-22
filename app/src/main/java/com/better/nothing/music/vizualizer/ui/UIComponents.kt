@@ -349,7 +349,7 @@ fun ExpressiveSplitButton(
             .fillMaxWidth()
             .height(56.dp)
             .background(
-                color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.3f),
+                color = MaterialTheme.colorScheme.surfaceBright.copy(alpha = 0.3f),
                 shape = RoundedCornerShape(20.dp)
             )
             .padding(4.dp),
@@ -389,7 +389,7 @@ fun ExpressiveSplitButton(
             enabled = enabled,
             interactionSource = secondaryInteraction,
             shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            color = MaterialTheme.colorScheme.surfaceBright,
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             shadowElevation = secondaryElevation,
             modifier = Modifier.weight(1f).fillMaxHeight()
@@ -456,9 +456,9 @@ fun FlowRowScope.OptionTile(
     // Color States - Base them on selection OR active expansion animation
     val isEffectivelySelected = (isSelected || isWeightExpanded) && enabled
     val backgroundColor by animateColorAsState(
-        if (!enabled) MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f)
+        if (!enabled) MaterialTheme.colorScheme.surfaceBright.copy(alpha = 0.5f)
         else if (isEffectivelySelected) MaterialTheme.colorScheme.primary
-        else MaterialTheme.colorScheme.surfaceContainerHighest,
+        else MaterialTheme.colorScheme.surfaceBright,
         label = "backgroundColor"
     )
     val contentColor by animateColorAsState(
@@ -583,9 +583,9 @@ fun RowScope.CompactOptionTile(
     val isEffectivelySelected = (isSelected || isWeightExpanded) && enabled
     val backgroundColor by animateColorAsState(
         when {
-            !enabled -> MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f)
+            !enabled -> MaterialTheme.colorScheme.surfaceBright.copy(alpha = 0.5f)
             isEffectivelySelected -> MaterialTheme.colorScheme.primary
-            else -> MaterialTheme.colorScheme.surfaceContainerHighest
+            else -> MaterialTheme.colorScheme.surfaceBright
         },
         label = "compactOptionTileBackground"
     )
@@ -692,23 +692,10 @@ fun ScreenTitle(
     }
 }
 @Composable
-fun rememberCardContainerColor(baseColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest): Color {
-    val isDark = isSystemInDarkTheme()
-    val isBackgroundDark = MaterialTheme.colorScheme.background.luminance() < 0.1f
-    return remember(baseColor, isDark, isBackgroundDark) {
-        if (isDark || isBackgroundDark) {
-            Color(ColorUtils.blendARGB(baseColor.toArgb(), Color.White.toArgb(), 0.14f))
-        } else {
-            baseColor
-        }
-    }
-}
-
-@Composable
 fun ExpressiveCard(
     modifier: Modifier = Modifier,
     shape: CornerBasedShape = MaterialTheme.shapes.large,
-    containerColor: Color = rememberCardContainerColor(),
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -757,7 +744,8 @@ fun LinkCard(
     glowColor: Color = Color(0xFF9146FF),
     trailingContent: @Composable (RowScope.() -> Unit)? = null,
     onLongClick: (() -> Unit)? = null,
-    uiAmplitude: Float = 1.0f
+    uiAmplitude: Float = 1.0f,
+    containerColor: Color? = null,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
@@ -776,7 +764,7 @@ fun LinkCard(
         label = "glowIntensity"
     )
 
-    val cardBg = rememberCardContainerColor()
+    val cardBg = containerColor ?: MaterialTheme.colorScheme.surfaceContainerHighest
     val surfaceColor = when {
         isGlowing && isPressed -> glowColor.copy(alpha = 0.4f)
         isGlowing -> glowColor.copy(alpha = 0.15f)
@@ -1023,7 +1011,7 @@ fun ExpandableExpressiveCard(
         label = "expandableCardElevation"
     )
 
-    val cardBg = rememberCardContainerColor()
+    val cardBg = MaterialTheme.colorScheme.surfaceContainerHighest
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -1648,7 +1636,7 @@ fun ExpressiveSwitch(
     )
 
     // 4. Color Animations
-    val cardBg = rememberCardContainerColor()
+    val cardBg = MaterialTheme.colorScheme.surfaceContainerHighest
     val trackColor by animateColorAsState(
         targetValue = if (checked) MaterialTheme.colorScheme.primary else cardBg,
         label = "trackColor"
@@ -1896,7 +1884,7 @@ fun NativeBottomBar(
                                                 .height(32.dp)
                                                 .graphicsLayer { alpha = selectionFactor }
                                                 .background(
-                                                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                                                    color = MaterialTheme.colorScheme.surfaceBright,
                                                     shape = CircleShape
                                                 )
                                         )
@@ -2326,14 +2314,8 @@ fun ExpressiveSlider(
             }
         }
     ) {
-        val sliderState = rememberSliderState(
-            value = animatedValue,
-            valueRange = valueRange,
-            steps = steps
-        )
-
         Slider(
-            state = sliderState,
+            value = animatedValue,
             onValueChange = { newValue: Float ->
                 if (newValue != value) {
                     if (!isDragged) {
@@ -2342,6 +2324,9 @@ fun ExpressiveSlider(
                     onValueChange(newValue)
                 }
             },
+            valueRange = valueRange,
+            steps = steps,
+            interactionSource = interactionSource,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
@@ -2361,7 +2346,7 @@ fun ExpressiveSlider(
                     }
                     false
                 },
-            thumb = @Composable { _ ->
+            thumb = @Composable {
                 val isHovered by interactionSource.collectIsHoveredAsState()
                 val hoverThumbWidth = if (isHovered) 8.dp else (4.dp / animationFactor)
                 val animatedThumbWidth by animateDpAsState(
@@ -2385,20 +2370,20 @@ fun ExpressiveSlider(
                         )
                 )
             },
-            track = @Composable { sliderStateRef ->
+            track = @Composable { sliderState ->
                 // TRACK: Gets THICKER
                 // Radius: We want it to look like a pill when thin, but less rounded when thick
                 val trackHeight = 16.dp * animationFactor * uiAmp
 
                 SliderDefaults.Track(
-                    sliderState = sliderStateRef,
+                    sliderState = sliderState,
                     modifier = Modifier
                         .height(trackHeight),
                     thumbTrackGapSize = 4.dp,
                     trackInsideCornerSize = 2.dp,
                     colors = SliderDefaults.colors(
                         activeTrackColor = MaterialTheme.colorScheme.primary,
-                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHigh
                     )
                 )
             }
@@ -2905,16 +2890,12 @@ fun ExpressiveRangeSlider(
             }
         }
     ) {
-        val rangeSliderState = rememberRangeSliderState(
-            value = animatedStart..animatedEnd,
-            valueRange = valueRange
-        )
-
         RangeSlider(
-            state = rangeSliderState,
+            value = animatedStart..animatedEnd,
             onValueChange = { newValue: ClosedFloatingPointRange<Float> ->
                 onValueChange(newValue)
             },
+            valueRange = valueRange,
             startInteractionSource = startInteractionSource,
             endInteractionSource = endInteractionSource,
             modifier = Modifier
@@ -2936,18 +2917,18 @@ fun ExpressiveRangeSlider(
                     }
                     false
                 },
-            startThumb = @Composable { _ -> ExpressiveThumb(factor = startThumbFactor, interactionSource = startInteractionSource) },
-            endThumb = @Composable { _ -> ExpressiveThumb(factor = endThumbFactor, interactionSource = endInteractionSource) },
-            track = @Composable { rangeSliderStateRef ->
+            startThumb = @Composable { ExpressiveThumb(factor = startThumbFactor, interactionSource = startInteractionSource) },
+            endThumb = @Composable { ExpressiveThumb(factor = endThumbFactor, interactionSource = endInteractionSource) },
+            track = @Composable { rangeSliderState ->
                 val trackHeight = 16.dp * animationFactor * uiAmp
                 SliderDefaults.Track(
-                    rangeSliderState = rangeSliderStateRef,
+                    rangeSliderState = rangeSliderState,
                     modifier = Modifier.height(trackHeight),
                     thumbTrackGapSize = 4.dp,
                     drawStopIndicator = null,
                     colors = SliderDefaults.colors(
                         activeTrackColor = MaterialTheme.colorScheme.primary,
-                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest
+                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHigh
                     )
                 )
             }
@@ -3529,7 +3510,7 @@ fun GradientSwatchPicker(
                             .weight(1f)
                             .height(48.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f))
+                            .background(MaterialTheme.colorScheme.surfaceBright.copy(alpha = 0.5f))
                             .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
                             .clickable { onAddGradientClick() },
                         contentAlignment = Alignment.Center
@@ -3557,7 +3538,7 @@ fun GradientSwatchPicker(
                         .weight(1f)
                         .height(48.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f))
+                        .background(MaterialTheme.colorScheme.surfaceBright.copy(alpha = 0.5f))
                         .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
                         .clickable { onAddGradientClick() },
                     contentAlignment = Alignment.Center

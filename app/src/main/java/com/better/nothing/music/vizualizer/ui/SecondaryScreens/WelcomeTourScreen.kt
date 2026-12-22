@@ -489,7 +489,7 @@ private fun TourActionButton(
             )
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 20.dp),
+                modifier = Modifier.padding(horizontal = 15.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
             ) {
@@ -499,7 +499,7 @@ private fun TourActionButton(
                         contentDescription = null,
                         modifier = Modifier.size(24.dp)
                     )
-                    Spacer(Modifier.width(12.dp))
+                    Spacer(Modifier.width(16.dp))
                     Text(
                         text = text.uppercase(),
                         style = MaterialTheme.typography.labelLarge.copy(
@@ -508,18 +508,18 @@ private fun TourActionButton(
                         )
                     )
                 } else {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Spacer(Modifier.width(16.dp))
                     Text(
                         text = text.uppercase(),
                         style = MaterialTheme.typography.labelLarge.copy(
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 1.sp
                         )
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp)
                     )
                 }
             }

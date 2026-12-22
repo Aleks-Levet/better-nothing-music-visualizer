@@ -375,7 +375,9 @@ class MainActivity : AppCompatActivity() {
                 val isShowingHostPicker by viewModel.isShowingHostPicker.collectAsStateWithLifecycle()
                 val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
 
-                val shouldIntercept = isShowingAbout || isShowingLicense || isShowingStats || isShowingAppBlacklist || isShowingHostPicker || selectedTab != Tab.Audio
+                val shouldIntercept by remember {
+                    derivedStateOf { isShowingAbout || isShowingLicense || isShowingStats || isShowingAppBlacklist || isShowingHostPicker || selectedTab != Tab.Audio }
+                }
 
                 var backProgress by remember { mutableStateOf(0f) }
 
@@ -832,7 +834,9 @@ internal fun BetterVizApp(
     val isShowingStats by viewModel.isShowingStats.collectAsStateWithLifecycle()
     val isShowingAppBlacklist by viewModel.isShowingAppBlacklist.collectAsStateWithLifecycle()
     val isShowingHostPicker by viewModel.isShowingHostPicker.collectAsStateWithLifecycle()
-    val isAnyOverlayVisible = isShowingAbout || isShowingLicense || isShowingStats || isShowingAppBlacklist || isShowingHostPicker
+    val isAnyOverlayVisible by remember {
+        derivedStateOf { isShowingAbout || isShowingLicense || isShowingStats || isShowingAppBlacklist || isShowingHostPicker }
+    }
 
     var predictiveBackInitialState by remember { mutableStateOf<Pair<Tab, Boolean>?>(null) }
 
