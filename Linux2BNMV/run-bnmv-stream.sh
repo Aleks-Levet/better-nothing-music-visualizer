@@ -6,7 +6,7 @@
 # on your phone, using BNMV's External Audio Data (UDP) protocol.
 #
 # Usage:
-#   ./run-bnmv-stream.sh [--gain N] [--db-min N] [--db-max N] [--listen-port N]
+#   ./run-bnmv-stream.sh [--gain N] [--listen-port N]
 #
 # Setup on the phone side (one-time, done by whatever app/automation you use
 # to trigger BNMV, e.g. Tasker or your own app):

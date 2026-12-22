@@ -7,7 +7,7 @@ rem Streams this Windows PC's playing audio to BNMV (Better Nothing Music
 rem Visualizer) on your phone.
 rem
 rem Usage:
-rem   run-bnmv-stream.bat [--device "Name"] [--gain N] [--agc-target-db N] ...
+rem   run-bnmv-stream.bat [--device "Name"] [--gain N] [--listen-port N] ...
 rem   run-bnmv-stream.bat --list-devices
 rem
 rem Just double-click this file, or run it from a command prompt with any

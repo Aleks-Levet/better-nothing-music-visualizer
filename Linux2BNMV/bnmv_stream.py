@@ -219,15 +219,6 @@ class BNMVStreamer:
         self.client_timeout = 7.0
         self._stop = threading.Event()
 
-        # --- slow, non-aggressive auto-gain state ---
-        # Tracks a running estimate (in dB) of the signal's peak bin level and
-        # nudges gain toward a target headroom with a multi-second time
-        # constant, so it rides out loud/quiet passages smoothly instead of
-        # pumping on every transient.
-        dt = 1.0 / args.fps
-        self._agc_alpha = 1.0 - np.exp(-dt / max(args.agc_tau, 0.05))
-        self.agc_level_db = args.agc_target_db  # start neutral -> initial gain ~= manual gain
-
     # ---- connected-device tracking --------------------------------------------
     def add_target(self, ip: str) -> bool:
         """Add or refresh `ip` in the connected-device set. Returns True if it's a
@@ -347,8 +338,8 @@ class BNMVStreamer:
     # ---- FFT -> packet computation -------------------------------------------
     def compute_frame_bytes(self) -> bytes:
         samples = self.capture.snapshot()
-        freqs = np.fft.rfftfreq(args.fft_size, d=1.0 / args.samplerate)
-        mags = np.abs(np.fft.rfft(samples * self.window)) / (args.fft_size / 2.0)
+        freqs = np.fft.rfftfreq(self.args.fft_size, d=1.0 / self.args.samplerate)
+        mags = np.abs(np.fft.rfft(samples * self.window)) / (self.args.fft_size / 2.0)
         mags *= 1.0 + (freqs / 10000.0) * 4.0
 
         band_gain = self.update_autogain(mags, freqs)
@@ -368,7 +359,7 @@ class BNMVStreamer:
         gains[mid_to_high] = band_gain[1] * (1.0 - t) + band_gain[2] * t
         gains[log_f >= p2] = band_gain[2]
 
-        hz_per_bin = args.samplerate / args.fft_size
+        hz_per_bin = self.args.samplerate / self.args.fft_size
         continuous_bins = np.clip(
             self.log_bin_centers / hz_per_bin, 0.0, len(mags) - 1.0
         )
@@ -442,7 +433,7 @@ def main():
     p.add_argument("--chunk-frames", type=int, default=256,
                     help="Samples read from parec per read() call; smaller = lower latency")
     p.add_argument("--fps", type=float, default=60.0)
-    p.add_argument("--gain", type=float, default=0.5,
+    p.add_argument("--gain", type=float, default=4.0,
                     help="Manual linear gain, applied on top of auto-gain (or alone if --no-autogain)")
     p.add_argument("--no-autogain", dest="autogain", action="store_false",
                     help="Disable auto-gain; use only the fixed --gain value")

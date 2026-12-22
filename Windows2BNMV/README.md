@@ -128,10 +128,11 @@ If you don't get a prompt, or blocked it by mistake, add the rule manually:
 - Check the device isn't muted in the Windows volume mixer.
 
 **The visualizer looks too quiet or too loud**
-- Auto-gain adapts over a few seconds, so give it a moment after starting
-  playback. If it's still off, tune it directly:
+- The streamer uses the same 3-band adaptive gain and manual gain behavior as
+  BNMV's Android internal-audio processing. Give it a few seconds to adapt
+  after starting playback. If it is still off, tune the manual multiplier:
   ```bat
-  run-bnmv-stream.bat --agc-target-db -15
+  run-bnmv-stream.bat --gain 3.0
   ```
 
 **I switched Wi-Fi networks or restarted my PC**
@@ -156,7 +157,7 @@ you'd run the Python script, e.g.:
 
 ```bat
 dist\bnmv-stream.exe --list-devices
-dist\bnmv-stream.exe --gain 0.5
+dist\bnmv-stream.exe --gain 4.0
 ```
 
 Notes:

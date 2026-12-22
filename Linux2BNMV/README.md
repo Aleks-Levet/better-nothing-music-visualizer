@@ -135,11 +135,11 @@ sudo firewall-cmd --reload
 - Check the PC isn't muted at the system mixer level.
 
 **The visualizer looks too quiet or too loud**
-- The streamer includes auto-gain that adapts over a few seconds, so give
-  it a moment after starting playback. If it's still off, `run-bnmv-stream.sh`
-  accepts tuning flags, e.g.:
+- The streamer uses the same 3-band adaptive gain and manual gain behavior as
+  BNMV's Android internal-audio processing. Give it a few seconds to adapt
+  after starting playback. If it is still off, tune the manual multiplier:
   ```bash
-  ./run-bnmv-stream.sh --agc-target-db -15
+  ./run-bnmv-stream.sh --gain 3.0
   ```
 
 **I switched Wi-Fi networks or restarted my PC**
