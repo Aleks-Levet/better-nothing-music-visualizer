@@ -60,10 +60,12 @@ class UdpNetworkSync(private val context: Context) {
     val clientIps = _clientIps.asStateFlow()
 
     private val clientLastSeenMap = ConcurrentHashMap<InetAddress, Long>()
+    private val listeningLock = Any()
 
     @Volatile private var isBroadcasting = false
     @Volatile private var isDiscovering = false
     @Volatile private var isListening = false
+    @Volatile private var listeningGeneration = 0L
     @Volatile private var isMeasuringLatency = false
     @Volatile private var isRespondingToPings = false
     @Volatile private var isSendingFft = false
@@ -220,10 +222,10 @@ class UdpNetworkSync(private val context: Context) {
                     reuseAddress = true
                     timeToLive = 1
                 }
+                discoverySocket = socket
                 socket.bind(InetSocketAddress(InetAddress.getByName("0.0.0.0"), DISCOVERY_PORT))
                 joinedInterfaces = joinMulticastGroup(socket)
 
-                discoverySocket = socket
                 val buffer = ByteArray(1024)
                 Log.i(TAG, "Host: Started listening on 0.0.0.0:$DISCOVERY_PORT (Multicast + Broadcast)")
 
@@ -357,6 +359,7 @@ class UdpNetworkSync(private val context: Context) {
                 if (discoverySocket == socket) {
                     discoverySocket = null
                     isBroadcasting = false
+                    stopLatencyMeasurement()
                 }
                 releaseMulticastLock()
                 Log.i(TAG, "Host: Stopped broadcasting")
@@ -767,13 +770,17 @@ class UdpNetworkSync(private val context: Context) {
     }
 
     fun startListening(hostIp: String? = null, onDisconnected: (() -> Unit)? = null, onFftReceived: (IntArray) -> Unit) {
-        if (isListening) {
-            Log.i(TAG, "Client: startListening skipped (already listening)")
-            return
+        val generation = synchronized(listeningLock) {
+            if (isListening) {
+                Log.i(TAG, "Client: startListening skipped (already listening)")
+                return
+            }
+            isListening = true
+            listeningGeneration += 1
+            acquireMulticastLock()
+            startPingResponder()
+            listeningGeneration
         }
-        isListening = true
-        acquireMulticastLock()
-        startPingResponder()
         Log.i(TAG, "Client: Starting to listen for FFT on port $STREAMING_PORT. Target Host: ${hostIp ?: "none"}")
 
         broadcastExecutor.execute {
@@ -783,8 +790,19 @@ class UdpNetworkSync(private val context: Context) {
                     reuseAddress = true
                     soTimeout = 1000
                 }
+                val ownsListener = synchronized(listeningLock) {
+                    if (generation != listeningGeneration || !isListening) {
+                        false
+                    } else {
+                        listeningSocket = socket
+                        true
+                    }
+                }
+                if (!ownsListener) {
+                    socket.close()
+                    return@execute
+                }
                 socket.bind(InetSocketAddress(InetAddress.getByName("0.0.0.0"), STREAMING_PORT))
-                listeningSocket = socket
 
                 hostIp?.let { ip ->
                     try {
@@ -801,20 +819,19 @@ class UdpNetworkSync(private val context: Context) {
                 var receivedCount = 0
                 var lastFrameTime = System.currentTimeMillis()
                 var lastKeepAliveTime = System.currentTimeMillis()
+                var streamingTimeoutReported = false
 
                 while (isListening && !socket.isClosed) {
                     try {
                         val now = System.currentTimeMillis()
                         if (hostIp != null && now - lastKeepAliveTime > 2000) {
                             lastKeepAliveTime = now
-                            generalExecutor.execute {
-                                try {
-                                    val msg = DISCOVERY_MSG.toByteArray()
-                                    val kaSocket = DatagramSocket()
-                                    val packet = DatagramPacket(msg, msg.size, InetAddress.getByName(hostIp), DISCOVERY_PORT)
-                                    kaSocket.send(packet)
-                                    kaSocket.close()
-                                } catch (e: Exception) {}
+                            try {
+                                val msg = DISCOVERY_MSG.toByteArray()
+                                val packet = DatagramPacket(msg, msg.size, InetAddress.getByName(hostIp), DISCOVERY_PORT)
+                                socket.send(packet)
+                            } catch (e: Exception) {
+                                Log.w(TAG, "Client: Failed to send host keepalive", e)
                             }
                         }
 
@@ -822,6 +839,7 @@ class UdpNetworkSync(private val context: Context) {
                         socket.receive(packet)
                         if (packet.length == 768) {
                             lastFrameTime = System.currentTimeMillis()
+                            streamingTimeoutReported = false
                             receivedCount++
                             if (receivedCount % 100 == 0) {
                                 Log.i(TAG, "Client: Received 100 FFT frames from ${packet.address}:${packet.port}")
@@ -834,10 +852,13 @@ class UdpNetworkSync(private val context: Context) {
                             }
                         }
                     } catch (e: java.net.SocketTimeoutException) {
-                        if (hostIp != null && System.currentTimeMillis() - lastFrameTime > HOST_STREAMING_TIMEOUT_MS) {
-                            Log.w(TAG, "Client: Host $hostIp streaming timeout (disconnected). Stopping listener.")
+                        if (hostIp != null &&
+                            !streamingTimeoutReported &&
+                            System.currentTimeMillis() - lastFrameTime > HOST_STREAMING_TIMEOUT_MS
+                        ) {
+                            Log.w(TAG, "Client: No FFT frames from host $hostIp for ${HOST_STREAMING_TIMEOUT_MS}ms; continuing to listen.")
                             onDisconnected?.invoke()
-                            break
+                            streamingTimeoutReported = true
                         }
                     } catch (e: Exception) {
                         if (isListening && !socket.isClosed) {
@@ -852,21 +873,30 @@ class UdpNetworkSync(private val context: Context) {
                 }
             } finally {
                 socket?.close()
-                if (listeningSocket == socket) {
-                    listeningSocket = null
-                    isListening = false
+                synchronized(listeningLock) {
+                    if (generation == listeningGeneration) {
+                        if (listeningSocket == socket) {
+                            listeningSocket = null
+                        }
+                        isListening = false
+                        stopPingResponder()
+                        releaseMulticastLock()
+                        Log.i(TAG, "Client: Stopped listening")
+                    }
                 }
-                stopPingResponder()
-                releaseMulticastLock()
-                Log.i(TAG, "Client: Stopped listening")
             }
         }
     }
 
     fun stopListening() {
-        isListening = false
-        stopPingResponder()
-        listeningSocket?.close()
+        synchronized(listeningLock) {
+            listeningGeneration += 1
+            isListening = false
+            listeningSocket?.close()
+            listeningSocket = null
+            stopPingResponder()
+            releaseMulticastLock()
+        }
     }
 
     fun sendHandshake(ip: String, port: Int) {
