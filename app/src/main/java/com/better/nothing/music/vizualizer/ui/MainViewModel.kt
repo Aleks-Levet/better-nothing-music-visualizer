@@ -171,6 +171,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val _totalOverlayTime = MutableStateFlow(0L)
     val totalOverlayTime = _totalOverlayTime.asStateFlow()
 
+    private val _isFullscreenActive = MutableStateFlow(false)
+    val isFullscreenActive = _isFullscreenActive.asStateFlow()
+    fun setFullscreenActive(active: Boolean) {
+        _isFullscreenActive.value = active
+    }
+
+    val _totalFullscreenTime = MutableStateFlow(0L)
+    val totalFullscreenTime = _totalFullscreenTime.asStateFlow()
+
     sealed class AppUpdateStatus {
         object Idle : AppUpdateStatus()
         object Checking : AppUpdateStatus()
@@ -1681,6 +1690,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 .putLong("total_flashlight_time", _totalFlashlightTime.value)
                 .putLong("total_broadcasting_time", _totalBroadcastingTime.value)
                 .putLong("total_overlay_time", _totalOverlayTime.value)
+                .putLong("total_fullscreen_time", _totalFullscreenTime.value)
                 .apply()
         }
     }
@@ -1696,6 +1706,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 put("total_flashlight_time", _totalFlashlightTime.value)
                 put("total_broadcasting_time", _totalBroadcastingTime.value)
                 put("total_overlay_time", _totalOverlayTime.value)
+                put("total_fullscreen_time", _totalFullscreenTime.value)
             }
             q7(json.toString())
         } catch (e: Exception) {
@@ -1716,6 +1727,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _totalFlashlightTime.value = json.optLong("total_flashlight_time", 0L)
             _totalBroadcastingTime.value = json.optLong("total_broadcasting_time", 0L)
             _totalOverlayTime.value = json.optLong("total_overlay_time", 0L)
+            _totalFullscreenTime.value = json.optLong("total_fullscreen_time", 0L)
             
             saveStatsLocally()
             true
@@ -2930,6 +2942,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _totalFlashlightTime.value = get("total_flashlight_time", 0L)
         _totalBroadcastingTime.value = get("total_broadcasting_time", 0L)
         _totalOverlayTime.value = get("total_overlay_time", 0L)
+        _totalFullscreenTime.value = get("total_fullscreen_time", 0L)
         
         val savedSpoofLocale = get("spoof_locale", null as String?)
         _spoofLocale.value = savedSpoofLocale
@@ -3139,6 +3152,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val isCapturing = service?.isVisualizerRunning() ?: _runningState.value
                 val isIdleBreathingActive = IdleBreathingService.isActive()
 
+                if (_isFullscreenActive.value) {
+                    _totalFullscreenTime.value += delta
+                    _totalVisualizedTime.value += delta
+                }
                 if (isCapturing) {
                     _totalVisualizedTime.value += delta
                     val isOverlayActive = service?.isOverlayVisualizerActive()

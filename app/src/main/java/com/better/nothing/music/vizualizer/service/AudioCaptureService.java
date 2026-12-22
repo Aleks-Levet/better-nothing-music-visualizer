@@ -1634,6 +1634,7 @@ public class AudioCaptureService extends Service {
     public void setIdleBreathingEnabled(boolean enabled) {
         mIdleBreathingEnabled = enabled;
         if (mGlyphRenderer != null) mGlyphRenderer.setIdleBreathingEnabled(enabled);
+        updateIdleBreathingWakeLock(enabled && mMaxBrightness > 0);
         if (!enabled) {
             updateIdleBreathingWakeLock(false);
             if (mWorkerHandler != null) {
@@ -2397,7 +2398,7 @@ public class AudioCaptureService extends Service {
                 }
 
                 int[] frameColors = mGlyphRenderer.processFrame(processedFft, config, now, isSilent);
-                updateIdleBreathingWakeLock(mIdleBreathingEnabled && mGlyphRenderer.isBreathing());
+                updateIdleBreathingWakeLock(mIdleBreathingEnabled && mMaxBrightness > 0);
                 if (frameColors != null && canPushGlyphFrames()) {
                     try {
                         if (DeviceProfile.getMatrixWidth(mSelectedDevice) > 0) {

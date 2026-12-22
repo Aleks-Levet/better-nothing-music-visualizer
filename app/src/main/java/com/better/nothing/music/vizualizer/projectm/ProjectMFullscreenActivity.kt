@@ -20,6 +20,9 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
+import android.content.Intent
+import com.better.nothing.music.vizualizer.service.AudioCaptureService
+import com.better.nothing.music.vizualizer.ui.TrampolineActivity
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
@@ -65,6 +68,14 @@ class ProjectMFullscreenActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        if (!AudioCaptureService.isRunning()) {
+            val startIntent = Intent(this, TrampolineActivity::class.java).apply {
+                putExtra(AudioCaptureService.EXTRA_START_SOURCE, "viz_started_fullscreen_activity")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(startIntent)
+        }
 
         // Immersive full-screen window flags
         window.decorView.systemUiVisibility = (
