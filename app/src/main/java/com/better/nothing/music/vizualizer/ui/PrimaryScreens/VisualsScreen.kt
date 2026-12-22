@@ -414,10 +414,38 @@ fun VisualsScreen(
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
-                    ExpressiveColorPicker(
-                        selectedColor = edgeColor,
-                        onColorSelected = { viewModel.setEdgeColor(it) }
+                    ExpressiveSplitButton(
+                        items = listOf("solid", "gradient"),
+                        selectedItem = colorType,
+                        onItemSelection = { viewModel.setVisualizerColorType(it) },
+                        labelProvider = { if (it == "solid") "Solid" else "Gradient" },
+                        modifier = Modifier.fillMaxWidth()
                     )
+
+                    AnimatedVisibility(
+                        visible = colorType == "solid",
+                        enter = expandVertically() + fadeIn(),
+                        exit = shrinkVertically() + fadeOut()
+                    ) {
+                        ExpressiveColorPicker(
+                            selectedColor = edgeColor,
+                            onColorSelected = { viewModel.setEdgeColor(it) }
+                        )
+                    }
+
+                    AnimatedVisibility(
+                        visible = colorType == "gradient",
+                        enter = expandVertically() + fadeIn(),
+                        exit = shrinkVertically() + fadeOut()
+                    ) {
+                        com.better.nothing.music.vizualizer.ui.GradientSwatchPicker(
+                            gradients = visualizerGradients,
+                            activeGradientId = activeGradientId,
+                            onGradientSelected = { viewModel.setActiveGradientId(it) },
+                            onAddGradientClick = { showCreateGradientDialog = true },
+                            onDeleteGradient = { viewModel.deleteCustomGradient(it) }
+                        )
+                    }
 
                     AnimatedVisibility(
                         visible = edgeStyle == VisualizerStyle.GLOW,
@@ -553,10 +581,38 @@ fun VisualsScreen(
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary
                     )
-                    ExpressiveColorPicker(
-                        selectedColor = lensColor,
-                        onColorSelected = { viewModel.setLensColor(it) }
+                    ExpressiveSplitButton(
+                        items = listOf("solid", "gradient"),
+                        selectedItem = colorType,
+                        onItemSelection = { viewModel.setVisualizerColorType(it) },
+                        labelProvider = { if (it == "solid") "Solid" else "Gradient" },
+                        modifier = Modifier.fillMaxWidth()
                     )
+
+                    AnimatedVisibility(
+                        visible = colorType == "solid",
+                        enter = expandVertically() + fadeIn(),
+                        exit = shrinkVertically() + fadeOut()
+                    ) {
+                        ExpressiveColorPicker(
+                            selectedColor = lensColor,
+                            onColorSelected = { viewModel.setLensColor(it) }
+                        )
+                    }
+
+                    AnimatedVisibility(
+                        visible = colorType == "gradient",
+                        enter = expandVertically() + fadeIn(),
+                        exit = shrinkVertically() + fadeOut()
+                    ) {
+                        com.better.nothing.music.vizualizer.ui.GradientSwatchPicker(
+                            gradients = visualizerGradients,
+                            activeGradientId = activeGradientId,
+                            onGradientSelected = { viewModel.setActiveGradientId(it) },
+                            onAddGradientClick = { showCreateGradientDialog = true },
+                            onDeleteGradient = { viewModel.deleteCustomGradient(it) }
+                        )
+                    }
 
                     AnimatedVisibility(
                         visible = lensStyle == VisualizerStyle.GLOW,

@@ -168,6 +168,29 @@ public class UnifiedVisualizerView extends View {
         return Color.argb(a, r, g, b);
     }
 
+    private int calculateConicGradientColor(
+            float x, float y, float centerX, float centerY, int defaultColor, int[] gradientColors) {
+        if (gradientColors == null || gradientColors.length == 0) return defaultColor;
+
+        float angle = (float) Math.atan2(y - centerY, x - centerX);
+        float position = angle / (float) (2.0 * Math.PI);
+        if (position < 0f) position += 1f;
+
+        float scaledPosition = position * (gradientColors.length - 1);
+        int index1 = (int) Math.floor(scaledPosition);
+        int index2 = Math.min(index1 + 1, gradientColors.length - 1);
+        float fraction = scaledPosition - index1;
+        int color1 = gradientColors[index1];
+        int color2 = gradientColors[index2];
+
+        return Color.argb(
+                (int) (Color.alpha(color1) + (Color.alpha(color2) - Color.alpha(color1)) * fraction),
+                (int) (Color.red(color1) + (Color.red(color2) - Color.red(color1)) * fraction),
+                (int) (Color.green(color1) + (Color.green(color2) - Color.green(color1)) * fraction),
+                (int) (Color.blue(color1) + (Color.blue(color2) - Color.blue(color1)) * fraction)
+        );
+    }
+
     private int[] getShiftedGradientColors() {
         if (mActiveGradientColors == null || mActiveGradientColors.length == 0) {
             return new int[] { Color.WHITE, Color.WHITE };
@@ -538,8 +561,11 @@ public class UnifiedVisualizerView extends View {
             return;
         }
 
+        mPaint.setShader(null);
         mPaint.setMaskFilter(null);
         mPaint.setStyle(Paint.Style.FILL);
+        int[] edgeGradientColors = "gradient".equals(mVisualizerColorType)
+                ? getShiftedGradientColors() : null;
 
         for (int i = 0; i < totalBars; i++) {
             float dist = i * step + step / 2f;
@@ -548,8 +574,8 @@ public class UnifiedVisualizerView extends View {
             float val = sampleEdgeMagnitudeAt(dist, horizLen, vertLen, arcLen);
             float barHeight = Math.max(1f, Math.min(val * mEdgeThicknessPx, mEdgeThicknessPx));
             
-            float t = (float) i / totalBars;
-            mPaint.setColor(calculateGradientColor(t, mEdgeColor));
+            mPaint.setColor(calculateConicGradientColor(
+                    mPos[0], mPos[1], w / 2f, h / 2f, mEdgeColor, edgeGradientColors));
             mPaint.setAlpha((int) (255 * mEdgeOpacity));
 
             canvas.save();
@@ -823,10 +849,13 @@ public class UnifiedVisualizerView extends View {
             return;
         }
 
+        mPaint.setShader(null);
         mPaint.setStrokeWidth(mLensBarWidthPx);
         mPaint.setStrokeCap((mLensStyle == VisualizerStyle.ROUNDED_BARS || mRoundedBarsEnabled) ? Paint.Cap.ROUND : Paint.Cap.BUTT);
         mPaint.setMaskFilter(null);
         mPaint.setStyle(Paint.Style.FILL);
+        int[] lensGradientColors = "gradient".equals(mVisualizerColorType)
+                ? getShiftedGradientColors() : null;
 
         canvas.save();
         canvas.translate(centerX, centerY);
@@ -839,8 +868,8 @@ public class UnifiedVisualizerView extends View {
             mPathMeasure.getPosTan(dist, mPos, mTan);
             float barLen = mSmoothedLensMagnitudes[i] * mLensMaxHeightPx;
             
-            float t = (float) i / count;
-            mPaint.setColor(calculateGradientColor(t, mLensColor));
+            mPaint.setColor(calculateConicGradientColor(
+                    mPos[0], mPos[1], 0f, 0f, mLensColor, lensGradientColors));
             mPaint.setAlpha((int) (255 * mLensOpacity));
 
             canvas.save();

@@ -2077,7 +2077,7 @@ fun <T> ExpressiveSplitButton(
                         val targetContainerColor = if (isSelected) {
                             MaterialTheme.colorScheme.primary
                         } else {
-                            MaterialTheme.colorScheme.surfaceContainerHighest
+                            MaterialTheme.colorScheme.surfaceContainerHigh
                         }
 
                         val targetContentColor = if (isSelected) {
@@ -3397,64 +3397,86 @@ sealed interface AppRibbonContent {
 }
 
 @Composable
-fun GradientSwatchTile(
+fun RowScope.GradientSwatchTile(
     colors: List<Color>,
     isSelected: Boolean,
     onClick: () -> Unit,
     onDelete: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    val haptics = LocalHapticFeedback.current
-    var isPressed by remember { mutableStateOf(false) }
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.92f else 1.0f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
-        label = "gradient_tile_scale"
+    val uiAmp = LocalUIAmplitude.current
+    val view = LocalView.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val isHovered by interactionSource.collectIsHoveredAsState()
+    var isActuallyPressed by remember { mutableStateOf(false) }
+    var visuallyPressed by remember { mutableStateOf(false) }
+    var pressStartTime by remember { mutableLongStateOf(0L) }
+
+    LaunchedEffect(isActuallyPressed) {
+        if (isActuallyPressed) {
+            pressStartTime = System.currentTimeMillis()
+            visuallyPressed = true
+        } else {
+            val elapsedTime = System.currentTimeMillis() - pressStartTime
+            if (elapsedTime < 150L) delay(150L - elapsedTime)
+            visuallyPressed = false
+        }
+    }
+
+    val baseTargetWeight = when {
+        isSelected && visuallyPressed -> 2.5f
+        isSelected && isHovered -> 3.2f
+        isSelected -> 3.0f
+        visuallyPressed -> 2.0f
+        isHovered -> 1.4f
+        else -> 1.0f
+    }
+    val animatedBaseWeight by animateFloatAsState(
+        targetValue = baseTargetWeight,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessLow
+        ),
+        label = "gradient_swatch_weight"
     )
+    val animatedWeight = 1.0f + (animatedBaseWeight - 1.0f) * uiAmp
 
     Box(
         modifier = modifier
-            .height(48.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .clip(RoundedCornerShape(12.dp))
+            .weight(animatedWeight)
+            .height(42.dp)
+            .clip(CircleShape)
             .background(
-                brush = androidx.compose.ui.graphics.Brush.linearGradient(colors = colors)
+                brush = Brush.linearGradient(colors = colors),
+                shape = CircleShape
             )
+            .hoverable(interactionSource)
             .border(
                 width = if (isSelected) 3.dp else 1.dp,
-                color = if (isSelected) MaterialTheme.colorScheme.primary else Color.White.copy(alpha = 0.2f),
-                shape = RoundedCornerShape(12.dp)
+                color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Gray.copy(alpha = 0.3f),
+                shape = CircleShape
             )
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = androidx.compose.material3.ripple(),
-                onClick = {
-                    haptics.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
-                    onClick()
-                }
-            ),
+            .pointerInput(colors) {
+                detectTapGestures(
+                    onPress = {
+                        isActuallyPressed = true
+                        val released = tryAwaitRelease()
+                        isActuallyPressed = false
+                        if (released) {
+                            view.performHapticFeedback(HapticFeedbackConstants.SEGMENT_TICK)
+                            onClick()
+                        }
+                    }
+                )
+            },
         contentAlignment = Alignment.Center
     ) {
-        if (isSelected) {
-            Icon(
-                imageVector = Icons.Default.Check,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier
-                    .size(20.dp)
-                    .background(Color.Black.copy(alpha = 0.4f), CircleShape)
-                    .padding(2.dp)
-            )
-        }
         if (onDelete != null) {
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(2.dp)
-                    .size(18.dp)
+                    .padding(end = 4.dp, top = 4.dp)
+                    .size(16.dp)
                     .clip(CircleShape)
                     .background(Color.Black.copy(alpha = 0.6f))
                     .clickable { onDelete() },
@@ -3486,7 +3508,7 @@ fun GradientSwatchPicker(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         gradients.chunked(itemsPerRow).forEachIndexed { rowIndex, rowGradients ->
             Row(
@@ -3501,17 +3523,16 @@ fun GradientSwatchPicker(
                         isSelected = isSelected,
                         onClick = { onGradientSelected(grad.id) },
                         onDelete = if (isCustom) { { onDeleteGradient(grad.id) } } else null,
-                        modifier = Modifier.weight(1f)
                     )
                 }
                 if (rowIndex == gradients.chunked(itemsPerRow).lastIndex && rowGradients.size < itemsPerRow) {
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .height(48.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(MaterialTheme.colorScheme.surfaceBright.copy(alpha = 0.5f))
-                            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+                            .height(42.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceBright.copy(alpha = 0.5f), CircleShape)
+                            .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), CircleShape)
                             .clickable { onAddGradientClick() },
                         contentAlignment = Alignment.Center
                     ) {
@@ -3536,10 +3557,10 @@ fun GradientSwatchPicker(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .height(48.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surfaceBright.copy(alpha = 0.5f))
-                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), RoundedCornerShape(12.dp))
+                        .height(42.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceBright.copy(alpha = 0.5f), CircleShape)
+                        .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f), CircleShape)
                         .clickable { onAddGradientClick() },
                     contentAlignment = Alignment.Center
                 ) {
