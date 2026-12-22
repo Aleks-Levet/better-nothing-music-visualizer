@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.ScreenShare
+import androidx.compose.material.icons.filled.Cast
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -290,9 +291,9 @@ fun WelcomeTourScreen(
 
                                 // Page 2: Media-projection explanation and compatibility notice
                                 Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ScreenShare,
+                                    imageVector = Icons.Default.Cast,
                                     contentDescription = null,
-                                    modifier = Modifier.size(64.dp),
+                                    modifier = Modifier.size(80.dp),
                                     tint = MaterialTheme.colorScheme.primary
                                 )
 
