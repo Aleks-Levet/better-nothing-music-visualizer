@@ -1811,12 +1811,12 @@ fun NativeBottomBar(
                         val isVisible = tab in visibleTabs
                         val isSelected = tab == selectedTab
 
-                        // 1. Animate the weight: high bounce on entry, 400ms EaseOutCubic on exit
+                        // 1. Animate the weight: moderate bounce on entry, 400ms EaseOutCubic on exit
                         val animatedWeight by animateFloatAsState(
                             targetValue = if (isVisible) 1f else 0.00000001f,
                             animationSpec = if (isVisible) {
                                 spring(
-                                    dampingRatio = Spring.DampingRatioHighBouncy,
+                                    dampingRatio = Spring.DampingRatioMediumBouncy,
                                     stiffness = Spring.StiffnessMediumLow
                                 )
                             } else {
@@ -1839,7 +1839,7 @@ fun NativeBottomBar(
                             targetValue = if (isVisible) 0.dp else 24.dp,
                             animationSpec = if (isVisible) {
                                 spring(
-                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                    dampingRatio = Spring.DampingRatioLowBouncy,
                                     stiffness = Spring.StiffnessMediumLow
                                 )
                             } else {
@@ -1853,13 +1853,13 @@ fun NativeBottomBar(
 
                         val selectionScale by animateFloatAsState(
                             targetValue = if (isSelected) 1.12f else 0.95f,
-                            animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium),
+                            animationSpec = spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMedium),
                             label = "nav_selection_scale"
                         )
 
                         val selectionFactor by animateFloatAsState(
                             targetValue = if (isSelected) 1.0f else 0.0f,
-                            animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow),
+                            animationSpec = spring(Spring.DampingRatioLowBouncy, Spring.StiffnessLow),
                             label = "nav_selection_factor"
                         )
 

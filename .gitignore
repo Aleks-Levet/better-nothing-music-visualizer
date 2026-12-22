@@ -13,3 +13,4 @@ app/build/outputs/apk/
 app/.cxx/
 .kotlin/
 NEW-CHANGELOG.md
+app/src/main/cpp/third_party/projectm
