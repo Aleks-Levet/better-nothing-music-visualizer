@@ -579,6 +579,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setOverlayColor(color: Color) {
         _overlayColor.value = color
         MainActivity.serviceStatic?.setOverlayColor(color.toArgb())
+        if (_visualizerColorType.value == "album_art" && !ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
+                .getBoolean("album_art_available", false)) {
+            val fallbackColors = IntArray(3) { color.toArgb() }
+            MainActivity.serviceStatic?.let { service ->
+                service.setOverlayGradientColors(fallbackColors)
+                service.setEdgeGradientColors(fallbackColors)
+                service.setLensGradientColors(fallbackColors)
+            }
+        }
         viewModelScope.launch(Dispatchers.IO) {
             ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
                 .edit { putInt("overlay_color", color.toArgb()) }
@@ -897,7 +906,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // ── Visualizer Gradient Glow Mode Properties ───────────────────────────
-    private val _visualizerColorType = MutableStateFlow("solid") // "solid" or "gradient"
+    private val _visualizerColorType = MutableStateFlow("solid") // "solid", "gradient", or "album_art"
     val visualizerColorType = _visualizerColorType.asStateFlow()
     fun setVisualizerColorType(type: String) {
         _visualizerColorType.value = type

@@ -690,14 +690,26 @@ class MainActivity : AppCompatActivity() {
             it.setVisualizerColorType(viewModel.visualizerColorType.value)
             val audioService = it
             val gradients = viewModel.visualizerGradients.value
-            gradients.find { g -> g.id == viewModel.overlayGradientId.value }?.let { gradient ->
-                audioService.setOverlayGradientColors(gradient.colors.toIntArray())
-            }
-            gradients.find { g -> g.id == viewModel.edgeGradientId.value }?.let { gradient ->
-                audioService.setEdgeGradientColors(gradient.colors.toIntArray())
-            }
-            gradients.find { g -> g.id == viewModel.lensGradientId.value }?.let { gradient ->
-                audioService.setLensGradientColors(gradient.colors.toIntArray())
+            if (viewModel.visualizerColorType.value == "album_art") {
+                val encoded = getSharedPreferences("viz_prefs", MODE_PRIVATE)
+                    .getString("album_art_gradient_colors", null)
+                val colors = encoded?.split(",")?.mapNotNull { it.toIntOrNull() }
+                val albumArtColors =
+                    if (colors?.size == 3) colors.toIntArray()
+                    else IntArray(3) { viewModel.overlayColor.value.toArgb() }
+                audioService.setOverlayGradientColors(albumArtColors)
+                audioService.setEdgeGradientColors(albumArtColors)
+                audioService.setLensGradientColors(albumArtColors)
+            } else {
+                gradients.find { g -> g.id == viewModel.overlayGradientId.value }?.let { gradient ->
+                    audioService.setOverlayGradientColors(gradient.colors.toIntArray())
+                }
+                gradients.find { g -> g.id == viewModel.edgeGradientId.value }?.let { gradient ->
+                    audioService.setEdgeGradientColors(gradient.colors.toIntArray())
+                }
+                gradients.find { g -> g.id == viewModel.lensGradientId.value }?.let { gradient ->
+                    audioService.setLensGradientColors(gradient.colors.toIntArray())
+                }
             }
             it.setGradientSpinToBeat(viewModel.gradientSpinToBeat.value)
             it.setGradientSmoothness(viewModel.gradientSmoothness.value)

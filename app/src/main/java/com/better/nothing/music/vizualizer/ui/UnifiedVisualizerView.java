@@ -141,8 +141,13 @@ public class UnifiedVisualizerView extends View {
         invalidate();
     }
 
+    private boolean usesGradientColors() {
+        return "gradient".equals(mVisualizerColorType) || "album_art".equals(mVisualizerColorType);
+    }
+
     public int calculateGradientColor(float positionNormalized, int defaultColor, int[] gradientColors) {
-        if (!"gradient".equals(mVisualizerColorType) || gradientColors == null || gradientColors.length == 0) {
+        if (!("gradient".equals(mVisualizerColorType) || "album_art".equals(mVisualizerColorType))
+                || gradientColors == null || gradientColors.length == 0) {
             return defaultColor;
         }
         if (gradientColors.length == 1) {
@@ -522,7 +527,7 @@ public class UnifiedVisualizerView extends View {
         float barThickness = Math.max(1f, step * 0.8f);
 
         if (mEdgeStyle == VisualizerStyle.GLOW) {
-            if ("gradient".equals(mVisualizerColorType)) {
+            if (usesGradientColors()) {
                 mGlowPaint.setShader(new android.graphics.SweepGradient(w / 2f, h / 2f, getShiftedGradientColors(mEdgeGradientColors), null));
             } else {
                 mGlowPaint.setShader(null);
@@ -579,7 +584,7 @@ public class UnifiedVisualizerView extends View {
         mPaint.setShader(null);
         mPaint.setMaskFilter(null);
         mPaint.setStyle(Paint.Style.FILL);
-        int[] edgeGradientColors = "gradient".equals(mVisualizerColorType)
+        int[] edgeGradientColors = usesGradientColors()
                 ? getShiftedGradientColors(mEdgeGradientColors) : null;
 
         for (int i = 0; i < totalBars; i++) {
@@ -634,7 +639,7 @@ public class UnifiedVisualizerView extends View {
 
         if (mOverlayStyle == VisualizerStyle.GLOW) {
             float lastX = startX + mOverlayBarCount * barWidth;
-            if ("gradient".equals(mVisualizerColorType)) {
+            if (usesGradientColors()) {
                 mGlowPaint.setShader(new android.graphics.LinearGradient(startX, 0, lastX, 0, getShiftedGradientColors(mOverlayGradientColors), null, android.graphics.Shader.TileMode.CLAMP));
             } else {
                 mGlowPaint.setShader(null);
@@ -813,7 +818,7 @@ public class UnifiedVisualizerView extends View {
         float step = totalLength / count;
 
         if (mLensStyle == VisualizerStyle.GLOW) {
-            if ("gradient".equals(mVisualizerColorType)) {
+            if (usesGradientColors()) {
                 mGlowPaint.setShader(new android.graphics.SweepGradient(0, 0, getShiftedGradientColors(mLensGradientColors), null));
             } else {
                 mGlowPaint.setShader(null);
@@ -869,7 +874,7 @@ public class UnifiedVisualizerView extends View {
         mPaint.setStrokeCap((mLensStyle == VisualizerStyle.ROUNDED_BARS || mRoundedBarsEnabled) ? Paint.Cap.ROUND : Paint.Cap.BUTT);
         mPaint.setMaskFilter(null);
         mPaint.setStyle(Paint.Style.FILL);
-        int[] lensGradientColors = "gradient".equals(mVisualizerColorType)
+        int[] lensGradientColors = usesGradientColors()
                 ? getShiftedGradientColors(mLensGradientColors) : null;
 
         canvas.save();
