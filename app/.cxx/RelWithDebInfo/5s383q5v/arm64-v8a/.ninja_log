@@ -1,7 +1,0 @@
-# ninja log v5
-1	2857	1797872974387649500	CMakeFiles/projectm-jni.dir/projectm-jni.cpp.o	7c8b6e2fb7c6fdf8
-3	3454	1797872974976459600	CMakeFiles/projectm-jni.dir/ProjectMEngine.cpp.o	dfa9f547c083193b
-19	3912	1797872975441372300	CMakeFiles/projectm-jni.dir/MilkdropRenderer.cpp.o	f796437584748a56
-6	4042	1797872975564372600	CMakeFiles/projectm-jni.dir/MilkdropParser.cpp.o	4efc02f96bcd385c
-9	4238	1797872975757990600	CMakeFiles/projectm-jni.dir/MilkdropExpression.cpp.o	3213652f486f5379
-4239	4358	1797872975909274200	/data/Documents/GitProjects/better-nothing-music-visualizer/app/build/intermediates/cxx/RelWithDebInfo/5s383q5v/obj/arm64-v8a/libprojectm-jni.so	9c942f0d82186fd3

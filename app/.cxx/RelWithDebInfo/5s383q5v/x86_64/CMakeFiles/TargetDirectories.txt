@@ -1,3 +1,0 @@
-/data/Documents/GitProjects/better-nothing-music-visualizer/app/.cxx/RelWithDebInfo/5s383q5v/x86_64/CMakeFiles/projectm-jni.dir
-/data/Documents/GitProjects/better-nothing-music-visualizer/app/.cxx/RelWithDebInfo/5s383q5v/x86_64/CMakeFiles/edit_cache.dir
-/data/Documents/GitProjects/better-nothing-music-visualizer/app/.cxx/RelWithDebInfo/5s383q5v/x86_64/CMakeFiles/rebuild_cache.dir
