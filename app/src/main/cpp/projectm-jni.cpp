@@ -5,6 +5,7 @@
 
 #include <android/log.h>
 #include <projectM-4/projectM.h>
+#include <projectM-4/touch.h>
 
 namespace {
 constexpr char kLogTag[] = "libprojectM";
@@ -77,6 +78,43 @@ Java_com_better_nothing_music_vizualizer_projectm_ProjectMBridge_nativeFeedFft51
         std::transform(rawBins.begin(), rawBins.end(), bins.begin(),
                        [](jint value) { return static_cast<float>(value); });
         projectm_pcm_set_spectrum(projectM, bins.data(), static_cast<unsigned int>(bins.size()));
+    }
+}
+
+JNIEXPORT void JNICALL
+Java_com_better_nothing_music_vizualizer_projectm_ProjectMBridge_nativeTouchDown(
+    JNIEnv*, jobject, jlong handle, jint pointerId, jfloat x, jfloat y, jint pressure, jint touchType) {
+    auto projectM = reinterpret_cast<projectm_handle>(handle);
+    if (projectM != nullptr) {
+        projectm_touch_pointer(projectM, static_cast<uint32_t>(pointerId), x, y, pressure,
+                               static_cast<projectm_touch_type>(touchType));
+    }
+}
+
+JNIEXPORT void JNICALL
+Java_com_better_nothing_music_vizualizer_projectm_ProjectMBridge_nativeTouchMove(
+    JNIEnv*, jobject, jlong handle, jint pointerId, jfloat x, jfloat y, jint pressure) {
+    auto projectM = reinterpret_cast<projectm_handle>(handle);
+    if (projectM != nullptr) {
+        projectm_touch_drag_pointer(projectM, static_cast<uint32_t>(pointerId), x, y, pressure);
+    }
+}
+
+JNIEXPORT void JNICALL
+Java_com_better_nothing_music_vizualizer_projectm_ProjectMBridge_nativeTouchUp(
+    JNIEnv*, jobject, jlong handle, jint pointerId) {
+    auto projectM = reinterpret_cast<projectm_handle>(handle);
+    if (projectM != nullptr) {
+        projectm_touch_destroy_pointer(projectM, static_cast<uint32_t>(pointerId));
+    }
+}
+
+JNIEXPORT void JNICALL
+Java_com_better_nothing_music_vizualizer_projectm_ProjectMBridge_nativeTouchCancel(
+    JNIEnv*, jobject, jlong handle) {
+    auto projectM = reinterpret_cast<projectm_handle>(handle);
+    if (projectM != nullptr) {
+        projectm_touch_destroy_all(projectM);
     }
 }
 

@@ -10,8 +10,13 @@ class ProjectMBridge {
         try {
             System.loadLibrary("projectm-jni")
             nativeLibraryLoaded = true
-        } catch (e: UnsatisfiedLinkError) {
-            Log.e(TAG, "Failed to load projectm-jni native library", e)
+        } catch (_: UnsatisfiedLinkError) {
+            try {
+                System.loadLibrary("projectm-jnid")
+                nativeLibraryLoaded = true
+            } catch (e: UnsatisfiedLinkError) {
+                Log.e(TAG, "Failed to load projectm-jni or projectm-jnid native library", e)
+            }
         }
     }
 
@@ -39,6 +44,30 @@ class ProjectMBridge {
     fun feedFft512(fftBins: IntArray) {
         if (nativeHandle != 0L && fftBins.size == 512) {
             nativeFeedFft512(nativeHandle, fftBins)
+        }
+    }
+
+    fun touchDown(pointerId: Int, x: Float, y: Float, pressure: Int, touchType: Int) {
+        if (nativeHandle != 0L) {
+            nativeTouchDown(nativeHandle, pointerId, x, y, pressure, touchType)
+        }
+    }
+
+    fun touchMove(pointerId: Int, x: Float, y: Float, pressure: Int) {
+        if (nativeHandle != 0L) {
+            nativeTouchMove(nativeHandle, pointerId, x, y, pressure)
+        }
+    }
+
+    fun touchUp(pointerId: Int) {
+        if (nativeHandle != 0L) {
+            nativeTouchUp(nativeHandle, pointerId)
+        }
+    }
+
+    fun touchCancel() {
+        if (nativeHandle != 0L) {
+            nativeTouchCancel(nativeHandle)
         }
     }
 
@@ -72,6 +101,10 @@ class ProjectMBridge {
     private external fun nativeDestroy(handle: Long)
     private external fun nativeResize(handle: Long, width: Int, height: Int)
     private external fun nativeFeedFft512(handle: Long, fftArray: IntArray)
+    private external fun nativeTouchDown(handle: Long, pointerId: Int, x: Float, y: Float, pressure: Int, touchType: Int)
+    private external fun nativeTouchMove(handle: Long, pointerId: Int, x: Float, y: Float, pressure: Int)
+    private external fun nativeTouchUp(handle: Long, pointerId: Int)
+    private external fun nativeTouchCancel(handle: Long)
     private external fun nativeLoadPreset(handle: Long, presetPath: String)
     private external fun nativeLoadPresetString(handle: Long, presetContent: String)
     private external fun nativeRenderFrame(handle: Long)

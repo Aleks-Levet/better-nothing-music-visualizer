@@ -15,6 +15,22 @@ class ProjectMPresetManager(private val context: Context) {
 
     val presetsDir: File = File(context.filesDir, "projectm/presets").apply { mkdirs() }
     val texturesDir: File = File(context.filesDir, "projectm/textures").apply { mkdirs() }
+    private val favoritesPreferences =
+        context.getSharedPreferences("projectm_prefs", Context.MODE_PRIVATE)
+
+    fun toggleFavorite(preset: File): Boolean {
+        val favorites = favoritesPreferences.getStringSet(FAVORITES_KEY, emptySet())
+            .orEmpty()
+            .toMutableSet()
+        val isFavorite = if (favorites.remove(preset.absolutePath)) {
+            false
+        } else {
+            favorites.add(preset.absolutePath)
+            true
+        }
+        favoritesPreferences.edit().putStringSet(FAVORITES_KEY, favorites).apply()
+        return isFavorite
+    }
 
     fun hasPresets(): Boolean {
         return getAvailablePresets().isNotEmpty()
@@ -146,6 +162,7 @@ class ProjectMPresetManager(private val context: Context) {
 
     companion object {
         private const val TAG = "ProjectMPresetManager"
+        private const val FAVORITES_KEY = "favorite_presets"
 
         const val GITHUB_REPO_URL =
             "https://github.com/projectM-visualizer/presets-cream-of-the-crop"

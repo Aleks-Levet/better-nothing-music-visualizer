@@ -1,5 +1,6 @@
 package com.better.nothing.music.vizualizer.projectm
 
+import android.os.SystemClock
 import android.opengl.GLSurfaceView
 import android.util.Log
 import com.better.nothing.music.vizualizer.ui.MainActivity
@@ -15,6 +16,7 @@ class ProjectMGlRenderer(
     @Volatile private var currentPresetContent: String? = null
     @Volatile private var pendingPresetPath: String? = null
     @Volatile private var pendingPresetContent: String? = null
+    private var silenceStartedAtMs: Long? = null
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
         Log.i(TAG, "GLES Surface created for libprojectM visualizer")
@@ -54,13 +56,38 @@ class ProjectMGlRenderer(
             pendingPresetContent = null
         }
 
-        // Feed 512-bin FFT data from MainActivity.serviceStatic latestRawFFT
         val rawFft = MainActivity.serviceStatic?.latestRawFFT
-        if (rawFft != null && rawFft.size == 512) {
-            bridge.feedFft512(rawFft)
+        val now = SystemClock.elapsedRealtime()
+        val hasSignal = rawFft != null && rawFft.size == FFT_BIN_COUNT && rawFft.any { it > SILENCE_BIN_THRESHOLD }
+        if (hasSignal) {
+            silenceStartedAtMs = null
+            bridge.feedFft512(rawFft!!)
+        } else {
+            val silentSince = silenceStartedAtMs ?: now.also { silenceStartedAtMs = it }
+            if (now - silentSince >= SILENCE_DELAY_MS) {
+                bridge.feedFft512(createSyntheticFft(now))
+            } else if (rawFft != null && rawFft.size == FFT_BIN_COUNT) {
+                bridge.feedFft512(rawFft)
+            }
         }
 
         bridge.renderFrame()
+    }
+
+    fun touchDown(pointerId: Int, x: Float, y: Float, pressure: Int) {
+        bridge.touchDown(pointerId, x, y, pressure, TOUCH_TYPE_RANDOM)
+    }
+
+    fun touchMove(pointerId: Int, x: Float, y: Float, pressure: Int) {
+        bridge.touchMove(pointerId, x, y, pressure)
+    }
+
+    fun touchUp(pointerId: Int) {
+        bridge.touchUp(pointerId)
+    }
+
+    fun touchCancel() {
+        bridge.touchCancel()
     }
 
     fun loadPreset(presetPath: String) {
@@ -75,7 +102,25 @@ class ProjectMGlRenderer(
         pendingPresetContent = presetContent
     }
 
+    private fun createSyntheticFft(nowMs: Long): IntArray {
+        val bins = IntArray(FFT_BIN_COUNT)
+        val phase = nowMs / SYNTHETIC_CYCLE_STEP_MS
+        val center = (phase % FFT_BIN_COUNT).toInt()
+        for (index in bins.indices) {
+            val distance = minOf(kotlin.math.abs(index - center), FFT_BIN_COUNT - kotlin.math.abs(index - center))
+            bins[index] = (SYNTHETIC_BASE + (SYNTHETIC_PEAK * kotlin.math.exp(-distance * distance / 180.0))).toInt()
+        }
+        return bins
+    }
+
     companion object {
         private const val TAG = "ProjectMGlRenderer"
+        private const val FFT_BIN_COUNT = 512
+        private const val SILENCE_BIN_THRESHOLD = 20
+        private const val SILENCE_DELAY_MS = 4_000L
+        private const val SYNTHETIC_CYCLE_STEP_MS = 32L
+        private const val SYNTHETIC_BASE = 100
+        private const val SYNTHETIC_PEAK = 2_500
+        private const val TOUCH_TYPE_RANDOM = 0
     }
 }

@@ -20,6 +20,7 @@ class ProjectMVisualizerView @JvmOverloads constructor(
         setEGLContextClientVersion(3)
         setRenderer(renderer)
         renderMode = RENDERMODE_CONTINUOUSLY
+        keepScreenOn = true
     }
 
     fun loadPreset(presetPath: String) {
@@ -28,6 +29,22 @@ class ProjectMVisualizerView @JvmOverloads constructor(
 
     fun loadPresetString(presetContent: String) {
         renderer.loadPresetString(presetContent)
+    }
+
+    fun touchDown(pointerId: Int, x: Float, y: Float, pressure: Int) {
+        queueEvent { renderer.touchDown(pointerId, x, y, pressure) }
+    }
+
+    fun touchMove(pointerId: Int, x: Float, y: Float, pressure: Int) {
+        queueEvent { renderer.touchMove(pointerId, x, y, pressure) }
+    }
+
+    fun touchUp(pointerId: Int) {
+        queueEvent { renderer.touchUp(pointerId) }
+    }
+
+    fun touchCancel() {
+        queueEvent { renderer.touchCancel() }
     }
 
     fun onDestroy() {

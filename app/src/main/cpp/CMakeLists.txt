@@ -19,6 +19,8 @@ add_library(
     projectm-jni.cpp
 )
 
+set_target_properties(projectm-jni PROPERTIES DEBUG_POSTFIX "")
+
 find_library(log-lib log)
 
 target_link_libraries(

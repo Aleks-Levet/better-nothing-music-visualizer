@@ -1,6 +1,12 @@
 package com.better.nothing.music.vizualizer.projectm
 
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.os.Bundle
+import android.os.SystemClock
+import android.util.Log
 import android.view.GestureDetector
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
@@ -18,6 +24,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import kotlin.math.abs
+import kotlin.math.sqrt
+import kotlin.random.Random
 
 class ProjectMFullscreenActivity : ComponentActivity() {
 
@@ -28,6 +36,21 @@ class ProjectMFullscreenActivity : ComponentActivity() {
 
     private var presetFiles: List<File> = emptyList()
     private var currentPresetIndex = 0
+    private var currentPresetFile: File? = null
+    private var longPressActive = false
+    private val sensorManager by lazy { getSystemService(SENSOR_SERVICE) as SensorManager }
+    private val gravity = FloatArray(3)
+    private var hasGravityEstimate = false
+    private var lastShakeAtMs = 0L
+
+    private val shakeSensorListener = object : SensorEventListener {
+        override fun onSensorChanged(event: SensorEvent) {
+            if (event.sensor.type != Sensor.TYPE_ACCELEROMETER) return
+            handleAccelerometer(event)
+        }
+
+        override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -87,9 +110,16 @@ class ProjectMFullscreenActivity : ComponentActivity() {
                         // Swipe Down -> Exit
                         finish()
                         return true
+                    } else if (diffY < -100 && abs(velocityY) > 100) {
+                        toggleCurrentFavorite()
+                        return true
                     }
                 }
                 return false
+            }
+
+            override fun onLongPress(e: MotionEvent) {
+                longPressActive = true
             }
 
             override fun onDoubleTap(e: MotionEvent): Boolean {
@@ -100,7 +130,41 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         })
 
         visualizerView.setOnTouchListener { _, event ->
-            gestureDetector.onTouchEvent(event)
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                longPressActive = false
+            }
+            if (!longPressActive) {
+                gestureDetector.onTouchEvent(event)
+            }
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+                    val index = event.actionIndex
+                    visualizerView.touchDown(
+                        event.getPointerId(index),
+                        event.getX(index) / visualizerView.width.coerceAtLeast(1),
+                        1f - event.getY(index) / visualizerView.height.coerceAtLeast(1),
+                        (event.getPressure(index) * 255).toInt(),
+                    )
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    for (index in 0 until event.pointerCount) {
+                        visualizerView.touchMove(
+                            event.getPointerId(index),
+                            event.getX(index) / visualizerView.width.coerceAtLeast(1),
+                            1f - event.getY(index) / visualizerView.height.coerceAtLeast(1),
+                            (event.getPressure(index) * 255).toInt(),
+                        )
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP ->
+                    visualizerView.touchUp(event.getPointerId(event.actionIndex))
+                MotionEvent.ACTION_CANCEL -> visualizerView.touchCancel()
+            }
+            if (event.actionMasked == MotionEvent.ACTION_UP ||
+                event.actionMasked == MotionEvent.ACTION_CANCEL
+            ) {
+                longPressActive = false
+            }
             true
         }
 
@@ -170,6 +234,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
                 } ?: presetFiles.firstOrNull { !it.name.startsWith("!") } ?: presetFiles.first()
 
                 currentPresetIndex = presetFiles.indexOf(vibrantPreset).coerceAtLeast(0)
+                currentPresetFile = vibrantPreset
                 visualizerView.loadPreset(vibrantPreset.absolutePath)
             } else {
                 loadFallbackPreset()
@@ -184,15 +249,90 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         if (presetFiles.isEmpty()) return
 
         currentPresetIndex = (currentPresetIndex + direction + presetFiles.size) % presetFiles.size
-        val nextPreset = presetFiles[currentPresetIndex]
-        visualizerView.loadPreset(nextPreset.absolutePath)
-        visualizerView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        displayPreset(presetFiles[currentPresetIndex])
+    }
 
-        // Show toast with preset name
-        Toast.makeText(this, nextPreset.nameWithoutExtension, Toast.LENGTH_SHORT).show()
+    private fun switchToRandomPreset() {
+        if (presetFiles.isEmpty()) {
+            presetFiles = presetManager.getAvailablePresets().sortedBy { it.absolutePath }
+        }
+        if (presetFiles.size < 2) return
+
+        val currentIndex = currentPresetIndex.coerceIn(presetFiles.indices)
+        val randomOffset = Random.nextInt(presetFiles.size - 1)
+        currentPresetIndex = if (randomOffset >= currentIndex) randomOffset + 1 else randomOffset
+        displayPreset(presetFiles[currentPresetIndex])
+    }
+
+    private fun displayPreset(preset: File) {
+        currentPresetFile = preset
+        visualizerView.loadPreset(preset.absolutePath)
+        visualizerView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        Toast.makeText(this, preset.nameWithoutExtension, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun toggleCurrentFavorite() {
+        val preset = currentPresetFile
+        if (preset == null) {
+            Toast.makeText(this, "No Milkdrop preset to favorite", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val isFavorite = presetManager.toggleFavorite(preset)
+        val status = if (isFavorite) "Added to favorites" else "Removed from favorites"
+        visualizerView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        Toast.makeText(this, "$status: ${preset.nameWithoutExtension}", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun handleAccelerometer(event: SensorEvent) {
+        val values = event.values
+        if (!hasGravityEstimate) {
+            for (axis in gravity.indices) gravity[axis] = values[axis]
+            hasGravityEstimate = true
+            return
+        }
+
+        val linearX = values[0] - gravity[0]
+        val linearY = values[1] - gravity[1]
+        val linearZ = values[2] - gravity[2]
+        val acceleration = sqrt(linearX * linearX + linearY * linearY + linearZ * linearZ)
+
+        for (axis in gravity.indices) {
+            gravity[axis] = GRAVITY_FILTER_ALPHA * gravity[axis] +
+                (1f - GRAVITY_FILTER_ALPHA) * values[axis]
+        }
+
+        val now = SystemClock.elapsedRealtime()
+        if (acceleration >= SHAKE_THRESHOLD && now - lastShakeAtMs >= SHAKE_COOLDOWN_MS) {
+            lastShakeAtMs = now
+            switchToRandomPreset()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        hasGravityEstimate = false
+        val sensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        if (sensor == null) {
+            Log.w(TAG, "Accelerometer unavailable; shake-to-switch is disabled")
+        } else if (!sensorManager.registerListener(
+                shakeSensorListener,
+                sensor,
+                SensorManager.SENSOR_DELAY_GAME,
+            )
+        ) {
+            Log.w(TAG, "Could not register accelerometer listener")
+        }
+    }
+
+    override fun onPause() {
+        sensorManager.unregisterListener(shakeSensorListener)
+        hasGravityEstimate = false
+        super.onPause()
     }
 
     private fun loadFallbackPreset() {
+        currentPresetFile = null
         val defaultPreset = """
             [preset00]
             fRating=5.0
@@ -211,5 +351,12 @@ class ProjectMFullscreenActivity : ComponentActivity() {
     override fun onDestroy() {
         visualizerView.onDestroy()
         super.onDestroy()
+    }
+
+    companion object {
+        private const val TAG = "ProjectMFullscreen"
+        private const val GRAVITY_FILTER_ALPHA = 0.8f
+        private const val SHAKE_THRESHOLD = 12f
+        private const val SHAKE_COOLDOWN_MS = 1_200L
     }
 }

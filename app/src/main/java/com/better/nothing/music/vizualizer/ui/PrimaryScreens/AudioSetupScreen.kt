@@ -318,10 +318,9 @@ fun AudioScreen(
             mutableStateOf(projectPrefs.getBoolean("link_card_pressed", false))
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
         LinkCard(
-            title = "Milkdrop (.milk) Visualizer",
-            subtitle = "Fullscreen 512-bin audio visualizer engine",
+            title = "Full-screen vizualizer",
+            subtitle = "Milkdrop presets visualized in full screen",
             icon = Icons.Default.BlurCircular,
             containerColor = if (!isLinkCardPressed) MaterialTheme.colorScheme.onSecondary else null,
             onClick = {
@@ -334,7 +333,6 @@ fun AudioScreen(
             },
             modifier = Modifier.fillMaxWidth()
         )
-        Spacer(modifier = Modifier.height(8.dp))
 
         OutputSelectionCard(
             glyphsEnabled = glyphsEnabled,

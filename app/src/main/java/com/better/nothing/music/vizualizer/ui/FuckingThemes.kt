@@ -79,7 +79,9 @@ fun BetterVizTheme(
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                         val dynamic = dynamicDarkColorScheme(context)
                         dynamic.copy(
-                            surface = dynamic.surfaceContainerLow
+                            surface = dynamic.surfaceContainerLow,
+                            surfaceBright = dynamic.surfaceContainerLow,
+                            surfaceContainerHigh = dynamic.surfaceContainerLow
                         )
                     } else {
                         androidx.compose.material3.darkColorScheme(
@@ -92,7 +94,9 @@ fun BetterVizTheme(
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                         val dynamic = dynamicLightColorScheme(context)
                         dynamic.copy(
-                            surface = dynamic.surfaceContainer
+                            surface = dynamic.surfaceContainer,
+                            surfaceBright = dynamic.surfaceContainerLow,
+                            surfaceContainerHigh = dynamic.surfaceContainerLow
                         )
                     } else {
                         androidx.compose.material3.lightColorScheme(
