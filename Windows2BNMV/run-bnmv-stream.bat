@@ -15,13 +15,13 @@ rem extra options. All arguments are passed straight through to
 rem bnmv_stream_windows.py.
 
 echo +--------------------------------------+
-echo ^| ######   #     #  #     #  #     #   ^|
-echo ^| #     #  ##    #  ##   ##  #     #   ^|
-echo ^| #     #  # #   #  # # # #  #     #   ^|
-echo ^| ######   #  #  #  #  #  #   #   #    ^|
-echo ^| #     #  #   # #  #     #   #   #    ^|
-echo ^| #     #  #    ##  #     #    # #     ^|
-echo ^| ######   #     #  #     #     #      ^|
+echo ^| BBBBBB   N     N  M     M  V     V   ^|
+echo ^| B     B  NN    N  MM   MM  V     V   ^|
+echo ^| B     B  N N   N  M M M M  V     V   ^|
+echo ^| BBBBBB   N  N  N  M  M  M   V   V    ^|
+echo ^| B     B  N   N N  M     M   V   V    ^|
+echo ^| B     B  N    NN  M     M    V V     ^|
+echo ^| BBBBBB   N     N  M     M     V      ^|
 echo ^|                                      ^|
 echo ^|      PC -^> Phone Audio Streamer      ^|
 echo ^|          (Windows / WASAPI)          ^|
