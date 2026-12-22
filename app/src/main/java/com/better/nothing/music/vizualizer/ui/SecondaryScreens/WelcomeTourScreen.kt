@@ -15,6 +15,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.ScreenShare
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -220,46 +222,39 @@ fun WelcomeTourScreen(
                             Column(
                                 modifier = Modifier
                                     .fillMaxSize()
-                                    .padding(horizontal = 24.dp, vertical = 32.dp)
+                                    .padding(horizontal = 16.dp, vertical = 20.dp)
                                     .verticalScroll(scrollState),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
                                 Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
-                                Spacer(modifier = Modifier.height(24.dp))
+                                Spacer(modifier = Modifier.height(12.dp))
 
-                                // Page 1: 5 expressive sliders in wave animation (title removed)
-                                ExpressiveCard(
-                                    modifier = Modifier.fillMaxWidth()
+                                // Page 1: compact, directly displayed slider wave
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalArrangement = Arrangement.spacedBy(0.dp)
                                 ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(16.dp),
-                                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                                        horizontalAlignment = Alignment.CenterHorizontally
-                                    ) {
-                                        for (i in 0..4) {
-                                            ExpressiveSlider(
-                                                value = sliderValues[i],
-                                                onValueChange = { newVal ->
-                                                    val newDrag = isDragging.copyOf()
-                                                    newDrag[i] = true
-                                                    isDragging = newDrag
+                                    for (i in 0..4) {
+                                        ExpressiveSlider(
+                                            value = sliderValues[i],
+                                            onValueChange = { newVal ->
+                                                val newDrag = isDragging.copyOf()
+                                                newDrag[i] = true
+                                                isDragging = newDrag
 
-                                                    val newVals = sliderValues.copyOf()
-                                                    newVals[i] = newVal
-                                                    sliderValues = newVals
-                                                },
-                                                valueRange = 0f..1f,
-                                                animateValueChanges = false,
-                                                modifier = Modifier.fillMaxWidth()
-                                            )
-                                        }
+                                                val newVals = sliderValues.copyOf()
+                                                newVals[i] = newVal
+                                                sliderValues = newVals
+                                            },
+                                            valueRange = 0f..1f,
+                                            animateValueChanges = false,
+                                            modifier = Modifier.fillMaxWidth()
+                                        )
                                     }
                                 }
 
-                                Spacer(modifier = Modifier.height(28.dp))
+                                Spacer(modifier = Modifier.height(16.dp))
 
                                 Text(
                                     text = stringResource(R.string.welcome_tour_sliders_title),
@@ -269,11 +264,11 @@ fun WelcomeTourScreen(
                                     color = MaterialTheme.colorScheme.onBackground
                                 )
 
-                                Spacer(modifier = Modifier.height(12.dp))
+                                Spacer(modifier = Modifier.height(8.dp))
 
                                 Text(
                                     text = stringResource(R.string.welcome_tour_sliders_body),
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = MaterialTheme.typography.bodyLarge,
                                     textAlign = TextAlign.Center,
                                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f)
                                 )
@@ -294,6 +289,15 @@ fun WelcomeTourScreen(
                                 Spacer(modifier = Modifier.height(24.dp))
 
                                 // Page 2: Media-projection explanation and compatibility notice
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ScreenShare,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(64.dp),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+
+                                Spacer(modifier = Modifier.height(20.dp))
+
                                 Text(
                                     text = stringResource(R.string.welcome_tour_media_projection_title),
                                     style = MaterialTheme.typography.headlineLarge,
@@ -326,6 +330,21 @@ fun WelcomeTourScreen(
                                 Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
                                 Spacer(modifier = Modifier.height(24.dp))
 
+                                Surface(
+                                    modifier = Modifier.size(72.dp),
+                                    shape = RoundedCornerShape(24.dp),
+                                    color = MaterialTheme.colorScheme.primaryContainer
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.PlayArrow,
+                                        contentDescription = null,
+                                        modifier = Modifier.padding(16.dp),
+                                        tint = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                }
+
+                                Spacer(modifier = Modifier.height(20.dp))
+
                                 Text(
                                     text = stringResource(R.string.welcome_tour_getting_started_title),
                                     style = MaterialTheme.typography.headlineLarge,
@@ -334,14 +353,25 @@ fun WelcomeTourScreen(
                                     color = MaterialTheme.colorScheme.onBackground
                                 )
 
-                                Spacer(modifier = Modifier.height(16.dp))
+                                Spacer(modifier = Modifier.height(20.dp))
 
-                                Text(
-                                    text = stringResource(R.string.welcome_tour_getting_started_body),
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    textAlign = TextAlign.Center,
-                                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
-                                )
+                                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    QuickStartStep(
+                                        number = "1",
+                                        title = stringResource(R.string.welcome_tour_step_audio_title),
+                                        body = stringResource(R.string.welcome_tour_step_audio_body)
+                                    )
+                                    QuickStartStep(
+                                        number = "2",
+                                        title = stringResource(R.string.welcome_tour_step_allow_title),
+                                        body = stringResource(R.string.welcome_tour_step_allow_body)
+                                    )
+                                    QuickStartStep(
+                                        number = "3",
+                                        title = stringResource(R.string.welcome_tour_step_play_title),
+                                        body = stringResource(R.string.welcome_tour_step_play_body)
+                                    )
+                                }
 
                                 Spacer(modifier = Modifier.height(100.dp))
                             }
@@ -449,6 +479,49 @@ fun WelcomeTourScreen(
                         modifier = Modifier.align(Alignment.BottomEnd)
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickStartStep(
+    number: String,
+    title: String,
+    body: String
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Surface(
+                modifier = Modifier.size(32.dp),
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text(number, fontWeight = FontWeight.Bold)
+                }
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = body,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }

@@ -349,19 +349,14 @@ fun AudioScreen(
                 onHqPunchinessChanged = { viewModel.setCurrentSourceHqPunchiness(it) },
                 microphoneMode = viewModel.microphoneMode.collectAsStateWithLifecycle().value,
                 onMicrophoneModeChanged = { viewModel.setMicrophoneMode(it) },
-                viewModel = viewModel
-            )
-        }
-
-        AnimatedVisibility(visible = isRunning && captureSource != AudioCaptureService.CaptureSource.MIC) {
-            LatencyCard(
                 latencyMs = latencyMs,
                 onLatencyChanged = onLatencyChanged,
                 latencyPresets = latencyPresets,
                 onLatencyPresetsChanged = onLatencyPresetsChanged,
                 autoDeviceEnabled = autoDeviceEnabled,
                 onAutoDeviceToggle = handleAutoToggle,
-                connectedDeviceName = connectedDeviceName
+                connectedDeviceName = connectedDeviceName,
+                viewModel = viewModel
             )
         }
 
@@ -1026,7 +1021,6 @@ fun LatencyCard(
     onAutoDeviceToggle: (Boolean) -> Unit,
     connectedDeviceName: String?
 ) {
-    val haptics = LocalHapticFeedback.current
     val view = LocalView.current
     var draggingIndex by rememberSaveable { mutableIntStateOf(-1) }
     var isExpanded by rememberSaveable { mutableStateOf(false) }
@@ -1063,18 +1057,11 @@ fun LatencyCard(
         }
     }
 
-    ExpandableExpressiveCard(
-        title = stringResource(R.string.latency_compensation),
-        icon = Icons.Default.Timer,
-        expanded = isExpanded,
-        onExpandedChange = { isExpanded = it },
-        trailingContent = {
-            Text(
-                text = "${latencyMs}ms",
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold
-            )
-        }
+    ShowMoreSlidersSubCard(
+        title = "${stringResource(R.string.latency_compensation)} - ${latencyMs}ms",
+        isExpanded = isExpanded,
+        onToggle = { isExpanded = !isExpanded },
+        modifier = Modifier.padding(top = 4.dp)
     ) {
         BoxWithConstraints(
             modifier = Modifier
@@ -1209,6 +1196,13 @@ fun FFTSpectrumCard(
     onHqPunchinessChanged: (Float) -> Unit,
     microphoneMode: MicrophoneMode,
     onMicrophoneModeChanged: (MicrophoneMode) -> Unit,
+    latencyMs: Int,
+    onLatencyChanged: (Int) -> Unit,
+    latencyPresets: List<Int>,
+    onLatencyPresetsChanged: (List<Int>) -> Unit,
+    autoDeviceEnabled: Boolean,
+    onAutoDeviceToggle: (Boolean) -> Unit,
+    connectedDeviceName: String?,
     viewModel: MainViewModel
 ) {
     var isExpanded by remember { mutableStateOf(false) }
@@ -1560,6 +1554,22 @@ fun FFTSpectrumCard(
                         }
                     }
                 }
+            }
+
+            AnimatedVisibility(
+                visible = isRunning &&
+                    captureSource != AudioCaptureService.CaptureSource.MIC &&
+                    captureSource != AudioCaptureService.CaptureSource.NETWORK
+            ) {
+                LatencyCard(
+                    latencyMs = latencyMs,
+                    onLatencyChanged = onLatencyChanged,
+                    latencyPresets = latencyPresets,
+                    onLatencyPresetsChanged = onLatencyPresetsChanged,
+                    autoDeviceEnabled = autoDeviceEnabled,
+                    onAutoDeviceToggle = onAutoDeviceToggle,
+                    connectedDeviceName = connectedDeviceName
+                )
             }
         }
     }
