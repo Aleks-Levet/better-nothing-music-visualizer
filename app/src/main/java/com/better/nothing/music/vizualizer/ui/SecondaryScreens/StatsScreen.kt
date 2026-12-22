@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BlurCircular
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.FlashOn
@@ -75,6 +76,7 @@ internal fun StatsScreen(
     val flashlightTime by viewModel.totalFlashlightTime.collectAsStateWithLifecycle()
     val broadcastTime by viewModel.totalBroadcastingTime.collectAsStateWithLifecycle()
     val overlayTime by viewModel.totalOverlayTime.collectAsStateWithLifecycle()
+    val fullscreenTime by viewModel.totalFullscreenTime.collectAsStateWithLifecycle()
 
     val glyphsEnabled by viewModel.glyphsEnabled.collectAsStateWithLifecycle()
     val maxBrightness by viewModel.maxBrightness.collectAsStateWithLifecycle()
@@ -94,6 +96,8 @@ internal fun StatsScreen(
         onScreenVisualizersEnabled &&
             (overlayEnabled || edgeVisualizerEnabled || lensVisualizerEnabled)
         )
+    val isFullscreenActiveState by viewModel.isFullscreenActive.collectAsStateWithLifecycle()
+    val isFullscreenActive = !isRunning or isFullscreenActiveState
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -241,6 +245,14 @@ internal fun StatsScreen(
                             value = formatTime(overlayTime),
                             color = MaterialTheme.colorScheme.primary,
                             isActive = isOverlayActive,
+                            isRunning = isRunning // Pass the running state
+                        )
+                        DetailedFeatureRow(
+                            icon = Icons.Default.BlurCircular,
+                            label = stringResource(R.string.full_screen_visualizer),
+                            value = formatTime(fullscreenTime),
+                            color = MaterialTheme.colorScheme.primary,
+                            isActive = isFullscreenActive,
                             isRunning = isRunning // Pass the running state
                         )
                     }

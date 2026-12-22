@@ -21,7 +21,9 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import android.content.Intent
+import com.better.nothing.music.vizualizer.R
 import com.better.nothing.music.vizualizer.service.AudioCaptureService
+import com.better.nothing.music.vizualizer.ui.MainViewModel
 import com.better.nothing.music.vizualizer.ui.TrampolineActivity
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
@@ -345,6 +347,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        MainViewModel.instance?.setFullscreenActive(true)
         activityResumed = true
         hasGravityEstimate = false
         visualizerView.keepScreenOn = projectMSettings.keepScreenOn
@@ -370,6 +373,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
     }
 
     override fun onPause() {
+        MainViewModel.instance?.setFullscreenActive(false)
         activityResumed = false
         autoSwitchHandler.removeCallbacks(autoSwitchRunnable)
         sensorManager.unregisterListener(shakeSensorListener)
@@ -409,6 +413,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        MainViewModel.instance?.setFullscreenActive(false)
         visualizerView.onDestroy()
         super.onDestroy()
     }

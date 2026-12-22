@@ -140,6 +140,7 @@ import com.better.nothing.music.vizualizer.ui.LocalAppSpacing
 import com.better.nothing.music.vizualizer.ui.MainViewModel
 import com.better.nothing.music.vizualizer.ui.LinkCard
 import com.better.nothing.music.vizualizer.ui.IndicatorPill
+import com.better.nothing.music.vizualizer.ui.TrampolineActivity
 import com.better.nothing.music.vizualizer.projectm.ProjectMFullscreenActivity
 import com.better.nothing.music.vizualizer.projectm.ProjectMSettingsDialog
 import androidx.compose.material.icons.filled.BlurCircular
