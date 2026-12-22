@@ -36,13 +36,13 @@ print_banner() {
     printf '%s' "$c"
     cat << "BANNER"
 +--------------------------------------+
-| ######   #     #  #     #  #     #   |
-| #     #  ##    #  ##   ##  #     #   |
-| #     #  # #   #  # # # #  #     #   |
-| ######   #  #  #  #  #  #   #   #    |
-| #     #  #   # #  #     #   #   #    |
-| #     #  #    ##  #     #    # #     |
-| ######   #     #  #     #     #      |
+| BBBBBB   N     N  M     M  V     V   |
+| B     B  NN    N  MM   MM  V     V   |
+| B     B  N N   N  M M M M  V     V   |
+| BBBBBB   N  N  N  M  M  M   V   V    |
+| B     B  N   N N  M     M   V   V    |
+| B     B  N    NN  M     M    V V     |
+| BBBBBB   N     N  M     M     V      |
 |                                      |
 |      PC -> Phone Audio Streamer      |
 |         (Linux / PulseAudio)         |
