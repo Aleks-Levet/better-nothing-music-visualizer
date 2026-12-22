@@ -21,7 +21,6 @@
     <!-- Settings Screen -->
     <string name="app_theme">App-Design</string>
     <string name="theme_normal">Standard</string>
-    <string name="theme_liquorice">Lakritz-Schwarz</string>
     <string name="theme_nothing_red">Nothing Rot</string>
 
     <!-- Haptics Screen -->

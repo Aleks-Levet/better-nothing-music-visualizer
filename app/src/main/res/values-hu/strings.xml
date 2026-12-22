@@ -27,7 +27,6 @@
     <!-- Settings Screen -->
     <string name="app_theme">Alkalmazás neve és betűtípus</string>
     <string name="theme_normal">Eredeti</string>
-    <string name="theme_liquorice">Édesgyökérfekete</string>
     <string name="theme_nothing_red">Nothing-piros</string>
     <!-- Haptics Screen -->
     <string name="haptics_header">Rezgés irányítások</string>

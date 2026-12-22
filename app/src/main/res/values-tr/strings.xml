@@ -27,7 +27,6 @@
     <!-- Settings Screen -->
     <string name="app_theme">Uygulama Teması</string>
     <string name="theme_normal">Varsayılan</string>
-    <string name="theme_liquorice">Meyan Kökü</string>
     <string name="theme_nothing_red">Nothing Kırmızı</string>
     <!-- Haptics Screen -->
     <string name="haptics_header">Dokunsal kontroller</string>

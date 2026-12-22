@@ -7,7 +7,8 @@ Visualizer (BNMV) on a phone, using BNMV's "External Audio Data (UDP)"
 protocol.
 
 Flow (per BNMV's docs):
-  1. connect directly from BNMV's UI using this PC's IP and that port.
+  1. BNMV discovers this PC through multicast, Wi-Fi broadcast, or a subnet
+     scan. The PC's IP and listen port can also be entered manually.
   2. BNMV then sends a UDP handshake packet containing the literal bytes
      "BNMV_DISCOVER" to that ip:port.
   3. This script is what's listening on that port. When it sees a
@@ -34,6 +35,7 @@ import numpy as np
 import soundcard as sc
 
 DISCOVER_MAGIC = b"BNMV_DISCOVER"
+DISCOVERY_GROUP = "224.0.0.167"
 NUM_BINS = 512
 PACKET_BYTES = 768  # (512 / 2) * 3
 LOW_FREQ = 30.0
@@ -55,6 +57,16 @@ def get_local_ip() -> str:
     finally:
         s.close()
     return ip
+
+
+def join_discovery_multicast(sock: socket.socket) -> None:
+    """Join BNMV's discovery group so the streamer is visible in app discovery."""
+    try:
+        membership = socket.inet_aton(DISCOVERY_GROUP) + socket.inet_aton("0.0.0.0")
+        sock.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, membership)
+        sock.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 1)
+    except OSError as exc:
+        print(f"[bnmv] Warning: could not join discovery multicast group: {exc}", file=sys.stderr)
 
 
 def build_bin_mapping(fft_size: int, samplerate: int) -> np.ndarray:
@@ -169,11 +181,19 @@ class BNMVStreamer:
         self.capture = AudioCapture(args.device, args.samplerate, args.fft_size, args.chunk_frames)
         self.bin_idx = build_bin_mapping(args.fft_size, args.samplerate)
         self.window = np.hanning(args.fft_size).astype(np.float32)
+        i = np.arange(NUM_BINS)
+        f_low = 30.0 * (16000.0 / 30.0) ** (i / NUM_BINS)
+        f_high = 30.0 * (16000.0 / 30.0) ** ((i + 1) / NUM_BINS)
+        self.log_bin_centers = ((f_low + f_high) / 2.0).astype(np.float32)
+        self.running_max = np.array([0.01, 0.01, 0.01], dtype=np.float64)
+        self.band_gain = np.array([1.0, 1.0, 1.0], dtype=np.float64)
 
         self.send_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.send_sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
         self.listen_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.listen_sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         self.listen_sock.bind(("0.0.0.0", args.listen_port))
+        join_discovery_multicast(self.listen_sock)
 
         self.ping_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.ping_sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -185,8 +205,6 @@ class BNMVStreamer:
         # Unlimited devices can be connected at once. BNMV only sends the
         # handshake once at connection time, so there's no "last seen" to
         # expire on -- devices stay connected until this script restarts.
-        self.targets = set()
-        self.targets_lock = threading.Lock()
         self.targets = set()
         self.target_last_seen = {}
         self.targets_lock = threading.Lock()
@@ -227,17 +245,22 @@ class BNMVStreamer:
                 else:
                     with self.targets_lock:
                         self.target_last_seen[addr[0]] = time.time()
-                self.send_host_reply(addr[0])
+                self.send_host_reply(addr[0], addr[1])
 
-    def send_host_reply(self, ip: str):
+    def send_host_reply(self, ip: str, source_port: int):
         msg = (
             f"BNMV_HOST;{self.args.device_name};{self.args.model};"
             f"{self.host_ip};{self.args.send_port};{PROTOCOL_VERSION}"
         )
+        payload = msg.encode("utf-8")
         try:
-            self.send_sock.sendto(msg.encode("utf-8"), (ip, HOST_REPLY_PORT))
-        except OSError:
-            pass
+            self.send_sock.sendto(payload, (ip, HOST_REPLY_PORT))
+            if source_port != HOST_REPLY_PORT:
+                self.send_sock.sendto(payload, (ip, source_port))
+            self.send_sock.sendto(payload, (DISCOVERY_GROUP, HOST_REPLY_PORT))
+            self.send_sock.sendto(payload, ("255.255.255.255", HOST_REPLY_PORT))
+        except OSError as exc:
+            print(f"[bnmv] Warning: host discovery reply failed: {exc}", file=sys.stderr)
 
     # ---- latency ping/pong ----------------------------------------------------
     def ping_loop(self):
@@ -278,29 +301,67 @@ class BNMVStreamer:
                         del self.target_last_seen[ip]
                         print(f"[bnmv] Client {ip} disconnected (timeout). Removed from streaming clients.")
 
-    # ---- auto-gain --------------------------------------------------------
-    def update_autogain(self, mags: np.ndarray) -> float:
-        peak = float(np.max(mags)) if mags.size else 0.0
-        peak_db = 20.0 * np.log10(peak + 1e-9)
+    # ---- Android-compatible three-band auto-gain ---------------------------
+    def update_autogain(self, mags: np.ndarray, freqs: np.ndarray) -> np.ndarray:
+        if not self.args.autogain:
+            self.band_gain[:] = 1.0
+            return self.band_gain
 
-        self.agc_level_db += self._agc_alpha * (peak_db - self.agc_level_db)
+        band_max = np.zeros(3, dtype=np.float64)
+        band_max[0] = np.max(mags[freqs < 250.0]) if np.any(freqs < 250.0) else 0.0
+        mids = (freqs >= 250.0) & (freqs < 4000.0)
+        band_max[1] = np.max(mags[mids]) if np.any(mids) else 0.0
+        highs = (freqs >= 4000.0) & (freqs <= 16000.0)
+        band_max[2] = np.max(mags[highs]) if np.any(highs) else 0.0
 
-        gain_db = self.args.agc_target_db - self.agc_level_db
-        gain_db = float(np.clip(gain_db, self.args.agc_min_db, self.args.agc_max_db))
-        return self.args.gain * (10.0 ** (gain_db / 20.0))
+        decay = np.where(band_max > self.running_max, 0.7, 0.998)
+        self.running_max = np.maximum(self.running_max * decay, band_max)
+        effective_max = np.maximum(self.running_max, 0.001)
+        desired_gain = np.clip(0.6 / effective_max, 0.7, 1.4)
+
+        smoothing = np.where(desired_gain < self.band_gain, 0.15 * 0.1, 0.02 * 0.1)
+        self.band_gain = (
+            self.band_gain * (1.0 - smoothing)
+            + desired_gain * smoothing
+        )
+        return self.band_gain
 
     # ---- FFT -> packet computation -------------------------------------------
     def compute_frame_bytes(self) -> bytes:
         samples = self.capture.snapshot()
-        spec = np.abs(np.fft.rfft(samples * self.window))
-        mags = spec[self.bin_idx]
+        freqs = np.fft.rfftfreq(args.fft_size, d=1.0 / args.samplerate)
+        mags = np.abs(np.fft.rfft(samples * self.window)) / (args.fft_size / 2.0)
+        mags *= 1.0 + (freqs / 10000.0) * 4.0
 
-        gain = self.update_autogain(mags) if self.args.autogain else self.args.gain
+        band_gain = self.update_autogain(mags, freqs)
 
-        db = 20.0 * np.log10(mags * gain + 1e-9)
-        db = np.clip(db, self.args.db_min, self.args.db_max)
-        norm = (db - self.args.db_min) / (self.args.db_max - self.args.db_min)
-        vals = np.round(norm * 4095.0).astype(np.uint16)
+        log_f = np.log10(np.maximum(1.0, self.log_bin_centers))
+        p0 = np.log10(86.6)
+        p1 = np.log10(1000.0)
+        p2 = np.log10(8000.0)
+        gains = np.empty(NUM_BINS, dtype=np.float64)
+        low = log_f <= p0
+        gains[low] = band_gain[0]
+        bass_to_mid = (log_f > p0) & (log_f < p1)
+        t = (log_f[bass_to_mid] - p0) / (p1 - p0)
+        gains[bass_to_mid] = band_gain[0] * (1.0 - t) + band_gain[1] * t
+        mid_to_high = (log_f >= p1) & (log_f < p2)
+        t = (log_f[mid_to_high] - p1) / (p2 - p1)
+        gains[mid_to_high] = band_gain[1] * (1.0 - t) + band_gain[2] * t
+        gains[log_f >= p2] = band_gain[2]
+
+        hz_per_bin = args.samplerate / args.fft_size
+        continuous_bins = np.clip(
+            self.log_bin_centers / hz_per_bin, 0.0, len(mags) - 1.0
+        )
+        b0 = np.floor(continuous_bins).astype(np.int64)
+        b1 = np.minimum(b0 + 1, len(mags) - 1)
+        t = continuous_bins - b0
+        log_mags = mags[b0] * (1.0 - t) + mags[b1] * t
+
+        vals = np.round(
+            np.clip(log_mags * 4095.0 * gains * self.args.gain, 0.0, 4095.0)
+        ).astype(np.uint16)
         return pack_frame(vals)
 
     # ---- 60fps sender ---------------------------------------------------------
@@ -334,8 +395,7 @@ class BNMVStreamer:
         print(f" Capturing from      : {device_label}")
         print(f" This PC's LAN IP    : {self.host_ip}")
         print(f" Listen port         : {self.args.listen_port}  (override with --listen-port)")
-        print(" Connect from BNMV using this IP and port, or point an")
-        print(" ACTION_CONNECT_UDP intent at it.")
+        print(" BNMV discovery is enabled; or connect manually using this IP and port.")
         print("==================================================================")
 
         listener = threading.Thread(target=self.listen_loop, daemon=True)

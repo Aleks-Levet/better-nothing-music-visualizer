@@ -27,7 +27,6 @@
     <!-- Settings Screen -->
     <string name="app_theme">Tema de la aplicación</string>
     <string name="theme_normal">Predeterminado</string>
-    <string name="theme_liquorice">Negro Regaliz</string>
     <string name="theme_nothing_red">Rojo Nothing</string>
     <!-- Haptics Screen -->
     <string name="haptics_header">Controles hápticos</string>

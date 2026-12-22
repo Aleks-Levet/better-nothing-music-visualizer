@@ -27,7 +27,6 @@
     <!-- Settings Screen -->
     <string name="app_theme">ऐप थीम</string>
     <string name="theme_normal">डिफ़ॉल्ट</string>
-    <string name="theme_liquorice">लिकोरिस ब्लैक</string>
     <string name="theme_nothing_red">नथिंग रेड</string>
     <!-- Haptics Screen -->
     <string name="haptics_header">हैप्टिक नियंत्रण</string>

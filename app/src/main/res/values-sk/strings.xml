@@ -27,7 +27,6 @@
     <!-- Settings Screen -->
     <string name="app_theme">Téma a písmo aplikácie</string>
     <string name="theme_normal">Predvolené</string>
-    <string name="theme_liquorice">Sýta čierna</string>
     <string name="theme_nothing_red">Nothing Red</string>
     <!-- Haptics Screen -->
     <string name="haptics_header">Haptické ovládacie prvky</string>

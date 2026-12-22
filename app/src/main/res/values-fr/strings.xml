@@ -27,7 +27,6 @@
     <!-- Settings Screen -->
     <string name="app_theme">Thème de l\'application</string>
     <string name="theme_normal">Par défaut</string>
-    <string name="theme_liquorice">Gris foncé</string>
     <string name="theme_nothing_red">Nothing</string>
     <!-- Haptics Screen -->
     <string name="haptics_header">Vibration</string>

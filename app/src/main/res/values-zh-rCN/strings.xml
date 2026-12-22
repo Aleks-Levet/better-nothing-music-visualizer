@@ -30,7 +30,6 @@
     <!-- Settings Screen -->
     <string name="app_theme">应用主题和字体</string>
     <string name="theme_normal">默认</string>
-    <string name="theme_liquorice">深灰主题</string>
     <string name="theme_nothing_red">Nothing 红</string>
 
     <!-- Haptics Screen -->

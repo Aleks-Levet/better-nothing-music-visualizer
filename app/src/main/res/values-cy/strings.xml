@@ -21,7 +21,6 @@
     <!-- Settings Screen -->
     <string name="app_theme">Thema\'r Ap</string>
     <string name="theme_normal">Diofyn</string>
-    <string name="theme_liquorice">Du Licris</string>
     <string name="theme_nothing_red">Coch Nothing</string>
 
     <!-- Haptics Screen -->

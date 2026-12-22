@@ -8,6 +8,13 @@ music.
 You'll need two things from your PC setup: `run-bnmv-stream.sh` and
 `bnmv_stream.py`, kept in the same folder.
 
+The streamer supports BNMV's Wi-Fi discovery protocol: it listens for
+`BNMV_DISCOVER` packets on UDP port `8888`, advertises itself on the
+`224.0.0.167` discovery group and through broadcast/subnet discovery, and
+streams 512-bin, 12-bit FFT frames to the phone on UDP port `8889`. It also
+responds to latency probes on UDP port `8890` and host replies on UDP port
+`8891`.
+
 ---
 
 ## What you need
@@ -16,7 +23,8 @@ You'll need two things from your PC setup: `run-bnmv-stream.sh` and
   `pulseaudio-utils` package (provides `pactl` and `parec`).
 - **Phone**: BNMV installed, connected to **the same Wi-Fi network** as your
   PC.
-- A way to send BNMV a one-time "connect" command — see **Step 3** below.
+- On Android 17 or newer, BNMV may ask for the **Local Network** permission;
+  allow it for discovery and streaming.
 
 ### Distro-specific dependencies
 
@@ -79,8 +87,12 @@ talking to each other (client isolation).
 
 ## Step 3: Connect from BNMV
 
-Open BNMV on your phone and use the **External Audio / Another device or
-app...** option to connect to your PC using its LAN IP and port `8888`.
+Open BNMV on your phone and use **External Audio / Another device or app...**
+to open the network host list. The PC should appear automatically if multicast
+or Wi-Fi discovery is available. Select it to connect.
+
+If automatic discovery is blocked by your router or Wi-Fi network, use the
+app's manual connection option and enter the PC's LAN IP and port `8888`.
 
 On the PC, the terminal should show a handshake line and keep running
 silently after that (that's normal — it's streaming continuously).

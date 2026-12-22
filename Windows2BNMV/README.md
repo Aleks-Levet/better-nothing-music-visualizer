@@ -12,6 +12,13 @@ You'll need two things from this folder: `run-bnmv-stream.bat` and
 > captures your chosen output device directly — you do **not** need to
 > enable "Stereo Mix" or install a virtual audio cable.
 
+The streamer supports BNMV's Wi-Fi discovery protocol: it listens for
+`BNMV_DISCOVER` packets on UDP port `8888`, advertises itself on the
+`224.0.0.167` discovery group and through broadcast/subnet discovery, and
+streams 512-bin, 12-bit FFT frames to the phone on UDP port `8889`. It also
+responds to latency probes on UDP port `8890` and host replies on UDP port
+`8891`.
+
 ---
 
 ## What you need
@@ -20,6 +27,8 @@ You'll need two things from this folder: `run-bnmv-stream.bat` and
   installed (check **"Add python.exe to PATH"**).
 - **Phone**: BNMV installed, connected to **the same Wi-Fi network** as your
   PC.
+  On Android 17 or newer, BNMV may ask for the **Local Network** permission;
+  allow it for discovery and streaming.
 
 ---
 
@@ -68,8 +77,12 @@ talking to each other (client isolation).
 
 ## Step 3: Connect from BNMV
 
-Open BNMV on your phone and use the **External Audio / Another device or
-app...** option to connect to your PC using its LAN IP and port `8888`
+Open BNMV on your phone and use **External Audio / Another device or app...**
+to open the network host list. The PC should appear automatically if multicast
+or Wi-Fi discovery is available. Select it to connect.
+
+If automatic discovery is blocked by your router or Wi-Fi network, use the
+app's manual connection option and enter the PC's LAN IP and port `8888`
 (both shown in Step 1's output).
 
 The console window should print a handshake line and keep running quietly

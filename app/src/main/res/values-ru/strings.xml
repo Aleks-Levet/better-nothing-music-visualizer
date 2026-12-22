@@ -27,7 +27,6 @@
     <!-- Settings Screen -->
     <string name="app_theme">Тема оформления и шрифт</string>
     <string name="theme_normal">По умолчанию</string>
-    <string name="theme_liquorice">Jet Black</string>
     <string name="theme_nothing_red">Nothing Red</string>
     <!-- Haptics Screen -->
     <string name="haptics_header">Управление вибрацией</string>

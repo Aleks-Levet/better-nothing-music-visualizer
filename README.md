@@ -25,6 +25,13 @@ Click the banner below to join our Discord server and connect with the community
        style="border-radius: 12px; box-shadow: 0 0 15px rgba(88, 101, 242, 0.4); max-width: 100%; height: auto;">
 </a>
 
+## 🖥️ Use BNMV with a PC
+
+The PC version of BNMV is a companion audio streamer for Windows and Linux. It captures your computer's system audio and sends it over your local Wi-Fi network to BNMV on your phone, letting the visualizer react to music or games playing on the PC.
+
+- [**Windows PC setup and usage guide**](Windows2BNMV/README.md)
+- [**Linux PC setup and usage guide**](Linux2BNMV/README.md)
+
 <details>
 <summary><h1><b>Glyph Visualisation</b></h1>  <h2>(Click here to see more if you have a nothing phone)</h2></summary>
   

@@ -27,7 +27,6 @@
     <!-- Settings Screen -->
     <string name="app_theme">アプリのテーマ</string>
     <string name="theme_normal">デフォルト</string>
-    <string name="theme_liquorice">リコリスブラック</string>
     <string name="theme_nothing_red">Nothingレッド</string>
     <!-- Haptics Screen -->
     <string name="haptics_header">ハプティクスコントロール</string>

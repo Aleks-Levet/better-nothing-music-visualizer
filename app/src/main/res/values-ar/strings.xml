@@ -27,7 +27,6 @@
     <!-- Settings Screen -->
     <string name="app_theme">مظهر التطبيق</string>
     <string name="theme_normal">الافتراضي</string>
-    <string name="theme_liquorice">أسود عرق السوس</string>
     <string name="theme_nothing_red">Nothing أحمر</string>
     <!-- Haptics Screen -->
     <string name="haptics_header">عناصر تحكم الاهتزاز</string>

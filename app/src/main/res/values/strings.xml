@@ -43,7 +43,6 @@
     <string name="settings_subtitle_appearance" tools:ignore="MissingTranslation">Customize the appearance</string>
     <string name="settings_subtitle_notification_buttons" tools:ignore="MissingTranslation">Customize notification buttons</string>
     <string name="theme_normal">Default</string>
-    <string name="theme_liquorice">Liquorice Black</string>
     <string name="theme_nothing" translatable="false">Nothing</string>
     <string name="theme_nothing_red">Nothing Red</string>
     <string name="theme_material_you" translatable="false">Material You</string>

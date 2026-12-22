@@ -96,7 +96,7 @@ echo " BNMV PC audio streamer"
 echo " Default sink monitor : ${MONITOR_SOURCE}"
 echo " This PC's LAN IP     : ${LAN_IP:-<could not detect>}"
 echo " Listen port          : 8888  (override with --listen-port)"
-echo " Point BNMV's ACTION_CONNECT_UDP intent at that ip:port from your phone."
+echo " BNMV discovery: ready on Wi-Fi, or connect manually using this ip:8888"
 echo "=================================================================="
 
 # ---------------------------------------------------------------------------
