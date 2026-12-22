@@ -17,6 +17,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.IBinder;
+import android.os.PowerManager;
 import android.os.Process;
 import android.os.SystemClock;
 import android.service.quicksettings.TileService;
@@ -82,6 +83,7 @@ public class IdleBreathingService extends Service {
     private long mFrameEpochUptimeMs;
     private long mNextFrameNumber;
     private long mLastStatsUpdateUptimeMs;
+    private PowerManager.WakeLock mWakeLock;
 
     private final Runnable mFrameRunnable = new Runnable() {
         @Override
@@ -183,6 +185,11 @@ public class IdleBreathingService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+        if (pm != null) {
+            mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "BetterNothingMusicVisualizer:IdleBreathingServiceWakeLock");
+            mWakeLock.setReferenceCounted(false);
+        }
         mAnimationThread = new HandlerThread(
                 "IdleBreathing", Process.THREAD_PRIORITY_DISPLAY);
         mAnimationThread.start();
@@ -378,6 +385,14 @@ public class IdleBreathingService extends Service {
 
         mStopping = false;
         sActive = true;
+        if (mWakeLock != null && !mWakeLock.isHeld()) {
+            try {
+                mWakeLock.acquire();
+                Log.d(TAG, "Acquired WakeLock for IdleBreathingService");
+            } catch (Exception e) {
+                Log.e(TAG, "Error acquiring WakeLock", e);
+            }
+        }
         startAsForegroundService();
 
         String startSource = "idle_breathing_started";
@@ -670,6 +685,14 @@ public class IdleBreathingService extends Service {
     public void onDestroy() {
         mStopping = true;
         sActive = false;
+        if (mWakeLock != null && mWakeLock.isHeld()) {
+            try {
+                mWakeLock.release();
+                Log.d(TAG, "Released WakeLock for IdleBreathingService");
+            } catch (Exception e) {
+                Log.e(TAG, "Error releasing WakeLock", e);
+            }
+        }
         mHandler.removeCallbacks(mFrameRunnable);
         mHandler.removeCallbacks(mStopAfterFadeRunnable);
         flushFinalStats();

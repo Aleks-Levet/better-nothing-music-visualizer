@@ -1,0 +1,3 @@
+[submodule "projectm"]
+	path = app/src/main/cpp/third_party/projectm
+	url = https://github.com/projectM-visualizer/projectm.git

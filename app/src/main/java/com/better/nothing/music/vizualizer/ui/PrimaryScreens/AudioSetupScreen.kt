@@ -297,6 +297,22 @@ fun AudioScreen(
             networkDeviceName = if (captureSource == AudioCaptureService.CaptureSource.NETWORK) connectedDeviceName else null
         )
 
+        OutputSelectionCard(
+            glyphsEnabled = glyphsEnabled,
+            onGlyphsToggle = onGlyphsEnabledChanged,
+            hapticsEnabled = hapticsEnabled,
+            onHapticsToggle = onHapticsEnabledChanged,
+            flashlightEnabled = flashlightEnabled,
+            onFlashlightToggle = onFlashlightEnabledChanged,
+            overlaysEnabled = viewModel.onScreenVisualizersEnabled.collectAsState().value,
+            onOverlaysToggle = {
+                viewModel.setOnScreenVisualizersEnabled(it, context, onOverlayPermissionRequest)
+            },
+            isGlyphAvailable = isGlyphAvailable,
+            hasHapticMotor = hasHapticMotor,
+            hasFlashlight = hasFlashlight,
+        )
+
         AnimatedVisibility(visible = captureSource != AudioCaptureService.CaptureSource.NETWORK || isRunning) {
             FFTSpectrumCard(
                 fftRaw = fftRaw,
@@ -316,6 +332,18 @@ fun AudioScreen(
             )
         }
 
+        AnimatedVisibility(visible = isRunning && captureSource != AudioCaptureService.CaptureSource.MIC) {
+            LatencyCard(
+                latencyMs = latencyMs,
+                onLatencyChanged = onLatencyChanged,
+                latencyPresets = latencyPresets,
+                onLatencyPresetsChanged = onLatencyPresetsChanged,
+                autoDeviceEnabled = autoDeviceEnabled,
+                onAutoDeviceToggle = handleAutoToggle,
+                connectedDeviceName = connectedDeviceName
+            )
+        }
+
         val projectPrefs = remember { context.getSharedPreferences("projectm_prefs", Context.MODE_PRIVATE) }
         var isLinkCardPressed by remember {
             mutableStateOf(projectPrefs.getBoolean("link_card_pressed", false))
@@ -326,6 +354,13 @@ fun AudioScreen(
             if (!isLinkCardPressed) {
                 isLinkCardPressed = true
                 projectPrefs.edit().putBoolean("link_card_pressed", true).apply()
+            }
+            if (!AudioCaptureService.isRunning()) {
+                val startIntent = Intent(context, TrampolineActivity::class.java).apply {
+                    putExtra(AudioCaptureService.EXTRA_START_SOURCE, "viz_started_fullscreen_button")
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                context.startActivity(startIntent)
             }
             val intent = Intent(context, ProjectMFullscreenActivity::class.java)
             context.startActivity(intent)
@@ -363,40 +398,12 @@ fun AudioScreen(
             ProjectMSettingsDialog(onDismiss = { showProjectMSettings = false })
         }
 
-        OutputSelectionCard(
-            glyphsEnabled = glyphsEnabled,
-            onGlyphsToggle = onGlyphsEnabledChanged,
-            hapticsEnabled = hapticsEnabled,
-            onHapticsToggle = onHapticsEnabledChanged,
-            flashlightEnabled = flashlightEnabled,
-            onFlashlightToggle = onFlashlightEnabledChanged,
-            overlaysEnabled = viewModel.onScreenVisualizersEnabled.collectAsState().value,
-            onOverlaysToggle = {
-                viewModel.setOnScreenVisualizersEnabled(it, context, onOverlayPermissionRequest)
-            },
-            isGlyphAvailable = isGlyphAvailable,
-            hasHapticMotor = hasHapticMotor,
-            hasFlashlight = hasFlashlight,
-        )
-
         BroadcastCard(
             enabled = broadcastEnabled,
             onEnabledChanged = onBroadcastEnabledChanged,
             connectedClients = connectedClients,
             isRunning = isRunning
         )
-
-        AnimatedVisibility(visible = isRunning && captureSource != AudioCaptureService.CaptureSource.MIC) {
-            LatencyCard(
-                latencyMs = latencyMs,
-                onLatencyChanged = onLatencyChanged,
-                latencyPresets = latencyPresets,
-                onLatencyPresetsChanged = onLatencyPresetsChanged,
-                autoDeviceEnabled = autoDeviceEnabled,
-                onAutoDeviceToggle = handleAutoToggle,
-                connectedDeviceName = connectedDeviceName
-            )
-        }
 
         Spacer(modifier = Modifier.height(90.dp))
     }
