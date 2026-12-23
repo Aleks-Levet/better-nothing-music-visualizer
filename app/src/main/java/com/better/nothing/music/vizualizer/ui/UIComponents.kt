@@ -71,16 +71,19 @@ import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.core.graphics.ColorUtils
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.shape.CircleShape
@@ -121,7 +124,6 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -1811,7 +1813,12 @@ fun NativeBottomBar(
     onTabSelected: (Tab) -> Unit,
 ) {
     val haptics = LocalHapticFeedback.current
-    Box(modifier = Modifier.fillMaxWidth()) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface)
+            .windowInsetsPadding(WindowInsets.navigationBars)
+    ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1829,18 +1836,17 @@ fun NativeBottomBar(
                     )
                 )
         ){}
-        Box(Modifier.background(MaterialTheme.colorScheme.surface)) {
-            CompositionLocalProvider(
-                LocalRippleConfiguration provides null
+        CompositionLocalProvider(
+            LocalRippleConfiguration provides null
+        ) {
+            NavigationBar(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp)
+                    .padding(horizontal = 10.dp),
+                containerColor = Color.Transparent,
+                windowInsets = WindowInsets(0, 0, 0, 0)
             ) {
-                NavigationBar(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(64.dp)
-                        .padding(horizontal = 10.dp),
-                    containerColor = Color.Transparent,
-                    windowInsets = NavigationBarDefaults.windowInsets
-                ) {
                     val uiAmp = LocalUIAmplitude.current
 
                     // Iterate over all possible tabs so hiding/showing tabs can animate smoothly
@@ -1942,7 +1948,7 @@ fun NativeBottomBar(
                                                 .height(32.dp)
                                                 .graphicsLayer { alpha = selectionFactor }
                                                 .background(
-                                                    color = MaterialTheme.colorScheme.surfaceBright,
+                                                    color = MaterialTheme.colorScheme.surfaceContainer,
                                                     shape = CircleShape
                                                 )
                                         )
@@ -2001,7 +2007,6 @@ fun NativeBottomBar(
                                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             )
-                        }
                     }
                 }
             }

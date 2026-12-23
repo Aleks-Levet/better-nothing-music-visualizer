@@ -407,13 +407,16 @@ fun BetterVizTheme(
 
     val view = LocalView.current
     if (!view.isInEditMode) {
-        LaunchedEffect(colorScheme.background) {
+        LaunchedEffect(colorScheme.background, colorScheme.surface) {
             val window = (view.context as Activity).window
-            val isLight = ColorUtils.calculateLuminance(colorScheme.background.toArgb().toLong().toInt()) > 0.5
-            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = isLight
-            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = isLight
+            val isLightBackground =
+                ColorUtils.calculateLuminance(colorScheme.background.toArgb().toLong().toInt()) > 0.5
+            val isLightSurface =
+                ColorUtils.calculateLuminance(colorScheme.surface.toArgb().toLong().toInt()) > 0.5
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = isLightBackground
+            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = isLightSurface
             window.statusBarColor = colorScheme.background.toArgb()
-            window.navigationBarColor = colorScheme.background.toArgb()
+            window.navigationBarColor = colorScheme.surface.toArgb()
         }
     }
 
