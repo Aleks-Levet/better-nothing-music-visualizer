@@ -95,6 +95,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -551,7 +552,10 @@ fun OutputSelectionCard(
         CardHeader(
             title = stringResource(R.string.output_selection),
             trailingContent = {
-                IconButton(onClick = { isHelpExpanded = !isHelpExpanded }) {
+                IconButton(
+                    onClick = { isHelpExpanded = !isHelpExpanded },
+                    modifier = Modifier.offset(x = 8.dp)
+                ) {
                     Icon(
                         imageVector = if (isHelpExpanded) Icons.Default.ExpandLess else Icons.Default.Info,
                         contentDescription = stringResource(R.string.help_show),
@@ -719,7 +723,10 @@ fun CaptureSourceCard(
         CardHeader(
             title = stringResource(R.string.select_capture_source),
             trailingContent = {
-                IconButton(onClick = { isHelpExpanded = !isHelpExpanded }) {
+                IconButton(
+                    onClick = { isHelpExpanded = !isHelpExpanded },
+                    modifier = Modifier.offset(x = 8.dp)
+                ) {
                     Icon(
                         imageVector = if (isHelpExpanded) Icons.Default.ExpandLess else Icons.Default.Info,
                         contentDescription = stringResource(R.string.help_show),

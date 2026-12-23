@@ -1804,9 +1804,10 @@ fun NativeBottomBar(
                 LocalRippleConfiguration provides null
             ) {
                 NavigationBar(
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(64.dp)
                         .padding(horizontal = 10.dp),
-                        .height(64.dp),
                     containerColor = Color.Transparent,
                     windowInsets = NavigationBarDefaults.windowInsets
                 ) {

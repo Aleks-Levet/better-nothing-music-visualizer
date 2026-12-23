@@ -887,38 +887,55 @@ fun GammaSlider(
     onToggleExpand: () -> Unit
 ) {
     val view = LocalView.current
-    CardHeader(
-        title = stringResource(
-            R.string.light_gamma
-        ), trailingContent = {
-            Text(
-                text = String.format("%.1f", gammaValue),
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        })
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        CompactSliderHeader(
+            title = stringResource(R.string.light_gamma),
+            value = String.format("%.1f", gammaValue)
+        )
 
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ExpressiveSlider(
+                value = gammaValue,
+                onValueChange = onGammaChanged,
+                valueRange = 0.4f..4.5f,
+                modifier = Modifier.weight(1f),
+            )
+
+            IconButton(onClick = {
+                view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                onToggleExpand()
+            }) {
+                Icon(
+                    imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.Info,
+                    contentDescription = stringResource(R.string.show_gamma_info),
+                    tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompactSliderHeader(title: String, value: String) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        ExpressiveSlider(
-            value = gammaValue,
-            onValueChange = onGammaChanged,
-            valueRange = 0.4f..4.5f,
+        Text(
+            text = title,
             modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold
         )
-
-        IconButton(onClick = {
-            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-            onToggleExpand()
-        }) {
-            Icon(
-                imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.Info,
-                contentDescription = stringResource(R.string.show_gamma_info),
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
-            )
-        }
+        Text(
+            text = value,
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+            style = MaterialTheme.typography.bodyMedium
+        )
     }
 }
 
@@ -931,46 +948,44 @@ fun ThresholdSlider(
     onToggleExpand: () -> Unit
 ) {
     val view = LocalView.current
-    CardHeader(
-        title = stringResource(R.string.threshold_label),
-        trailingContent = {
-            Text(
-                text = if (thresholdValue < 0.001f) stringResource(R.string.disabled) else String.format("%d%%", (thresholdValue * 100).toInt()),
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        })
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        ExpressiveSlider(
-            value = thresholdValue,
-            onValueChange = onThresholdChanged,
-            valueRange = 0f..1f,
-            modifier = Modifier.weight(1f),
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        CompactSliderHeader(
+            title = stringResource(R.string.threshold_label),
+            value = if (thresholdValue < 0.001f) {
+                stringResource(R.string.disabled)
+            } else {
+                String.format("%d%%", (thresholdValue * 100).toInt())
+            }
         )
 
-        IconButton(onClick = {
-            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-            onToggleExpand()
-        }) {
-            Icon(
-                imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.Info,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ExpressiveSlider(
+                value = thresholdValue,
+                onValueChange = onThresholdChanged,
+                valueRange = 0f..1f,
+                modifier = Modifier.weight(1f),
             )
-        }
-    }
 
-    AnimatedVisibility(
-        visible = isExpanded,
-        enter = expandVertically() + fadeIn(),
-        exit = shrinkVertically() + fadeOut()
-    ) {
-        Column {
-            Spacer(modifier = Modifier.height(12.dp))
+            IconButton(onClick = {
+                view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                onToggleExpand()
+            }) {
+                Icon(
+                    imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.Info,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
+                )
+            }
+        }
+
+        AnimatedVisibility(
+            visible = isExpanded,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut()
+        ) {
             BodyText(
                 text = stringResource(R.string.threshold_description),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
@@ -994,49 +1009,43 @@ fun SpeedSlider(
     // 0.5x speed (left), 6.0x speed (right)
     val currentMult = (0.75f / speedValue.coerceAtLeast(0.01f)).coerceIn(0.5f, 6.0f)
 
-    CardHeader(
-        title = stringResource(R.string.speed_label),
-        trailingContent = {
-            Text(
-                text = String.format("%.2fx", currentMult),
-                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        })
-
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        ExpressiveSlider(
-            value = currentMult,
-            onValueChange = { mult ->
-                val newSpeed = 0.75f / mult
-                onSpeedChanged(newSpeed)
-            },
-            valueRange = 0.5f..6.0f,
-            modifier = Modifier.weight(1f),
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        CompactSliderHeader(
+            title = stringResource(R.string.speed_label),
+            value = String.format("%.2fx", currentMult)
         )
 
-        IconButton(onClick = {
-            view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-            onToggleExpand()
-        }) {
-            Icon(
-                imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.Info,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ExpressiveSlider(
+                value = currentMult,
+                onValueChange = { mult ->
+                    val newSpeed = 0.75f / mult
+                    onSpeedChanged(newSpeed)
+                },
+                valueRange = 0.5f..6.0f,
+                modifier = Modifier.weight(1f),
             )
-        }
-    }
 
-    AnimatedVisibility(
-        visible = isExpanded,
-        enter = expandVertically() + fadeIn(),
-        exit = shrinkVertically() + fadeOut()
-    ) {
-        Column {
-            Spacer(modifier = Modifier.height(12.dp))
+            IconButton(onClick = {
+                view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                onToggleExpand()
+            }) {
+                Icon(
+                    imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.Info,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
+                )
+            }
+        }
+
+        AnimatedVisibility(
+            visible = isExpanded,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut()
+        ) {
             BodyText(
                 text = stringResource(R.string.speed_description),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
