@@ -1228,7 +1228,7 @@ public class AudioCaptureService extends Service {
             mGlyphRenderer.setIdleBreathingEnabled(mIdleBreathingEnabled);
             mGlyphRenderer.setIdleAnimationSpeed(getSafeFloat(appPrefs, "idle_animation_speed", 1.0f));
         }
-        setHighQualityAnalysis(appPrefs.getBoolean("high_quality_analysis", false));
+        setHighQualityAnalysis(appPrefs.getBoolean("high_quality_analysis", true));
         float legacyHqBgNoise = getSafeFloat(appPrefs, "hq_background_noise", 1.0f);
         mHqBackgroundNoiseInternal = getSafeFloat(appPrefs, "hq_background_noise_internal", legacyHqBgNoise);
         mHqBackgroundNoiseMic = getSafeFloat(appPrefs, "hq_background_noise_mic", legacyHqBgNoise);
