@@ -551,6 +551,7 @@ fun OutputSelectionCard(
     ExpressiveCard(modifier = Modifier.fillMaxWidth()) {
         CardHeader(
             title = stringResource(R.string.output_selection),
+            centerTitle = true,
             trailingContent = {
                 IconButton(
                     onClick = { isHelpExpanded = !isHelpExpanded },
@@ -722,6 +723,7 @@ fun CaptureSourceCard(
     ExpressiveCard(modifier = Modifier.fillMaxWidth()) {
         CardHeader(
             title = stringResource(R.string.select_capture_source),
+            centerTitle = true,
             trailingContent = {
                 IconButton(
                     onClick = { isHelpExpanded = !isHelpExpanded },

@@ -349,7 +349,7 @@ internal fun SettingsScreen(
                         }
 
                         Column(
-                            modifier = Modifier.padding(top = 8.dp),
+                            modifier = Modifier.padding(top = 1.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             val spoofedDevice by viewModel.spoofedDevice.collectAsStateWithLifecycle()
