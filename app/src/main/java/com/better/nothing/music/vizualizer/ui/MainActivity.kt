@@ -378,11 +378,15 @@ class MainActivity : AppCompatActivity() {
                 val isShowingLicense by viewModel.isShowingLicense.collectAsStateWithLifecycle()
                 val isShowingStats by viewModel.isShowingStats.collectAsStateWithLifecycle()
                 val isShowingAppBlacklist by viewModel.isShowingAppBlacklist.collectAsStateWithLifecycle()
+                val isShowingIdleBreathingSettings by viewModel.isShowingIdleBreathingSettings.collectAsStateWithLifecycle()
                 val isShowingHostPicker by viewModel.isShowingHostPicker.collectAsStateWithLifecycle()
                 val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
 
                 val shouldIntercept by remember {
-                    derivedStateOf { isShowingAbout || isShowingLicense || isShowingStats || isShowingAppBlacklist || isShowingHostPicker || selectedTab != Tab.Audio }
+                    derivedStateOf {
+                        isShowingAbout || isShowingLicense || isShowingStats || isShowingAppBlacklist ||
+                                isShowingIdleBreathingSettings || isShowingHostPicker || selectedTab != Tab.Audio
+                    }
                 }
 
                 var backProgress by remember { mutableStateOf(0f) }
@@ -861,9 +865,13 @@ internal fun BetterVizApp(
     val isShowingLicense by viewModel.isShowingLicense.collectAsStateWithLifecycle()
     val isShowingStats by viewModel.isShowingStats.collectAsStateWithLifecycle()
     val isShowingAppBlacklist by viewModel.isShowingAppBlacklist.collectAsStateWithLifecycle()
+    val isShowingIdleBreathingSettings by viewModel.isShowingIdleBreathingSettings.collectAsStateWithLifecycle()
     val isShowingHostPicker by viewModel.isShowingHostPicker.collectAsStateWithLifecycle()
     val isAnyOverlayVisible by remember {
-        derivedStateOf { isShowingAbout || isShowingLicense || isShowingStats || isShowingAppBlacklist || isShowingHostPicker }
+        derivedStateOf {
+            isShowingAbout || isShowingLicense || isShowingStats || isShowingAppBlacklist ||
+                    isShowingIdleBreathingSettings || isShowingHostPicker
+        }
     }
 
     var predictiveBackInitialState by remember { mutableStateOf<Pair<Tab, Boolean>?>(null) }
@@ -1502,7 +1510,6 @@ private fun TabContent(
         }
         Tab.Settings -> {
             val idleBreathingEnabled by viewModel.idleBreathingEnabled.collectAsStateWithLifecycle()
-            val idlePattern by viewModel.idlePattern.collectAsStateWithLifecycle()
 
             SettingsScreen(
                 viewModel = viewModel,
@@ -1512,8 +1519,6 @@ private fun TabContent(
                         it
                     )
                 },
-                idlePattern = idlePattern,
-                onIdlePatternChanged = { viewModel.setIdlePattern(it) },
                 padding = padding,
                 isTablet = isTablet
             )
