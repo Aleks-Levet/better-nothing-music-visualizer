@@ -473,3 +473,4 @@ class AppSpacing(
 val LocalAppSpacing = staticCompositionLocalOf { AppSpacing() }
 val LocalM3EEnabled = compositionLocalOf { true }
 val LocalUIAmplitude = compositionLocalOf { 1.0f }
+val LocalSliderInactiveTrackColor = staticCompositionLocalOf<Color?> { null }
