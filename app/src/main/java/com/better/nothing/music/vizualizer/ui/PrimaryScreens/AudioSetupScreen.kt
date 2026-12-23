@@ -1473,37 +1473,27 @@ fun FFTSpectrumCard(
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                    ShowMoreSlidersSubCard(
+                        title = stringResource(R.string.hq_audio),
+                        isExpanded = highQualityAnalysis,
+                        onToggle = { onHighQualityAnalysisChanged(!highQualityAnalysis) },
+                        trailingContent = {
+                            ExpressiveSwitch(
+                                checked = highQualityAnalysis,
+                                onCheckedChange = onHighQualityAnalysisChanged
+                            )
+                        }
                     ) {
-                        Text(
-                            text = stringResource(R.string.hq_audio),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        ExpressiveSwitch(
-                            checked = highQualityAnalysis,
-                            onCheckedChange = onHighQualityAnalysisChanged
-                        )
-                    }
-
-                    AnimatedVisibility(visible = highQualityAnalysis) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Column {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
                                         text = stringResource(R.string.hq_background_noise),
+                                        modifier = Modifier.weight(1f),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
@@ -1522,14 +1512,15 @@ fun FFTSpectrumCard(
                                 )
                             }
 
-                            Column(modifier = Modifier.weight(1f)) {
+                            Column {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
                                         text = stringResource(R.string.hq_punchiness),
+                                        modifier = Modifier.weight(1f),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
