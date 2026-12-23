@@ -31,6 +31,7 @@ Only external dependency: numpy. Audio capture uses the `parec` binary
 """
 
 import argparse
+import os
 import socket
 import struct
 import subprocess
@@ -49,6 +50,50 @@ HIGH_FREQ = 16000.0
 PROTOCOL_VERSION = "6.0.made.by.aleks.levet"
 HOST_REPLY_PORT = 8891
 PING_PORT = 8890
+
+
+def _enable_terminal_colors() -> bool:
+    if not sys.stdout.isatty() or "NO_COLOR" in os.environ or os.environ.get("TERM") == "dumb":
+        return False
+    if os.name != "nt":
+        return True
+    try:
+        import ctypes
+
+        kernel32 = ctypes.windll.kernel32
+        handle = kernel32.GetStdHandle(-11)
+        mode = ctypes.c_uint()
+        return bool(
+            kernel32.GetConsoleMode(handle, ctypes.byref(mode))
+            and kernel32.SetConsoleMode(handle, mode.value | 0x0004)
+        )
+    except (AttributeError, OSError):
+        return False
+
+
+_USE_COLORS = _enable_terminal_colors()
+
+
+def _paint(text: str, code: str) -> str:
+    return f"\033[{code}m{text}\033[0m" if _USE_COLORS else text
+
+
+def _status(kind: str, message: str, *, error: bool = False) -> None:
+    labels = {"info": ("INFO", "36"), "success": (" OK ", "32"), "warning": ("WARN", "33"), "error": ("ERR ", "31")}
+    label, color = labels[kind]
+    stream = sys.stderr if error else sys.stdout
+    print(f"{_paint(f'[{label}]', color)} {message}", file=stream, flush=True)
+
+
+def _print_panel(title: str, rows: list[tuple[str, str]]) -> None:
+    width = max(42, max(len(f"{label:<14} {value}") for label, value in rows))
+    print(_paint("+" + "-" * (width + 2) + "+", "36"))
+    print(f"{_paint('|', '36')} {_paint(title.center(width), '1;36')} {_paint('|', '36')}")
+    print(_paint("+" + "-" * (width + 2) + "+", "36"))
+    for label, value in rows:
+        line = f"{label:<14} {value}"
+        print(f"{_paint('|', '36')} {line:<{width}} {_paint('|', '36')}")
+    print(_paint("+" + "-" * (width + 2) + "+", "36"))
 
 
 def get_local_ip() -> str:
@@ -71,7 +116,7 @@ def join_discovery_multicast(sock: socket.socket) -> None:
         sock.setsockopt(socket.IPPROTO_IP, socket.IP_ADD_MEMBERSHIP, membership)
         sock.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, 1)
     except OSError as exc:
-        print(f"[bnmv] Warning: could not join discovery multicast group: {exc}", file=sys.stderr)
+        _status("warning", f"Could not join discovery multicast group: {exc}", error=True)
 
 
 def build_bin_mapping(fft_size: int, samplerate: int) -> np.ndarray:
@@ -142,8 +187,7 @@ class AudioCapture:
         try:
             self.proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, bufsize=0)
         except FileNotFoundError:
-            print("ERROR: 'parec' not found. Install pulseaudio-utils "
-                  "(or pipewire-pulse, which provides it).", file=sys.stderr)
+            _status("error", "'parec' not found. Install pulseaudio-utils (or pipewire-pulse).", error=True)
             sys.exit(1)
 
         t = threading.Thread(target=self._read_loop, daemon=True)
@@ -157,7 +201,7 @@ class AudioCapture:
             data = stdout.read(bytes_per_chunk - len(buf))
             if not data:
                 if self.proc.poll() is not None:
-                    print("WARNING: parec exited unexpectedly.", file=sys.stderr)
+                    _status("warning", "'parec' exited unexpectedly.", error=True)
                     time.sleep(0.5)
                 continue
             buf += data
@@ -232,7 +276,7 @@ class BNMVStreamer:
 
     # ---- discovery listener -------------------------------------------------
     def listen_loop(self):
-        print(f"[bnmv] Listening for handshake on UDP :{self.args.listen_port} ...")
+        _status("info", f"Waiting for BNMV connection on UDP port {self.args.listen_port}...")
         while not self._stop.is_set():
             try:
                 data, addr = self.listen_sock.recvfrom(2048)
@@ -243,8 +287,7 @@ class BNMVStreamer:
                 if is_new:
                     with self.targets_lock:
                         count = len(self.targets)
-                    print(f"[bnmv] Handshake received from {addr[0]} -> streaming to "
-                          f"{addr[0]}:{self.args.send_port} ({count} device(s) connected)")
+                    _status("success", f"Connected to {addr[0]} - streaming to UDP {self.args.send_port} ({count} device(s))")
                 else:
                     with self.targets_lock:
                         self.target_last_seen[addr[0]] = time.time()
@@ -266,11 +309,11 @@ class BNMVStreamer:
             self.send_sock.sendto(payload, (DISCOVERY_GROUP, HOST_REPLY_PORT))
             self.send_sock.sendto(payload, ("255.255.255.255", HOST_REPLY_PORT))
         except OSError as exc:
-            print(f"[bnmv] Warning: host discovery reply failed: {exc}", file=sys.stderr)
+            _status("warning", f"Host discovery reply failed: {exc}", error=True)
 
     # ---- latency ping/pong ----------------------------------------------------
     def ping_loop(self):
-        print(f"[bnmv] Listening for latency pings on UDP :{PING_PORT} ...")
+        _status("info", f"Latency checks listening on UDP port {PING_PORT}.")
         while not self._stop.is_set():
             try:
                 data, addr = self.ping_sock.recvfrom(1024)
@@ -306,7 +349,7 @@ class BNMVStreamer:
                     for ip in timed_out:
                         self.targets.discard(ip)
                         del self.target_last_seen[ip]
-                        print(f"[bnmv] Client {ip} disconnected (timeout). Removed from streaming clients.")
+                        _status("warning", f"Device {ip} disconnected (timeout).")
 
     # ---- Android-compatible three-band auto-gain ---------------------------
     def update_autogain(self, mags: np.ndarray, freqs: np.ndarray) -> np.ndarray:
@@ -399,6 +442,12 @@ class BNMVStreamer:
         self.capture.start()
         # give parec a moment to spin up
         time.sleep(0.3)
+        _print_panel("BNMV  |  LINUX AUDIO STREAMER", [
+            ("Capture source", self.args.source),
+            ("This PC's IP", self.host_ip),
+            ("Listen / send", f"UDP {self.args.listen_port} / {self.args.send_port}"),
+            ("Discovery", "Automatic, or connect using the IP and listen port above"),
+        ])
 
         listener = threading.Thread(target=self.listen_loop, daemon=True)
         listener.start()

@@ -42,20 +42,23 @@ most people) or the **console** version (more tuning flags available).
 2. Double-click `run-bnmv-stream.bat` (or run it from a command prompt).
 
 The first run will install `numpy` and `soundcard` automatically. Once
-running, you'll see something like:
+running, the terminal shows a colored connection summary and live status
+messages (colors are disabled automatically when output is redirected):
 
 ```
-==================================================================
- BNMV PC audio streamer (Windows)
- Capturing from      : Speakers (Realtek High Definition Audio)
- This PC's LAN IP    : 192.168.1.42
- Listen port         : 8888  (override with --listen-port)
- Connect from BNMV using this IP and port, or point an
- ACTION_CONNECT_UDP intent at it.
-==================================================================
-[bnmv] Listening for handshake on UDP :8888 ...
-[bnmv] Listening for latency pings on UDP :8890 ...
++-----------------------------------------------+
+|            BNMV  |  WINDOWS AUDIO STREAMER    |
++-----------------------------------------------+
+| Capture device  Speakers (Realtek Audio)      |
+| This PC's IP    192.168.1.42                  |
+| Listen / send   UDP 8888 / 8889               |
+| Discovery       Automatic, or connect using...|
++-----------------------------------------------+
+[INFO] Waiting for BNMV connection on UDP port 8888...
+[INFO] Latency checks listening on UDP port 8890.
 ```
+
+Set `NO_COLOR=1` to disable ANSI colors in an interactive terminal.
 
 **Capturing a different output device?** List available devices, then pass
 the exact name:

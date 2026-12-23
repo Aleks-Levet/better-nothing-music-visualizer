@@ -62,6 +62,48 @@ import shutil
 import soundfile as sf
 from typing import Optional, Tuple  # added typing
 
+def _enable_terminal_colors():
+    if not sys.stdout.isatty() or "NO_COLOR" in os.environ or os.environ.get("TERM") == "dumb":
+        return False
+    if os.name != "nt":
+        return True
+    try:
+        import ctypes
+
+        kernel32 = ctypes.windll.kernel32
+        handle = kernel32.GetStdHandle(-11)
+        mode = ctypes.c_uint()
+        return bool(
+            kernel32.GetConsoleMode(handle, ctypes.byref(mode))
+            and kernel32.SetConsoleMode(handle, mode.value | 0x0004)
+        )
+    except (AttributeError, OSError):
+        return False
+
+
+_USE_COLORS = _enable_terminal_colors()
+
+
+def _paint(text, code):
+    return f"\033[{code}m{text}\033[0m" if _USE_COLORS else text
+
+
+def _status(message, level="info"):
+    labels = {"info": ("INFO", "36"), "success": (" OK ", "32"), "warning": ("WARN", "33"), "error": ("ERR ", "31")}
+    label, color = labels[level]
+    print(f"{_paint(f'[{label}]', color)} {message}", flush=True)
+
+
+def _show_progress(stage, current, total):
+    if not sys.stdout.isatty() and current != total:
+        return
+    percent = int(current / total * 100) if total else 100
+    filled = percent // 5
+    bar = _paint("#" * filled, "32" if percent == 100 else "36") + "-" * (20 - filled)
+    line = f"\r{_paint(stage, '1;36')} [{bar}] {percent:3d}% ({current}/{total} frames)"
+    print(line, end="\n" if current == total else "", flush=True)
+
+
 # Editable ffmpeg conversion settings (tweak these as needed)
 CONVERT_SETTINGS = {
     "ffmpeg_bin": "ffmpeg",  # path to ffmpeg binary
@@ -104,13 +146,13 @@ def convert_to_ogg(input_path, output_path):
     # append any user-specified extra ffmpeg args
     cmd += list(extra)
     cmd += [output_path]
-    print(f"[+] Converting with ffmpeg...")
+    _status(f"Converting audio with ffmpeg: {os.path.basename(input_path)}")
     res = subprocess.run(cmd, capture_output=True, text=True)
     if res.returncode != 0:
         print(res.stdout)
         print(res.stderr)
         raise RuntimeError(f"ffmpeg conversion failed for {input_path}")
-    print(f"[+] Conversion complete!")
+    _status(f"Audio conversion complete: {os.path.basename(output_path)}", "success")
     return output_path
 
 def load_audio_mono(path):
@@ -213,10 +255,8 @@ def compute_frequency_table(samples, sr, unique_freqs):
             raw_freq_table[i, fi] = compute_zone_peak(spec, freqs, low, high)
         
         if (i + 1) % max(1, n_frames // 500) == 0 or i == n_frames - 1:
-            pct = int((i + 1) / n_frames * 100)
-            print(f"\r[FFT] Analysing frequencies: {pct}% ({i+1}/{n_frames})", end='', flush=True)
+            _show_progress("FFT analysis", i + 1, n_frames)
     
-    print()  # newline after progress
     return raw_freq_table, n_frames
 
 # Apply dynamic per-frequency multipliers to raw frequency table
@@ -273,10 +313,8 @@ def apply_decay_to_freq_table(multiplied_freq_table, decay_alpha):
         decayed_freq_table[i] = prev
         
         if (i + 1) % max(1, n_frames // 500) == 0 or i == n_frames - 1:
-            pct = int((i + 1) / n_frames * 100)
-            print(f"\r[Decay] Applying frequency decay: {pct}% ({i+1}/{n_frames})", end='', flush=True)
+            _show_progress("Applying decay", i + 1, n_frames)
     
-    print()  # newline after progress
     return decayed_freq_table
 
 # new helper: map frequency analysis table to zones (applies quadratic normalization and percent mapping)
@@ -376,7 +414,7 @@ def map_frequencies_to_zones(freq_table, unique_freqs, zones):
         if np.any(between):
             result[between, zi] = ((percents[between] - low) / (high - low)) * 5000.0
     
-    print("[+] Processed frequency-to-zone mapping with percent conversion.")
+    _status("Mapped frequency data to glyph zones.")
     return result
 
 # new helper: compute raw per-frame zone peaks (simpler, with light progress)
@@ -427,9 +465,7 @@ def compute_raw_matrix(samples, sr, zones, fps):
                 raw[i, zi] = compute_zone_peak(spec, freqs, low, high)
 
         if (i + 1) % tick == 0 or i == n_frames - 1:
-            pct = int((i + 1) / n_frames * 100)
-            print(f"\r[FFT] Analysing frequencies: {pct}% ({i+1}/{n_frames})", end='', flush=True)
-    print()  # newline after progress
+            _show_progress("FFT analysis", i + 1, n_frames)
     return raw, n_frames
 
 # normalize raw (0..1) to quadratic brightness (0..5000)
@@ -652,7 +688,7 @@ def process(audio_path, conf, out_path, output_format='nglyph'):
         }
         with open(out_path, "w", encoding="utf-8") as f:
             json.dump(ng, f, indent=4)
-        print(f"[+] Saved NGlyph: {out_path}")
+        _status(f"Saved NGlyph: {out_path}", "success")
     elif output_format == 'csv':
         import csv
         with open(out_path, "w", newline='', encoding="utf-8") as f:
@@ -665,7 +701,7 @@ def process(audio_path, conf, out_path, output_format='nglyph'):
             # Write rows
             for row in final:
                 writer.writerow(row)
-        print(f"[+] Saved CSV: {out_path}")
+        _status(f"Saved CSV: {out_path}", "success")
     elif output_format == 'compact':
         # .musicviz binary format:
         # - Text header: "PHONE_MODEL: <model>\n"
@@ -682,7 +718,7 @@ def process(audio_path, conf, out_path, output_format='nglyph'):
             f.write(struct.pack('II', n_frames, n_zones))
             final_bytes = final.astype(np.uint16).tobytes()
             f.write(final_bytes)
-        print(f"[+] Saved Compact: {out_path}")
+        _status(f"Saved compact data: {out_path}", "success")
     return out_path
 
 def run_glyphmodder_write(nglyph_path: str, ogg_path: str, title: Optional[str] = None, cwd: Optional[str] = None) -> str:
@@ -708,7 +744,7 @@ def run_glyphmodder_write(nglyph_path: str, ogg_path: str, title: Optional[str] 
 
     cmd = [sys.executable, glyphmodder_path, "write", "--auto-fix-audio", "-t", title, arg_nglyph, arg_ogg]
     #print("[+] Running GlyphModder:", " ".join(cmd), f"(cwd={cwd or os.getcwd()})")
-    print("[+] Running GlyphModder...")
+    _status("Embedding Glyph data with GlyphModder...")
     res = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd)
     if res.returncode != 0:
         print(res.stdout)
@@ -717,7 +753,7 @@ def run_glyphmodder_write(nglyph_path: str, ogg_path: str, title: Optional[str] 
     # final ogg should be written into cwd (if provided)
     final_ogg_path = os.path.join(cwd or os.getcwd(), arg_ogg) if cwd else os.path.abspath(arg_ogg)
     #print(f"[+] GlyphModder produced: {final_ogg_path}")
-    print(f"[+] GlyphModder done!")
+    _status("GlyphModder completed.", "success")
     return final_ogg_path
 
 # new helper: ensure GlyphModder.py exists in current directory (download from SebiAI if needed)
@@ -863,21 +899,21 @@ if __name__ == "__main__":
     if "--nglyph" in sys.argv:
         nglyph_only = True
         sys.argv = [a for a in sys.argv if a != "--nglyph"]
-        print("[+] Running in --nglyph mode: will only generate .nglyph files (no audio conversion, no GlyphModder).")
+        _status("NGlyph-only mode: skipping audio conversion and GlyphModder.")
 
     # accept --csv flag: only produce .csv files with zone brightnesses, skip conversion and GlyphModder
     csv_only = False
     if "--csv" in sys.argv:
         csv_only = True
         sys.argv = [a for a in sys.argv if a != "--csv"]
-        print("[+] Running in --csv mode: will only generate .csv files with zone brightnesses (no audio conversion, no GlyphModder).")
+        _status("CSV-only mode: skipping audio conversion and GlyphModder.")
 
     # accept --compact flag: only produce .musicviz files with zone brightnesses in binary format, skip conversion and GlyphModder
     compact_only = False
     if "--compact" in sys.argv:
         compact_only = True
         sys.argv = [a for a in sys.argv if a != "--compact"]
-        print("[+] Running in --compact mode: will only generate .musicviz files with zone brightnesses in binary format (no audio conversion, no GlyphModder).")
+        _status("Compact-only mode: skipping audio conversion and GlyphModder.")
 
     # determine selected phone config
     selected_phone_key = None  # default to None, will choose later
@@ -907,9 +943,9 @@ if __name__ == "__main__":
     cfg_path = "zones.config"
 
     if not os.path.isdir(input_dir):
-        print(f"[+] Creating input directory: {input_dir}")
+        _status(f"Created input directory: {input_dir}", "success")
         os.makedirs(input_dir, exist_ok=True)
-        print(f"[!] Please place audio files into the '{input_dir}' folder and re-run. Supported types include mp3, ogg, and m4a.")
+        _status(f"Place audio files in '{input_dir}' and run again (supported: mp3, ogg, m4a).", "warning")
         sys.exit(0)
 
     if not os.path.isdir(output_dir):
@@ -996,11 +1032,14 @@ if __name__ == "__main__":
         except Exception:
             print("[!] Invalid 'decay-alpha' value in phone config; it must be numeric.")
             sys.exit(1)
-    print("Decay value used: " + str(conf["decay_alpha"]))
+    print()
+    print(_paint(" BNMV MUSIC VISUALIZER ", "1;36"))
+    _status(f"Phone profile: {selected_phone_key}")
+    _status(f"Decay smoothing: {conf['decay_alpha']}")
 
     files = sorted(os.listdir(input_dir))
     if not files:
-        print(f"No files found in '{input_dir}'. Drop audio files there and run again. Supported types include mp3, ogg, m4a.")
+        _status(f"No audio files found in '{input_dir}'. Add mp3, ogg, or m4a files and run again.", "warning")
         sys.exit(0)
 
     processed = 0
@@ -1020,7 +1059,7 @@ if __name__ == "__main__":
             ext = '.nglyph'
         out_path = os.path.join(nglyph_dir, base + ext)   # save file under Nglyph/
         desired_final_ogg = os.path.abspath(os.path.join(output_dir, base + ".ogg"))
-        print(f"[+] Processing '{fname}'...")
+        _status(f"Processing {fname}")
         final_ogg = None
         # produce the output file
         output_file = process(in_path, conf, out_path, output_format)
@@ -1046,17 +1085,16 @@ if __name__ == "__main__":
                 # Rename to clean final name
                 os.rename(composed_file, desired_final_ogg)
                 final_ogg = desired_final_ogg
-                print(f"[+] Finished this file!")
+                _status(f"Finished {fname}", "success")
                 
                 # Clean up intermediate files (_fixed.ogg, original converted ogg if different)
                 for suffix in ["_fixed.ogg"]:
                     intermediate = os.path.join(output_dir_abs, base + suffix)
                     if os.path.isfile(intermediate) and intermediate != desired_final_ogg:
                         os.remove(intermediate)
-                        print(f"[+] Cleaned up {intermediate}")
+                        _status(f"Removed temporary file: {intermediate}")
             else:
-                print(f"[!] Warning: Could not find composed output file for {base}")
-        print("-/--/---/----/-----/------/-------/--------/---------/----------/")
+                _status(f"Could not find composed output file for {base}.", "warning")
         processed += 1
-    print("-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-/-")
-    print(f"Done! Processed {processed} file(s) in total. Find them in the output folder!")
+    print()
+    _status(f"Done. Processed {processed} file(s); results are in '{output_dir}'.", "success")

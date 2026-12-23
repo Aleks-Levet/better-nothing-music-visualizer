@@ -24,6 +24,18 @@
 #
 set -euo pipefail
 
+if [ -t 1 ] && command -v tput >/dev/null 2>&1; then
+    COLOR_INFO="$(tput setaf 6)"
+    COLOR_WARN="$(tput setaf 3)"
+    COLOR_ERROR="$(tput setaf 1)"
+    COLOR_RESET="$(tput sgr0)"
+else
+    COLOR_INFO=""
+    COLOR_WARN=""
+    COLOR_ERROR=""
+    COLOR_RESET=""
+fi
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PY_SCRIPT="$SCRIPT_DIR/bnmv_stream.py"
 
@@ -91,14 +103,14 @@ command -v pactl    >/dev/null 2>&1 || missing+=("pulseaudio-utils (for pactl)")
 command -v parec    >/dev/null 2>&1 || missing+=("pulseaudio-utils / pipewire-pulse (for parec)")
 
 if [ ${#missing[@]} -ne 0 ]; then
-    echo "Missing required tools:" >&2
+    printf '%s[ERROR]%s Missing required tools:\n' "$COLOR_ERROR" "$COLOR_RESET" >&2
     printf '  - %s\n' "${missing[@]}" >&2
-    echo "On KDE Neon: sudo apt install pulseaudio-utils" >&2
+    printf '  Install on Debian/Ubuntu: sudo apt install pulseaudio-utils\n' >&2
     exit 1
 fi
 
 if ! python3 -c "import numpy" >/dev/null 2>&1; then
-    echo "Python 'numpy' not found. Installing for your user..."
+    printf '%s[SETUP]%s Python package numpy not found; installing for your user...\n' "$COLOR_INFO" "$COLOR_RESET"
     pip3 install --user numpy
 fi
 
@@ -109,26 +121,14 @@ DEFAULT_SINK="$(pactl get-default-sink)"
 MONITOR_SOURCE="${DEFAULT_SINK}.monitor"
 
 if ! pactl list short sources | grep -q "^[0-9]*[[:space:]]*${MONITOR_SOURCE}[[:space:]]"; then
-    echo "WARNING: could not confirm monitor source '${MONITOR_SOURCE}' exists." >&2
+    printf "%s[WARN]%s Could not confirm monitor source '%s' exists.\n" "$COLOR_WARN" "$COLOR_RESET" "$MONITOR_SOURCE" >&2
     echo "Available sources:" >&2
     pactl list short sources >&2
     echo "Pass a specific one with: $0 --source <name>" >&2
 fi
 
 # ---------------------------------------------------------------------------
-# 3. Figure out and print this machine's LAN IP, for the phone-side config
-# ---------------------------------------------------------------------------
-LAN_IP="$(ip route get 1.1.1.1 2>/dev/null | awk '{for(i=1;i<=NF;i++) if ($i=="src") print $(i+1)}')"
-echo "=================================================================="
-echo " BNMV PC audio streamer"
-echo " Default sink monitor : ${MONITOR_SOURCE}"
-echo " This PC's LAN IP     : ${LAN_IP:-<could not detect>}"
-echo " Listen port          : 8888  (override with --listen-port)"
-echo " BNMV discovery: ready on Wi-Fi, or connect manually using this ip:8888"
-echo "=================================================================="
-
-# ---------------------------------------------------------------------------
-# 4. Parse a few passthrough options, then hand off to the Python streamer
+# 3. Parse a few passthrough options, then hand off to the Python streamer
 # ---------------------------------------------------------------------------
 EXTRA_ARGS=()
 SOURCE="$MONITOR_SOURCE"
@@ -142,7 +142,7 @@ while [ $# -gt 0 ]; do
         --no-autogain)
             EXTRA_ARGS+=("$1"); shift ;;
         *)
-            echo "Unknown option: $1" >&2; exit 1 ;;
+            printf '%s[ERROR]%s Unknown option: %s\n' "$COLOR_ERROR" "$COLOR_RESET" "$1" >&2; exit 1 ;;
     esac
 done
 

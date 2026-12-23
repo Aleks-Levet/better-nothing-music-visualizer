@@ -62,20 +62,20 @@ echo.
 
 where python >nul 2>&1
 if errorlevel 1 (
-    echo Python was not found on PATH.
-    echo Install it from https://www.python.org/downloads/
-    echo IMPORTANT: check "Add python.exe to PATH" during setup, then re-run this script.
+    echo [ERROR] Python was not found on PATH.
+    echo [HELP] Install it from https://www.python.org/downloads/
+    echo        Check "Add python.exe to PATH" during setup, then re-run this script.
     pause
     exit /b 1
 )
 
 python -c "import numpy" >nul 2>&1
 if errorlevel 1 (
-    echo Installing required package: numpy ...
+    echo [SETUP] Installing required package: numpy...
     python -m pip install --user numpy
     if errorlevel 1 (
-        echo Failed to install numpy. Try running as Administrator, or manually:
-        echo   python -m pip install numpy
+        echo [ERROR] Failed to install numpy. Try running as Administrator, or manually:
+        echo         python -m pip install numpy
         pause
         exit /b 1
     )
@@ -83,11 +83,11 @@ if errorlevel 1 (
 
 python -c "import soundcard" >nul 2>&1
 if errorlevel 1 (
-    echo Installing required package: soundcard ...
+    echo [SETUP] Installing required package: soundcard...
     python -m pip install --user soundcard
     if errorlevel 1 (
-        echo Failed to install soundcard. Try running as Administrator, or manually:
-        echo   python -m pip install soundcard
+        echo [ERROR] Failed to install soundcard. Try running as Administrator, or manually:
+        echo         python -m pip install soundcard
         pause
         exit /b 1
     )

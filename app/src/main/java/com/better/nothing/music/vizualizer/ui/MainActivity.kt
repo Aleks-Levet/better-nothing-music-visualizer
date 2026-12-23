@@ -72,6 +72,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.graphicsLayer
@@ -458,29 +459,41 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 Box(modifier = Modifier.fillMaxSize()) {
-                    BetterVizApp(
-                        viewModel = viewModel,
-                        onToggleVisualizer = { toggleVisualizer() },
-                        onOverlayPermissionRequest = {
-                            val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:$packageName".toUri())
-                            overlayPermissionLauncher.launch(intent)
-                        },
-                        onLaunchProjection = { launchProjection() },
-                        showWelcomeRibbon = showWelcomeRibbon,
-                        onChangelogClick = {
-                            showWelcomeRibbon = false
-                            startActivity(Intent(Intent.ACTION_VIEW, CHANGELOG_URL.toUri()))
-                        },
-                        onWelcomeDismiss = {
-                            showWelcomeRibbon = false
-                        },
-                        backProgress = backProgress,
-                        onNavigateToScreen = { route ->
-                            navController.navigate(route) {
-                                launchSingleTop = true
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .then(
+                                if (isTablet && currentRoute != AppNavigationRoutes.HOME) {
+                                    Modifier.blur(200.dp)
+                                } else {
+                                    Modifier
+                                }
+                            )
+                    ) {
+                        BetterVizApp(
+                            viewModel = viewModel,
+                            onToggleVisualizer = { toggleVisualizer() },
+                            onOverlayPermissionRequest = {
+                                val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, "package:$packageName".toUri())
+                                overlayPermissionLauncher.launch(intent)
+                            },
+                            onLaunchProjection = { launchProjection() },
+                            showWelcomeRibbon = showWelcomeRibbon,
+                            onChangelogClick = {
+                                showWelcomeRibbon = false
+                                startActivity(Intent(Intent.ACTION_VIEW, CHANGELOG_URL.toUri()))
+                            },
+                            onWelcomeDismiss = {
+                                showWelcomeRibbon = false
+                            },
+                            backProgress = backProgress,
+                            onNavigateToScreen = { route ->
+                                navController.navigate(route) {
+                                    launchSingleTop = true
+                                }
                             }
-                        }
-                    )
+                        )
+                    }
 
                     MainNavigationHost(
                         navController = navController,

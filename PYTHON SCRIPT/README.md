@@ -18,3 +18,5 @@ It then outputs a **glyphed OGG** file for playback in *Glyph Composer*, *Glyphi
 
 ## 📖 How to use the python script?
 The usage is pretty simple and straightforward. Nevertheless, we made a detailed wiki page which explains the installation, usage, configuration files in detail and a troubleshooting section. You can also find out how to make new presets(not yet tho). [Just click here to see how to use **musicViz.py** as a python script](https://github.com/Aleks-Levet/better-nothing-music-visualizer/wiki/). You know what's cool? You can convert an unlimited number of files in bulk without any trouble!
+
+The script uses colored status messages and progress bars in interactive terminals. Set `NO_COLOR=1` to disable colors; progress output stays compact when redirected.

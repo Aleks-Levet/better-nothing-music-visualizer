@@ -60,19 +60,23 @@ responds to latency probes on UDP port `8890` and host replies on UDP port
    ```
 
 The first run will install the `numpy` Python package automatically if it's
-missing. Once running, you'll see something like:
+missing. Once running, the terminal shows a colored connection summary and live status
+messages (colors are disabled automatically when output is redirected):
 
 ```
-==================================================================
- BNMV PC audio streamer
- Default sink monitor : alsa_output.pci-0000_00_1f.3.analog-stereo.monitor
- This PC's LAN IP     : 192.168.1.42
- Listen port          : 8888  (override with --listen-port)
- Point BNMV's ACTION_CONNECT_UDP intent at that ip:port from your phone.
-==================================================================
-[bnmv] Listening for handshake on UDP :8888 ...
-[bnmv] Listening for latency pings on UDP :8890 ...
++-----------------------------------------------+
+|            BNMV  |  LINUX AUDIO STREAMER      |
++-----------------------------------------------+
+| Capture source  alsa_output...monitor         |
+| This PC's IP    192.168.1.42                  |
+| Listen / send   UDP 8888 / 8889               |
+| Discovery       Automatic, or connect using...|
++-----------------------------------------------+
+[INFO] Waiting for BNMV connection on UDP port 8888...
+[INFO] Latency checks listening on UDP port 8890.
 ```
+
+Set `NO_COLOR=1` to disable ANSI colors in an interactive terminal.
 
 ---
 
