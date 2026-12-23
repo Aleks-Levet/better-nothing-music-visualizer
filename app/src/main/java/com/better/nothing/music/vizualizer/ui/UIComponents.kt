@@ -1295,18 +1295,21 @@ fun ShowMoreSlidersSubCard(
         label = "showMoreSpacedBy"
     )
 
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface,
-        modifier = modifier
-            .fillMaxWidth()
-            .shadow(
-                elevation = 10.dp,
-                shape = MaterialTheme.shapes.large,
-                spotColor = MaterialTheme.colorScheme.primary,
-                ambientColor = MaterialTheme.colorScheme.primary
-            )
+    CompositionLocalProvider(
+        LocalSliderInactiveTrackColor provides MaterialTheme.colorScheme.surfaceContainerHighest
     ) {
+        Surface(
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surface,
+            modifier = modifier
+                .fillMaxWidth()
+                .shadow(
+                    elevation = 10.dp,
+                    shape = MaterialTheme.shapes.large,
+                    spotColor = MaterialTheme.colorScheme.primary,
+                    ambientColor = MaterialTheme.colorScheme.primary
+                )
+        ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = verticalPadding),
             verticalArrangement = Arrangement.spacedBy(spacedBy)
@@ -1347,6 +1350,7 @@ fun ShowMoreSlidersSubCard(
             }
         }
     }
+}
 }
 
 @Composable
@@ -2400,6 +2404,8 @@ fun ExpressiveSlider(
                 // TRACK: Gets THICKER
                 // Radius: We want it to look like a pill when thin, but less rounded when thick
                 val trackHeight = 16.dp * animationFactor * uiAmp
+                val subCardInactiveTrackColor = LocalSliderInactiveTrackColor.current
+                val effectiveInactiveTrackColor = subCardInactiveTrackColor ?: MaterialTheme.colorScheme.surfaceContainerHigh
 
                 SliderDefaults.Track(
                     sliderState = sliderState,
@@ -2409,7 +2415,7 @@ fun ExpressiveSlider(
                     trackInsideCornerSize = 2.dp,
                     colors = SliderDefaults.colors(
                         activeTrackColor = MaterialTheme.colorScheme.primary,
-                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                        inactiveTrackColor = effectiveInactiveTrackColor
                     )
                 )
             }
@@ -2947,6 +2953,9 @@ fun ExpressiveRangeSlider(
             endThumb = @Composable { ExpressiveThumb(factor = endThumbFactor, interactionSource = endInteractionSource) },
             track = @Composable { rangeSliderState ->
                 val trackHeight = 16.dp * animationFactor * uiAmp
+                val subCardInactiveTrackColor = LocalSliderInactiveTrackColor.current
+                val effectiveInactiveTrackColor = subCardInactiveTrackColor ?: MaterialTheme.colorScheme.surfaceContainerHigh
+
                 SliderDefaults.Track(
                     rangeSliderState = rangeSliderState,
                     modifier = Modifier.height(trackHeight),
@@ -2954,7 +2963,7 @@ fun ExpressiveRangeSlider(
                     drawStopIndicator = null,
                     colors = SliderDefaults.colors(
                         activeTrackColor = MaterialTheme.colorScheme.primary,
-                        inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                        inactiveTrackColor = effectiveInactiveTrackColor
                     )
                 )
             }

@@ -1,0 +1,207 @@
+package com.better.nothing.music.vizualizer.ui
+
+import androidx.compose.animation.core.EaseOutCubic
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import com.better.nothing.music.vizualizer.ui.SecondaryScreens.AboutScreen
+import com.better.nothing.music.vizualizer.ui.SecondaryScreens.AppBlacklistScreen
+import com.better.nothing.music.vizualizer.ui.SecondaryScreens.IdleBreathingSettingsScreen
+import com.better.nothing.music.vizualizer.ui.SecondaryScreens.LicenseScreen
+import com.better.nothing.music.vizualizer.ui.SecondaryScreens.ProjectMSettingsScreen
+import com.better.nothing.music.vizualizer.ui.SecondaryScreens.StatsScreen
+import com.better.nothing.music.vizualizer.ui.SecondaryScreens.WelcomeTourScreen
+
+internal object AppNavigationRoutes {
+    const val HOME = "home"
+    const val ABOUT = "about"
+    const val LICENSE = "license"
+    const val STATS = "stats"
+    const val APP_BLACKLIST = "app_blacklist"
+    const val IDLE_BREATHING_SETTINGS = "idle_breathing_settings"
+    const val PROJECTM_SETTINGS = "projectm_settings"
+    const val WELCOME_TOUR = "welcome_tour"
+}
+
+internal data class NavigationRequest(
+    val id: Int,
+    val route: String
+)
+
+@Composable
+internal fun MainNavigationHost(
+    navController: NavHostController,
+    viewModel: MainViewModel,
+    isTablet: Boolean
+) {
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+
+    LaunchedEffect(currentRoute) {
+        viewModel.setStatsScreenVisible(currentRoute == AppNavigationRoutes.STATS)
+    }
+
+    NavHost(
+        navController = navController,
+        startDestination = AppNavigationRoutes.HOME,
+        enterTransition = {
+            slideInHorizontally(
+                initialOffsetX = { it },
+                animationSpec = tween(360, easing = EaseOutCubic)
+            ) + fadeIn(animationSpec = tween(220))
+        },
+        exitTransition = {
+            slideOutHorizontally(
+                targetOffsetX = { -it / 5 },
+                animationSpec = tween(300, easing = EaseOutCubic)
+            ) + fadeOut(animationSpec = tween(180))
+        },
+        popEnterTransition = {
+            slideInHorizontally(
+                initialOffsetX = { -it / 5 },
+                animationSpec = tween(360, easing = EaseOutCubic)
+            ) + fadeIn(animationSpec = tween(220))
+        },
+        popExitTransition = {
+            slideOutHorizontally(
+                targetOffsetX = { it },
+                animationSpec = tween(360, easing = EaseOutCubic)
+            ) + fadeOut(animationSpec = tween(220))
+        }
+    ) {
+        composable(AppNavigationRoutes.HOME) {}
+
+        composable(AppNavigationRoutes.ABOUT) {
+            SecondaryDestinationFrame(isTablet = isTablet) {
+                AboutScreen(
+                    viewModel = viewModel,
+                    onOpenLicense = {
+                        navController.navigate(AppNavigationRoutes.LICENSE) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onOpenWelcomeTour = {
+                        navController.navigate(AppNavigationRoutes.WELCOME_TOUR) {
+                            popUpTo(AppNavigationRoutes.ABOUT) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+        }
+
+        composable(AppNavigationRoutes.LICENSE) {
+            SecondaryDestinationFrame(isTablet = isTablet) {
+                LaunchedEffect(viewModel) {
+                    viewModel.ensureLicenseLoaded()
+                }
+                LicenseScreen(viewModel = viewModel)
+            }
+        }
+
+        composable(AppNavigationRoutes.STATS) {
+            SecondaryDestinationFrame(isTablet = isTablet) {
+                StatsScreen(viewModel = viewModel)
+            }
+        }
+
+        composable(AppNavigationRoutes.APP_BLACKLIST) {
+            SecondaryDestinationFrame(isTablet = isTablet) {
+                AppBlacklistScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+        }
+
+        composable(AppNavigationRoutes.IDLE_BREATHING_SETTINGS) {
+            SecondaryDestinationFrame(isTablet = isTablet) {
+                IdleBreathingSettingsScreen(viewModel = viewModel)
+            }
+        }
+
+        composable(AppNavigationRoutes.PROJECTM_SETTINGS) {
+            SecondaryDestinationFrame(isTablet = isTablet) {
+                ProjectMSettingsScreen(onBack = { navController.popBackStack() })
+            }
+        }
+
+        composable(AppNavigationRoutes.WELCOME_TOUR) {
+            SecondaryDestinationFrame(isTablet = isTablet) {
+                val isFirstTime by viewModel.isFirstTime.collectAsStateWithLifecycle()
+                WelcomeTourScreen(
+                    viewModel = viewModel,
+                    onDismiss = {
+                        if (isFirstTime) {
+                            viewModel.dismissFirstTime()
+                        }
+                        navController.popBackStack()
+                    }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SecondaryDestinationFrame(
+    isTablet: Boolean,
+    content: @Composable () -> Unit
+) {
+    if (!isTablet) {
+        content()
+        return
+    }
+
+    val interactionSource = remember { MutableInteractionSource() }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.46f))
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = {}
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(
+            modifier = Modifier
+                .widthIn(max = 560.dp)
+                .fillMaxWidth(0.94f)
+                .fillMaxHeight(0.94f),
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.background,
+            shadowElevation = 24.dp
+        ) {
+            Box(Modifier.fillMaxSize()) {
+                content()
+            }
+        }
+    }
+}

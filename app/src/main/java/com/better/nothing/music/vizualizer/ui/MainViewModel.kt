@@ -26,7 +26,6 @@ import com.better.nothing.music.vizualizer.service.AudioFftManager
 import com.better.nothing.music.vizualizer.service.IdleBreathingService
 import com.better.nothing.music.vizualizer.service.NetworkSyncManager
 import com.better.nothing.music.vizualizer.projectm.ProjectMPresetManager
-import com.better.nothing.music.vizualizer.updater.AppUpdateAndStatsManager
 import com.better.nothing.music.vizualizer.updater.ApkUpdateInstaller
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
@@ -110,7 +109,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val themeManager = ThemeManager(application)
     val visualizerParamManager = VisualizerParamManager(application)
     val networkSyncManager = NetworkSyncManager(application)
-    val appUpdateAndStatsManager = AppUpdateAndStatsManager(application)
     val audioFftManager = AudioFftManager(viewModelScope)
 
     val hasHapticMotor: Boolean by lazy {
@@ -209,32 +207,17 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _licenseStatus = MutableStateFlow<LicenseStatus>(LicenseStatus.Loading)
     val licenseStatus = _licenseStatus.asStateFlow()
 
-    private val _isShowingAbout = MutableStateFlow(false)
-    val isShowingAbout = _isShowingAbout.asStateFlow()
-    fun showAbout() { _isShowingAbout.value = true }
-    fun hideAbout() { _isShowingAbout.value = false }
-
-    private val _isShowingLicense = MutableStateFlow(false)
-    val isShowingLicense = _isShowingLicense.asStateFlow()
-    fun showLicense() { 
-        _isShowingLicense.value = true 
+    fun ensureLicenseLoaded() {
         if (_licenseStatus.value is LicenseStatus.Loading || _licenseStatus.value is LicenseStatus.Error) {
             fetchLicense()
         }
     }
-    fun hideLicense() { _isShowingLicense.value = false }
 
     private val _isFirstTime = MutableStateFlow(false)
     val isFirstTime = _isFirstTime.asStateFlow()
 
-    private val _isShowingWelcomeTour = MutableStateFlow(false)
-    val isShowingWelcomeTour = _isShowingWelcomeTour.asStateFlow()
-    fun showWelcomeTour() { _isShowingWelcomeTour.value = true }
-    fun hideWelcomeTour() { _isShowingWelcomeTour.value = false }
-
     fun dismissFirstTime() {
         _isFirstTime.value = false
-        _isShowingWelcomeTour.value = false
         viewModelScope.launch(Dispatchers.IO) {
             ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
                 .edit { putBoolean("first_time_v2", false) }
@@ -1405,15 +1388,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private val _isShowingStats = MutableStateFlow(false)
-    val isShowingStats = _isShowingStats.asStateFlow()
-    fun showStats() { _isShowingStats.value = true }
-    fun hideStats() { _isShowingStats.value = false }
-
-    private val _isShowingAppBlacklist = MutableStateFlow(false)
-    val isShowingAppBlacklist = _isShowingAppBlacklist.asStateFlow()
-    fun showAppBlacklist() { _isShowingAppBlacklist.value = true }
-    fun hideAppBlacklist() { _isShowingAppBlacklist.value = false }
+    private val _isStatsScreenVisible = MutableStateFlow(false)
+    fun setStatsScreenVisible(visible: Boolean) {
+        _isStatsScreenVisible.value = visible
+    }
 
     private val _isShowingOverlayDisclaimer = MutableStateFlow(false)
     val isShowingOverlayDisclaimer = _isShowingOverlayDisclaimer.asStateFlow()
@@ -1942,18 +1920,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val _selectedTab = MutableStateFlow(Tab.Audio)
     val selectedTab = _selectedTab.asStateFlow()
     private val tabHistory = mutableListOf<Tab>()
-    private val _expandIdleBreathingSettings = MutableStateFlow(false)
-    val expandIdleBreathingSettings = _expandIdleBreathingSettings.asStateFlow()
-
-    fun openIdleBreathingSettings() {
-        selectTab(Tab.Settings)
-        _expandIdleBreathingSettings.value = true
-    }
-
-    fun consumeIdleBreathingSettingsExpansion() {
-        _expandIdleBreathingSettings.value = false
-    }
-
     fun selectTab(tab: Tab, recordHistory: Boolean = true) {
         if (selectedDevice.value == DeviceProfile.DEVICE_UNKNOWN && tab == Tab.Glyphs) return
         if (!hasHapticMotor && tab == Tab.Haptics) return
@@ -1984,10 +1950,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun navigateBack(): Boolean {
-        if (_isShowingAppBlacklist.value) { hideAppBlacklist(); return true }
-        if (_isShowingStats.value) { hideStats(); return true }
-        if (_isShowingLicense.value) { hideLicense(); return true }
-        if (_isShowingAbout.value) { hideAbout(); return true }
         if (_isShowingHostPicker.value) { hideHostPicker(); return true }
 
         if (_selectedTab.value != Tab.Audio) {
@@ -2294,7 +2256,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _alternateGlyphVizEnabled = MutableStateFlow(false)
     val alternateGlyphVizEnabled = _alternateGlyphVizEnabled.asStateFlow()
 
-    private val _highQualityAnalysis = MutableStateFlow(false)
+    private val _highQualityAnalysis = MutableStateFlow(true)
     val highQualityAnalysis = _highQualityAnalysis.asStateFlow()
 
     private val _hqBackgroundNoiseInternal = MutableStateFlow(1.0f)
@@ -3270,7 +3232,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _lensOpacity.value = get("lens_opacity", 1.0f)
 
         _alternateGlyphVizEnabled.value = get("alternate_glyph_viz_enabled", false)
-        _highQualityAnalysis.value = get("high_quality_analysis", false)
+        _highQualityAnalysis.value = get("high_quality_analysis", true)
         val legacyHqBgNoise = get("hq_background_noise", 1.0f)
         _hqBackgroundNoiseInternal.value = get("hq_background_noise_internal", legacyHqBgNoise).coerceIn(0.5f, 2.0f)
         _hqBackgroundNoiseMic.value = get("hq_background_noise_mic", legacyHqBgNoise).coerceIn(0.5f, 2.0f)
@@ -3315,7 +3277,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 var lastUpdate = SystemClock.elapsedRealtime()
                 var lastSave = lastUpdate
                 while (true) {
-                    val isStatsVisible = _isShowingStats.value
+                    val isStatsVisible = _isStatsScreenVisible.value
                     val loopDelay = if (isStatsVisible) 50L else 1000L
                     delay(loopDelay)
                     val now = SystemClock.elapsedRealtime()

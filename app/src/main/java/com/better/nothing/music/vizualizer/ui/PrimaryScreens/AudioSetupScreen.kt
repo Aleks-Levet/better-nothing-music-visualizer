@@ -58,7 +58,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import coil3.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
@@ -118,6 +117,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import com.better.nothing.music.vizualizer.R
 import com.better.nothing.music.vizualizer.logic.UdpNetworkSync
@@ -142,7 +143,7 @@ import com.better.nothing.music.vizualizer.ui.LinkCard
 import com.better.nothing.music.vizualizer.ui.IndicatorPill
 import com.better.nothing.music.vizualizer.ui.TrampolineActivity
 import com.better.nothing.music.vizualizer.projectm.ProjectMFullscreenActivity
-import com.better.nothing.music.vizualizer.projectm.ProjectMSettingsDialog
+import com.better.nothing.music.vizualizer.projectm.ProjectMSettings
 import androidx.compose.material.icons.filled.Fullscreen
 import java.util.Locale
 import java.net.InetAddress
@@ -174,6 +175,7 @@ fun AudioScreen(
     broadcastEnabled: Boolean = false,
     onBroadcastEnabledChanged: (Boolean) -> Unit = {},
     onOverlayPermissionRequest: () -> Unit = {},
+    onOpenProjectMSettings: () -> Unit,
     connectedClients: Map<InetAddress, Int?> = emptyMap(),
     developerModeEnabled: Boolean = false,
     isGlyphAvailable: Boolean = true,
@@ -360,9 +362,10 @@ fun AudioScreen(
             )
         }
 
-        var showProjectMSettings by rememberSaveable { mutableStateOf(false) }
+        var showFlickerWarningDialog by rememberSaveable { mutableStateOf(false) }
+        val projectMSettings = remember { ProjectMSettings(context) }
 
-        val openProjectMVisualizer = {
+        val launchVisualizer = {
             if (!AudioCaptureService.isRunning()) {
                 val startIntent = Intent(context, TrampolineActivity::class.java).apply {
                     putExtra(AudioCaptureService.EXTRA_START_SOURCE, "viz_started_fullscreen_button")
@@ -374,35 +377,42 @@ fun AudioScreen(
             context.startActivity(intent)
         }
 
-        LinkCard(
-            title = stringResource(R.string.full_screen_visualizer),
-            subtitle = stringResource(R.string.milkdrop_visualizer_subtitle),
-            icon = Icons.Default.Fullscreen,
-            onClick = openProjectMVisualizer,
-            modifier = Modifier.fillMaxWidth(),
-            trailingContent = {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
+        val openProjectMVisualizer = {
+            if (!projectMSettings.hasSeenFlickerWarning) {
+                showFlickerWarningDialog = true
+            } else {
+                launchVisualizer()
+            }
+        }
+
+        AnimatedVisibility(visible = isRunning) {
+            LinkCard(
+                title = stringResource(R.string.full_screen_visualizer),
+                subtitle = stringResource(R.string.milkdrop_visualizer_subtitle),
+                icon = Icons.Default.Fullscreen,
+                onClick = openProjectMVisualizer,
+                modifier = Modifier.fillMaxWidth(),
+                trailingContent = {
                     IndicatorPill(
                         isExpanded = false,
                         isLink = true,
-                        onClick = { showProjectMSettings = true },
+                        onClick = onOpenProjectMSettings,
                         icon = Icons.Default.Settings,
                         contentDescription = stringResource(R.string.milkdrop_visualizer_settings),
                     )
-                    IndicatorPill(
-                        isExpanded = false,
-                        isLink = true,
-                        onClick = openProjectMVisualizer,
-                    )
                 }
-            },
-        )
+            )
+        }
 
-        if (showProjectMSettings) {
-            ProjectMSettingsDialog(onDismiss = { showProjectMSettings = false })
+        if (showFlickerWarningDialog) {
+            FlickerWarningDialog(
+                onGoBack = { showFlickerWarningDialog = false },
+                onConfirm = {
+                    projectMSettings.hasSeenFlickerWarning = true
+                    showFlickerWarningDialog = false
+                    launchVisualizer()
+                }
+            )
         }
 
         BroadcastCard(
@@ -1268,6 +1278,22 @@ fun FFTSpectrumCard(
         Column(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            AnimatedVisibility(
+                visible = isRunning &&
+                    captureSource != AudioCaptureService.CaptureSource.MIC &&
+                    captureSource != AudioCaptureService.CaptureSource.NETWORK
+            ) {
+                LatencyCard(
+                    latencyMs = latencyMs,
+                    onLatencyChanged = onLatencyChanged,
+                    latencyPresets = latencyPresets,
+                    onLatencyPresetsChanged = onLatencyPresetsChanged,
+                    autoDeviceEnabled = autoDeviceEnabled,
+                    onAutoDeviceToggle = onAutoDeviceToggle,
+                    connectedDeviceName = connectedDeviceName
+                )
+            }
+
             AnimatedVisibility(visible = isRunning) {
                 BoxWithConstraints(
                     modifier = Modifier
@@ -1452,18 +1478,11 @@ fun FFTSpectrumCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(R.string.higher_quality_audio_analysis),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                            Text(
-                                text = stringResource(R.string.hq_audio_description),
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
+                        Text(
+                            text = stringResource(R.string.hq_audio),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                         ExpressiveSwitch(
                             checked = highQualityAnalysis,
                             onCheckedChange = onHighQualityAnalysisChanged
@@ -1471,58 +1490,63 @@ fun FFTSpectrumCard(
                     }
 
                     AnimatedVisibility(visible = highQualityAnalysis) {
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.padding(top = 4.dp)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.hq_background_noise),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = String.format(Locale.US, "%.1fx", hqBackgroundNoise),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    fontWeight = FontWeight.Bold
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.hq_background_noise),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = String.format(Locale.US, "%.1fx", hqBackgroundNoise),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                                ExpressiveSlider(
+                                    value = hqBackgroundNoise,
+                                    onValueChange = onHqBackgroundNoiseChanged,
+                                    valueRange = 0.5f..2.0f,
+                                    modifier = Modifier.fillMaxWidth()
                                 )
                             }
-                            ExpressiveSlider(
-                                value = hqBackgroundNoise,
-                                onValueChange = onHqBackgroundNoiseChanged,
-                                valueRange = 0.5f..2.0f,
-                                modifier = Modifier.fillMaxWidth()
-                            )
 
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.hq_punchiness),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = String.format(Locale.US, "%.1fx", hqPunchiness),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    fontWeight = FontWeight.Bold
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.hq_punchiness),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    Text(
+                                        text = String.format(Locale.US, "%.1fx", hqPunchiness),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                                ExpressiveSlider(
+                                    value = hqPunchiness,
+                                    onValueChange = onHqPunchinessChanged,
+                                    valueRange = 0.5f..2.0f,
+                                    modifier = Modifier.fillMaxWidth()
                                 )
                             }
-                            ExpressiveSlider(
-                                value = hqPunchiness,
-                                onValueChange = onHqPunchinessChanged,
-                                valueRange = 0.5f..2.0f,
-                                modifier = Modifier.fillMaxWidth()
-                            )
                         }
                     }
                 }
@@ -1555,21 +1579,102 @@ fun FFTSpectrumCard(
                     }
                 }
             }
+        }
+    }
+}
 
-            AnimatedVisibility(
-                visible = isRunning &&
-                    captureSource != AudioCaptureService.CaptureSource.MIC &&
-                    captureSource != AudioCaptureService.CaptureSource.NETWORK
+@Composable
+private fun FlickerWarningDialog(
+    onGoBack: () -> Unit,
+    onConfirm: () -> Unit
+) {
+    var secondsRemaining by remember { mutableIntStateOf(5) }
+
+    LaunchedEffect(Unit) {
+        repeat(5) {
+            delay(1_000L)
+            secondsRemaining--
+        }
+    }
+
+    val haptics = LocalHapticFeedback.current
+
+    Dialog(
+        onDismissRequest = onGoBack,
+        properties = DialogProperties(
+            dismissOnBackPress = true,
+            dismissOnClickOutside = false
+        )
+    ) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            shape = RoundedCornerShape(28.dp),
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 6.dp
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(24.dp)
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                LatencyCard(
-                    latencyMs = latencyMs,
-                    onLatencyChanged = onLatencyChanged,
-                    latencyPresets = latencyPresets,
-                    onLatencyPresetsChanged = onLatencyPresetsChanged,
-                    autoDeviceEnabled = autoDeviceEnabled,
-                    onAutoDeviceToggle = onAutoDeviceToggle,
-                    connectedDeviceName = connectedDeviceName
+                Text(
+                    text = stringResource(R.string.fullscreen_flicker_warning_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
                 )
+
+                Text(
+                    text = stringResource(R.string.fullscreen_flicker_warning_message),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Button(
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onConfirm()
+                    },
+                    enabled = secondsRemaining == 0,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Text(
+                        text = if (secondsRemaining > 0) {
+                            stringResource(R.string.fullscreen_flicker_warning_button_wait, secondsRemaining)
+                        } else {
+                            stringResource(R.string.fullscreen_flicker_warning_button_dismiss)
+                        },
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        onGoBack()
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(64.dp),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.fullscreen_flicker_warning_button_back),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
         }
     }

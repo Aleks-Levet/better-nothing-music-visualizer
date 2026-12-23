@@ -47,6 +47,7 @@ fun VisualsScreen(
     overlayEnabled: Boolean,
     onOverlayEnabledChanged: (Boolean) -> Unit,
     onOverlayPermissionRequest: () -> Unit,
+    onOpenAppBlacklist: () -> Unit,
     padding: PaddingValues = PaddingValues(),
 ) {
     val context = LocalContext.current
@@ -123,7 +124,7 @@ fun VisualsScreen(
             title = stringResource(R.string.app_blacklist_title),
             subtitle = stringResource(R.string.app_blacklist_subtitle),
             icon = Icons.Default.AppBlocking,
-            onClick = { viewModel.showAppBlacklist() }
+            onClick = onOpenAppBlacklist
         )
 
         var expandedCardId by rememberSaveable { mutableStateOf<String?>(null) }

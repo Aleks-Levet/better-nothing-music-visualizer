@@ -64,7 +64,7 @@ private fun Drawable.toBitmap(): Bitmap {
 @Composable
 internal fun AppBlacklistScreen(
     viewModel: MainViewModel,
-    onDismiss: () -> Unit
+    onBack: () -> Unit
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -166,7 +166,7 @@ internal fun AppBlacklistScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconButton(onClick = onDismiss) {
+                    IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.Default.ArrowBack,
                             contentDescription = stringResource(R.string.back)
@@ -343,7 +343,7 @@ internal fun AppBlacklistScreen(
             FloatingActionButton(
                 onClick = {
                     viewModel.setOverlayAppBlacklist(selectedPackages)
-                    onDismiss()
+                    onBack()
                 },
                 modifier = Modifier
                     .align(Alignment.BottomEnd)

@@ -23,10 +23,7 @@ import com.better.nothing.music.vizualizer.ui.MainViewModel
 import com.better.nothing.music.vizualizer.ui.ScreenTitle
 
 @Composable
-internal fun LicenseScreen(
-    viewModel: MainViewModel,
-    onDismiss: () -> Unit
-) {
+internal fun LicenseScreen(viewModel: MainViewModel) {
     val scrollState = rememberScrollState()
     val licenseStatus by viewModel.licenseStatus.collectAsStateWithLifecycle()
 

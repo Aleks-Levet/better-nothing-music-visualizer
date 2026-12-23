@@ -32,7 +32,8 @@ import com.better.nothing.music.vizualizer.ui.SectionHeader
 @Composable
 internal fun AboutScreen(
     viewModel: MainViewModel,
-    onDismiss: () -> Unit
+    onOpenLicense: () -> Unit,
+    onOpenWelcomeTour: () -> Unit
 ) {
     val scrollState = rememberScrollState()
     val uriHandler = LocalUriHandler.current
@@ -95,21 +96,6 @@ internal fun AboutScreen(
                 }
             }
 
-            ExpressiveCard {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = stringResource(R.string.about_permissions_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = stringResource(R.string.about_permissions_summary),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
-
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -134,7 +120,7 @@ internal fun AboutScreen(
                     icon = Icons.Default.Gavel,
                     title = stringResource(R.string.license_agreement),
                     subtitle = stringResource(R.string.read_license),
-                    onClick = { viewModel.showLicense() }
+                    onClick = onOpenLicense
                 )
 
                 // Welcome Tour Action
@@ -142,10 +128,7 @@ internal fun AboutScreen(
                     icon = Icons.Default.Explore,
                     title = stringResource(R.string.welcome_tour_title),
                     subtitle = stringResource(R.string.welcome_tour_subtitle),
-                    onClick = {
-                        viewModel.hideAbout()
-                        viewModel.showWelcomeTour()
-                    }
+                    onClick = onOpenWelcomeTour
                 )
 
                 // Update Action
@@ -203,6 +186,21 @@ internal fun AboutScreen(
                         }
                     }
                 )
+            }
+
+            ExpressiveCard {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(R.string.about_permissions_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = stringResource(R.string.about_permissions_summary),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
 
             SectionHeader(text = stringResource(R.string.made_by_aleks))

@@ -1,15 +1,9 @@
 package com.better.nothing.music.vizualizer.ui.PrimaryScreens
 
-import android.app.StatusBarManager
-import android.content.ComponentName
-import android.graphics.drawable.Icon
-import android.os.Build
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.clickable
 import androidx.compose.animation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -31,7 +25,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.delay
 import com.better.nothing.music.vizualizer.R
 import com.better.nothing.music.vizualizer.BuildConfig
 import com.better.nothing.music.vizualizer.ui.MicrophoneMode
@@ -48,7 +41,6 @@ import com.better.nothing.music.vizualizer.ui.LinkCard
 import com.better.nothing.music.vizualizer.ui.LocalAppSpacing
 import com.better.nothing.music.vizualizer.ui.MainViewModel
 import com.better.nothing.music.vizualizer.ui.ScreenTitle
-import com.better.nothing.music.vizualizer.service.IdleBreathingTileService
 import com.better.nothing.music.vizualizer.ui.SecondaryScreens.BackupRestoreControls
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -57,18 +49,15 @@ internal fun SettingsScreen(
     viewModel: MainViewModel,
     idleBreathingEnabled: Boolean,
     onIdleBreathingEnabledChanged: (Boolean) -> Unit,
-    idlePattern: String,
-    onIdlePatternChanged: (String) -> Unit,
+    onOpenStats: () -> Unit,
+    onOpenIdleBreathingSettings: () -> Unit,
+    onOpenFullscreenVisualizerSettings: () -> Unit,
+    onOpenAbout: () -> Unit,
     padding: PaddingValues = PaddingValues(),
     isTablet: Boolean = false,
 ) {
     val uiAmplitudeSyncEnabled by viewModel.uiAmplitudeSyncEnabled.collectAsStateWithLifecycle()
-    val idleBrightness by viewModel.idleBrightness.collectAsStateWithLifecycle()
-    val idleBackgroundBrightness by viewModel.idleBackgroundBrightness.collectAsStateWithLifecycle()
-    val idleAnimationSpeed by viewModel.idleAnimationSpeed.collectAsStateWithLifecycle()
-    val expandIdleBreathingSettings by viewModel.expandIdleBreathingSettings.collectAsStateWithLifecycle()
     val scrollState = rememberScrollState()
-    val idleBreathingBringIntoViewRequester = remember { BringIntoViewRequester() }
 
     val selectedTheme by viewModel.selectedTheme.collectAsStateWithLifecycle()
     val selectedFont by viewModel.selectedFont.collectAsStateWithLifecycle()
@@ -103,14 +92,6 @@ internal fun SettingsScreen(
         )
 
         var expandedCardId by remember { mutableStateOf<String?>(null) }
-        LaunchedEffect(expandIdleBreathingSettings) {
-            if (expandIdleBreathingSettings) {
-                expandedCardId = "idle"
-                delay(350)
-                idleBreathingBringIntoViewRequester.bringIntoView()
-                viewModel.consumeIdleBreathingSettingsExpansion()
-            }
-        }
 
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -120,7 +101,13 @@ internal fun SettingsScreen(
                 title = stringResource(R.string.vizualizer_stats),
                 subtitle = stringResource(R.string.vizualizer_stats_subtitle),
                 icon = Icons.Default.BarChart,
-                onClick = { viewModel.showStats() }
+                onClick = onOpenStats
+            )
+            LinkCard(
+                title = stringResource(R.string.milkdrop_visualizer_settings),
+                subtitle = stringResource(R.string.milkdrop_visualizer_subtitle),
+                icon = Icons.Default.Fullscreen,
+                onClick = onOpenFullscreenVisualizerSettings
             )
         }
 
@@ -324,115 +311,18 @@ internal fun SettingsScreen(
 
         // ── Idle Breathing ──────────────────────────────────────────────────
         if (selectedDevice != DeviceProfile.DEVICE_UNKNOWN) {
-            ExpandableExpressiveCard(
+            LinkCard(
                 title = stringResource(R.string.idle_breathing_title),
+                subtitle = stringResource(R.string.idle_breathing_desc),
                 icon = Icons.Default.Air,
-                expanded = expandedCardId == "idle",
-                onExpandedChange = { expandedCardId = if (it) "idle" else null },
-                modifier = Modifier.bringIntoViewRequester(idleBreathingBringIntoViewRequester),
+                onClick = onOpenIdleBreathingSettings,
                 trailingContent = {
                     ExpressiveSwitch(
                         checked = idleBreathingEnabled,
                         onCheckedChange = onIdleBreathingEnabledChanged
                     )
                 }
-            ) {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.idle_breathing_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-
-
-                    Text(
-                        text = stringResource(R.string.idle_pattern),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-
-                    val patternOptions = listOf(
-                        "static" to stringResource(R.string.idle_pattern_static),
-                        "pulse" to stringResource(R.string.idle_pattern_pulse),
-                        "wave" to stringResource(R.string.idle_pattern_wave),
-                        "rain" to stringResource(R.string.idle_pattern_rain),
-                        "zebra" to stringResource(R.string.idle_pattern_zebra),
-                        "orbit" to stringResource(R.string.idle_pattern_orbit),
-                        "heartbeat" to stringResource(R.string.idle_pattern_heartbeat),
-                        "scanner" to stringResource(R.string.idle_pattern_cylon)
-                    )
-
-                    ExpressiveSplitButton(
-                        items = patternOptions.map { it.first },
-                        selectedItem = idlePattern,
-                        onItemSelection = onIdlePatternChanged,
-                        labelProvider = { key ->
-                            patternOptions.find { it.first == key }?.second ?: key
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        5
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = stringResource(R.string.idle_pulse_brightness, (idleBrightness * 100).toInt()),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    ExpressiveSlider(
-                        value = idleBrightness,
-                        onValueChange = { viewModel.setIdleBrightness(it) },
-                        valueRange = 0.05f..1.0f,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Text(
-                        text = stringResource(R.string.idle_background_brightness, (idleBackgroundBrightness * 100).toInt()),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    ExpressiveSlider(
-                        value = idleBackgroundBrightness,
-                        onValueChange = { viewModel.setIdleBackgroundBrightness(it) },
-                        valueRange = 0.0f..0.15f,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Text(
-                        text = stringResource(R.string.idle_animation_speed, idleAnimationSpeed),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    ExpressiveSlider(
-                        value = idleAnimationSpeed,
-                        onValueChange = { viewModel.setIdleAnimationSpeed(it) },
-                        valueRange = 0.5f..2.0f,
-                        steps = 14,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Text(
-                        text = stringResource(R.string.idle_breathing_tile_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(enabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                val statusBarManager = context.getSystemService(StatusBarManager::class.java)
-                                if (statusBarManager != null) {
-                                    statusBarManager.requestAddTileService(
-                                        ComponentName(context, IdleBreathingTileService::class.java),
-                                        context.getString(R.string.idle_breathing_title),
-                                        Icon.createWithResource(context, R.drawable.ic_qs_tile_idle),
-                                        context.mainExecutor
-                                    ) { }
-                                }
-                            }
-                    )
-                }
-            }
+            )
         }
 
         // ── Developer Mode ──────────────────────────────────────────────────
@@ -672,7 +562,7 @@ internal fun SettingsScreen(
             title = stringResource(R.string.about_title),
             subtitle = stringResource(R.string.version_info, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
             icon = Icons.Default.Info,
-            onClick = { viewModel.showAbout() }
+            onClick = onOpenAbout
         )
 
 

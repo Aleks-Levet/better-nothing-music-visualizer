@@ -17,17 +17,22 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CloudDownload
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.NewReleases
 import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -535,61 +540,186 @@ internal fun GlyphsScreen(
             }
         }
 
+        val isUpdating = configStatus is com.better.nothing.music.vizualizer.ui.MainViewModel.ConfigUpdateStatus.Updating
+        val isUpdateAvailable = remoteVersion != null && remoteVersion != "Unknown" && remoteVersion != configVersion
+
+        val infiniteTransition = rememberInfiniteTransition(label = "configSpin")
+        val syncRotation by infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 360f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(1200, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart
+            ),
+            label = "syncRotation"
+        )
+
         ExpressiveCard {
-            CardHeader(title = stringResource(R.string.visualizer_configuration))
+            CardHeader(
+                title = stringResource(R.string.visualizer_configuration),
+                trailingContent = {
+                    Surface(
+                        color = when {
+                            isUpdating -> MaterialTheme.colorScheme.tertiaryContainer
+                            isUpdateAvailable -> MaterialTheme.colorScheme.errorContainer
+                            else -> MaterialTheme.colorScheme.secondaryContainer
+                        },
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            if (isUpdating) {
+                                Icon(
+                                    imageVector = Icons.Default.Sync,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                    modifier = Modifier
+                                        .size(14.dp)
+                                        .rotate(syncRotation)
+                                )
+                                Text(
+                                    text = stringResource(R.string.update_checking),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            } else if (isUpdateAvailable) {
+                                Icon(
+                                    imageVector = Icons.Default.NewReleases,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = stringResource(R.string.update_available_label),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Default.CheckCircle,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = stringResource(R.string.up_to_date),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+                    }
+                }
+            )
 
             BodyText(
                 text = stringResource(R.string.config_description),
-                size = 13.sp
+                size = 13.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                lineHeight = 19.sp
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             Surface(
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.3f),
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceContainer,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Row(
-                    modifier = Modifier.padding(12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column {
-                        Text(
-                            text = stringResource(R.string.config_version_format, configVersion),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        val targetRemoteVersion = remoteVersion
-                        if (targetRemoteVersion != null && targetRemoteVersion != "Unknown") {
-                            val isUpdateAvailable = targetRemoteVersion != configVersion
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = when {
+                                isUpdating -> MaterialTheme.colorScheme.tertiaryContainer
+                                isUpdateAvailable -> MaterialTheme.colorScheme.errorContainer
+                                else -> MaterialTheme.colorScheme.primaryContainer
+                            },
+                            modifier = Modifier.size(44.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                                Icon(
+                                    imageVector = when {
+                                        isUpdating -> Icons.Default.Sync
+                                        isUpdateAvailable -> Icons.Default.NewReleases
+                                        else -> Icons.Default.Tune
+                                    },
+                                    contentDescription = null,
+                                    tint = when {
+                                        isUpdating -> MaterialTheme.colorScheme.onTertiaryContainer
+                                        isUpdateAvailable -> MaterialTheme.colorScheme.onErrorContainer
+                                        else -> MaterialTheme.colorScheme.onPrimaryContainer
+                                    },
+                                    modifier = Modifier
+                                        .size(22.dp)
+                                        .then(if (isUpdating) Modifier.rotate(syncRotation) else Modifier)
+                                )
+                            }
+                        }
+
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = if (isUpdateAvailable) stringResource(R.string.latest_version_format, targetRemoteVersion) else stringResource(R.string.up_to_date),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (isUpdateAvailable) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary
+                                text = "zones.config",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = when {
+                                    isUpdating -> stringResource(R.string.update_checking)
+                                    isUpdateAvailable -> stringResource(R.string.config_version_format, configVersion) + "  •  " + stringResource(R.string.latest_version_format, remoteVersion ?: "")
+                                    else -> stringResource(R.string.config_version_format, configVersion)
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (isUpdateAvailable) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                                fontWeight = if (isUpdateAvailable) FontWeight.Medium else FontWeight.Normal
+                            )
+                        }
+
+                        if (!isUpdating && !isUpdateAvailable) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.1f),
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.CheckCircle,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.up_to_date),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                }
+                            }
                         }
                     }
 
-                    val targetRemoteVersion = remoteVersion
-                    if (targetRemoteVersion != null && targetRemoteVersion != "Unknown" && targetRemoteVersion != configVersion) {
-                        Surface(
-                            color = MaterialTheme.colorScheme.error.copy(alpha = 0.1f),
-                            shape = MaterialTheme.shapes.small
-                        ) {
-                            Text(
-                                text = stringResource(R.string.update_available_label),
-                                modifier = Modifier.padding(
-                                    horizontal = 8.dp,
-                                    vertical = 4.dp
-                                ),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.error,
-                                fontWeight = FontWeight.ExtraBold
-                            )
-                        }
+                    if (isUpdating) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        LinearProgressIndicator(
+                            modifier = Modifier.fillMaxWidth(),
+                            color = MaterialTheme.colorScheme.tertiary,
+                            trackColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f)
+                        )
                     }
                 }
             }
@@ -602,20 +732,20 @@ internal fun GlyphsScreen(
                 uri?.let { viewModel.importZonesConfig(uri) }
             }
 
-            val isUpdateAvailable =
-                remoteVersion != null && remoteVersion != "Unknown" && remoteVersion != configVersion
-
             ExpressiveSplitButton(
-                primaryText = if (isUpdateAvailable) stringResource(R.string.update_now) else stringResource(R.string.check_github),
-                primaryIcon = if (configStatus is com.better.nothing.music.vizualizer.ui.MainViewModel.ConfigUpdateStatus.Updating) Icons.Default.Sync else Icons.Default.CloudDownload,
+                primaryText = when {
+                    isUpdating -> stringResource(R.string.update_checking)
+                    isUpdateAvailable -> stringResource(R.string.update_now)
+                    else -> stringResource(R.string.check_github)
+                },
+                primaryIcon = if (isUpdating) Icons.Default.Sync else Icons.Default.CloudDownload,
                 onPrimaryClick = { viewModel.updateZonesConfig() },
                 secondaryText = stringResource(R.string.local_config),
                 secondaryIcon = Icons.Default.FolderOpen,
                 onSecondaryClick = { filePickerLauncher.launch("*/*") },
-                enabled = configStatus is com.better.nothing.music.vizualizer.ui.MainViewModel.ConfigUpdateStatus.Idle,
+                enabled = !isUpdating,
                 modifier = Modifier.fillMaxWidth()
             )
-
         }
 
         Spacer(modifier = Modifier.height(85.dp))

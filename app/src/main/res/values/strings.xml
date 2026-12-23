@@ -14,7 +14,6 @@
     <string name="audio_adjustments" translatable="false">Audio adjustments</string>
     <string name="received_data" translatable="false">Received data</string>
     <string name="audio_sensitivity" translatable="false">Sensitivity</string>
-    <string name="hq_audio_description" translatable="false">More sensitive. The mids and highs are better, but the bass punch is kinda lost</string>
 
     <!-- Glyph Screen -->
     <string name="glyph_controls">Glyph controls</string>
@@ -134,7 +133,7 @@
     <string name="capture_media_projection">Media Projection\n(default, best)</string>
     <string name="capture_root">Root audio\n(privileged, best)</string>
     <string name="capture_microphone">Microphone</string>
-    <string name="capture_vizualizer">Android built-in vizualizer</string>
+    <string name="capture_vizualizer">Android built-in visualizer</string>
     <string name="update_available">Update available: %s</string>
     <string name="update_now">Update Now</string>
     <string name="welcome_to_version">Welcome to BNMV %1$s!</string>
@@ -165,6 +164,7 @@
     <string name="navbarviz" tools:ignore="MissingTranslation">Nav bar</string>
     <string name="overlays">Overlays</string>
     <string name="higher_quality_audio_analysis">Higher quality audio analysis</string>
+    <string name="hq_audio" tools:ignore="MissingTranslation">HQ audio</string>
     <string name="hq_background_noise" tools:ignore="MissingTranslation">Background noise (expert)</string>
     <string name="hq_punchiness" tools:ignore="MissingTranslation">Punchiness (expert)</string>
     <string name="rounded_bars">Rounded bars</string>
@@ -242,7 +242,7 @@
 
     <!-- Tile Service -->
     <string name="tile_running">Running</string>
-    <string name="tile_subtitle_default">Better Nothing Music Vizualiser</string>
+    <string name="tile_subtitle_default">Better Nothing Music Visualizer</string>
 
     <!-- Feature Monitors -->
     <string name="haptic_monito">Haptic Monitor</string>
@@ -268,7 +268,7 @@
     <string name="hdr_intensity">HDR Intensity</string>
 
     <!-- Settings Extra -->
-    <string name="vizualizer_stats">Vizualizer Stats</string>
+    <string name="vizualizer_stats">Visualizer Stats</string>
     <string name="vizualizer_stats_subtitle" tools:ignore="MissingTranslation">See how much you\'ve used BNMV</string>
     <string name="tablet_width_title">Tablet Tab Width</string>
 
@@ -348,8 +348,8 @@
 
     <!-- Audio Service -->
     <string name="audio_route_none">None</string>
-    <string name="output_selection">Vizualiser outputs :</string>
-    <string name="select_capture_source">Audio source :</string>
+    <string name="output_selection">Visualizer outputs</string>
+    <string name="select_capture_source">Audio source</string>
     <string name="broadcast_switch">Enable BNMV broadcast…</string>
     <string name="broadcast_card_description">Other devices that have BNMV installed will be able to connect to you for an even better experience!</string>
 
@@ -497,9 +497,12 @@
     <string name="welcome_tour_welcome" tools:ignore="MissingTranslation">Welcome to BNMV!</string>
     <string name="welcome_tour_intro" tools:ignore="MissingTranslation">Here\'s a quick welcome tour if it\'s your first time using the app. If you\'re a nerd or already know how it works, feel free to skip it using the \"Skip, i don\'t give a fuck\" button.</string>
     <string name="welcome_tour_sliders_title" tools:ignore="MissingTranslation">Caution, lots of sliders ahead!</string>
-    <string name="welcome_tour_sliders_body" tools:ignore="MissingTranslation">Yes, there is a substantial amount of sliders in this app, so take time to play with each one of them to familiarize yourself and not be overwhelmed! \n \nI did my best to make it as simple as I can while still letting the app be flexible and customizable!</string>
+    <string name="welcome_tour_sliders_body" tools:ignore="MissingTranslation">There is a substantial number of sliders to customize your experience. Take your time exploring them!</string>
     <string name="welcome_tour_media_projection_title" tools:ignore="MissingTranslation">This app uses a "screen share" permission</string>
     <string name="welcome_tour_media_projection_body" tools:ignore="MissingTranslation">To capture currently playing audio, this app can use the Media Projection audio source. \n \nMedia Projection is Android\'s proper, high-quality audio source. Its screen-share prompt can look scary, but BNMV only receives the audio stream: it does not see, record or save your screen.\n\nSome apps, including Spotify and TikTok, may block audio capture. BNMV cannot bypass that restriction without root access.\n\nOptional: after a one-time setup with Shizuku, use Audio Setup → Bypass Screen Share Popup to hide this prompt. Root is not needed for the Shizuku step.</string>
+    <string name="welcome_tour_media_projection_body_1" tools:ignore="MissingTranslation">To capture currently playing audio, this app can use the Media Projection audio source.\n\nMedia Projection is Android\'s proper, high-quality audio source. Its screen-share prompt can look scary, but BNMV only receives the audio stream: it does not see, record or save your screen.</string>
+    <string name="welcome_tour_media_projection_body_spotify" tools:ignore="MissingTranslation">Some apps, including Spotify and TikTok, may block audio capture. BNMV cannot bypass that restriction without root access.</string>
+    <string name="welcome_tour_media_projection_body_3" tools:ignore="MissingTranslation">Optional: after a one-time setup with Shizuku, use Audio Setup → Bypass Screen Share Popup to hide this prompt. Root is not needed for the Shizuku step.</string>
     <string name="welcome_tour_getting_started_title" tools:ignore="MissingTranslation">Ready to use this awesome app ??</string>
     <string name="welcome_tour_step_audio_title" tools:ignore="MissingTranslation">Choose the source</string>
     <string name="welcome_tour_step_audio_body" tools:ignore="MissingTranslation">Select the audio source you want</string>
@@ -548,6 +551,7 @@
     <string name="fullscreen_flicker_warning_message" tools:ignore="MissingTranslation">Warning: The full-screen visualizer features extreme flickering, strobe effects, and rapid color changes. This may cause discomfort or trigger seizures for photosensitive individuals. Avoid starting at it for too long.</string>
     <string name="fullscreen_flicker_warning_button_wait" tools:ignore="MissingTranslation">Read before skipping (%d)</string>
     <string name="fullscreen_flicker_warning_button_dismiss" tools:ignore="MissingTranslation">I Understood</string>
+    <string name="fullscreen_flicker_warning_button_back" tools:ignore="MissingTranslation">Go Back</string>
     <string name="color_solid" tools:ignore="MissingTranslation">Solid</string>
     <string name="color_gradient" tools:ignore="MissingTranslation">Gradient</string>
     <string name="color_album_art" tools:ignore="MissingTranslation">Album art</string>

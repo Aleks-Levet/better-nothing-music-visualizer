@@ -63,9 +63,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -95,6 +95,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
 import com.better.nothing.music.vizualizer.BuildConfig
 import com.better.nothing.music.vizualizer.R
 import com.better.nothing.music.vizualizer.service.AudioCaptureService
@@ -105,7 +107,6 @@ import com.better.nothing.music.vizualizer.ui.PrimaryScreens.HapticsScreen
 import com.better.nothing.music.vizualizer.ui.PrimaryScreens.HostSelectionSheet
 import com.better.nothing.music.vizualizer.ui.PrimaryScreens.SettingsScreen
 import com.better.nothing.music.vizualizer.ui.PrimaryScreens.VisualsScreen
-import com.better.nothing.music.vizualizer.ui.SecondaryScreens.WelcomeTourScreen
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -124,6 +125,8 @@ class MainActivity : AppCompatActivity() {
     private var pendingData: Intent? = null
     private var pendingVisualizerStart = false
     private var showWelcomeRibbon by mutableStateOf(false)
+    private var pendingNavigationRequest by mutableStateOf<NavigationRequest?>(null)
+    private var navigationRequestId by mutableIntStateOf(0)
 
     companion object {
         const val EXTRA_REQUEST_START = "request_start"
@@ -141,6 +144,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    private fun requestIdleBreathingSettingsNavigation() {
+        navigationRequestId += 1
+        pendingNavigationRequest = NavigationRequest(
+            id = navigationRequestId,
+            route = AppNavigationRoutes.IDLE_BREATHING_SETTINGS
+        )
+    }
     
     private val audioDeviceCallback = object : AudioDeviceCallback() {
         override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) {
@@ -289,7 +300,8 @@ class MainActivity : AppCompatActivity() {
                 }
         }
         if (intent.getBooleanExtra(EXTRA_OPEN_IDLE_BREATHING_SETTINGS, false)) {
-            viewModel.openIdleBreathingSettings()
+            requestIdleBreathingSettingsNavigation()
+            intent.removeExtra(EXTRA_OPEN_IDLE_BREATHING_SETTINGS)
         }
         
         if (isTrampoline) {
@@ -374,22 +386,43 @@ class MainActivity : AppCompatActivity() {
                 gSansRounding = gSansRounding,
                 customFontPath = customFontPath,
             ) {
-                val isShowingAbout by viewModel.isShowingAbout.collectAsStateWithLifecycle()
-                val isShowingLicense by viewModel.isShowingLicense.collectAsStateWithLifecycle()
-                val isShowingStats by viewModel.isShowingStats.collectAsStateWithLifecycle()
-                val isShowingAppBlacklist by viewModel.isShowingAppBlacklist.collectAsStateWithLifecycle()
-                val isShowingIdleBreathingSettings by viewModel.isShowingIdleBreathingSettings.collectAsStateWithLifecycle()
+                val navController = rememberNavController()
+                val currentBackStackEntry by navController.currentBackStackEntryAsState()
+                val currentRoute = currentBackStackEntry?.destination?.route
                 val isShowingHostPicker by viewModel.isShowingHostPicker.collectAsStateWithLifecycle()
                 val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
+                val isFirstTime by viewModel.isFirstTime.collectAsStateWithLifecycle()
+                var hasAutoOpenedWelcomeTour by remember { mutableStateOf(false) }
 
-                val shouldIntercept by remember {
-                    derivedStateOf {
-                        isShowingAbout || isShowingLicense || isShowingStats || isShowingAppBlacklist ||
-                                isShowingIdleBreathingSettings || isShowingHostPicker || selectedTab != Tab.Audio
+                LaunchedEffect(pendingNavigationRequest) {
+                    val request = pendingNavigationRequest ?: return@LaunchedEffect
+                    navController.navigate(request.route) {
+                        popUpTo(AppNavigationRoutes.HOME) { inclusive = false }
+                        launchSingleTop = true
+                    }
+                    if (pendingNavigationRequest == request) {
+                        pendingNavigationRequest = null
                     }
                 }
 
+                LaunchedEffect(currentRoute, isFirstTime, pendingNavigationRequest) {
+                    if (
+                        pendingNavigationRequest == null &&
+                        isFirstTime &&
+                        !hasAutoOpenedWelcomeTour &&
+                        currentRoute == AppNavigationRoutes.HOME
+                    ) {
+                        hasAutoOpenedWelcomeTour = true
+                        navController.navigate(AppNavigationRoutes.WELCOME_TOUR) {
+                            launchSingleTop = true
+                        }
+                    }
+                }
+
+                val shouldIntercept = currentRoute == AppNavigationRoutes.HOME &&
+                        (isShowingHostPicker || selectedTab != Tab.Audio)
                 var backProgress by remember { mutableStateOf(0f) }
+                val isTablet = LocalConfiguration.current.smallestScreenWidthDp >= 600
 
                 PredictiveBackHandler(enabled = shouldIntercept) { progress ->
                     backProgress = 0f
@@ -428,6 +461,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
 
+                Box(modifier = Modifier.fillMaxSize()) {
                     BetterVizApp(
                         viewModel = viewModel,
                         onToggleVisualizer = { toggleVisualizer() },
@@ -444,20 +478,31 @@ class MainActivity : AppCompatActivity() {
                         onWelcomeDismiss = {
                             showWelcomeRibbon = false
                         },
-                        backProgress = backProgress
-                    )
-
-                if (isShowingHostPicker) {
-                    HostSelectionSheet(
-                        viewModel = viewModel,
-                        onDismiss = { viewModel.hideHostPicker() },
-                        onHostSelected = { host ->
-                            viewModel.connectToHost(host)
-                            viewModel.hideHostPicker()
-                            // Also start the visualizer after selection
-                            toggleVisualizer(forceStart = true)
+                        backProgress = backProgress,
+                        onNavigateToScreen = { route ->
+                            navController.navigate(route) {
+                                launchSingleTop = true
+                            }
                         }
                     )
+
+                    MainNavigationHost(
+                        navController = navController,
+                        viewModel = viewModel,
+                        isTablet = isTablet
+                    )
+
+                    if (isShowingHostPicker) {
+                        HostSelectionSheet(
+                            viewModel = viewModel,
+                            onDismiss = { viewModel.hideHostPicker() },
+                            onHostSelected = { host ->
+                                viewModel.connectToHost(host)
+                                viewModel.hideHostPicker()
+                                toggleVisualizer(forceStart = true)
+                            }
+                        )
+                    }
                 }
 
             }
@@ -762,7 +807,8 @@ class MainActivity : AppCompatActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         if (intent.getBooleanExtra(EXTRA_OPEN_IDLE_BREATHING_SETTINGS, false)) {
-            viewModel.openIdleBreathingSettings()
+            requestIdleBreathingSettingsNavigation()
+            intent.removeExtra(EXTRA_OPEN_IDLE_BREATHING_SETTINGS)
         }
         if (intent.getBooleanExtra(EXTRA_REQUEST_START, false)) {
             if (bound) {
@@ -840,7 +886,8 @@ internal fun BetterVizApp(
     showWelcomeRibbon: Boolean,
     onChangelogClick: () -> Unit,
     onWelcomeDismiss: () -> Unit,
-    backProgress: Float = 0f
+    backProgress: Float = 0f,
+    onNavigateToScreen: (String) -> Unit
 ) {
     val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val isRunning by viewModel.runningState.collectAsStateWithLifecycle()
@@ -856,38 +903,8 @@ internal fun BetterVizApp(
     val lensEnabled by viewModel.lensVisualizerEnabled.collectAsStateWithLifecycle()
     val flashlightEnabled by viewModel.flashlightEnabled.collectAsStateWithLifecycle()
     val onScreenVisualizersEnabled by viewModel.onScreenVisualizersEnabled.collectAsStateWithLifecycle()
-    val isFirstTime by viewModel.isFirstTime.collectAsStateWithLifecycle()
-    val isShowingWelcomeTour by viewModel.isShowingWelcomeTour.collectAsStateWithLifecycle()
     val isShowingOverlayDisclaimer by viewModel.isShowingOverlayDisclaimer.collectAsStateWithLifecycle()
     val isShowingFlashlightDisclaimer by viewModel.isShowingFlashlightDisclaimer.collectAsStateWithLifecycle()
-
-    val isShowingAbout by viewModel.isShowingAbout.collectAsStateWithLifecycle()
-    val isShowingLicense by viewModel.isShowingLicense.collectAsStateWithLifecycle()
-    val isShowingStats by viewModel.isShowingStats.collectAsStateWithLifecycle()
-    val isShowingAppBlacklist by viewModel.isShowingAppBlacklist.collectAsStateWithLifecycle()
-    val isShowingIdleBreathingSettings by viewModel.isShowingIdleBreathingSettings.collectAsStateWithLifecycle()
-    val isShowingHostPicker by viewModel.isShowingHostPicker.collectAsStateWithLifecycle()
-    val isAnyOverlayVisible by remember {
-        derivedStateOf {
-            isShowingAbout || isShowingLicense || isShowingStats || isShowingAppBlacklist ||
-                    isShowingIdleBreathingSettings || isShowingHostPicker
-        }
-    }
-
-    var predictiveBackInitialState by remember { mutableStateOf<Pair<Tab, Boolean>?>(null) }
-
-    if (isFirstTime || isShowingWelcomeTour) {
-        WelcomeTourScreen(
-            viewModel = viewModel,
-            onDismiss = {
-                if (isFirstTime) {
-                    viewModel.dismissFirstTime()
-                } else {
-                    viewModel.hideWelcomeTour()
-                }
-            }
-        )
-    }
 
     if (isShowingOverlayDisclaimer) {
         BnmvAlertDialog(
@@ -945,14 +962,16 @@ internal fun BetterVizApp(
     val pagerState = rememberPagerState(initialPage = visibleTabs.indexOf(selectedTab).coerceAtLeast(0)) { visibleTabs.size }
     var isProgrammaticScroll by remember { mutableStateOf(false) }
 
+    var predictiveBackInitialTab by remember { mutableStateOf<Tab?>(null) }
+
     // Handle predictive back pager animation
     LaunchedEffect(backProgress) {
         if (backProgress > 0f) {
-            if (predictiveBackInitialState == null) {
-                predictiveBackInitialState = selectedTab to isAnyOverlayVisible
+            if (predictiveBackInitialTab == null) {
+                predictiveBackInitialTab = selectedTab
             }
-            val (startTab, startedWithOverlay) = predictiveBackInitialState!!
-            if (!startedWithOverlay && startTab != Tab.Audio) {
+            val startTab = predictiveBackInitialTab ?: selectedTab
+            if (startTab != Tab.Audio) {
                 val currentIndex = visibleTabs.indexOf(startTab).coerceAtLeast(0)
                 val targetIndex = 0
                 val targetPageValue = currentIndex + (targetIndex - currentIndex) * backProgress
@@ -961,13 +980,13 @@ internal fun BetterVizApp(
                 pagerState.scrollToPage(page, offset)
             }
         } else {
-            if (predictiveBackInitialState != null) {
-                val (startTab, startedWithOverlay) = predictiveBackInitialState!!
-                if (!startedWithOverlay && startTab != Tab.Audio) {
+            if (predictiveBackInitialTab != null) {
+                val startTab = predictiveBackInitialTab
+                if (startTab != Tab.Audio) {
                     val target = visibleTabs.indexOf(selectedTab).coerceAtLeast(0)
                     pagerState.scrollToPage(target)
                 }
-                predictiveBackInitialState = null
+                predictiveBackInitialTab = null
             }
         }
     }
@@ -1181,6 +1200,7 @@ internal fun BetterVizApp(
                                         visualsEnabled = visualsEnabled,
                                         onOverlayPermissionRequest = onOverlayPermissionRequest,
                                         onLaunchProjection = onLaunchProjection,
+                                        onNavigateToScreen = onNavigateToScreen,
                                         padding = PaddingValues(0.dp),
                                         isTablet = true
                                     )}
@@ -1230,7 +1250,23 @@ internal fun BetterVizApp(
                                 rotationZ = if (pageOffset > 0) -rotationAmount else rotationAmount
                             }
                     ) {
-                        TabContent(tab, viewModel, isRunning, totalVisualizedTime, developerModeEnabled, glyphsEnabled, hapticsEnabled, flashlightEnabled, canAccessFlashlight, visualsEnabled, onOverlayPermissionRequest, onLaunchProjection, padding, isTablet = false)
+                        TabContent(
+                            tab = tab,
+                            viewModel = viewModel,
+                            isRunning = isRunning,
+                            totalVisualizedTime = totalVisualizedTime,
+                            developerModeEnabled = developerModeEnabled,
+                            glyphsEnabled = glyphsEnabled,
+                            hapticsEnabled = hapticsEnabled,
+                            flashlightEnabled = flashlightEnabled,
+                            hasFlashlightAccess = canAccessFlashlight,
+                            visualsEnabled = visualsEnabled,
+                            onOverlayPermissionRequest = onOverlayPermissionRequest,
+                            onLaunchProjection = onLaunchProjection,
+                            onNavigateToScreen = onNavigateToScreen,
+                            padding = padding,
+                            isTablet = false
+                        )
                     }
                 }
             }
@@ -1257,13 +1293,6 @@ internal fun BetterVizApp(
                     },
             )
         }
-        MainOverlays(
-            viewModel = viewModel,
-            selectedDevice = selectedDevice,
-            isTablet = isTablet,
-            visibleTabCount = visibleTabs.size,
-            backProgress = backProgress
-        )
     }
 }
 
@@ -1281,6 +1310,7 @@ private fun TabContent(
     visualsEnabled: Boolean,
     onOverlayPermissionRequest: () -> Unit,
     onLaunchProjection: () -> Unit,
+    onNavigateToScreen: (String) -> Unit,
     padding: PaddingValues,
     isTablet: Boolean = false
 ) {
@@ -1350,6 +1380,9 @@ private fun TabContent(
                 onHapticsEnabledChanged = { viewModel.setHapticMotorEnabled(it) },
                 flashlightEnabled = flashlightEnabled,
                 onFlashlightEnabledChanged = { viewModel.setFlashlightEnabled(it) },
+                onOpenProjectMSettings = {
+                    onNavigateToScreen(AppNavigationRoutes.PROJECTM_SETTINGS)
+                },
                 broadcastEnabled = viewModel.broadcastEnabled.collectAsStateWithLifecycle().value,
                 onBroadcastEnabledChanged = { viewModel.setBroadcastEnabled(it) },
                 onOverlayPermissionRequest = onOverlayPermissionRequest,
@@ -1398,6 +1431,7 @@ private fun TabContent(
                 overlayEnabled = visualsEnabled,
                 onOverlayEnabledChanged = { viewModel.setOverlayEnabled(it) },
                 onOverlayPermissionRequest = { onOverlayPermissionRequest() },
+                onOpenAppBlacklist = { onNavigateToScreen(AppNavigationRoutes.APP_BLACKLIST) },
                 padding = padding
             )
         }
@@ -1519,6 +1553,14 @@ private fun TabContent(
                         it
                     )
                 },
+                onOpenStats = { onNavigateToScreen(AppNavigationRoutes.STATS) },
+                onOpenIdleBreathingSettings = {
+                    onNavigateToScreen(AppNavigationRoutes.IDLE_BREATHING_SETTINGS)
+                },
+                onOpenFullscreenVisualizerSettings = {
+                    onNavigateToScreen(AppNavigationRoutes.PROJECTM_SETTINGS)
+                },
+                onOpenAbout = { onNavigateToScreen(AppNavigationRoutes.ABOUT) },
                 padding = padding,
                 isTablet = isTablet
             )

@@ -49,10 +49,7 @@ import com.better.nothing.music.vizualizer.ui.SectionHeader
 import java.util.concurrent.TimeUnit
 
 @Composable
-internal fun StatsScreen(
-    viewModel: MainViewModel,
-    onDismiss: () -> Unit
-) {
+internal fun StatsScreen(viewModel: MainViewModel) {
     val scrollState = rememberScrollState()
     
     val isRunning by viewModel.runningState.collectAsStateWithLifecycle()

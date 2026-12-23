@@ -1,6 +1,7 @@
-package com.better.nothing.music.vizualizer.projectm
+package com.better.nothing.music.vizualizer.ui.SecondaryScreens
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,7 +16,7 @@ import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Icon
@@ -29,16 +30,15 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.res.stringResource
-import com.better.nothing.music.vizualizer.R
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
+import com.better.nothing.music.vizualizer.R
+import com.better.nothing.music.vizualizer.projectm.ProjectMSettings
 import com.better.nothing.music.vizualizer.ui.BodyText
 import com.better.nothing.music.vizualizer.ui.CardHeader
 import com.better.nothing.music.vizualizer.ui.ExpressiveCard
@@ -51,7 +51,7 @@ import com.better.nothing.music.vizualizer.ui.ScreenTitle
 import kotlin.math.roundToInt
 
 @Composable
-fun ProjectMSettingsDialog(onDismiss: () -> Unit) {
+internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val settings = remember(context) { ProjectMSettings(context) }
     var maxScreenBrightness by rememberSaveable { mutableStateOf(settings.maxScreenBrightness) }
@@ -66,10 +66,7 @@ fun ProjectMSettingsDialog(onDismiss: () -> Unit) {
     var presetFilter by rememberSaveable { mutableStateOf(settings.presetFilter) }
     var renderResolution by rememberSaveable { mutableStateOf(settings.renderResolution) }
 
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
+    Box(Modifier.fillMaxSize()) {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,
@@ -86,9 +83,9 @@ fun ProjectMSettingsDialog(onDismiss: () -> Unit) {
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconButton(onClick = onDismiss) {
+                    IconButton(onClick = onBack) {
                         Icon(
-                            imageVector = Icons.Default.ArrowBack,
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.back),
                         )
                     }

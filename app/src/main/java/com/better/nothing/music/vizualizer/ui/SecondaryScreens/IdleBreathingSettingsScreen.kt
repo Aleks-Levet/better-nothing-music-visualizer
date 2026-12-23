@@ -26,10 +26,7 @@ import com.better.nothing.music.vizualizer.ui.*
 
 @SuppressLint("NewApi")
 @Composable
-internal fun IdleBreathingSettingsScreen(
-    viewModel: MainViewModel,
-    onDismiss: () -> Unit
-) {
+internal fun IdleBreathingSettingsScreen(viewModel: MainViewModel) {
     val scrollState = rememberScrollState()
     val context = LocalContext.current
     val tileTitle = stringResource(R.string.idle_breathing_title)
