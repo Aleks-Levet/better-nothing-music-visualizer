@@ -24,25 +24,12 @@ import android.widget.Toast
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.ComposeView
-import androidx.compose.ui.platform.ViewCompositionStrategy
-import androidx.compose.ui.res.stringResource
 import com.better.nothing.music.vizualizer.service.AudioCaptureService
-import com.better.nothing.music.vizualizer.logic.settings.ThemeManager
 import com.better.nothing.music.vizualizer.ui.MainViewModel
-import com.better.nothing.music.vizualizer.ui.BetterVizTheme
-import com.better.nothing.music.vizualizer.ui.BnmvAlertDialog
 import com.better.nothing.music.vizualizer.ui.TrampolineActivity
 import androidx.activity.ComponentActivity
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -112,7 +99,6 @@ class ProjectMFullscreenActivity : ComponentActivity() {
 
         // Preload available presets immediately if already downloaded
         presetFiles = getSwitchablePresets()
-        val showFlickerWarning = !projectMSettings.hasSeenFlickerWarning
 
         val rootLayout = FrameLayout(this).apply {
             layoutParams = ViewGroup.LayoutParams(
@@ -124,13 +110,11 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         visualizerView = ProjectMVisualizerView(
             this,
             renderResolution = projectMSettings.renderResolution,
-            startPaused = showFlickerWarning,
         ).apply {
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
-            if (showFlickerWarning) visibility = View.INVISIBLE
         }
 
         val gestureDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
@@ -272,38 +256,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
 
         setContentView(rootLayout)
 
-        showFlickerWarningDialogIfNeeded(rootLayout)
         checkAndLoadPresets(loadingContainer)
-    }
-
-    private fun showFlickerWarningDialogIfNeeded(rootLayout: FrameLayout) {
-        if (projectMSettings.hasSeenFlickerWarning) return
-
-        val themeManager = ThemeManager(this)
-        lateinit var dialogHost: ComposeView
-        dialogHost = ComposeView(this).apply {
-            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-            setContent {
-                BetterVizTheme(
-                    themeName = themeManager.selectedTheme.value,
-                    fontName = themeManager.selectedFont.value,
-                ) {
-                    FlickerWarningDialog {
-                        projectMSettings.hasSeenFlickerWarning = true
-                        rootLayout.removeView(dialogHost)
-                        visualizerView.visibility = View.VISIBLE
-                        visualizerView.startRendering()
-                    }
-                }
-            }
-        }
-        rootLayout.addView(
-            dialogHost,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT,
-            ),
-        )
     }
 
     private fun checkAndLoadPresets(loadingContainer: View) {
@@ -549,32 +502,3 @@ class ProjectMFullscreenActivity : ComponentActivity() {
     private val Int.dp: Int
         get() = (this * resources.displayMetrics.density).toInt()
 }
-
-@Composable
-private fun FlickerWarningDialog(onConfirm: () -> Unit) {
-    var secondsRemaining by remember { mutableIntStateOf(FLICKER_WARNING_SECONDS) }
-
-    LaunchedEffect(Unit) {
-        repeat(FLICKER_WARNING_SECONDS) {
-            delay(1_000L)
-            secondsRemaining--
-        }
-    }
-
-    BnmvAlertDialog(
-        onDismissRequest = {},
-        title = stringResource(R.string.fullscreen_flicker_warning_title),
-        bodyText = stringResource(R.string.fullscreen_flicker_warning_message),
-        confirmButtonText = if (secondsRemaining > 0) {
-            stringResource(R.string.fullscreen_flicker_warning_button_wait, secondsRemaining)
-        } else {
-            stringResource(R.string.fullscreen_flicker_warning_button_dismiss)
-        },
-        onConfirm = onConfirm,
-        onDismiss = {},
-        confirmEnabled = secondsRemaining == 0,
-        showDismissButton = false,
-    )
-}
-
-private const val FLICKER_WARNING_SECONDS = 5
