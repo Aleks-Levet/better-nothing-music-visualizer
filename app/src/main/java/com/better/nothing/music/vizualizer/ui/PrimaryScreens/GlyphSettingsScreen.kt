@@ -1081,7 +1081,7 @@ fun GammaPreviewCard(gammaValue: Float) {
     val isHovered by interactionSource.collectIsHoveredAsState()
     val isPureBlack = MaterialTheme.colorScheme.background == Color.Black
 
-    val targetElevation = if (isPureBlack) 0.dp else if (isHovered) 18.dp else 2.dp
+    val targetElevation = if (isPureBlack) 0.dp else if (isHovered) 18.dp else 1.dp
     val animatedElevation by animateDpAsState(
         targetValue = targetElevation,
         animationSpec = tween(300),
