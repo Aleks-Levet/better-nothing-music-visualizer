@@ -85,8 +85,9 @@ def _print_panel(title: str, rows: list[tuple[str, str]]) -> None:
     print(f"{_paint('|', '36')} {_paint(title.center(width), '1;36')} {_paint('|', '36')}")
     print(_paint("+" + "-" * (width + 2) + "+", "36"))
     for label, value in rows:
-        line = f"{label:<14} {value}"
-        print(f"{_paint('|', '36')} {line:<{width}} {_paint('|', '36')}")
+        label_column = _paint(f"{label:<14}", "1;97")
+        value_column = f"{value:<{width - 15}}"
+        print(f"{_paint('|', '36')} {label_column} {value_column} {_paint('|', '36')}")
     print(_paint("+" + "-" * (width + 2) + "+", "36"))
 
 
