@@ -1376,7 +1376,7 @@ fun CardHeader(
             }
         }
     }
-    Spacer(modifier = Modifier.height(5.dp))
+    Spacer(modifier = Modifier.height(2.dp))
 }
 
 @Composable
@@ -1794,7 +1794,7 @@ fun NativeBottomBar(
                     brush = Brush.verticalGradient(
                         colors = listOf(
                             Color.Transparent,
-                            Color.Black.copy(alpha = 0.3f)
+                            Color.Black.copy(alpha = 0.2f)
                         )
                     )
                 )
@@ -1806,6 +1806,7 @@ fun NativeBottomBar(
                 NavigationBar(
                     modifier = Modifier.fillMaxWidth()
                         .padding(horizontal = 10.dp),
+                        .height(64.dp),
                     containerColor = Color.Transparent,
                     windowInsets = NavigationBarDefaults.windowInsets
                 ) {
@@ -1869,7 +1870,7 @@ fun NativeBottomBar(
                         )
 
                         // Render tab only if it has a noticeable weight
-                        if (animatedWeight > 0.000005f) {
+                        if (animatedWeight > 0.0000005f) {
                             NavigationBarItem(
                                 modifier = Modifier
                                     .weight(animatedWeight)
