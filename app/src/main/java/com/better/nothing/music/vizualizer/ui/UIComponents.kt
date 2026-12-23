@@ -472,15 +472,10 @@ fun FlowRowScope.OptionTile(
     )
 
     // Corner Radius Animation
-    val m3eEnabled = LocalM3EEnabled.current
     val targetRadius = if (isSelected && enabled) 32.dp else 20.dp
     val animatedRadius by animateDpAsState(
         targetValue = targetRadius,
-        animationSpec = if (m3eEnabled) {
-            spring(dampingRatio = Spring.DampingRatioHighBouncy, stiffness = Spring.StiffnessMediumLow)
-        } else {
-            spring(stiffness = Spring.StiffnessMedium)
-        },
+        animationSpec = spring(dampingRatio = Spring.DampingRatioHighBouncy, stiffness = Spring.StiffnessMediumLow),
         label = "cornerRadius"
     )
 
@@ -601,14 +596,9 @@ fun RowScope.CompactOptionTile(
         label = "compactOptionTileContent"
     )
 
-    val m3eEnabled = LocalM3EEnabled.current
     val animatedRadius by animateDpAsState(
         targetValue = if (isEffectivelySelected) 32.dp else 20.dp,
-        animationSpec = if (m3eEnabled) {
-            spring(dampingRatio = Spring.DampingRatioHighBouncy, stiffness = Spring.StiffnessMediumLow)
-        } else {
-            spring(stiffness = Spring.StiffnessMedium)
-        },
+        animationSpec = spring(dampingRatio = Spring.DampingRatioHighBouncy, stiffness = Spring.StiffnessMediumLow),
         label = "compactOptionTileCornerRadius"
     )
     val isHovered by interactionSource.collectIsHoveredAsState()
@@ -705,7 +695,7 @@ fun ExpressiveCard(
     val isHovered by interactionSource.collectIsHoveredAsState()
     val isPureBlack = MaterialTheme.colorScheme.background == Color.Black
 
-    val targetElevation = if (isPureBlack) 0.dp else if (isHovered) 18.dp else 10.dp
+    val targetElevation = if (isPureBlack) 0.dp else if (isHovered) 18.dp else 4.dp
     val animatedElevation by animateDpAsState(
         targetValue = targetElevation,
         animationSpec = tween(300),
@@ -729,7 +719,7 @@ fun ExpressiveCard(
     ) {
         Column(
             modifier = Modifier
-                .padding(16.dp)
+                .padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 16.dp)
         ) {
             content()
         }
@@ -746,6 +736,7 @@ fun LinkCard(
     isGlowing: Boolean = false,
     glowColor: Color = Color(0xFF9146FF),
     trailingContent: @Composable (RowScope.() -> Unit)? = null,
+    showIndicator: Boolean = trailingContent == null,
     onLongClick: (() -> Unit)? = null,
     uiAmplitude: Float = 1.0f,
     containerColor: Color? = null,
@@ -780,7 +771,7 @@ fun LinkCard(
     val titleColor = if (isGlowing) glowColor else MaterialTheme.colorScheme.onSurface
 
     val isPureBlack = MaterialTheme.colorScheme.background == Color.Black
-    val targetElevation = if (isPureBlack) 0.dp else if (isHovered) 18.dp else 10.dp
+    val targetElevation = if (isPureBlack) 0.dp else if (isHovered) 18.dp else 4.dp
     val animatedElevation by animateDpAsState(
         targetValue = targetElevation,
         animationSpec = tween(300),
@@ -869,7 +860,7 @@ fun LinkCard(
                     .fillMaxWidth()
                     .padding(
                         start = 20.dp,
-                        end = if (trailingContent != null) 20.dp else 84.dp,
+                        end = if (showIndicator) 84.dp else 20.dp,
                         top = 16.dp,
                         bottom = 16.dp
                     ),
@@ -921,7 +912,7 @@ fun LinkCard(
                 }
             }
 
-            if (trailingContent == null) {
+            if (showIndicator) {
                 IndicatorPill(
                     isExpanded = false,
                     isLink = true,
@@ -1008,7 +999,7 @@ fun ExpandableExpressiveCard(
     )
 
     val isPureBlack = MaterialTheme.colorScheme.background == Color.Black
-    val targetElevation = if (isPureBlack) 0.dp else if (isHovered) 18.dp else 10.dp
+    val targetElevation = if (isPureBlack) 0.dp else if (isHovered) 18.dp else 4.dp
     val animatedElevation by animateDpAsState(
         targetValue = targetElevation,
         animationSpec = tween(300),
@@ -1276,6 +1267,7 @@ fun ShowMoreSlidersSubCard(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
     title: String = stringResource(R.string.show_more_sliders),
+    trailingContent: @Composable (RowScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val verticalPadding by animateDpAsState(
@@ -1304,7 +1296,7 @@ fun ShowMoreSlidersSubCard(
             modifier = modifier
                 .fillMaxWidth()
                 .shadow(
-                    elevation = 10.dp,
+                    elevation = 4.dp,
                     shape = MaterialTheme.shapes.large,
                     spotColor = MaterialTheme.colorScheme.primary,
                     ambientColor = MaterialTheme.colorScheme.primary
@@ -1326,14 +1318,19 @@ fun ShowMoreSlidersSubCard(
             ) {
                 Text(
                     text = title,
+                    modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
                 )
-                IndicatorPill(
-                    isExpanded = isExpanded,
-                    onClick = onToggle
-                )
+                if (trailingContent != null) {
+                    trailingContent()
+                } else {
+                    IndicatorPill(
+                        isExpanded = isExpanded,
+                        onClick = onToggle
+                    )
+                }
             }
 
             AnimatedVisibility(
@@ -2106,7 +2103,7 @@ fun <T> ExpressiveSplitButton(
                         val targetContainerColor = if (isSelected) {
                             MaterialTheme.colorScheme.primary
                         } else {
-                            MaterialTheme.colorScheme.surfaceContainerHigh
+                            MaterialTheme.colorScheme.surfaceBright
                         }
 
                         val targetContentColor = if (isSelected) {
@@ -2304,7 +2301,7 @@ fun ExpressiveSlider(
 
     // The "Expressive" factor (1.0 to 1.8)
     val animationFactor by animateFloatAsState(
-        targetValue = if (isActive && LocalM3EEnabled.current) 2.1f else 1.0f,
+        targetValue = if (isActive) 2.1f else 1.0f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessLow
@@ -2405,7 +2402,7 @@ fun ExpressiveSlider(
                 // Radius: We want it to look like a pill when thin, but less rounded when thick
                 val trackHeight = 16.dp * animationFactor * uiAmp
                 val subCardInactiveTrackColor = LocalSliderInactiveTrackColor.current
-                val effectiveInactiveTrackColor = subCardInactiveTrackColor ?: MaterialTheme.colorScheme.surfaceContainerHigh
+                val effectiveInactiveTrackColor = subCardInactiveTrackColor ?: MaterialTheme.colorScheme.surfaceBright
 
                 SliderDefaults.Track(
                     sliderState = sliderState,
@@ -2853,13 +2850,13 @@ fun ExpressiveRangeSlider(
 
     // Animation and Haptic logic remains the same...
     val animationFactor by animateFloatAsState(
-        targetValue = if (isAnyActive && LocalM3EEnabled.current) 2.1f else 1.0f,
+        targetValue = if (isAnyActive) 2.1f else 1.0f,
         animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow),
         label = "track_bloom"
     )
 
-    val startThumbFactor by animateFloatAsState(if ((startActive || startDragged) && LocalM3EEnabled.current) 2.1f else 1.0f)
-    val endThumbFactor by animateFloatAsState(if ((endActive || endDragged) && LocalM3EEnabled.current) 2.1f else 1.0f)
+    val startThumbFactor by animateFloatAsState(if (startActive || startDragged) 2.1f else 1.0f)
+    val endThumbFactor by animateFloatAsState(if (endActive || endDragged) 2.1f else 1.0f)
 
     val animatedStart by animateFloatAsState(
         targetValue = value.start,
@@ -2954,7 +2951,7 @@ fun ExpressiveRangeSlider(
             track = @Composable { rangeSliderState ->
                 val trackHeight = 16.dp * animationFactor * uiAmp
                 val subCardInactiveTrackColor = LocalSliderInactiveTrackColor.current
-                val effectiveInactiveTrackColor = subCardInactiveTrackColor ?: MaterialTheme.colorScheme.surfaceContainerHigh
+                val effectiveInactiveTrackColor = subCardInactiveTrackColor ?: MaterialTheme.colorScheme.surfaceBright
 
                 SliderDefaults.Track(
                     rangeSliderState = rangeSliderState,

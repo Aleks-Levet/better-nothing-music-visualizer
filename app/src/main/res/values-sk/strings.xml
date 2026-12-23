@@ -249,8 +249,6 @@
     <string name="stats_import_error">Import štatistík sa nepodaril</string>
     <string name="stats_export_error">Export štatistík sa nepodaril</string>
     <!-- Glyphs Screen Extra -->
-    <string name="update_required">Je potrebná aktualizácia</string>
-    <string name="download_full_config">Stiahnite si kompletnú konfiguráciu, aby ste videli prednastavenia</string>
     <string name="visualizer_configuration">Konfigurácia vizualizátora</string>
     <string name="config_description">Súbor zones.config definuje priradenie frekvencií k LED diódam Glyph. Aktualizácia z GitHubu zaručuje podporu nových zariadení a predvolieb.</string>
     <string name="up_to_date">Aktuálne</string>

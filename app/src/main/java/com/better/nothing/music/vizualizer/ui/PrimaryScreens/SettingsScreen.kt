@@ -103,12 +103,6 @@ internal fun SettingsScreen(
                 icon = Icons.Default.BarChart,
                 onClick = onOpenStats
             )
-            LinkCard(
-                title = stringResource(R.string.milkdrop_visualizer_settings),
-                subtitle = stringResource(R.string.milkdrop_visualizer_subtitle),
-                icon = Icons.Default.Fullscreen,
-                onClick = onOpenFullscreenVisualizerSettings
-            )
         }
 
         // ── App Theme ───────────────────────────────────────────────────────
@@ -316,6 +310,7 @@ internal fun SettingsScreen(
                 subtitle = stringResource(R.string.idle_breathing_desc),
                 icon = Icons.Default.Air,
                 onClick = onOpenIdleBreathingSettings,
+                showIndicator = true,
                 trailingContent = {
                     ExpressiveSwitch(
                         checked = idleBreathingEnabled,
@@ -324,6 +319,12 @@ internal fun SettingsScreen(
                 }
             )
         }
+        LinkCard(
+            title = stringResource(R.string.milkdrop_visualizer_settings),
+            subtitle = stringResource(R.string.milkdrop_visualizer_subtitle),
+            icon = Icons.Default.Fullscreen,
+            onClick = onOpenFullscreenVisualizerSettings
+        )
 
         // ── Developer Mode ──────────────────────────────────────────────────
         AnimatedVisibility(devModeEnabled) {

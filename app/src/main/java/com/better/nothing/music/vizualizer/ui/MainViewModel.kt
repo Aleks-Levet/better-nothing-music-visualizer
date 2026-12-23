@@ -8,7 +8,6 @@ import android.os.Build
 import android.os.SystemClock
 import android.os.Vibrator
 import android.os.VibratorManager
-import android.graphics.Bitmap
 import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.net.Uri
@@ -29,7 +28,6 @@ import com.better.nothing.music.vizualizer.projectm.ProjectMPresetManager
 import com.better.nothing.music.vizualizer.updater.ApkUpdateInstaller
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
-import androidx.palette.graphics.Palette
 import androidx.core.content.FileProvider
 import com.google.firebase.analytics.FirebaseAnalytics
 import kotlinx.coroutines.Dispatchers
@@ -258,16 +256,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-
-    private val _m3eEnabled = MutableStateFlow(true)
-    val m3eEnabled = _m3eEnabled.asStateFlow()
-    fun setM3EEnabled(enabled: Boolean) {
-        _m3eEnabled.value = enabled
-        viewModelScope.launch(Dispatchers.IO) {
-            ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putBoolean("m3e_enabled", enabled) }
-        }
-    }
 
     private val _uiAmplitudeSyncEnabled = MutableStateFlow(true)
     val uiAmplitudeSyncEnabled = _uiAmplitudeSyncEnabled.asStateFlow()
@@ -1678,28 +1666,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
 
-    val _musicThemeColor = MutableStateFlow(Color(0xFFD71921))
-    val musicThemeColor = _musicThemeColor.asStateFlow()
-
-    fun setMusicArtwork(bitmap: Bitmap?) {
-        if (bitmap == null) {
-            _musicThemeColor.value = Color(0xFFD71921)
-            return
-        }
-        Palette.from(bitmap).generate { palette ->
-            // Try to get a good color in order of preference
-            val extracted = palette?.let { p ->
-                p.getVibrantColor(0).takeIf { it != 0 }
-                    ?: p.getDarkVibrantColor(0).takeIf { it != 0 }
-                    ?: p.getLightVibrantColor(0).takeIf { it != 0 }
-                    ?: p.getMutedColor(0).takeIf { it != 0 }
-                    ?: p.getDominantColor(0).takeIf { it != 0 }
-            } ?: 0xFFD71921.toInt()
-
-            _musicThemeColor.value = Color(extracted)
-        }
-    }
-
     fun saveStatsLocally() {
         val prefs = ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
         viewModelScope.launch(Dispatchers.IO) {
@@ -2965,15 +2931,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     val root = JSONObject(json)
                     val version = root.optString("version", "Unknown")
                     _configVersion.value = version
-                    
-                    if (version.contains(".simple")) {
-                        Log.d("MainViewModel", "Simple config detected (v$version), clearing preset list")
-                        _presetInfos.value = emptyList()
-                    } else {
-                        val list = AudioCaptureService.loadPresetInfos(ctx, selectedDevice.value)
-                        Log.d("MainViewModel", "Loaded ${list.size} presets from zones.config (v$version)")
-                        _presetInfos.value = list
-                    }
+
+                    val list = AudioCaptureService.loadPresetInfos(ctx, selectedDevice.value)
+                    Log.d("MainViewModel", "Loaded ${list.size} presets from zones.config (v$version)")
+                    _presetInfos.value = list
                 } catch (e: JSONException) {
                     Log.e("MainViewModel", "Invalid JSON in zones.config", e)
                     _configVersion.value = "Invalid JSON"
@@ -3092,7 +3053,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
 
         _autoDeviceMemorize.value = get("auto_device_memorize", true)
-        _m3eEnabled.value = get("m3e_enabled", true)
         _gammaValue.value = get("gamma_value", 2.5f)
         _glyphThreshold.value = get("glyph_threshold", 0.0f)
         _glyphDecaySpeed.value = get("glyph_decay_speed", 0.75f)

@@ -281,8 +281,6 @@
     <string name="stats_export_error">無法匯出統計</string>
 
     <!-- Glyphs Screen Extra -->
-    <string name="update_required">需要更新</string>
-    <string name="download_full_config">下載完整設定檔以查看預設</string>
     <string name="visualizer_configuration">Glyph 燈效設定檔</string>
     <string name="config_description">zones.config 決定不同頻率的聲音會點亮哪些 Glyph 燈。更新設定檔即可支援新機型與燈效預設。</string>
     <string name="up_to_date">已是最新</string>

@@ -249,8 +249,6 @@
     <string name="stats_import_error">Importazione statistiche fallita</string>
     <string name="stats_export_error">Esportazione statistiche fallita</string>
     <!-- Glyphs Screen Extra -->
-    <string name="update_required">Aggiornamento Necessario</string>
-    <string name="download_full_config">Scarica la configurazione complete per vedere i preset</string>
     <string name="visualizer_configuration">Configurazione Visualizzatore</string>
     <string name="config_description">Il file zones.config definisce come le frequenze vengono mappate ai LED Glyph. L\'aggiornamento da GitHub garantisce il supporto per nuovi dispositivi e preset.</string>
     <string name="up_to_date">Aggiornato</string>

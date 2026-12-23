@@ -51,8 +51,6 @@ import com.better.nothing.music.vizualizer.R
 fun BetterVizTheme(
     themeName: String = "Default",
     fontName: String = "NDot",
-    m3eEnabled: Boolean = true,
-    musicPrimaryColor: Color? = null,
     gSansWeight: Float = 400f,
     gSansWidth: Float = 100f,
     gSansSlant: Float = 0f,
@@ -72,7 +70,7 @@ fun BetterVizTheme(
 
     val isDark = isSystemInDarkTheme()
 
-    val targetColorScheme = remember(themeName, isDark, musicPrimaryColor) {
+    val targetColorScheme = remember(themeName, isDark) {
         when (themeName) {
             "Material You" -> {
                 if (isDark) {
@@ -439,7 +437,6 @@ fun BetterVizTheme(
         
         CompositionLocalProvider(
             LocalAppSpacing provides appSpacing,
-            LocalM3EEnabled provides m3eEnabled,
             LocalUIAmplitude provides uiAmplitude
         ) {
             content()
@@ -471,6 +468,5 @@ class AppSpacing(
 }
 
 val LocalAppSpacing = staticCompositionLocalOf { AppSpacing() }
-val LocalM3EEnabled = compositionLocalOf { true }
 val LocalUIAmplitude = compositionLocalOf { 1.0f }
 val LocalSliderInactiveTrackColor = staticCompositionLocalOf<Color?> { null }

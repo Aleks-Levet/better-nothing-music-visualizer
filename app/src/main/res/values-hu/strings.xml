@@ -249,8 +249,6 @@
     <string name="stats_import_error">Sikertelen statisztika feltöltés</string>
     <string name="stats_export_error">Sikertelen statisztika exportálás</string>
     <!-- Glyphs Screen Extra -->
-    <string name="update_required">Frissítés Szükséges</string>
-    <string name="download_full_config">Töltsd le a teljes konfigurációt hogy láthasd a sablonokat</string>
     <string name="visualizer_configuration">Vizsualizáló Konfiguráció</string>
     <string name="config_description">A zones.config fájl alapján jelenítődnek meg a frekvenciák a Glyph LED-eken. a GitHub-ról való frissítés biztosítja az új eszközök működését és az új sablonok elérhetőségét.</string>
     <string name="up_to_date">Legfrissebb</string>

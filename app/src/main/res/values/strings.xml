@@ -331,8 +331,6 @@
     <string name="backup_unsupported_setting_value" tools:ignore="MissingTranslation">Unsupported setting value in backup</string>
 
     <!-- Glyphs Screen Extra -->
-    <string name="update_required">Update Required</string>
-    <string name="download_full_config">Download full config to see presets</string>
     <string name="visualizer_configuration">Visualizer Configuration</string>
     <string name="config_description">The zones.config file defines how frequencies map to Glyph LEDs. Updating from GitHub ensures support for new devices and presets.</string>
     <string name="up_to_date">Up to date</string>

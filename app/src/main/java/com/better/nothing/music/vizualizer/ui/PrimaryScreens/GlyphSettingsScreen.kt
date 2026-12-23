@@ -335,7 +335,7 @@ internal fun GlyphsScreen(
 
         var showPresetPreviews by rememberSaveable { mutableStateOf(false) }
 
-        if (presets.isNotEmpty() || configVersion.contains(".simple")) {
+        if (presets.isNotEmpty()) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -471,20 +471,6 @@ internal fun GlyphsScreen(
                                 .padding(20.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (configVersion.contains(".simple")) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(
-                                        stringResource(R.string.update_required),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = MaterialTheme.colorScheme.error
-                                    )
-                                    Text(
-                                        stringResource(R.string.download_full_config),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
                         }
                     }
                 }

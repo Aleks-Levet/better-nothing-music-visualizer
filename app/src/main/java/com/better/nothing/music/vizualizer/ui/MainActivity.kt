@@ -331,8 +331,6 @@ class MainActivity : AppCompatActivity() {
 
             val selectedTheme by viewModel.selectedTheme.collectAsStateWithLifecycle()
             val selectedFont by viewModel.selectedFont.collectAsStateWithLifecycle()
-            val m3eEnabled by viewModel.m3eEnabled.collectAsStateWithLifecycle()
-            val musicThemeColor by viewModel.musicThemeColor.collectAsStateWithLifecycle()
             val isRunning by viewModel.runningState.collectAsStateWithLifecycle()
             val customFontPath by viewModel.customFontPath.collectAsStateWithLifecycle()
 
@@ -378,8 +376,6 @@ class MainActivity : AppCompatActivity() {
             BetterVizTheme(
                 themeName = selectedTheme,
                 fontName = selectedFont,
-                m3eEnabled = m3eEnabled,
-                musicPrimaryColor = musicThemeColor,
                 gSansWeight = gSansWeight,
                 gSansWidth = gSansWidth,
                 gSansSlant = gSansSlant,
