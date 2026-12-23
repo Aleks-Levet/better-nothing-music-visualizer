@@ -26,6 +26,7 @@ import com.better.nothing.music.vizualizer.ui.SecondaryScreens.AboutScreen as Ab
 import com.better.nothing.music.vizualizer.ui.SecondaryScreens.LicenseScreen
 import com.better.nothing.music.vizualizer.ui.SecondaryScreens.StatsScreen
 import com.better.nothing.music.vizualizer.ui.SecondaryScreens.AppBlacklistScreen
+import com.better.nothing.music.vizualizer.ui.SecondaryScreens.IdleBreathingSettingsScreen
 import com.better.nothing.music.vizualizer.ui.SecondaryScreens.WelcomeTourScreen
 
 @Composable
@@ -40,6 +41,7 @@ fun MainOverlays(
     val isShowingLicense by viewModel.isShowingLicense.collectAsStateWithLifecycle()
     val isShowingStats by viewModel.isShowingStats.collectAsStateWithLifecycle()
     val isShowingAppBlacklist by viewModel.isShowingAppBlacklist.collectAsStateWithLifecycle()
+    val isShowingIdleBreathingSettings by viewModel.isShowingIdleBreathingSettings.collectAsStateWithLifecycle()
     val isShowingWelcomeTour by viewModel.isShowingWelcomeTour.collectAsStateWithLifecycle()
     val isFirstTime by viewModel.isFirstTime.collectAsStateWithLifecycle()
 
@@ -51,6 +53,7 @@ fun MainOverlays(
                 isShowingStats -> "stats"
                 isShowingLicense -> "license"
                 isShowingAbout -> "about"
+                isShowingIdleBreathingSettings -> "idle_breathing_settings"
                 else -> null
             }
         } else if (backProgress <= 0f) {
@@ -153,6 +156,26 @@ fun MainOverlays(
             AppBlacklistScreen(
                 viewModel = viewModel,
                 onDismiss = { viewModel.hideAppBlacklist() }
+            )
+        }
+
+        AnimatedVisibility(
+            visible = isShowingIdleBreathingSettings,
+            enter = enterTransition,
+            exit = if (backProgress > 0f && backTarget == "idle_breathing_settings") fadeOut(animationSpec = tween(500)) else exitTransition,
+            modifier = overlayModifier.graphicsLayer {
+                if (backProgress > 0f && backTarget == "idle_breathing_settings") {
+                    translationX = size.width * backProgress
+                    val scale = 1f - (backProgress * 0.05f)
+                    scaleX = scale
+                    scaleY = scale
+                    alpha = 1f - (backProgress * 0.2f)
+                }
+            }
+        ) {
+            IdleBreathingSettingsScreen(
+                viewModel = viewModel,
+                onDismiss = { viewModel.hideIdleBreathingSettings() }
             )
         }
 
