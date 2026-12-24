@@ -187,13 +187,13 @@ https://www.virustotal.com/gui/url/c92c1ff82b56eb60bfd1e159592d09f949f0ea2d195e0
   <tr>
     <td>
       <a href="https://github.com/Nicouschulas">
-        <img src="https://github.com/Nicouschulas.png?size=100&mask=circle" alt="Nicouschulas-pfp" width="50" style="border-radius: 50%; border: 2px solid #555;"><br/>
+        <img src=".github/assets/pfp5.png" alt="Nicouschulas-pfp" width="50" height="50" style="border-radius: 50%; border: 2px solid #555; object-fit: cover;"><br/>
         <sub><b>Nicouschulas</b></sub>
       </a>
     </td>
     <td>
-      <strong>Wiki &amp; Documentation</strong><br/>
-      Readme &amp; Wiki enhancements.
+      <strong>Wiki &amp; Documentation · Tester &amp; Initial README Designer</strong><br/>
+      Readme &amp; Wiki enhancements. "I'm a tester for bnmv and the initial readme designer"
     </td>
   </tr>
   <tr>
@@ -295,8 +295,10 @@ https://www.virustotal.com/gui/url/c92c1ff82b56eb60bfd1e159592d09f949f0ea2d195e0
   </tr>
   <tr>
     <td>
-      <img src=".github/assets/pfp4.png" alt="noname0174-pfp" width="50" height="50" style="border-radius: 50%; border: 2px solid #555; object-fit: cover;"><br/>
-      <sub><b>NoName0174</b></sub>
+      <a href="https://github.com/NoName0174">
+        <img src=".github/assets/pfp4.png" alt="noname0174-pfp" width="50" height="50" style="border-radius: 50%; border: 2px solid #555; object-fit: cover;"><br/>
+        <sub><b>NoName0174</b></sub>
+      </a>
     </td>
     <td>
       <strong>Tester &amp; Developer</strong><br/>
