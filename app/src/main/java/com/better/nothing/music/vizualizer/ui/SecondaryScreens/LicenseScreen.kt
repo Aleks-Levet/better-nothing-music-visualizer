@@ -21,6 +21,7 @@ import com.better.nothing.music.vizualizer.ui.ExpressiveCard
 import com.better.nothing.music.vizualizer.ui.LocalAppSpacing
 import com.better.nothing.music.vizualizer.ui.MainViewModel
 import com.better.nothing.music.vizualizer.ui.ScreenTitle
+import com.better.nothing.music.vizualizer.ui.secondaryScreenTopInset
 
 @Composable
 internal fun LicenseScreen(viewModel: MainViewModel) {
@@ -34,12 +35,10 @@ internal fun LicenseScreen(viewModel: MainViewModel) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .secondaryScreenTopInset()
                 .padding(horizontal = LocalAppSpacing.current.edge)
                 .verticalScroll(scrollState),
         ) {
-            Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
-
-
             ScreenTitle(text = stringResource(R.string.license_title).uppercase())
 
             ExpressiveCard {

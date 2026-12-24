@@ -96,7 +96,8 @@ fun FlashlightScreen(
                     title = stringResource(
                         R.string.flashlight_better_intensity_label,
                         displayIntensity
-                    )
+                    ),
+                    centerTitle = true
                 )
                 ExpressiveSlider(
                     value = displayIntensity.toFloat(),
@@ -147,7 +148,8 @@ fun FlashlightScreen(
                 title = stringResource(
                     R.string.flashlight_threshold_label,
                     flashlightThreshold
-                )
+                ),
+                centerTitle = true
             )
             ExpressiveSlider(
                 value = flashlightThreshold,

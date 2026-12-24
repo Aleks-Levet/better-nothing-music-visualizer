@@ -13,16 +13,13 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -98,12 +95,11 @@ fun <M> ActuatorSettingsLayout(
         modifier = Modifier
             .fillMaxSize()
             .padding(padding)
+            .screenTopInset()
             .padding(horizontal = LocalAppSpacing.current.edge)
             .verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
-
         ScreenTitle(
             text = title,
             onClick = onTitleClick,
@@ -121,7 +117,7 @@ fun <M> ActuatorSettingsLayout(
                     Spacer(modifier = Modifier.height(15.dp))
                 }
 
-                CardHeader(title = freqTitle)
+                CardHeader(title = freqTitle, centerTitle = true)
 
                 val currentRange = invLerpLog(freqMin, freqMinLimit, freqMaxLimit)..invLerpLog(freqMax, freqMinLimit, freqMaxLimit)
 
@@ -149,7 +145,7 @@ fun <M> ActuatorSettingsLayout(
 
             // CARD 2: Mode Selection & Sensitivity
             ExpressiveCard(modifier = Modifier.fillMaxWidth()) {
-                CardHeader(title = modeTitle)
+                CardHeader(title = modeTitle, centerTitle = true)
                 ExpressiveSplitButton(
                     items = modes,
                     selectedItem = selectedMode,
@@ -162,7 +158,7 @@ fun <M> ActuatorSettingsLayout(
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Spacer(modifier = Modifier.height(15.dp))
 
-                        CardHeader(title = beatSensitivityTitle)
+                        CardHeader(title = beatSensitivityTitle, centerTitle = true)
                         ExpressiveSlider(
                             value = beatSensitivity,
                             onValueChange = onBeatSensitivityChanged,
@@ -196,7 +192,10 @@ fun <M> ActuatorSettingsLayout(
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     ExpressiveCard(modifier = Modifier.fillMaxWidth()) {
                         if (hasMultipleIntensities) {
-                            CardHeader(title = stringResource(R.string.h_beat_engine_mode_label))
+                            CardHeader(
+                                title = stringResource(R.string.h_beat_engine_mode_label),
+                                centerTitle = true
+                            )
                             ExpressiveSplitButton(
                                 items = BeatEngineMode.entries,
                                 selectedItem = beatEngineMode,
@@ -216,7 +215,7 @@ fun <M> ActuatorSettingsLayout(
                         AnimatedVisibility(beatEngineMode == BeatEngineMode.SMOOTH && hasMultipleIntensities) {
                             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                                 Spacer(modifier = Modifier.height(15.dp))
-                                CardHeader(title = beatGammaTitle)
+                                CardHeader(title = beatGammaTitle, centerTitle = true)
                                 ExpressiveSlider(
                                     value = beatGamma,
                                     onValueChange = onBeatGammaChanged,
@@ -228,7 +227,7 @@ fun <M> ActuatorSettingsLayout(
                         AnimatedVisibility(!(beatEngineMode == BeatEngineMode.SMOOTH && hasMultipleIntensities)) {
                             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                                 Spacer(modifier = Modifier.height(15.dp))
-                                CardHeader(title = pulseDurationTitle)
+                                CardHeader(title = pulseDurationTitle, centerTitle = true)
                                 ExpressiveSlider(
                                     value = pulseDurationMs.toFloat(),
                                     onValueChange = { onPulseDurationMsChanged(it.toInt()) },
@@ -253,7 +252,7 @@ fun <M> ActuatorSettingsLayout(
                 modifier = Modifier.fillMaxWidth(),
                 containerColor = MaterialTheme.colorScheme.surface
             ) {
-                CardHeader(title = monitorTitle)
+                CardHeader(title = monitorTitle, centerTitle = true)
 
                 val flashColor by animateColorAsState(
                     targetValue = if (isBeatDetected) Color.White else MaterialTheme.colorScheme.primary.copy(

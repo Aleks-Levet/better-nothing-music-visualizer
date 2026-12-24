@@ -33,12 +33,14 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.EaseOutCubic
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Box
@@ -459,12 +461,23 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 Box(modifier = Modifier.fillMaxSize()) {
+                    val maxTabletBackdropBlur = 70.dp
+                    val blurRadius by animateDpAsState(
+                        targetValue = if (isTablet && currentRoute != AppNavigationRoutes.HOME) {
+                            maxTabletBackdropBlur
+                        } else {
+                            0.dp
+                        },
+                        animationSpec = tween(360, easing = EaseOutCubic),
+                        label = "tablet_backdrop_blur"
+                    )
+                    val blurProgress = (blurRadius.value / maxTabletBackdropBlur.value).coerceIn(0f, 1f)
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .then(
-                                if (isTablet && currentRoute != AppNavigationRoutes.HOME) {
-                                    Modifier.blur(200.dp)
+                                if (blurRadius > 0.dp) {
+                                    Modifier.blur(blurRadius)
                                 } else {
                                     Modifier
                                 }
@@ -493,6 +506,17 @@ class MainActivity : AppCompatActivity() {
                                 }
                             }
                         )
+                        if (blurRadius > 0.dp) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        MaterialTheme.colorScheme.scrim.copy(
+                                            alpha = 0.46f * blurProgress
+                                        )
+                                    )
+                            )
+                        }
                     }
 
                     MainNavigationHost(

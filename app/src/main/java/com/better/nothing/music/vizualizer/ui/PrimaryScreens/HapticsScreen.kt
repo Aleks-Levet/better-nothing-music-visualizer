@@ -127,7 +127,8 @@ fun HapticsScreen(
                 title = stringResource(
                     R.string.haptics_amplitude_label1,
                     hapticMultiplier
-                )
+                ),
+                centerTitle = true
             )
             ExpressiveSlider(
                 value = hapticMultiplier,
@@ -174,7 +175,8 @@ fun HapticsScreen(
                 title = stringResource(
                     R.string.haptics_audio_gain_label,
                     hapticAudioGain
-                )
+                ),
+                centerTitle = true
             )
             ExpressiveSlider(
                 value = hapticAudioGain,
@@ -189,7 +191,8 @@ fun HapticsScreen(
                 title = stringResource(
                     R.string.haptics_gamma_label,
                     hapticGamma
-                )
+                ),
+                centerTitle = true
             )
             ExpressiveSlider(
                 value = hapticGamma,

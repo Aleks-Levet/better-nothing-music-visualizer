@@ -28,6 +28,7 @@ import com.better.nothing.music.vizualizer.ui.MainActivity
 import com.better.nothing.music.vizualizer.ui.MainViewModel
 import com.better.nothing.music.vizualizer.ui.ScreenTitle
 import com.better.nothing.music.vizualizer.ui.SectionHeader
+import com.better.nothing.music.vizualizer.ui.secondaryScreenTopInset
 
 @Composable
 internal fun AboutScreen(
@@ -46,12 +47,11 @@ internal fun AboutScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .secondaryScreenTopInset()
                 .padding(horizontal = 20.dp)
                 .verticalScroll(scrollState),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
-
             ScreenTitle(text = stringResource(R.string.about_title), modifier = Modifier.padding(bottom = 0.dp))
 
             // App Intro Card

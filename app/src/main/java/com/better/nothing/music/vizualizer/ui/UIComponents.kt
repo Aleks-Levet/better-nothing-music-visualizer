@@ -1948,7 +1948,7 @@ fun NativeBottomBar(
                                                 .height(32.dp)
                                                 .graphicsLayer { alpha = selectionFactor }
                                                 .background(
-                                                    color = MaterialTheme.colorScheme.surfaceContainer,
+                                                    color = MaterialTheme.colorScheme.primaryContainer,
                                                     shape = CircleShape
                                                 )
                                         )

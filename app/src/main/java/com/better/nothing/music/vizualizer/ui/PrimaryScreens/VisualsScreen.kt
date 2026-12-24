@@ -39,6 +39,7 @@ import com.better.nothing.music.vizualizer.ui.LocalAppSpacing
 import com.better.nothing.music.vizualizer.ui.MainViewModel
 import com.better.nothing.music.vizualizer.ui.VisualizerStyle
 import com.better.nothing.music.vizualizer.ui.ScreenTitle
+import com.better.nothing.music.vizualizer.ui.screenTopInset
 import com.better.nothing.music.vizualizer.ui.LinkCard
 
 @Composable
@@ -112,12 +113,11 @@ fun VisualsScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(padding)
+            .screenTopInset()
             .padding(horizontal = LocalAppSpacing.current.edge)
             .verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
-
         ScreenTitle(text = stringResource(R.string.tab_visuals))
 
         LinkCard(

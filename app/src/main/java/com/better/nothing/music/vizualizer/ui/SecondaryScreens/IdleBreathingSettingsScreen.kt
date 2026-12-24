@@ -43,12 +43,11 @@ internal fun IdleBreathingSettingsScreen(viewModel: MainViewModel) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .secondaryScreenTopInset()
                 .padding(horizontal = 20.dp)
                 .verticalScroll(scrollState),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
-
             ScreenTitle(text = tileTitle, modifier = Modifier.padding(bottom = 0.dp))
 
             ExpressiveCard {

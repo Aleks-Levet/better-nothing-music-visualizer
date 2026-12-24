@@ -37,6 +37,7 @@ import com.better.nothing.music.vizualizer.ui.ExpressiveCard
 import com.better.nothing.music.vizualizer.ui.ExpressiveSlider
 import com.better.nothing.music.vizualizer.ui.LocalUIAmplitude
 import com.better.nothing.music.vizualizer.ui.MainViewModel
+import com.better.nothing.music.vizualizer.ui.secondaryScreenTopInset
 import kotlinx.coroutines.launch
 
 @Composable
@@ -148,11 +149,11 @@ fun WelcomeTourScreen(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .padding(horizontal = 24.dp, vertical = 32.dp)
+                                    .secondaryScreenTopInset()
                                     .verticalScroll(scrollState),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
-                                Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
                                 Spacer(modifier = Modifier.height(24.dp))
 
                                 // Page 0: Splash icon with smooth slide/scale intro + Welcome message
@@ -224,11 +225,11 @@ fun WelcomeTourScreen(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .padding(horizontal = 16.dp, vertical = 20.dp)
+                                    .secondaryScreenTopInset()
                                     .verticalScroll(scrollState),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
-                                Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
                                 Spacer(modifier = Modifier.height(12.dp))
 
                                 // Page 1: compact, directly displayed slider wave
@@ -282,11 +283,11 @@ fun WelcomeTourScreen(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .padding(horizontal = 24.dp, vertical = 32.dp)
+                                    .secondaryScreenTopInset()
                                     .verticalScroll(scrollState),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
-                                Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
                                 Spacer(modifier = Modifier.height(24.dp))
 
                                 // Page 2: Media-projection explanation and compatibility notice
@@ -343,11 +344,11 @@ fun WelcomeTourScreen(
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .padding(horizontal = 24.dp, vertical = 32.dp)
+                                    .secondaryScreenTopInset()
                                     .verticalScroll(scrollState),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Center
                             ) {
-                                Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
                                 Spacer(modifier = Modifier.height(24.dp))
 
                                 Surface(

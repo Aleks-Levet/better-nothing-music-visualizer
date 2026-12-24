@@ -45,6 +45,7 @@ import android.view.HapticFeedbackConstants
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.better.nothing.music.vizualizer.ui.ActuatorSettingsLayout
@@ -55,6 +56,7 @@ import com.better.nothing.music.vizualizer.service.AudioCaptureService
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 import com.better.nothing.music.vizualizer.ui.ScreenTitle
+import com.better.nothing.music.vizualizer.ui.screenTopInset
 import com.better.nothing.music.vizualizer.ui.GlyphPreview
 import com.better.nothing.music.vizualizer.ui.BodyText
 import com.better.nothing.music.vizualizer.ui.ExpressiveSlider
@@ -189,7 +191,8 @@ internal fun GlyphsScreen(
                     title = stringResource(
                         R.string.flashlight_better_intensity_label,
                         maxBrightness
-                    )
+                    ),
+                    centerTitle = true
                 )
                 ExpressiveSlider(
                     value = maxBrightness.toFloat(),
@@ -230,7 +233,8 @@ internal fun GlyphsScreen(
                     title = stringResource(
                         R.string.flashlight_threshold_label,
                         threshold
-                    )
+                    ),
+                    centerTitle = true
                 )
                 ExpressiveSlider(
                     value = threshold,
@@ -289,11 +293,11 @@ internal fun GlyphsScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(padding)
+            .screenTopInset()
             .padding(horizontal = LocalAppSpacing.current.edge)
             .verticalScroll(mainScrollState),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Spacer(Modifier.windowInsetsTopHeight(WindowInsets.statusBars))
         ScreenTitle(
             text = stringResource(R.string.glyph_controls),
             onClick = {
@@ -350,6 +354,7 @@ internal fun GlyphsScreen(
                         title = stringResource(
                             R.string.visualizer_presets
                         ),
+                        centerTitle = true,
                         trailingContent = {
                             if (isMatrixDevice && presets.isNotEmpty()) {
                                 Row(
@@ -543,65 +548,7 @@ internal fun GlyphsScreen(
         ExpressiveCard {
             CardHeader(
                 title = stringResource(R.string.visualizer_configuration),
-                trailingContent = {
-                    Surface(
-                        color = when {
-                            isUpdating -> MaterialTheme.colorScheme.tertiaryContainer
-                            isUpdateAvailable -> MaterialTheme.colorScheme.errorContainer
-                            else -> MaterialTheme.colorScheme.secondaryContainer
-                        },
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            if (isUpdating) {
-                                Icon(
-                                    imageVector = Icons.Default.Sync,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onTertiaryContainer,
-                                    modifier = Modifier
-                                        .size(14.dp)
-                                        .rotate(syncRotation)
-                                )
-                                Text(
-                                    text = stringResource(R.string.update_checking),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onTertiaryContainer,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            } else if (isUpdateAvailable) {
-                                Icon(
-                                    imageVector = Icons.Default.NewReleases,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onErrorContainer,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Text(
-                                    text = stringResource(R.string.update_available_label),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onErrorContainer,
-                                    fontWeight = FontWeight.ExtraBold
-                                )
-                            } else {
-                                Icon(
-                                    imageVector = Icons.Default.CheckCircle,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Text(
-                                    text = stringResource(R.string.up_to_date),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
-                        }
-                    }
-                }
+                centerTitle = true
             )
 
             BodyText(
@@ -784,27 +731,34 @@ fun BrightnessCard(
     ) {
         CardHeader(
             title = stringResource(R.string.glyph_brightness),
-            trailingContent = {
-                val currentVal = if (maxBrightness > 0) maxBrightness else lastNonZero
-                // Scale percent relative to hardware max 4095, allowing it to go above 100%
-                val percent = (currentVal * 100 / 4095)
-                Text(
-                    text = "$percent%",
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-            })
-
-        ExpressiveSlider(
-            value = posValue,
-            onValueChange = { newPos ->
-                val newLinearValue = posToLinear(newPos)
-                onLastNonZeroChanged(newLinearValue)
-                if (enabled) onMaxBrightnessChanged(newLinearValue)
-            },
-            valueRange = 0f..1f,
-            modifier = Modifier.fillMaxWidth(),
+            centerTitle = true
         )
+
+        val currentVal = if (maxBrightness > 0) maxBrightness else lastNonZero
+        // Scale percent relative to hardware max 4095, allowing it to go above 100%
+        val percent = currentVal * 100 / 4095
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ExpressiveSlider(
+                value = posValue,
+                onValueChange = { newPos ->
+                    val newLinearValue = posToLinear(newPos)
+                    onLastNonZeroChanged(newLinearValue)
+                    if (enabled) onMaxBrightnessChanged(newLinearValue)
+                },
+                valueRange = 0f..1f,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = "$percent%",
+                modifier = Modifier.width(48.dp),
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.End
+            )
+        }
 
         Spacer(modifier = Modifier.height(16.dp))
 

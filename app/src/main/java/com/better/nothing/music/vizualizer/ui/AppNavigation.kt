@@ -6,7 +6,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
@@ -97,7 +96,10 @@ internal fun MainNavigationHost(
         composable(AppNavigationRoutes.HOME) {}
 
         composable(AppNavigationRoutes.ABOUT) {
-            SecondaryDestinationFrame(isTablet = isTablet) {
+            SecondaryDestinationFrame(
+                isTablet = isTablet,
+                onDismiss = { navController.popBackStack() }
+            ) {
                 AboutScreen(
                     viewModel = viewModel,
                     onOpenLicense = {
@@ -116,7 +118,10 @@ internal fun MainNavigationHost(
         }
 
         composable(AppNavigationRoutes.LICENSE) {
-            SecondaryDestinationFrame(isTablet = isTablet) {
+            SecondaryDestinationFrame(
+                isTablet = isTablet,
+                onDismiss = { navController.popBackStack() }
+            ) {
                 LaunchedEffect(viewModel) {
                     viewModel.ensureLicenseLoaded()
                 }
@@ -125,13 +130,19 @@ internal fun MainNavigationHost(
         }
 
         composable(AppNavigationRoutes.STATS) {
-            SecondaryDestinationFrame(isTablet = isTablet) {
+            SecondaryDestinationFrame(
+                isTablet = isTablet,
+                onDismiss = { navController.popBackStack() }
+            ) {
                 StatsScreen(viewModel = viewModel)
             }
         }
 
         composable(AppNavigationRoutes.APP_BLACKLIST) {
-            SecondaryDestinationFrame(isTablet = isTablet) {
+            SecondaryDestinationFrame(
+                isTablet = isTablet,
+                onDismiss = { navController.popBackStack() }
+            ) {
                 AppBlacklistScreen(
                     viewModel = viewModel,
                     onBack = { navController.popBackStack() }
@@ -140,19 +151,29 @@ internal fun MainNavigationHost(
         }
 
         composable(AppNavigationRoutes.IDLE_BREATHING_SETTINGS) {
-            SecondaryDestinationFrame(isTablet = isTablet) {
+            SecondaryDestinationFrame(
+                isTablet = isTablet,
+                onDismiss = { navController.popBackStack() }
+            ) {
                 IdleBreathingSettingsScreen(viewModel = viewModel)
             }
         }
 
         composable(AppNavigationRoutes.PROJECTM_SETTINGS) {
-            SecondaryDestinationFrame(isTablet = isTablet) {
+            SecondaryDestinationFrame(
+                isTablet = isTablet,
+                onDismiss = { navController.popBackStack() }
+            ) {
                 ProjectMSettingsScreen(onBack = { navController.popBackStack() })
             }
         }
 
         composable(AppNavigationRoutes.WELCOME_TOUR) {
-            SecondaryDestinationFrame(isTablet = isTablet) {
+            SecondaryDestinationFrame(
+                isTablet = isTablet,
+                onDismiss = {},
+                dismissOnBackdropTap = false
+            ) {
                 val isFirstTime by viewModel.isFirstTime.collectAsStateWithLifecycle()
                 WelcomeTourScreen(
                     viewModel = viewModel,
@@ -171,6 +192,8 @@ internal fun MainNavigationHost(
 @Composable
 private fun SecondaryDestinationFrame(
     isTablet: Boolean,
+    onDismiss: () -> Unit,
+    dismissOnBackdropTap: Boolean = true,
     content: @Composable () -> Unit
 ) {
     if (!isTablet) {
@@ -182,11 +205,14 @@ private fun SecondaryDestinationFrame(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.46f))
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
-                onClick = {}
+                onClick = {
+                    if (dismissOnBackdropTap) {
+                        onDismiss()
+                    }
+                }
             ),
         contentAlignment = Alignment.Center
     ) {
