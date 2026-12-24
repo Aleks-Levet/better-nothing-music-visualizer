@@ -255,6 +255,18 @@ https://www.virustotal.com/gui/url/c92c1ff82b56eb60bfd1e159592d09f949f0ea2d195e0
       Enhanced the app + added various nice additions.
     </td>
   </tr>
+    <tr>
+    <td> 
+      <a href="https://github.com/mart93-de"> 
+        <img src="https://github.com/mart93-de.png?size=100&mask=circle" alt="mart93-de-pfp" width="50" style="border-radius: 50%; border: 2px solid #555;"><br/> 
+        <sub><b>Martin B.</b></sub> 
+      </a> 
+    </td> 
+    <td> 
+      <strong>Previous Contributor</strong> 
+      Root module. 
+    </td> 
+  </tr>
 </table>
 
 ## 🧩 Third-Party Libraries & Acknowledgments
