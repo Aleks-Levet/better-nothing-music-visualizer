@@ -18,6 +18,11 @@ class ProjectMPresetManager(private val context: Context) {
     private val favoritesPreferences =
         context.getSharedPreferences("projectm_prefs", Context.MODE_PRIVATE)
 
+    fun isFavorite(preset: File): Boolean {
+        val favorites = favoritesPreferences.getStringSet(FAVORITES_KEY, emptySet()).orEmpty()
+        return preset.absolutePath in favorites
+    }
+
     fun toggleFavorite(preset: File): Boolean {
         val favorites = favoritesPreferences.getStringSet(FAVORITES_KEY, emptySet())
             .orEmpty()
