@@ -3,8 +3,6 @@ package com.better.nothing.music.vizualizer.service;
 import android.content.Intent;
 import android.graphics.drawable.Icon;
 import android.os.Build;
-import android.os.Handler;
-import android.os.Looper;
 import android.service.quicksettings.Tile;
 import android.service.quicksettings.TileService;
 
@@ -12,8 +10,6 @@ import com.better.nothing.music.vizualizer.R;
 import com.better.nothing.music.vizualizer.model.DeviceProfile;
 
 public class IdleBreathingTileService extends TileService {
-    private final Handler mHandler = new Handler(Looper.getMainLooper());
-    private Runnable mUnavailableRunnable;
 
     @Override
     public void onStartListening() {
@@ -23,16 +19,15 @@ public class IdleBreathingTileService extends TileService {
 
     @Override
     public void onStopListening() {
-        mHandler.removeCallbacksAndMessages(null);
         super.onStopListening();
     }
 
     @Override
     public void onClick() {
         super.onClick();
-        if (isCaptureRunning()) {
-            refresh();
-            return;
+        if (AudioCaptureService.isRunning()) {
+            Intent stopIntent = AudioCaptureService.createStopIntent(this);
+            startService(stopIntent);
         }
 
         if (IdleBreathingService.isActive()) {
@@ -51,7 +46,7 @@ public class IdleBreathingTileService extends TileService {
     }
 
     private void refresh() {
-        boolean captureRunning = isCaptureRunning();
+        boolean captureRunning = AudioCaptureService.isRunning();
         boolean glyphAvailable = DeviceProfile.detectDevice() != DeviceProfile.DEVICE_UNKNOWN
                 && getSharedPreferences("viz_prefs", MODE_PRIVATE).getInt("max_brightness", 4095) > 0;
         boolean active = IdleBreathingService.isActive() && !captureRunning;
@@ -59,7 +54,7 @@ public class IdleBreathingTileService extends TileService {
     }
 
     private void refresh(boolean active) {
-        boolean captureRunning = isCaptureRunning();
+        boolean captureRunning = AudioCaptureService.isRunning();
         boolean glyphAvailable = DeviceProfile.detectDevice() != DeviceProfile.DEVICE_UNKNOWN
                 && getSharedPreferences("viz_prefs", MODE_PRIVATE).getInt("max_brightness", 4095) > 0;
         refresh(active, captureRunning, glyphAvailable);
@@ -69,21 +64,9 @@ public class IdleBreathingTileService extends TileService {
         Tile tile = getQsTile();
         if (tile == null) return;
 
-        mHandler.removeCallbacksAndMessages(null);
-
         boolean activeState = active && !captureRunning && glyphAvailable;
         if (!glyphAvailable) {
             tile.setState(Tile.STATE_UNAVAILABLE);
-        } else if (captureRunning) {
-            tile.setState(Tile.STATE_INACTIVE);
-            mUnavailableRunnable = () -> {
-                Tile currentTile = getQsTile();
-                if (currentTile != null && isCaptureRunning()) {
-                    currentTile.setState(Tile.STATE_UNAVAILABLE);
-                    currentTile.updateTile();
-                }
-            };
-            mHandler.postDelayed(mUnavailableRunnable, 2000L);
         } else if (activeState) {
             tile.setState(Tile.STATE_ACTIVE);
         } else {
@@ -98,10 +81,5 @@ public class IdleBreathingTileService extends TileService {
         }
         tile.setIcon(Icon.createWithResource(this, R.drawable.ic_qs_tile_idle));
         tile.updateTile();
-    }
-
-    private boolean isCaptureRunning() {
-        return AudioCaptureService.isRunning()
-                || getSharedPreferences("viz_prefs", MODE_PRIVATE).getBoolean("should_be_running", false);
     }
 }
