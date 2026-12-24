@@ -7,12 +7,12 @@
 # **Here's the fucking download button, use it!**
 > (if you don't want to read the rest of the readme)
 
-[<img widtht="60%" alt="Get it on GitHub" src="./.github/assets/big-ass-fucking-download-button.png" />](https://github.com/Aleks-Levet/better-nothing-music-visualizer/releases/latest/download/BNMV.apk)
+[<img width="60%" alt="Get it on GitHub" src="./.github/assets/big-ass-fucking-download-button.png" />](https://github.com/Aleks-Levet/better-nothing-music-visualizer/releases/latest/download/BNMV.apk)
 <img 
   src="https://img.shields.io/github/downloads/Aleks-Levet/better-nothing-music-visualizer/total?style=for-the-badge&logo=github&label=Devices%20made%20better:&color=ff0000&labelColor=000000"
   style="height:40px;">
 
-This android app grabs the live audio stream from your device using sources such as **Media Projection**, your **microphone**, the classic *Android Visualizer audio stream (not recommened)*, or another device running the same app, and processes it directly into the glyphs, the haptic motor, or your flashlight. This means you can visualize music from **Spotify, YouTube Music**, and basically any other app! It can even work on games, and also you can use the microphone to vizualise music that others play, especially at a party!
+This android app grabs the live audio stream from your device using sources such as **Media Projection**, your **microphone**, the classic *Android Visualizer audio stream (not recommended)*, or another device running the same app, and processes it directly into the glyphs, the haptic motor, or your flashlight. This means you can visualize music from **Spotify, YouTube Music**, and basically any other app! It can even work on games, and also you can use the microphone to visualize music that others play, especially at a party!
 
    
 ## 💬 Join Our Discord Server
@@ -59,7 +59,7 @@ Even if it technically isn’t, the visual response to music just isn’t very o
 - Nothing Phone (4a)
 - Nothing Phone (4b)
 - Nothing Phone (4a pro)
-  Basically everything exept *3a lite*, because nothing didn't provide an sdk for it. 
+  Basically everything except *3a lite*, because nothing didn't provide an sdk for it. 
 
 **Keep in mind that every android phone is compatible with the haptic, on-screen and flashlight visualizations.**
 
@@ -72,8 +72,8 @@ Even if it technically isn’t, the visual response to music just isn’t very o
   - **Frequency ranges** for each glyph zone are defined in `zones.config` and are fully customizable.
   - The **brightness** of each glyph is defined by the **peak magnitude** found in its assigned frequency range  
   This measures how loud different frequency “zones” are
-  - **Downward-only smoothing** is applied to make the animation smoother while preserving responsiveness (this is the secret sauce)
-  - Then it's ready to be displayed on the glyphs!
+- **Downward-only smoothing** is applied to make the animation smoother while preserving responsiveness (this is the secret sauce)
+- Then it's ready to be displayed on the glyphs!
 - For the haptic and the flashlight "visualisation":
   - Either the amplitude of the bass frequency is used to determine the brightness of the flashlight or the amplitude of the vibration motor
   - Or the derivative of the amplitude of the bass frequancies is used to detect beats, which trigger a pre-processed pattern on either the haptic motor or the flashlight.
@@ -94,6 +94,7 @@ We made a detailed wiki page which explains the installation, usage, configurati
 4. **Adjust Latency**: If the lights aren't perfectly synced with your Bluetooth speaker or headphones, use the **Audio** tab to add or remove delay.
 5. **Have fun!**: Explore the app and its different settings to take full advantage of it!
 
+<details>
 <summary><h2>App Screenshots</h2></summary>
 Uhh some screenshots are from future releases of the app that my testers already have and use btw
 <table>
@@ -128,11 +129,12 @@ Uhh some screenshots are from future releases of the app that my testers already
     <td><img src="Website/assets/screenshots/Screenshot_20261121-224444.png" alt="App screenshot" width="220"></td>
   </tr>
 </table>
+</details>
 
 ## <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Hand%20gestures/Handshake.png" alt="Handshake" width="25" height="25" /> Join our community
 You want to talk or discuss? *Bugs, feature requests?* 
-* [**Feel free to jump in and join us in the official discord thread in the Nothing server!**](https://discord.com/channels/930878214237200394/1434923843239280743)
-* Or join our discord server! *(Click below)*
+- [**Feel free to jump in and join us in the official discord thread in the Nothing server!**](https://discord.com/channels/930878214237200394/1434923843239280743)
+- Or join our discord server! *(Click below)*
 
 [![Discord Server](https://discord.com/api/guilds/1509496060094054531/widget.png?style=banner3)](https://discord.gg/h7DYNttc8K)
 
@@ -141,15 +143,15 @@ You want to talk or discuss? *Bugs, feature requests?*
 Come and help us! Contributions are very welcome!
 
 You can:
-* Open issues
-* Submit pull requests
-* Suggest improvements
-* Experiment with new visualization ideas
-* Create new presets
-* Disscuss with the developpers
+- Open issues
+- Submit pull requests
+- Suggest improvements
+- Experiment with new visualization ideas
+- Create new presets
+- Discuss with the developers
 
 ##  <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f512/512.gif" alt="🔒" width="25" height="25"> Privacy & Security
-- **Privacy**: The app only captures the audio stream to power the visualizer. No audio content or personal media is ever stored. The screen is not recorded. It can only be transmitted if you enable the broadcast mode that syncs multiple phones toghether.
+- **Privacy**: The app only captures the audio stream to power the visualizer. No audio content or personal media is ever stored. The screen is not recorded. It can only be transmitted if you enable the broadcast mode that syncs multiple phones together.
 - **Analytics**: This app uses Google Analytics (Firebase) to collect anonymous usage statistics and crash reports. This data helps us understand how the app is used and fix any issues that occur, ultimately improving the experience for everyone.
 
 **The link to the VirusTotal scan can be found here:**  
@@ -190,8 +192,8 @@ https://www.virustotal.com/gui/url/c92c1ff82b56eb60bfd1e159592d09f949f0ea2d195e0
       </a>
     </td>
     <td>
-      <strong>Wiki & Documentation</strong><br/>
-      Readme & Wiki enhancements.
+      <strong>Wiki &amp; Documentation</strong><br/>
+      Readme &amp; Wiki enhancements.
     </td>
   </tr>
   <tr>
@@ -243,7 +245,7 @@ https://www.virustotal.com/gui/url/c92c1ff82b56eb60bfd1e159592d09f949f0ea2d195e0
       Discord Bot to try the script easily (deprecated).
     </td>
   </tr>
-    <tr>
+  <tr>
     <td>
       <a href="https://github.com/oliver-lebaigue-bright-bench">
         <img src="https://github.com/oliver-lebaigue-bright-bench.png?size=100&mask=circle" alt="oliver-lebaigue-pfp" width="50" style="border-radius: 50%; border: 2px solid #555;"><br/>
@@ -251,8 +253,54 @@ https://www.virustotal.com/gui/url/c92c1ff82b56eb60bfd1e159592d09f949f0ea2d195e0
       </a>
     </td>
     <td>
-      <strong>Previous Contributor</strong>
+      <strong>Previous Contributor</strong><br/>
       Enhanced the app + added various nice additions.
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <a href="https://github.com/Saaiani">
+        <img src=".github/assets/pfp1.jpg" alt="saai-aniruddhan-pfp" width="50" height="50" style="border-radius: 50%; border: 2px solid #555; object-fit: cover;"><br/>
+        <sub><b>Saai Aniruddhan</b></sub>
+      </a>
+    </td>
+    <td>
+      <strong>Tester</strong><br/>
+      "I was a tester for bnmv before GTA 6 released"<br/>
+      <sub>Discord: <code>300.kms</code> · Instagram: <a href="https://www.instagram.com/300.kms/">300.kms</a> · GitHub: <a href="https://github.com/Saaiani">Saaiani</a> · Reddit: <a href="https://www.reddit.com/user/Large_Molasses_4845/">u/Large_Molasses_4845</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <a href="https://t.me/Agvitium">
+        <img src=".github/assets/pfp2.png" alt="agvit-pfp" width="50" height="50" style="border-radius: 50%; border: 2px solid #555; object-fit: cover;"><br/>
+        <sub><b>Agvit</b></sub>
+      </a>
+    </td>
+    <td>
+      <strong>Tester &amp; Ideas</strong><br/>
+      Testing, offering ideas.<br/>
+      <sub>Делаю майнкрафт рендеры с милой девочкой — <a href="https://t.me/Agvitium">t.me/Agvitium</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <img src=".github/assets/pfp3.gif" alt="zzypheer-pfp" width="50" height="50" style="border-radius: 50%; border: 2px solid #555; object-fit: cover;"><br/>
+      <sub><b>zzypheer</b></sub>
+    </td>
+    <td>
+      <strong>Tester</strong><br/>
+      tester tester tester steredete seter for bnmv
+    </td>
+  </tr>
+  <tr>
+    <td>
+      <img src=".github/assets/pfp4.png" alt="noname0174-pfp" width="50" height="50" style="border-radius: 50%; border: 2px solid #555; object-fit: cover;"><br/>
+      <sub><b>NoName0174</b></sub>
+    </td>
+    <td>
+      <strong>Tester &amp; Developer</strong><br/>
+      "I use cachyos btw"
     </td>
   </tr>
 </table>
