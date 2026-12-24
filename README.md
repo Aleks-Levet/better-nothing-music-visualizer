@@ -297,7 +297,7 @@ https://www.virustotal.com/gui/url/c92c1ff82b56eb60bfd1e159592d09f949f0ea2d195e0
     <td>
       <a href="https://github.com/NoName0174">
         <img src=".github/assets/pfp4.png" alt="noname0174-pfp" width="50" height="50" style="border-radius: 50%; border: 2px solid #555; object-fit: cover;"><br/>
-        <sub><b>NoName0174</b></sub>
+        <sub><b>NoName</b></sub>
       </a>
     </td>
     <td>
