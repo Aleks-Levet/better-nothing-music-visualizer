@@ -415,7 +415,7 @@ fun BetterVizTheme(
                 ColorUtils.calculateLuminance(colorScheme.surface.toArgb().toLong().toInt()) > 0.5
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = isLightBackground
             WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = isLightSurface
-            window.statusBarColor = colorScheme.background.toArgb()
+            window.statusBarColor = android.graphics.Color.TRANSPARENT
             window.navigationBarColor = colorScheme.surface.toArgb()
         }
     }
