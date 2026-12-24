@@ -2001,7 +2001,7 @@ fun NativeBottomBar(
                                 },
                                 colors = NavigationBarItemDefaults.colors(
                                     indicatorColor = Color.Transparent,
-                                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                     selectedTextColor = MaterialTheme.colorScheme.primary,
                                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
