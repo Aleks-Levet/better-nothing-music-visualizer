@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
@@ -64,6 +65,9 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
     var presetFilterExpanded by rememberSaveable { mutableStateOf(false) }
     var presetFilter by rememberSaveable { mutableStateOf(settings.presetFilter) }
     var renderResolution by rememberSaveable { mutableStateOf(settings.renderResolution) }
+    val presetManager = remember(context) { com.better.nothing.music.vizualizer.projectm.ProjectMPresetManager(context) }
+    var disabledCategories by remember { mutableStateOf(settings.disabledCategories) }
+    val categories = remember(presetManager) { presetManager.getAllCategories() }
 
     Box(Modifier.fillMaxSize()) {
         Surface(
@@ -190,7 +194,7 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                     onExpandedChange = { presetFilterExpanded = it },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         ExpressiveSplitButton(
                             items = ProjectMSettings.PresetFilter.entries,
                             selectedItem = presetFilter,
@@ -211,6 +215,42 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                                 )
                             },
                         )
+
+                        if (presetFilter == ProjectMSettings.PresetFilter.ALL_PRESETS) {
+                            Spacer(Modifier.height(4.dp))
+                            CardHeader(
+                                title = stringResource(R.string.milkdrop_categories),
+                            )
+                            BodyText(stringResource(R.string.milkdrop_categories_desc))
+
+                            Column(
+                                modifier = Modifier.padding(top = 4.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                categories.forEach { category ->
+                                    val isEnabled = category !in disabledCategories
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            text = category,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            fontWeight = FontWeight.Medium,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        ExpressiveSwitch(
+                                            checked = isEnabled,
+                                            onCheckedChange = { checked ->
+                                                settings.setCategoryEnabled(category, checked)
+                                                disabledCategories = settings.disabledCategories
+                                            },
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 

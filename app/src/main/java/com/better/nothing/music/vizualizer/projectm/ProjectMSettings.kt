@@ -63,6 +63,23 @@ class ProjectMSettings(context: Context) {
         preferences.edit().putInt(KEY_AUTO_SWITCH_DURATION_SECONDS, seconds).apply()
     }
 
+    val disabledCategories: Set<String>
+        get() = preferences.getStringSet(KEY_DISABLED_CATEGORIES, emptySet()).orEmpty()
+
+    fun isCategoryEnabled(category: String): Boolean {
+        return category !in disabledCategories
+    }
+
+    fun setCategoryEnabled(category: String, enabled: Boolean) {
+        val disabled = disabledCategories.toMutableSet()
+        if (enabled) {
+            disabled.remove(category)
+        } else {
+            disabled.add(category)
+        }
+        preferences.edit().putStringSet(KEY_DISABLED_CATEGORIES, disabled).apply()
+    }
+
     fun setPresetFilter(filter: PresetFilter) {
         preferences.edit().putString(KEY_PRESET_FILTER, filter.preferenceValue).apply()
     }
@@ -94,6 +111,7 @@ class ProjectMSettings(context: Context) {
         private const val KEY_AUTO_SWITCH_DURATION_SECONDS = "auto_switch_duration_seconds"
         private const val KEY_PRESET_FILTER = "preset_filter"
         private const val KEY_RENDER_RESOLUTION = "render_resolution"
+        private const val KEY_DISABLED_CATEGORIES = "disabled_categories"
 
         const val DEFAULT_AUTO_SWITCH_DURATION_SECONDS = 10
         val DEFAULT_PRESET_FILTER = PresetFilter.BNMV_OPTIMIZED

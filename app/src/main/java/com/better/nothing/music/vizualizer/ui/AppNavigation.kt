@@ -1,9 +1,14 @@
 package com.better.nothing.music.vizualizer.ui
 
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.EaseOutCubic
+import androidx.compose.animation.core.Transition
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.clickable
@@ -22,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -71,26 +77,38 @@ internal fun MainNavigationHost(
         enterTransition = {
             slideInHorizontally(
                 initialOffsetX = { it },
-                animationSpec = tween(360, easing = EaseOutCubic)
-            ) + fadeIn(animationSpec = tween(220))
+                animationSpec = tween(400, easing = EaseOutCubic)
+            ) + scaleIn(
+                initialScale = 0.94f,
+                animationSpec = tween(400, easing = EaseOutCubic)
+            ) + fadeIn(animationSpec = tween(250, easing = EaseOutCubic))
         },
         exitTransition = {
             slideOutHorizontally(
-                targetOffsetX = { -it / 5 },
-                animationSpec = tween(300, easing = EaseOutCubic)
-            ) + fadeOut(animationSpec = tween(180))
+                targetOffsetX = { -it / 4 },
+                animationSpec = tween(350, easing = EaseOutCubic)
+            ) + scaleOut(
+                targetScale = 0.92f,
+                animationSpec = tween(350, easing = EaseOutCubic)
+            ) + fadeOut(animationSpec = tween(200, easing = EaseOutCubic))
         },
         popEnterTransition = {
             slideInHorizontally(
                 initialOffsetX = { -it / 5 },
-                animationSpec = tween(360, easing = EaseOutCubic)
-            ) + fadeIn(animationSpec = tween(220))
+                animationSpec = tween(400, easing = EaseOutCubic)
+            ) + scaleIn(
+                initialScale = 0.92f,
+                animationSpec = tween(400, easing = EaseOutCubic)
+            ) + fadeIn(animationSpec = tween(250, easing = EaseOutCubic))
         },
         popExitTransition = {
             slideOutHorizontally(
                 targetOffsetX = { it },
-                animationSpec = tween(360, easing = EaseOutCubic)
-            ) + fadeOut(animationSpec = tween(220))
+                animationSpec = tween(400, easing = EaseOutCubic)
+            ) + scaleOut(
+                targetScale = 0.88f,
+                animationSpec = tween(400, easing = EaseOutCubic)
+            ) + fadeOut(animationSpec = tween(250, easing = EaseOutCubic))
         }
     ) {
         composable(AppNavigationRoutes.HOME) {}
@@ -98,6 +116,7 @@ internal fun MainNavigationHost(
         composable(AppNavigationRoutes.ABOUT) {
             SecondaryDestinationFrame(
                 isTablet = isTablet,
+                transition = transition,
                 onDismiss = { navController.popBackStack() }
             ) {
                 AboutScreen(
@@ -120,6 +139,7 @@ internal fun MainNavigationHost(
         composable(AppNavigationRoutes.LICENSE) {
             SecondaryDestinationFrame(
                 isTablet = isTablet,
+                transition = transition,
                 onDismiss = { navController.popBackStack() }
             ) {
                 LaunchedEffect(viewModel) {
@@ -132,6 +152,7 @@ internal fun MainNavigationHost(
         composable(AppNavigationRoutes.STATS) {
             SecondaryDestinationFrame(
                 isTablet = isTablet,
+                transition = transition,
                 onDismiss = { navController.popBackStack() }
             ) {
                 StatsScreen(viewModel = viewModel)
@@ -141,6 +162,7 @@ internal fun MainNavigationHost(
         composable(AppNavigationRoutes.APP_BLACKLIST) {
             SecondaryDestinationFrame(
                 isTablet = isTablet,
+                transition = transition,
                 onDismiss = { navController.popBackStack() }
             ) {
                 AppBlacklistScreen(
@@ -153,6 +175,7 @@ internal fun MainNavigationHost(
         composable(AppNavigationRoutes.IDLE_BREATHING_SETTINGS) {
             SecondaryDestinationFrame(
                 isTablet = isTablet,
+                transition = transition,
                 onDismiss = { navController.popBackStack() }
             ) {
                 IdleBreathingSettingsScreen(viewModel = viewModel)
@@ -162,6 +185,7 @@ internal fun MainNavigationHost(
         composable(AppNavigationRoutes.PROJECTM_SETTINGS) {
             SecondaryDestinationFrame(
                 isTablet = isTablet,
+                transition = transition,
                 onDismiss = { navController.popBackStack() }
             ) {
                 ProjectMSettingsScreen(onBack = { navController.popBackStack() })
@@ -171,6 +195,7 @@ internal fun MainNavigationHost(
         composable(AppNavigationRoutes.WELCOME_TOUR) {
             SecondaryDestinationFrame(
                 isTablet = isTablet,
+                transition = transition,
                 onDismiss = {},
                 dismissOnBackdropTap = false
             ) {
@@ -192,12 +217,39 @@ internal fun MainNavigationHost(
 @Composable
 private fun SecondaryDestinationFrame(
     isTablet: Boolean,
+    transition: Transition<EnterExitState>,
     onDismiss: () -> Unit,
     dismissOnBackdropTap: Boolean = true,
     content: @Composable () -> Unit
 ) {
     if (!isTablet) {
-        content()
+        val isAnimating = transition.currentState != EnterExitState.Visible || transition.targetState != EnterExitState.Visible
+        val targetRadius = if (isAnimating) 32.dp else 0.dp
+        val targetElevation = if (isAnimating) 16.dp else 0.dp
+
+        val cornerRadius by animateDpAsState(
+            targetValue = targetRadius,
+            animationSpec = tween(150, easing = EaseOutCubic),
+            label = "phone_corner_radius"
+        )
+        val elevation by animateDpAsState(
+            targetValue = targetElevation,
+            animationSpec = tween(150, easing = EaseOutCubic),
+            label = "phone_elevation"
+        )
+
+        Surface(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(RoundedCornerShape(cornerRadius)),
+            shape = RoundedCornerShape(cornerRadius),
+            color = MaterialTheme.colorScheme.background,
+            shadowElevation = elevation
+        ) {
+            Box(Modifier.fillMaxSize()) {
+                content()
+            }
+        }
         return
     }
 

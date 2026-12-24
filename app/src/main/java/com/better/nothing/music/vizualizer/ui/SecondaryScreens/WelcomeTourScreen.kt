@@ -25,8 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -35,6 +37,7 @@ import androidx.compose.ui.res.stringResource
 import com.better.nothing.music.vizualizer.R
 import com.better.nothing.music.vizualizer.ui.ExpressiveCard
 import com.better.nothing.music.vizualizer.ui.ExpressiveSlider
+import com.better.nothing.music.vizualizer.ui.LinkCard
 import com.better.nothing.music.vizualizer.ui.LocalUIAmplitude
 import com.better.nothing.music.vizualizer.ui.MainViewModel
 import com.better.nothing.music.vizualizer.ui.secondaryScreenTopInset
@@ -45,13 +48,13 @@ fun WelcomeTourScreen(
     viewModel: MainViewModel,
     onDismiss: () -> Unit
 ) {
-    // 5 pages total: 4 tour content pages (0..3) + 1 final invisible/transparent page (4) for smooth swipe exit
-    val pagerState = rememberPagerState(pageCount = { 5 })
+    // 6 pages total: 5 tour content pages (0..4) + 1 final invisible/transparent page (5) for smooth swipe exit
+    val pagerState = rememberPagerState(pageCount = { 6 })
     val coroutineScope = rememberCoroutineScope()
 
-    // Smoothly dismiss when user reaches the transparent exit page (index 4)
+    // Smoothly dismiss when user reaches the transparent exit page (index 5)
     LaunchedEffect(pagerState.currentPage) {
-        if (pagerState.currentPage >= 4) {
+        if (pagerState.currentPage >= 5) {
             onDismiss()
         }
     }
@@ -106,8 +109,8 @@ fun WelcomeTourScreen(
 
     // Smooth fade out when swiping from the last content page to the exit page
     val tourAlpha = when {
-        pagerState.currentPage < 3 -> 1f
-        pagerState.currentPage == 3 -> (1f - pagerState.currentPageOffsetFraction.coerceAtLeast(0f)).coerceIn(0f, 1f)
+        pagerState.currentPage < 4 -> 1f
+        pagerState.currentPage == 4 -> (1f - pagerState.currentPageOffsetFraction.coerceAtLeast(0f)).coerceIn(0f, 1f)
         else -> 0f
     }
 
@@ -340,6 +343,62 @@ fun WelcomeTourScreen(
                             }
                         }
                         3 -> {
+                            val uriHandler = LocalUriHandler.current
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 24.dp, vertical = 32.dp)
+                                    .secondaryScreenTopInset()
+                                    .verticalScroll(scrollState),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Spacer(modifier = Modifier.height(24.dp))
+
+                                // Page 3: Discord promotion with big discord icon
+                                Icon(
+                                    painter = painterResource(id = R.drawable.ic_discord),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(80.dp),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+
+                                Spacer(modifier = Modifier.height(20.dp))
+
+                                Text(
+                                    text = stringResource(R.string.welcome_tour_discord_title),
+                                    style = MaterialTheme.typography.headlineLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.onBackground
+                                )
+
+                                Spacer(modifier = Modifier.height(16.dp))
+
+                                Text(
+                                    text = stringResource(R.string.welcome_tour_discord_body),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
+                                )
+
+                                Spacer(modifier = Modifier.height(24.dp))
+
+                                LinkCard(
+                                    icon = ImageVector.vectorResource(id = R.drawable.ic_discord),
+                                    title = stringResource(R.string.discord_server),
+                                    subtitle = stringResource(R.string.discord_long_press_desc),
+                                    onClick = {
+                                        viewModel.markDiscordClicked()
+                                        uriHandler.openUri("https://discord.gg/h7DYNttc8K")
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+
+                                Spacer(modifier = Modifier.height(100.dp))
+                            }
+                        }
+                        4 -> {
                             Column(
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -397,7 +456,7 @@ fun WelcomeTourScreen(
                                 Spacer(modifier = Modifier.height(100.dp))
                             }
                         }
-                        4 -> {
+                        5 -> {
                             // Transparent / invisible exit page
                             Box(modifier = Modifier.fillMaxSize())
                         }
@@ -425,13 +484,13 @@ fun WelcomeTourScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Page indicator dots (4 dots for the 4 content pages)
+                    // Page indicator dots (5 dots for the 5 content pages)
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        repeat(4) { index ->
-                            val isSelected = pagerState.currentPage.coerceAtMost(3) == index
+                        repeat(5) { index ->
+                            val isSelected = pagerState.currentPage.coerceAtMost(4) == index
                             val width by animateDpAsState(
                                 targetValue = if (isSelected) 24.dp else 8.dp,
                                 label = "indicator_width"
@@ -470,8 +529,8 @@ fun WelcomeTourScreen(
                     .padding(24.dp)
                     .align(Alignment.BottomCenter)
             ) {
-                // Bottom left: Back / last page button (when page != 0 and page < 4)
-                if (pagerState.currentPage > 0 && pagerState.currentPage < 4) {
+                // Bottom left: Back / last page button (when page != 0 and page < 5)
+                if (pagerState.currentPage > 0 && pagerState.currentPage < 5) {
                     TourActionButton(
                         text = stringResource(R.string.back),
                         icon = Icons.AutoMirrored.Filled.ArrowBack,
@@ -486,8 +545,8 @@ fun WelcomeTourScreen(
                 }
 
                 // Bottom right: Next / Finish FAB
-                if (pagerState.currentPage < 4) {
-                    val isLastPage = pagerState.currentPage == 3
+                if (pagerState.currentPage < 5) {
+                    val isLastPage = pagerState.currentPage == 4
                     TourActionButton(
                         text = stringResource(if (isLastPage) R.string.finish else R.string.notification_action_next),
                         icon = Icons.AutoMirrored.Filled.ArrowForward,

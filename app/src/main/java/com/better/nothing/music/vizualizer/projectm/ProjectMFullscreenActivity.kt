@@ -309,7 +309,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
                     .equals(TRANSITION_PRESET_CATEGORY, ignoreCase = true)
             }
             .sortedBy { it.absolutePath }
-        return presetManager.filterPresets(switchablePresets, projectMSettings.presetFilter)
+        return presetManager.filterPresets(switchablePresets, projectMSettings.presetFilter, projectMSettings)
     }
 
     private fun refreshPresetsForFilter() {
