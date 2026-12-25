@@ -1,6 +1,8 @@
 package com.better.nothing.music.vizualizer.ui.SecondaryScreens
 
 import android.content.Intent
+import org.json.JSONArray
+import org.json.JSONObject
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -158,6 +160,22 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                     BodyText("Switch to a random preset when shaking the device.")
                 }
 
+                ExpressiveCard(modifier = Modifier.fillMaxWidth()) {
+                    CardHeader(
+                        title = stringResource(R.string.milkdrop_sync_presets_udp),
+                        trailingContent = {
+                            ExpressiveSwitch(
+                                checked = syncPresetsOverUdp,
+                                onCheckedChange = {
+                                    syncPresetsOverUdp = it
+                                    settings.setSyncPresetsOverUdp(it)
+                                },
+                            )
+                        },
+                    )
+                    BodyText(stringResource(R.string.milkdrop_sync_presets_udp_desc))
+                }
+
                 ExpandableExpressiveCard(
                     title = stringResource(R.string.milkdrop_auto_switch),
                     subtitle = stringResource(R.string.milkdrop_auto_switch_desc),
@@ -275,6 +293,108 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                                                 disabledCategories = settings.disabledCategories
                                             },
                                         )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                ExpandableExpressiveCard(
+                    title = stringResource(R.string.milkdrop_favorite_presets_title),
+                    subtitle = stringResource(R.string.milkdrop_favorite_presets_subtitle),
+                    icon = Icons.Default.Favorite,
+                    expanded = favoritesExpanded,
+                    onExpandedChange = { favoritesExpanded = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    trailingContent = {
+                        Text(
+                            text = favoritePresets.size.toString(),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    },
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (favoritePresets.isEmpty()) {
+                            BodyText(stringResource(R.string.milkdrop_no_favorite_presets))
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                            ) {
+                                FilledTonalButton(
+                                    onClick = {
+                                        try {
+                                            val jsonObject = JSONObject().apply {
+                                                put("favorite_milkdrop_presets", JSONArray(presetManager.getFavoritePresetPathsForExport()))
+                                                put("presets", JSONArray().apply {
+                                                    favoritePresets.forEach { file ->
+                                                        put(JSONObject().apply {
+                                                            put("name", file.name)
+                                                            put("category", presetManager.getCategoryForPreset(file))
+                                                            put("path", presetManager.presetsDir.canonicalFile.toPath().relativize(file.canonicalFile.toPath()).toString())
+                                                        })
+                                                    }
+                                                })
+                                            }
+                                            val jsonString = jsonObject.toString(2)
+                                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                                type = "application/json"
+                                                putExtra(Intent.EXTRA_SUBJECT, "BNMV Favorite MilkDrop Presets")
+                                                putExtra(Intent.EXTRA_TEXT, jsonString)
+                                            }
+                                            context.startActivity(Intent.createChooser(sendIntent, "Share Favorite Presets JSON"))
+                                        } catch (e: Exception) {
+                                            android.widget.Toast.makeText(context, "Failed to share JSON", android.widget.Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                ) {
+                                    Icon(Icons.Default.Share, contentDescription = null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(stringResource(R.string.milkdrop_share_json_button))
+                                }
+                            }
+
+                            Spacer(Modifier.height(4.dp))
+                            CardHeader(title = "Favorites List (${favoritePresets.size})")
+
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                favoritePresets.forEach { presetFile ->
+                                    val category = presetManager.getCategoryForPreset(presetFile)
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = presetFile.name,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                fontWeight = FontWeight.Medium,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                            )
+                                            Text(
+                                                text = category,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                        IconButton(
+                                            onClick = {
+                                                presetManager.toggleFavorite(presetFile)
+                                                favoritePresets = presetManager.getAvailablePresets().filter { presetManager.isFavorite(it) }
+                                            }
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Delete,
+                                                contentDescription = "Remove from favorites",
+                                                tint = MaterialTheme.colorScheme.error,
+                                            )
+                                        }
                                     }
                                 }
                             }

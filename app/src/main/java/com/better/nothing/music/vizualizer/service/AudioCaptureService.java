@@ -230,6 +230,10 @@ public class AudioCaptureService extends Service {
         return StateFlowKt.MutableStateFlow(java.util.Collections.emptyMap());
     }
 
+    public UdpNetworkSync getUdpSync() {
+        return mUdpSync;
+    }
+
     private void setRunning(boolean running) {
         boolean wasRunning = sIsRunning;
         sIsRunning = running;

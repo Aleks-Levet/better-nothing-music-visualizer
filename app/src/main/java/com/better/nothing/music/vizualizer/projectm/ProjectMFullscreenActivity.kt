@@ -60,6 +60,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
     private var hasGravityEstimate = false
     private var lastShakeAtMs = 0L
     private var activityResumed = false
+    private var isFromNetworkSync = false
     private val autoSwitchHandler = Handler(Looper.getMainLooper())
     private val autoSwitchRunnable = Runnable {
         if (activityResumed) {
@@ -363,11 +364,33 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         currentPresetFile = preset
         projectMSettings.lastPresetPath = preset.absolutePath
         visualizerView.loadPreset(preset.absolutePath, smoothTransition)
+        if (!isFromNetworkSync && projectMSettings.syncPresetsOverUdp) {
+            val relativePath = try {
+                preset.relativeTo(presetManager.presetsDir).path
+            } catch (_: Exception) {
+                preset.name
+            }
+            AudioCaptureService.sInstance?.udpSync?.sendPresetSync(relativePath)
+        }
         if (showFeedback) {
             visualizerView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         }
         updateOsdAndShow()
         scheduleAutoSwitch()
+    }
+
+    private fun handleNetworkPresetSync(presetName: String) {
+        if (!projectMSettings.syncPresetsOverUdp) return
+        val targetFile = presetManager.getPresetFile(presetName)
+        if (targetFile != null && targetFile != currentPresetFile) {
+            isFromNetworkSync = true
+            val index = presetFiles.indexOf(targetFile)
+            if (index >= 0) {
+                currentPresetIndex = index
+            }
+            displayPreset(targetFile, showFeedback = true, smoothTransition = true)
+            isFromNetworkSync = false
+        }
     }
 
     private fun toggleCurrentFavorite() {
@@ -471,6 +494,13 @@ class ProjectMFullscreenActivity : ComponentActivity() {
             activePresetFilter = presetFilter
             refreshPresetsForFilter()
         }
+        if (projectMSettings.syncPresetsOverUdp) {
+            AudioCaptureService.sInstance?.udpSync?.startPresetSyncListener { presetName ->
+                lifecycleScope.launch(Dispatchers.Main) {
+                    handleNetworkPresetSync(presetName)
+                }
+            }
+        }
         visualizerView.keepScreenOn = projectMSettings.keepScreenOn
         window.attributes = window.attributes.apply {
             screenBrightness = if (projectMSettings.maxScreenBrightness) {
@@ -502,6 +532,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         activityResumed = false
         autoSwitchHandler.removeCallbacks(autoSwitchRunnable)
         sensorManager.unregisterListener(shakeSensorListener)
+        AudioCaptureService.sInstance?.udpSync?.stopPresetSyncListener()
         hasGravityEstimate = false
         visualizerView.keepScreenOn = false
         window.attributes = window.attributes.apply {

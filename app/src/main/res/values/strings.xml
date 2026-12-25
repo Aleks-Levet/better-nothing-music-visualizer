@@ -504,6 +504,8 @@
     <string name="welcome_tour_discord_title" tools:ignore="MissingTranslation">Join our Community!</string>
     <string name="welcome_tour_discord_body" tools:ignore="MissingTranslation">Connect with our community, get help, request features, report bugs, test future versions of BNMV, and chat with the developer of BNMV himself! \n\n Just join the discord server!</string>
     <string name="welcome_tour_discord_button" tools:ignore="MissingTranslation">Join the Discord Server</string>
+    <string name="welcome_tour_translate_title" tools:ignore="MissingTranslation">Want to help translate the app?</string>
+    <string name="welcome_tour_translate_subtitle" tools:ignore="MissingTranslation">Join our Discord server to contribute translations!</string>
     <string name="welcome_tour_getting_started_title" tools:ignore="MissingTranslation">Ready to use this awesome app ??</string>
     <string name="welcome_tour_step_audio_title" tools:ignore="MissingTranslation">Choose the source</string>
     <string name="welcome_tour_step_audio_body" tools:ignore="MissingTranslation">Select the audio source you want</string>
