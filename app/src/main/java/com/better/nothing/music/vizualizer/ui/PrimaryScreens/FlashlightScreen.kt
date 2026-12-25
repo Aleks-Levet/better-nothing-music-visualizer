@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -41,7 +43,7 @@ import com.better.nothing.music.vizualizer.model.BeatEngineMode
 import com.better.nothing.music.vizualizer.model.TorchMode
 import com.better.nothing.music.vizualizer.ui.ActuatorSettingsLayout
 import com.better.nothing.music.vizualizer.ui.BodyText
-import com.better.nothing.music.vizualizer.ui.CardHeader
+import com.better.nothing.music.vizualizer.ui.CompactSliderHeader
 import com.better.nothing.music.vizualizer.ui.ExpressiveCard
 import com.better.nothing.music.vizualizer.ui.ExpressiveSlider
 import kotlinx.coroutines.flow.StateFlow
@@ -92,13 +94,13 @@ fun FlashlightScreen(
         intensityControl = if (hasMultipleIntensities) {
             {
                 val displayIntensity = if (flashlightMaxIntensity > 0) flashlightMaxIntensity else flashlightIntensityLevels
-                CardHeader(
-                    title = stringResource(
-                        R.string.flashlight_better_intensity_label,
-                        displayIntensity
-                    ),
-                    centerTitle = true
+                val labelStr = stringResource(R.string.flashlight_better_intensity_label, displayIntensity)
+                val titleStr = if (labelStr.contains(":")) labelStr.substringBefore(":").trim() else "Flash brightness"
+                CompactSliderHeader(
+                    title = titleStr,
+                    value = displayIntensity.toString()
                 )
+                Spacer(modifier = Modifier.height(2.dp))
                 ExpressiveSlider(
                     value = displayIntensity.toFloat(),
                     onValueChange = { onFlashlightMaxIntensityChanged(it.toInt()) },
@@ -144,22 +146,24 @@ fun FlashlightScreen(
 
         // Card 3: Amplitude Mode Controls (Threshold)
         amplitudeModeContent = {
-            CardHeader(
-                title = stringResource(
-                    R.string.flashlight_threshold_label,
-                    flashlightThreshold
-                ),
-                centerTitle = true
+            val threshStr = stringResource(R.string.flashlight_threshold_label, flashlightThreshold)
+            val threshTitle = if (threshStr.contains(":")) threshStr.substringBefore(":").trim() else "Threshold"
+            CompactSliderHeader(
+                title = threshTitle,
+                value = String.format("%.2f", flashlightThreshold)
             )
+            Spacer(modifier = Modifier.height(2.dp))
             ExpressiveSlider(
                 value = flashlightThreshold,
                 onValueChange = onFlashlightThresholdChanged,
                 valueRange = 0.05f..1.0f,
                 modifier = Modifier.fillMaxWidth()
             )
+            Spacer(modifier = Modifier.height(4.dp))
             BodyText(
                 text = stringResource(R.string.flashlight_threshold_desc),
-                size = 12.sp
+                size = 12.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         },
 

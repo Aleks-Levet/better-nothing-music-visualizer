@@ -981,11 +981,17 @@ fun ExpandableExpressiveCard(
         easing = CubicBezierEasing(0.4f, 0.0f, 0.2f, 1f)
     )
 
-    // Smoothly animate top padding between 20.dp (centered for 72.dp height) and 16.dp
+    // Smoothly animate top and end padding between 20.dp (centered for 72.dp height) and 16.dp
     val pillTopPadding by animateDpAsState(
         targetValue = if (expanded) 16.dp else 20.dp,
         animationSpec = dpBouncySpec,
         label = "pillTopPadding"
+    )
+
+    val pillEndPadding by animateDpAsState(
+        targetValue = if (expanded) 16.dp else 20.dp,
+        animationSpec = dpBouncySpec,
+        label = "pillEndPadding"
     )
 
     val isPureBlack = MaterialTheme.colorScheme.background == Color.Black
@@ -1101,7 +1107,7 @@ fun ExpandableExpressiveCard(
                         .align(Alignment.TopEnd) // Anchor strictly to TopEnd for transition to work
                         .padding(
                             top = pillTopPadding, // Animates smoothly with dpBouncySpec
-                            end = 20.dp
+                            end = pillEndPadding
                         )
                 )
             }
@@ -1311,7 +1317,9 @@ fun ShowMoreSlidersSubCard(
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 if (trailingContent != null) {
                     trailingContent()
@@ -1338,6 +1346,31 @@ fun ShowMoreSlidersSubCard(
         }
     }
 }
+}
+
+@Composable
+fun CompactSliderHeader(
+    title: String,
+    value: String,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold
+        )
+        Text(
+            text = value,
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+            style = MaterialTheme.typography.bodyMedium
+        )
+    }
 }
 
 @Composable

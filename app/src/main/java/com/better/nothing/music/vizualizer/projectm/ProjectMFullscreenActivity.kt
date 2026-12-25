@@ -43,6 +43,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
     private lateinit var statusText: TextView
     private lateinit var osdContainer: View
     private lateinit var osdPresetTitle: TextView
+    private lateinit var osdPresetCategory: TextView
     private lateinit var osdFavoriteBadge: TextView
     private lateinit var presetManager: ProjectMPresetManager
     private lateinit var projectMSettings: ProjectMSettings
@@ -243,11 +244,13 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         val osdView = layoutInflater.inflate(R.layout.osd_fullscreen_visualizer, rootLayout, false)
         osdContainer = osdView.findViewById(R.id.osdContainer)
         osdPresetTitle = osdView.findViewById(R.id.osdPresetTitle)
+        osdPresetCategory = osdView.findViewById(R.id.osdPresetCategory)
         osdFavoriteBadge = osdView.findViewById(R.id.osdFavoriteBadge)
         try {
             val font = ResourcesCompat.getFont(this, R.font.ndot57)
             if (font != null) {
                 osdPresetTitle.typeface = font
+                osdPresetCategory.typeface = font
             }
         } catch (_: Exception) {
             // Fall back to default typeface
@@ -284,7 +287,13 @@ class ProjectMFullscreenActivity : ComponentActivity() {
 
             presetFiles = getSwitchablePresets()
             if (presetFiles.isNotEmpty()) {
-                val vibrantPreset = presetFiles.firstOrNull { file ->
+                val savedPath = projectMSettings.lastPresetPath
+                val savedPreset = savedPath?.let { path ->
+                    presetFiles.find { file ->
+                        file.absolutePath == path || file.absolutePath.endsWith(path) || file.name.equals(File(path).name, ignoreCase = true)
+                    }
+                }
+                val vibrantPreset = savedPreset ?: presetFiles.firstOrNull { file ->
                     val path = file.absolutePath.lowercase()
                     (path.contains("fractal") || path.contains("geometric") || path.contains("hypnotic") || path.contains("supernova") || path.contains("dancer")) &&
                         !path.contains("black") && !path.contains("transition")
@@ -292,6 +301,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
 
                 currentPresetIndex = presetFiles.indexOf(vibrantPreset).coerceAtLeast(0)
                 currentPresetFile = vibrantPreset
+                projectMSettings.lastPresetPath = vibrantPreset.absolutePath
                 visualizerView.loadPreset(vibrantPreset.absolutePath)
                 updateOsdAndShow()
                 scheduleAutoSwitch()
@@ -334,10 +344,10 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         if (presetFiles.isEmpty()) return
 
         currentPresetIndex = (currentPresetIndex + direction + presetFiles.size) % presetFiles.size
-        displayPreset(presetFiles[currentPresetIndex])
+        displayPreset(presetFiles[currentPresetIndex], showFeedback = true, smoothTransition = false)
     }
 
-    private fun switchToRandomPreset(showFeedback: Boolean = true) {
+    private fun switchToRandomPreset(showFeedback: Boolean = true, smoothTransition: Boolean = false) {
         if (presetFiles.isEmpty()) {
             presetFiles = getSwitchablePresets()
         }
@@ -346,12 +356,13 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         val currentIndex = currentPresetIndex.coerceIn(presetFiles.indices)
         val randomOffset = Random.nextInt(presetFiles.size - 1)
         currentPresetIndex = if (randomOffset >= currentIndex) randomOffset + 1 else randomOffset
-        displayPreset(presetFiles[currentPresetIndex], showFeedback)
+        displayPreset(presetFiles[currentPresetIndex], showFeedback, smoothTransition)
     }
 
-    private fun displayPreset(preset: File, showFeedback: Boolean = true) {
+    private fun displayPreset(preset: File, showFeedback: Boolean = true, smoothTransition: Boolean = false) {
         currentPresetFile = preset
-        visualizerView.loadPreset(preset.absolutePath)
+        projectMSettings.lastPresetPath = preset.absolutePath
+        visualizerView.loadPreset(preset.absolutePath, smoothTransition)
         if (showFeedback) {
             visualizerView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         }
@@ -376,10 +387,14 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         val preset = currentPresetFile
         if (preset != null) {
             osdPresetTitle.text = preset.nameWithoutExtension
+            val category = presetManager.getCategoryForPreset(preset)
+            osdPresetCategory.text = category
+            osdPresetCategory.visibility = View.VISIBLE
             val isFav = presetManager.isFavorite(preset)
             osdFavoriteBadge.visibility = if (isFav) View.VISIBLE else View.GONE
         } else {
             osdPresetTitle.text = getString(R.string.full_screen_visualizer)
+            osdPresetCategory.visibility = View.GONE
             osdFavoriteBadge.visibility = View.GONE
         }
         showOsd()
@@ -440,9 +455,9 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         }
 
         val now = SystemClock.elapsedRealtime()
-        if (acceleration >= SHAKE_THRESHOLD && now - lastShakeAtMs >= SHAKE_COOLDOWN_MS) {
+        if (projectMSettings.shakeToSwitchPresets && acceleration >= SHAKE_THRESHOLD && now - lastShakeAtMs >= SHAKE_COOLDOWN_MS) {
             lastShakeAtMs = now
-            switchToRandomPreset()
+            switchToRandomPreset(showFeedback = true, smoothTransition = false)
         }
     }
 

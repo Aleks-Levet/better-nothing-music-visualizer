@@ -1,5 +1,6 @@
 package com.better.nothing.music.vizualizer.ui.SecondaryScreens
 
+import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,13 +12,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -56,6 +62,8 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
     val settings = remember(context) { ProjectMSettings(context) }
     var maxScreenBrightness by rememberSaveable { mutableStateOf(settings.maxScreenBrightness) }
     var keepScreenOn by rememberSaveable { mutableStateOf(settings.keepScreenOn) }
+    var shakeToSwitchPresets by rememberSaveable { mutableStateOf(settings.shakeToSwitchPresets) }
+    var syncPresetsOverUdp by rememberSaveable { mutableStateOf(settings.syncPresetsOverUdp) }
     var autoSwitchPresets by rememberSaveable { mutableStateOf(settings.autoSwitchPresets) }
     var autoSwitchDurationSeconds by rememberSaveable {
         mutableIntStateOf(settings.autoSwitchDurationSeconds)
@@ -68,6 +76,10 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
     val presetManager = remember(context) { com.better.nothing.music.vizualizer.projectm.ProjectMPresetManager(context) }
     var disabledCategories by remember { mutableStateOf(settings.disabledCategories) }
     val categories = remember(presetManager) { presetManager.getAllCategories() }
+    var favoritePresets by remember {
+        mutableStateOf(presetManager.getAvailablePresets().filter { presetManager.isFavorite(it) })
+    }
+    var favoritesExpanded by rememberSaveable { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize()) {
         Surface(
@@ -128,6 +140,22 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                         },
                     )
                     BodyText(stringResource(R.string.milkdrop_keep_screen_on_desc))
+                }
+
+                ExpressiveCard(modifier = Modifier.fillMaxWidth()) {
+                    CardHeader(
+                        title = "Shake to switch presets",
+                        trailingContent = {
+                            ExpressiveSwitch(
+                                checked = shakeToSwitchPresets,
+                                onCheckedChange = {
+                                    shakeToSwitchPresets = it
+                                    settings.setShakeToSwitchPresets(it)
+                                },
+                            )
+                        },
+                    )
+                    BodyText("Switch to a random preset when shaking the device.")
                 }
 
                 ExpandableExpressiveCard(

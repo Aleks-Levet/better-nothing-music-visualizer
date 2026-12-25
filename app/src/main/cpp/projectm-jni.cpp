@@ -229,7 +229,7 @@ Java_com_better_nothing_music_vizualizer_projectm_ProjectMBridge_nativeTouchCanc
 
 JNIEXPORT void JNICALL
 Java_com_better_nothing_music_vizualizer_projectm_ProjectMBridge_nativeLoadPreset(
-    JNIEnv* env, jobject thiz, jlong handle, jstring presetPath) {
+    JNIEnv* env, jobject thiz, jlong handle, jstring presetPath, jboolean smoothTransition) {
     auto projectM = reinterpret_cast<projectm_handle>(handle);
     if (projectM == nullptr || presetPath == nullptr) return;
 
@@ -238,13 +238,13 @@ Java_com_better_nothing_music_vizualizer_projectm_ProjectMBridge_nativeLoadPrese
         return;
     }
 
-    projectm_load_preset_file(projectM, pathStr, true);
+    projectm_load_preset_file(projectM, pathStr, smoothTransition == JNI_TRUE);
     env->ReleaseStringUTFChars(presetPath, pathStr);
 }
 
 JNIEXPORT void JNICALL
 Java_com_better_nothing_music_vizualizer_projectm_ProjectMBridge_nativeLoadPresetString(
-    JNIEnv* env, jobject thiz, jlong handle, jstring presetContent) {
+    JNIEnv* env, jobject thiz, jlong handle, jstring presetContent, jboolean smoothTransition) {
     auto projectM = reinterpret_cast<projectm_handle>(handle);
     if (projectM == nullptr || presetContent == nullptr) return;
 
@@ -253,7 +253,7 @@ Java_com_better_nothing_music_vizualizer_projectm_ProjectMBridge_nativeLoadPrese
         return;
     }
 
-    projectm_load_preset_data(projectM, contentStr, true);
+    projectm_load_preset_data(projectM, contentStr, smoothTransition == JNI_TRUE);
     env->ReleaseStringUTFChars(presetContent, contentStr);
 }
 

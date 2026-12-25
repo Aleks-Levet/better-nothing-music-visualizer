@@ -1,19 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/osdContainer"
-    android:layout_width="wrap_content"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_gravity="bottom|center_horizontal"
-    android:layout_marginBottom="36dp"
-    android:layout_marginStart="24dp"
-    android:layout_marginEnd="24dp"
+    android:layout_marginBottom="32dp"
+    android:layout_marginStart="20dp"
+    android:layout_marginEnd="20dp"
     android:orientation="vertical"
-    android:paddingStart="20dp"
-    android:paddingEnd="20dp"
-    android:paddingTop="16dp"
-    android:paddingBottom="16dp"
+    android:padding="20dp"
     android:background="@drawable/osd_background"
-    android:elevation="8dp"
+    android:elevation="12dp"
     android:clickable="false"
     android:focusable="false"
     android:visibility="gone">
@@ -25,174 +22,341 @@
         android:orientation="horizontal"
         android:gravity="center_vertical">
 
-        <TextView
-            android:id="@+id/osdPresetTitle"
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textColor="#FFFFFF"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="Preset Name" />
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/osdPresetTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#FFFFFF"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/osd_default_preset_name" />
+
+            <TextView
+                android:id="@+id/osdPresetCategory"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="#B0B0B0"
+                android:textSize="13sp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/osd_default_category" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/osdFavoriteBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
+            android:layout_marginStart="12dp"
+            android:background="@drawable/osd_badge_bg"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="5dp"
             android:textColor="#FFD700"
-            android:textSize="13sp"
+            android:textSize="12sp"
             android:textStyle="bold"
             android:visibility="gone"
-            android:text="★ FAVORITE" />
+            android:text="@string/osd_favorite_badge" />
     </LinearLayout>
 
     <!-- Divider -->
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginTop="10dp"
-        android:layout_marginBottom="10dp"
+        android:layout_marginTop="14dp"
+        android:layout_marginBottom="14dp"
         android:background="#33FFFFFF" />
 
-    <!-- Gesture Guide Grid -->
-    <GridLayout
-        android:layout_width="wrap_content"
+    <!-- Section Header -->
+    <TextView
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:columnCount="2"
-        android:alignmentMode="alignBounds"
-        android:useDefaultMargins="false">
+        android:layout_marginBottom="10dp"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.05"
+        android:text="@string/osd_guide_header" />
 
-        <!-- Row 1: Horizontal Swipe -->
-        <TextView
-            android:layout_width="wrap_content"
+    <!-- Gestures Vertical List -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:divider="@drawable/osd_item_divider"
+        android:showDividers="middle">
+
+        <!-- Item 1: Swipe Left / Right -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/osd_badge_bg"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:paddingTop="3dp"
-            android:paddingBottom="3dp"
-            android:textColor="#FFFFFF"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:gravity="center"
-            android:text="← / →" />
+            android:paddingVertical="8dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
+            <TextView
+                android:layout_width="95dp"
+                android:layout_height="wrap_content"
+                android:background="@drawable/osd_badge_bg"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="5dp"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:text="@string/osd_badge_swipe_lr" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="14dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:text="@string/osd_gesture_switch_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#C0C0C0"
+                    android:textSize="11sp"
+                    android:text="@string/osd_gesture_switch_desc" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Item 2: Swipe Up -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_gravity="center_vertical"
-            android:textColor="#D0D0D0"
-            android:textSize="12sp"
-            android:text="@string/osd_gesture_swipe_lr_desc" />
+            android:paddingVertical="8dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-        <!-- Row 2: Swipe Up -->
-        <TextView
-            android:layout_width="wrap_content"
+            <TextView
+                android:layout_width="95dp"
+                android:layout_height="wrap_content"
+                android:background="@drawable/osd_badge_bg"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="5dp"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:text="@string/osd_badge_swipe_up" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="14dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:text="@string/osd_gesture_fav_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#C0C0C0"
+                    android:textSize="11sp"
+                    android:text="@string/osd_gesture_fav_desc" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Item 3: Swipe Down -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/osd_badge_bg"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:paddingTop="3dp"
-            android:paddingBottom="3dp"
-            android:textColor="#FFFFFF"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:gravity="center"
-            android:text="↑" />
+            android:paddingVertical="8dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
+            <TextView
+                android:layout_width="95dp"
+                android:layout_height="wrap_content"
+                android:background="@drawable/osd_badge_bg"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="5dp"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:text="@string/osd_badge_swipe_down" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="14dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:text="@string/osd_gesture_exit_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#C0C0C0"
+                    android:textSize="11sp"
+                    android:text="@string/osd_gesture_exit_desc_long" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Item 4: Double Tap -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_marginTop="6dp"
-            android:layout_gravity="center_vertical"
-            android:textColor="#D0D0D0"
-            android:textSize="12sp"
-            android:text="@string/osd_gesture_swipe_up_desc" />
+            android:paddingVertical="8dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-        <!-- Row 3: Swipe Down / Double Tap -->
-        <TextView
-            android:layout_width="wrap_content"
+            <TextView
+                android:layout_width="95dp"
+                android:layout_height="wrap_content"
+                android:background="@drawable/osd_badge_bg"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="5dp"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:text="@string/osd_badge_double_tap" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="14dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:text="@string/osd_gesture_double_tap_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#C0C0C0"
+                    android:textSize="11sp"
+                    android:text="@string/osd_gesture_double_tap_desc" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Item 5: Shake -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/osd_badge_bg"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:paddingTop="3dp"
-            android:paddingBottom="3dp"
-            android:textColor="#FFFFFF"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:gravity="center"
-            android:text="↓ / 2x" />
+            android:paddingVertical="8dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
+            <TextView
+                android:layout_width="95dp"
+                android:layout_height="wrap_content"
+                android:background="@drawable/osd_badge_bg"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="5dp"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:text="@string/osd_badge_shake" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="14dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:text="@string/osd_gesture_shake_title" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#C0C0C0"
+                    android:textSize="11sp"
+                    android:text="@string/osd_gesture_shake_desc" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Item 6: Single Tap -->
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_marginTop="6dp"
-            android:layout_gravity="center_vertical"
-            android:textColor="#D0D0D0"
-            android:textSize="12sp"
-            android:text="@string/osd_gesture_exit_desc" />
+            android:paddingVertical="8dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
-        <!-- Row 4: Shake -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/osd_badge_bg"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:paddingTop="3dp"
-            android:paddingBottom="3dp"
-            android:textColor="#FFFFFF"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:gravity="center"
-            android:text="Shake" />
+            <TextView
+                android:layout_width="95dp"
+                android:layout_height="wrap_content"
+                android:background="@drawable/osd_badge_bg"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="5dp"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:text="@string/osd_badge_tap" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_marginTop="6dp"
-            android:layout_gravity="center_vertical"
-            android:textColor="#D0D0D0"
-            android:textSize="12sp"
-            android:text="@string/osd_gesture_shake_desc" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="14dp"
+                android:orientation="vertical">
 
-        <!-- Row 5: Tap -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/osd_badge_bg"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp"
-            android:paddingTop="3dp"
-            android:paddingBottom="3dp"
-            android:textColor="#FFFFFF"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:gravity="center"
-            android:text="Tap" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:text="@string/osd_gesture_tap_title" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:layout_marginTop="6dp"
-            android:layout_gravity="center_vertical"
-            android:textColor="#D0D0D0"
-            android:textSize="12sp"
-            android:text="@string/osd_gesture_tap_desc" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#C0C0C0"
+                    android:textSize="11sp"
+                    android:text="@string/osd_gesture_tap_desc_long" />
+            </LinearLayout>
+        </LinearLayout>
 
-    </GridLayout>
+    </LinearLayout>
 
 </LinearLayout>
