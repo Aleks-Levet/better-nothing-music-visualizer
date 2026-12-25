@@ -27,11 +27,13 @@ class UdpNetworkSync(private val context: Context) {
         private const val DISCOVERY_RESPONSE_PORT = 8891
         private const val STREAMING_PORT = 8889
         private const val LATENCY_PORT = 8890
+        private const val PRESET_SYNC_PORT = 8892
         private const val MULTICAST_GROUP_IP = "224.0.0.167"
         private const val DISCOVERY_MSG = "BNMV_DISCOVER"
         private const val HOST_MSG_PREFIX = "BNMV_HOST"
         private const val PING_PREFIX = "BNMV_PING"
         private const val PONG_PREFIX = "BNMV_PONG"
+        private const val PRESET_MSG_PREFIX = "BNMV_PRESET"
         private const val PROTOCOL_VERSION = "6.0.made.by.aleks.levet"
         private const val CLIENT_TIMEOUT_MS = 6000L
         private const val HOST_STREAMING_TIMEOUT_MS = 7000L
@@ -55,6 +57,7 @@ class UdpNetworkSync(private val context: Context) {
     private var streamingSocket: DatagramSocket? = null
     private var listeningSocket: DatagramSocket? = null
     private var pingResponderSocket: DatagramSocket? = null
+    private var presetSyncSocket: MulticastSocket? = null
 
     private val _clientIps = MutableStateFlow<Map<InetAddress, Int?>>(emptyMap())
     val clientIps = _clientIps.asStateFlow()
@@ -65,6 +68,7 @@ class UdpNetworkSync(private val context: Context) {
     @Volatile private var isBroadcasting = false
     @Volatile private var isDiscovering = false
     @Volatile private var isListening = false
+    @Volatile private var isListeningPreset = false
     @Volatile private var listeningGeneration = 0L
     @Volatile private var isMeasuringLatency = false
     @Volatile private var isRespondingToPings = false
@@ -724,6 +728,107 @@ class UdpNetworkSync(private val context: Context) {
         } catch (e: Exception) {
             null
         }
+    }
+
+    // --- Preset Synchronization ---
+
+    fun sendPresetSync(presetName: String) {
+        if (!hasLocalNetworkPermission()) return
+        val msg = "$PRESET_MSG_PREFIX;$presetName".toByteArray()
+        generalExecutor.execute {
+            var socket: DatagramSocket? = null
+            try {
+                socket = DatagramSocket().apply { broadcast = true }
+                val clients = _clientIps.value.keys
+                for (ip in clients) {
+                    try {
+                        socket.send(DatagramPacket(msg, msg.size, ip, PRESET_SYNC_PORT))
+                    } catch (e: Exception) {}
+                }
+                try {
+                    socket.send(DatagramPacket(msg, msg.size, multicastGroupAddress, PRESET_SYNC_PORT))
+                } catch (e: Exception) {}
+                val targets = getBroadcastAddresses()
+                for (target in targets) {
+                    try {
+                        socket.send(DatagramPacket(msg, msg.size, target, PRESET_SYNC_PORT))
+                    } catch (e: Exception) {}
+                }
+                Log.i(TAG, "PresetSync: Sent preset sync '$presetName'")
+            } catch (e: Exception) {
+                Log.e(TAG, "PresetSync: Failed to send preset sync", e)
+            } finally {
+                socket?.close()
+            }
+        }
+    }
+
+    fun startPresetSyncListener(onPresetReceived: (String) -> Unit) {
+        if (isListeningPreset) return
+        if (!hasLocalNetworkPermission()) return
+        isListeningPreset = true
+        acquireMulticastLock()
+
+        broadcastExecutor.execute {
+            var socket: MulticastSocket? = null
+            var joinedIfs = emptyList<NetworkInterface>()
+            try {
+                socket = MulticastSocket(null).apply {
+                    reuseAddress = true
+                    soTimeout = 1000
+                }
+                socket.bind(InetSocketAddress(InetAddress.getByName("0.0.0.0"), PRESET_SYNC_PORT))
+                presetSyncSocket = socket
+                joinedIfs = joinMulticastGroup(socket)
+
+                val buffer = ByteArray(1024)
+                Log.i(TAG, "PresetSync: Started listening on port $PRESET_SYNC_PORT")
+
+                while (isListeningPreset && !socket.isClosed) {
+                    try {
+                        val packet = DatagramPacket(buffer, buffer.size)
+                        socket.receive(packet)
+                        if (isLocalAddress(packet.address)) continue
+
+                        val msg = String(packet.data, 0, packet.length)
+                        if (msg.startsWith(PRESET_MSG_PREFIX)) {
+                            val parts = msg.split(";", limit = 2)
+                            if (parts.size >= 2) {
+                                val presetName = parts[1]
+                                Log.i(TAG, "PresetSync: Received preset sync '$presetName' from ${packet.address}")
+                                onPresetReceived(presetName)
+                            }
+                        }
+                    } catch (e: java.net.SocketTimeoutException) {
+                        // Timeout, continue
+                    } catch (e: Exception) {
+                        if (isListeningPreset && !socket.isClosed) {
+                            Log.w(TAG, "PresetSync receive error: ${e.message}")
+                            Thread.sleep(100)
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                if (isListeningPreset) {
+                    Log.e(TAG, "PresetSync listener error", e)
+                }
+            } finally {
+                socket?.let { leaveMulticastGroup(it, joinedIfs) }
+                socket?.close()
+                if (presetSyncSocket == socket) {
+                    presetSyncSocket = null
+                    isListeningPreset = false
+                }
+                releaseMulticastLock()
+                Log.i(TAG, "PresetSync: Stopped listening")
+            }
+        }
+    }
+
+    fun stopPresetSyncListener() {
+        isListeningPreset = false
+        presetSyncSocket?.close()
+        presetSyncSocket = null
     }
 
     // --- Streaming (Host Mode) ---

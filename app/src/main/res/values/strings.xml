@@ -501,6 +501,11 @@
     <string name="welcome_tour_media_projection_body_1" tools:ignore="MissingTranslation">To capture currently playing audio, this app can use the Media Projection audio source.\n\nMedia Projection is Android\'s proper, high-quality audio source. Its screen-share prompt can look scary, but BNMV only receives the audio stream: it does not see, record or save your screen.</string>
     <string name="welcome_tour_media_projection_body_spotify" tools:ignore="MissingTranslation">Some apps, including Spotify and TikTok, may block audio capture. BNMV cannot bypass that restriction without root access.</string>
     <string name="welcome_tour_media_projection_body_3" tools:ignore="MissingTranslation">Optional: after a one-time setup with Shizuku, use Audio Setup → Bypass Screen Share Popup to hide this prompt. Root is not needed for the Shizuku step.</string>
+    <string name="welcome_tour_discord_title" tools:ignore="MissingTranslation">Join our Community!</string>
+    <string name="welcome_tour_discord_body" tools:ignore="MissingTranslation">Connect with our community, get help, request features, report bugs, test future versions of BNMV, and chat with the developer of BNMV himself! \n\n Just join the discord server!</string>
+    <string name="welcome_tour_discord_button" tools:ignore="MissingTranslation">Join the Discord Server</string>
+    <string name="welcome_tour_translate_title" tools:ignore="MissingTranslation">Want to help translate the app?</string>
+    <string name="welcome_tour_translate_subtitle" tools:ignore="MissingTranslation">Join our Discord server to contribute translations!</string>
     <string name="welcome_tour_getting_started_title" tools:ignore="MissingTranslation">Ready to use this awesome app ??</string>
     <string name="welcome_tour_step_audio_title" tools:ignore="MissingTranslation">Choose the source</string>
     <string name="welcome_tour_step_audio_body" tools:ignore="MissingTranslation">Select the audio source you want</string>
@@ -527,6 +532,8 @@
     <string name="milkdrop_filter_favorites_only" tools:ignore="MissingTranslation">Favorites Only</string>
     <string name="milkdrop_filter_bnmv_optimized" tools:ignore="MissingTranslation">BNMV</string>
     <string name="milkdrop_filter_all_presets" tools:ignore="MissingTranslation">All Presets</string>
+    <string name="milkdrop_categories" tools:ignore="MissingTranslation">Preset categories</string>
+    <string name="milkdrop_categories_desc" tools:ignore="MissingTranslation">Choose which categories to include when using All Presets.</string>
     <string name="milkdrop_visualizer_quality" tools:ignore="MissingTranslation">Visualizer quality</string>
     <string name="milkdrop_visualizer_quality_desc" tools:ignore="MissingTranslation">Lower the render resolution to reduce load.</string>
     <string name="milkdrop_render_resolution" tools:ignore="MissingTranslation">Render resolution</string>
@@ -538,13 +545,39 @@
     <string name="milkdrop_seconds_format" tools:ignore="MissingTranslation">%d seconds</string>
     <string name="milkdrop_5_seconds" tools:ignore="MissingTranslation">5 sec</string>
     <string name="milkdrop_100_seconds" tools:ignore="MissingTranslation">100 sec</string>
-    <string name="milkdrop_downloading_presets" tools:ignore="MissingTranslation">Downloading Milkdrop preset pack...</string>
-    <string name="milkdrop_downloading_presets_progress" tools:ignore="MissingTranslation">Downloading Milkdrop preset pack (%d%%)...</string>
+    <string name="milkdrop_downloading_presets" tools:ignore="MissingTranslation">Downloading Milkdrop preset pack…</string>
+    <string name="milkdrop_downloading_presets_progress" tools:ignore="MissingTranslation">Downloading Milkdrop preset pack (%d%%)…</string>
     <string name="milkdrop_no_preset_favorite" tools:ignore="MissingTranslation">No Milkdrop preset to favorite</string>
     <string name="milkdrop_added_to_favorites" tools:ignore="MissingTranslation">Added to favorites</string>
     <string name="milkdrop_removed_from_favorites" tools:ignore="MissingTranslation">Removed from favorites</string>
     <string name="milkdrop_favorite_status_format" tools:ignore="MissingTranslation">%1$s: %2$s</string>
+    <string name="milkdrop_favorite_presets_title" tools:ignore="MissingTranslation">Favorite Presets</string>
+    <string name="milkdrop_favorite_presets_subtitle" tools:ignore="MissingTranslation">View favorite presets and share JSON</string>
+    <string name="milkdrop_no_favorite_presets" tools:ignore="MissingTranslation">No favorite presets yet. Swipe up or star presets while viewing the visualizer to add favorites.</string>
+    <string name="milkdrop_share_json_button" tools:ignore="MissingTranslation">Share JSON</string>
     <string name="milkdrop_swipe_preset_hint" tools:ignore="MissingTranslation">← Swipe left to change the preset</string>
+    <string name="osd_favorite_badge" tools:ignore="MissingTranslation">★ FAVORITE</string>
+    <string name="osd_default_preset_name" tools:ignore="MissingTranslation">Preset Name</string>
+    <string name="osd_default_category" tools:ignore="MissingTranslation">Milkdrop Visualizer</string>
+    <string name="osd_guide_header" tools:ignore="MissingTranslation">GESTURE CONTROLS GUIDE</string>
+    <string name="osd_gesture_switch_title" tools:ignore="MissingTranslation">Switch Preset</string>
+    <string name="osd_gesture_switch_desc" tools:ignore="MissingTranslation">Swipe left or right to change to the next or previous preset.</string>
+    <string name="osd_gesture_fav_title" tools:ignore="MissingTranslation">Toggle Favorite</string>
+    <string name="osd_gesture_fav_desc" tools:ignore="MissingTranslation">Swipe up to add or remove current preset from favorites.</string>
+    <string name="osd_gesture_exit_title" tools:ignore="MissingTranslation">Exit Visualizer</string>
+    <string name="osd_gesture_exit_desc_long" tools:ignore="MissingTranslation">Swipe down to close the full-screen visualizer.</string>
+    <string name="osd_gesture_double_tap_title" tools:ignore="MissingTranslation">Quick Exit</string>
+    <string name="osd_gesture_double_tap_desc" tools:ignore="MissingTranslation">Double tap anywhere to instantly exit the visualizer.</string>
+    <string name="osd_gesture_shake_title" tools:ignore="MissingTranslation">Random Preset</string>
+    <string name="osd_gesture_shake_desc" tools:ignore="MissingTranslation">Shake your device to switch to a random preset.</string>
+    <string name="osd_gesture_tap_title" tools:ignore="MissingTranslation">Show / Hide Guide</string>
+    <string name="osd_gesture_tap_desc_long" tools:ignore="MissingTranslation">Tap screen anytime to show or dismiss this OSD guide.</string>
+    <string name="osd_badge_swipe_lr" tools:ignore="MissingTranslation">Swipe ← / →</string>
+    <string name="osd_badge_swipe_up" tools:ignore="MissingTranslation">Swipe ↑</string>
+    <string name="osd_badge_swipe_down" tools:ignore="MissingTranslation">Swipe ↓</string>
+    <string name="osd_badge_double_tap" tools:ignore="MissingTranslation">Double Tap</string>
+    <string name="osd_badge_shake" tools:ignore="MissingTranslation">Shake Phone</string>
+    <string name="osd_badge_tap" tools:ignore="MissingTranslation">Single Tap</string>
     <string name="fullscreen_flicker_warning_title" tools:ignore="MissingTranslation">Extreme Flicker Warning</string>
     <string name="fullscreen_flicker_warning_message" tools:ignore="MissingTranslation">Warning: The full-screen visualizer features extreme flickering, strobe effects, and rapid color changes. This may cause discomfort or trigger seizures for photosensitive individuals. Avoid starting at it for too long.</string>
     <string name="fullscreen_flicker_warning_button_wait" tools:ignore="MissingTranslation">Read before skipping (%d)</string>
@@ -569,6 +602,8 @@
     <string name="remove_color_stop" tools:ignore="MissingTranslation">Remove Color Stop</string>
     <string name="move_color_stop_left" tools:ignore="MissingTranslation">Move color stop left</string>
     <string name="move_color_stop_right" tools:ignore="MissingTranslation">Move color stop right</string>
+    <string name="milkdrop_sync_presets_udp" tools:ignore="MissingTranslation">Sync with connected devices</string>
+    <string name="milkdrop_sync_presets_udp_desc" tools:ignore="MissingTranslation">Synchronize Fullscreen Visualizer preset changes across devices connected to you</string>
     <string name="pick_color_stop_format" tools:ignore="MissingTranslation">Pick Color for Stop #%d:</string>
     <string name="app_blacklist_summary_format" tools:ignore="MissingTranslation">%1$d apps (%2$d blacklisted)</string>
 </resources>

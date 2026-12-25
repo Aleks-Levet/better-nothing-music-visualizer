@@ -64,7 +64,6 @@ public class IdleBreathingService extends Service {
     private final SharedPreferences.OnSharedPreferenceChangeListener mSettingsListener =
             this::onSettingsChanged;
     private volatile boolean mStopping;
-    private volatile boolean mCaptureShouldBeRunning;
     private int mDeviceType = DeviceProfile.DEVICE_UNKNOWN;
     private volatile boolean mSessionOpen;
     private volatile boolean mMatrixConnected;
@@ -89,7 +88,7 @@ public class IdleBreathingService extends Service {
         @Override
         public void run() {
             if (mStopping) return;
-            if (AudioCaptureService.isRunning() || mCaptureShouldBeRunning) {
+            if (AudioCaptureService.isRunning()) {
                 beginFadeOut();
             }
 
@@ -195,15 +194,10 @@ public class IdleBreathingService extends Service {
         mAnimationThread.start();
         mHandler = new Handler(mAnimationThread.getLooper());
         SharedPreferences prefs = getSharedPreferences("viz_prefs", MODE_PRIVATE);
-        mCaptureShouldBeRunning = prefs.getBoolean("should_be_running", false);
         prefs.registerOnSharedPreferenceChangeListener(mSettingsListener);
     }
 
     private void onSettingsChanged(SharedPreferences prefs, String key) {
-        if ("should_be_running".equals(key)) {
-            mCaptureShouldBeRunning = prefs.getBoolean("should_be_running", false);
-            return;
-        }
         if (mRenderer == null) return;
 
         switch (key) {
@@ -369,8 +363,7 @@ public class IdleBreathingService extends Service {
             return START_NOT_STICKY;
         }
 
-        if (AudioCaptureService.isRunning()
-                || getSharedPreferences("viz_prefs", MODE_PRIVATE).getBoolean("should_be_running", false)) {
+        if (AudioCaptureService.isRunning()) {
             stopSelf(startId);
             return START_NOT_STICKY;
         }

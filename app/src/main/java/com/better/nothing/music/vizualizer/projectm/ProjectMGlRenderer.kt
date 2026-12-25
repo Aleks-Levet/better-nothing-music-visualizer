@@ -16,6 +16,7 @@ class ProjectMGlRenderer(
     @Volatile private var currentPresetContent: String? = null
     @Volatile private var pendingPresetPath: String? = null
     @Volatile private var pendingPresetContent: String? = null
+    @Volatile private var pendingSmoothTransition: Boolean = true
     private var silenceStartedAtMs: Long? = null
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
@@ -29,11 +30,13 @@ class ProjectMGlRenderer(
             currentPresetContent = null
             pendingPresetPath = null
             pendingPresetContent = null
+            pendingSmoothTransition = true
         } else {
             (pendingPresetContent ?: currentPresetContent)?.let { content ->
                 bridge.loadPresetString(content)
                 currentPresetContent = content
                 pendingPresetContent = null
+                pendingSmoothTransition = true
             }
         }
     }
@@ -48,12 +51,14 @@ class ProjectMGlRenderer(
             bridge.loadPreset(path)
             currentPresetPath = path
             pendingPresetPath = null
+            pendingSmoothTransition = true
         }
 
         pendingPresetContent?.let { content ->
             bridge.loadPresetString(content)
             currentPresetContent = content
             pendingPresetContent = null
+            pendingSmoothTransition = true
         }
 
         val rawFft = MainActivity.serviceStatic?.latestRawFFT
@@ -90,16 +95,18 @@ class ProjectMGlRenderer(
         bridge.touchCancel()
     }
 
-    fun loadPreset(presetPath: String) {
+    fun loadPreset(presetPath: String, smoothTransition: Boolean = true) {
         currentPresetContent = null
         pendingPresetContent = null
         pendingPresetPath = presetPath
+        pendingSmoothTransition = smoothTransition
     }
 
-    fun loadPresetString(presetContent: String) {
+    fun loadPresetString(presetContent: String, smoothTransition: Boolean = true) {
         currentPresetPath = null
         pendingPresetPath = null
         pendingPresetContent = presetContent
+        pendingSmoothTransition = smoothTransition
     }
 
     companion object {

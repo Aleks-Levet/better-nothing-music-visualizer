@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.better.nothing.music.vizualizer.ui.ActuatorSettingsLayout
+import com.better.nothing.music.vizualizer.ui.CompactSliderHeader
 import com.better.nothing.music.vizualizer.ui.BnmvAlertDialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.better.nothing.music.vizualizer.R
@@ -187,13 +188,13 @@ internal fun GlyphsScreen(
                 showEasterEggPopup = true
             },
             intensityControl = {
-                CardHeader(
-                    title = stringResource(
-                        R.string.flashlight_better_intensity_label,
-                        maxBrightness
-                    ),
-                    centerTitle = true
+                val labelStr = stringResource(R.string.flashlight_better_intensity_label, maxBrightness)
+                val titleStr = if (labelStr.contains(":")) labelStr.substringBefore(":").trim() else "Flash Brightness"
+                CompactSliderHeader(
+                    title = titleStr,
+                    value = maxBrightness.toString()
                 )
+                Spacer(modifier = Modifier.height(2.dp))
                 ExpressiveSlider(
                     value = maxBrightness.toFloat(),
                     onValueChange = { onMaxBrightnessChanged(it.toInt()) },
@@ -229,13 +230,13 @@ internal fun GlyphsScreen(
             beatSensitivity = beatSensitivity,
             onBeatSensitivityChanged = { viewModel.setPhone3aLiteBeatSensitivity(it) },
             amplitudeModeContent = {
-                CardHeader(
-                    title = stringResource(
-                        R.string.flashlight_threshold_label,
-                        threshold
-                    ),
-                    centerTitle = true
+                val threshStr = stringResource(R.string.flashlight_threshold_label, threshold)
+                val threshTitle = if (threshStr.contains(":")) threshStr.substringBefore(":").trim() else "Threshold"
+                CompactSliderHeader(
+                    title = threshTitle,
+                    value = String.format("%.2f", threshold)
                 )
+                Spacer(modifier = Modifier.height(2.dp))
                 ExpressiveSlider(
                     value = threshold,
                     onValueChange = { viewModel.setPhone3aLiteThreshold(it) },
@@ -869,27 +870,6 @@ fun GammaSlider(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun CompactSliderHeader(title: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = title,
-            modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Bold
-        )
-        Text(
-            text = value,
-            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
-            style = MaterialTheme.typography.bodyMedium
-        )
     }
 }
 

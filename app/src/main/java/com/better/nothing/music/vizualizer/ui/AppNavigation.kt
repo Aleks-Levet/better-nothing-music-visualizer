@@ -1,9 +1,13 @@
 package com.better.nothing.music.vizualizer.ui
 
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.core.EaseOutCubic
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.clickable
@@ -19,9 +23,15 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
@@ -71,26 +81,42 @@ internal fun MainNavigationHost(
         enterTransition = {
             slideInHorizontally(
                 initialOffsetX = { it },
-                animationSpec = tween(360, easing = EaseOutCubic)
-            ) + fadeIn(animationSpec = tween(220))
+                animationSpec = tween(400, easing = EaseOutCubic)
+            ) + scaleIn(
+                initialScale = 0.94f,
+                transformOrigin = TransformOrigin(0f, 0.5f),
+                animationSpec = tween(400, easing = EaseOutCubic)
+            ) + fadeIn(animationSpec = tween(400, easing = EaseOutCubic))
         },
         exitTransition = {
             slideOutHorizontally(
-                targetOffsetX = { -it / 5 },
-                animationSpec = tween(300, easing = EaseOutCubic)
-            ) + fadeOut(animationSpec = tween(180))
+                targetOffsetX = { -it / 4 },
+                animationSpec = tween(350, easing = EaseOutCubic)
+            ) + scaleOut(
+                targetScale = 0.92f,
+                transformOrigin = TransformOrigin(0f, 0.5f),
+                animationSpec = tween(350, easing = EaseOutCubic)
+            ) + fadeOut(animationSpec = tween(350, easing = EaseOutCubic))
         },
         popEnterTransition = {
             slideInHorizontally(
                 initialOffsetX = { -it / 5 },
-                animationSpec = tween(360, easing = EaseOutCubic)
-            ) + fadeIn(animationSpec = tween(220))
+                animationSpec = tween(400, easing = EaseOutCubic)
+            ) + scaleIn(
+                initialScale = 0.92f,
+                transformOrigin = TransformOrigin(0f, 0.5f),
+                animationSpec = tween(400, easing = EaseOutCubic)
+            ) + fadeIn(animationSpec = tween(400, easing = EaseOutCubic))
         },
         popExitTransition = {
             slideOutHorizontally(
                 targetOffsetX = { it },
-                animationSpec = tween(360, easing = EaseOutCubic)
-            ) + fadeOut(animationSpec = tween(220))
+                animationSpec = tween(400, easing = EaseOutCubic)
+            ) + scaleOut(
+                targetScale = 0.88f,
+                transformOrigin = TransformOrigin(0f, 0.5f),
+                animationSpec = tween(400, easing = EaseOutCubic)
+            ) + fadeOut(animationSpec = tween(400, easing = EaseOutCubic))
         }
     ) {
         composable(AppNavigationRoutes.HOME) {}
@@ -98,6 +124,7 @@ internal fun MainNavigationHost(
         composable(AppNavigationRoutes.ABOUT) {
             SecondaryDestinationFrame(
                 isTablet = isTablet,
+                navController = navController,
                 onDismiss = { navController.popBackStack() }
             ) {
                 AboutScreen(
@@ -120,6 +147,7 @@ internal fun MainNavigationHost(
         composable(AppNavigationRoutes.LICENSE) {
             SecondaryDestinationFrame(
                 isTablet = isTablet,
+                navController = navController,
                 onDismiss = { navController.popBackStack() }
             ) {
                 LaunchedEffect(viewModel) {
@@ -132,6 +160,7 @@ internal fun MainNavigationHost(
         composable(AppNavigationRoutes.STATS) {
             SecondaryDestinationFrame(
                 isTablet = isTablet,
+                navController = navController,
                 onDismiss = { navController.popBackStack() }
             ) {
                 StatsScreen(viewModel = viewModel)
@@ -141,6 +170,7 @@ internal fun MainNavigationHost(
         composable(AppNavigationRoutes.APP_BLACKLIST) {
             SecondaryDestinationFrame(
                 isTablet = isTablet,
+                navController = navController,
                 onDismiss = { navController.popBackStack() }
             ) {
                 AppBlacklistScreen(
@@ -153,6 +183,7 @@ internal fun MainNavigationHost(
         composable(AppNavigationRoutes.IDLE_BREATHING_SETTINGS) {
             SecondaryDestinationFrame(
                 isTablet = isTablet,
+                navController = navController,
                 onDismiss = { navController.popBackStack() }
             ) {
                 IdleBreathingSettingsScreen(viewModel = viewModel)
@@ -162,6 +193,7 @@ internal fun MainNavigationHost(
         composable(AppNavigationRoutes.PROJECTM_SETTINGS) {
             SecondaryDestinationFrame(
                 isTablet = isTablet,
+                navController = navController,
                 onDismiss = { navController.popBackStack() }
             ) {
                 ProjectMSettingsScreen(onBack = { navController.popBackStack() })
@@ -171,6 +203,7 @@ internal fun MainNavigationHost(
         composable(AppNavigationRoutes.WELCOME_TOUR) {
             SecondaryDestinationFrame(
                 isTablet = isTablet,
+                navController = navController,
                 onDismiss = {},
                 dismissOnBackdropTap = false
             ) {
@@ -192,12 +225,74 @@ internal fun MainNavigationHost(
 @Composable
 private fun SecondaryDestinationFrame(
     isTablet: Boolean,
+    navController: NavHostController,
     onDismiss: () -> Unit,
     dismissOnBackdropTap: Boolean = true,
     content: @Composable () -> Unit
 ) {
     if (!isTablet) {
-        content()
+        var backProgress by remember { mutableStateOf(0f) }
+        var touchPivotX by remember { mutableStateOf(0.5f) }
+        var touchPivotY by remember { mutableStateOf(0.5f) }
+        var boxHeight by remember { mutableStateOf(1f) }
+
+        PredictiveBackHandler(enabled = true) { progress ->
+            try {
+                progress.collect { backEvent ->
+                    backProgress = backEvent.progress
+                    touchPivotX = if (backEvent.swipeEdge == androidx.activity.BackEventCompat.EDGE_LEFT) 0f else 1f
+                    touchPivotY = if (boxHeight > 0f) (backEvent.touchY / boxHeight).coerceIn(0f, 1f) else 0.5f
+                }
+                onDismiss()
+                animate(
+                    initialValue = backProgress,
+                    targetValue = 1f,
+                    animationSpec = tween(200, easing = EaseOutCubic)
+                ) { value, _ ->
+                    backProgress = value
+                }
+            } catch (_: Exception) {
+                animate(
+                    initialValue = backProgress,
+                    targetValue = 0f,
+                    animationSpec = tween(250, easing = EaseOutCubic)
+                ) { value, _ ->
+                    backProgress = value
+                }
+            } finally {
+                backProgress = 0f
+            }
+        }
+
+        val cornerRadius = 32.dp * backProgress
+        val elevation = 16.dp * backProgress
+        val scale = 1f - 0.12f * backProgress
+        val alpha = 1f - 0.15f * backProgress
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .onSizeChanged { boxHeight = it.height.toFloat() }
+        ) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                        transformOrigin = TransformOrigin(touchPivotX, touchPivotY)
+                        this.alpha = alpha
+                    }
+                    .clip(RoundedCornerShape(cornerRadius)),
+                shape = RoundedCornerShape(cornerRadius),
+                color = MaterialTheme.colorScheme.background,
+                shadowElevation = elevation
+            ) {
+                Box(Modifier.fillMaxSize()) {
+                    content()
+                }
+            }
+        }
         return
     }
 
@@ -223,7 +318,7 @@ private fun SecondaryDestinationFrame(
                 .fillMaxHeight(0.94f),
             shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.background,
-            shadowElevation = 24.dp
+            shadowElevation = 24.dp,
         ) {
             Box(Modifier.fillMaxSize()) {
                 content()

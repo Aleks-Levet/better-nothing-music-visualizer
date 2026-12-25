@@ -22,8 +22,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import android.content.Intent
-import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
+import androidx.core.content.res.ResourcesCompat
 import com.better.nothing.music.vizualizer.service.AudioCaptureService
 import com.better.nothing.music.vizualizer.ui.MainViewModel
 import com.better.nothing.music.vizualizer.ui.TrampolineActivity
@@ -42,7 +41,10 @@ class ProjectMFullscreenActivity : ComponentActivity() {
     private lateinit var visualizerView: ProjectMVisualizerView
     private lateinit var progressBar: ProgressBar
     private lateinit var statusText: TextView
-    private lateinit var swipeHintView: TextView
+    private lateinit var osdContainer: View
+    private lateinit var osdPresetTitle: TextView
+    private lateinit var osdPresetCategory: TextView
+    private lateinit var osdFavoriteBadge: TextView
     private lateinit var presetManager: ProjectMPresetManager
     private lateinit var projectMSettings: ProjectMSettings
 
@@ -51,11 +53,14 @@ class ProjectMFullscreenActivity : ComponentActivity() {
     private var currentPresetFile: File? = null
     private var activePresetFilter: ProjectMSettings.PresetFilter? = null
     private var longPressActive = false
+    private val osdHandler = Handler(Looper.getMainLooper())
+    private val fadeOutRunnable = Runnable { hideOsd() }
     private val sensorManager by lazy { getSystemService(SENSOR_SERVICE) as SensorManager }
     private val gravity = FloatArray(3)
     private var hasGravityEstimate = false
     private var lastShakeAtMs = 0L
     private var activityResumed = false
+    private var isFromNetworkSync = false
     private val autoSwitchHandler = Handler(Looper.getMainLooper())
     private val autoSwitchRunnable = Runnable {
         if (activityResumed) {
@@ -84,6 +89,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         }
 
         // Immersive full-screen window flags
+        @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility = (
             View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                 or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
@@ -160,6 +166,11 @@ class ProjectMFullscreenActivity : ComponentActivity() {
                 finish()
                 return true
             }
+
+            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                toggleOsd()
+                return true
+            }
         })
 
         visualizerView.setOnTouchListener { _, event ->
@@ -230,29 +241,22 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         loadingContainer.addView(statusText)
         rootLayout.addView(loadingContainer)
 
-        swipeHintView = TextView(this).apply {
-            text = getString(R.string.milkdrop_swipe_preset_hint)
-            contentDescription = text
-            textSize = 16f
-            setTextColor(Color.WHITE)
-            gravity = android.view.Gravity.CENTER
-            setPadding(20.dp, 12.dp, 20.dp, 12.dp)
-            background = GradientDrawable().apply {
-                setColor(0x99000000.toInt())
-                cornerRadius = 24.dp.toFloat()
+        // On-Screen Display (OSD) layout explaining gestures & showing preset info
+        val osdView = layoutInflater.inflate(R.layout.osd_fullscreen_visualizer, rootLayout, false)
+        osdContainer = osdView.findViewById(R.id.osdContainer)
+        osdPresetTitle = osdView.findViewById(R.id.osdPresetTitle)
+        osdPresetCategory = osdView.findViewById(R.id.osdPresetCategory)
+        osdFavoriteBadge = osdView.findViewById(R.id.osdFavoriteBadge)
+        try {
+            val font = ResourcesCompat.getFont(this, R.font.ndot57)
+            if (font != null) {
+                osdPresetTitle.typeface = font
+                osdPresetCategory.typeface = font
             }
-            isClickable = false
-            isFocusable = false
-            visibility = View.GONE
-            layoutParams = FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL
-            ).apply {
-                bottomMargin = 72.dp
-            }
+        } catch (_: Exception) {
+            // Fall back to default typeface
         }
-        rootLayout.addView(swipeHintView)
+        rootLayout.addView(osdView)
 
         setContentView(rootLayout)
 
@@ -284,7 +288,13 @@ class ProjectMFullscreenActivity : ComponentActivity() {
 
             presetFiles = getSwitchablePresets()
             if (presetFiles.isNotEmpty()) {
-                val vibrantPreset = presetFiles.firstOrNull { file ->
+                val savedPath = projectMSettings.lastPresetPath
+                val savedPreset = savedPath?.let { path ->
+                    presetFiles.find { file ->
+                        file.absolutePath == path || file.absolutePath.endsWith(path) || file.name.equals(File(path).name, ignoreCase = true)
+                    }
+                }
+                val vibrantPreset = savedPreset ?: presetFiles.firstOrNull { file ->
                     val path = file.absolutePath.lowercase()
                     (path.contains("fractal") || path.contains("geometric") || path.contains("hypnotic") || path.contains("supernova") || path.contains("dancer")) &&
                         !path.contains("black") && !path.contains("transition")
@@ -292,8 +302,9 @@ class ProjectMFullscreenActivity : ComponentActivity() {
 
                 currentPresetIndex = presetFiles.indexOf(vibrantPreset).coerceAtLeast(0)
                 currentPresetFile = vibrantPreset
+                projectMSettings.lastPresetPath = vibrantPreset.absolutePath
                 visualizerView.loadPreset(vibrantPreset.absolutePath)
-                showSwipePresetHintIfNeeded()
+                updateOsdAndShow()
                 scheduleAutoSwitch()
             } else {
                 loadFallbackPreset()
@@ -309,7 +320,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
                     .equals(TRANSITION_PRESET_CATEGORY, ignoreCase = true)
             }
             .sortedBy { it.absolutePath }
-        return presetManager.filterPresets(switchablePresets, projectMSettings.presetFilter)
+        return presetManager.filterPresets(switchablePresets, projectMSettings.presetFilter, projectMSettings)
     }
 
     private fun refreshPresetsForFilter() {
@@ -328,24 +339,16 @@ class ProjectMFullscreenActivity : ComponentActivity() {
     }
 
     private fun switchPreset(direction: Int) {
-        swipeHintView.visibility = View.GONE
         if (presetFiles.isEmpty()) {
             presetFiles = getSwitchablePresets()
         }
         if (presetFiles.isEmpty()) return
 
         currentPresetIndex = (currentPresetIndex + direction + presetFiles.size) % presetFiles.size
-        displayPreset(presetFiles[currentPresetIndex])
+        displayPreset(presetFiles[currentPresetIndex], showFeedback = true, smoothTransition = false)
     }
 
-    private fun showSwipePresetHintIfNeeded() {
-        if (!projectMSettings.hasSeenSwipePresetHint && presetFiles.size > 1) {
-            swipeHintView.visibility = View.VISIBLE
-            projectMSettings.hasSeenSwipePresetHint = true
-        }
-    }
-
-    private fun switchToRandomPreset(showFeedback: Boolean = true) {
+    private fun switchToRandomPreset(showFeedback: Boolean = true, smoothTransition: Boolean = false) {
         if (presetFiles.isEmpty()) {
             presetFiles = getSwitchablePresets()
         }
@@ -354,17 +357,40 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         val currentIndex = currentPresetIndex.coerceIn(presetFiles.indices)
         val randomOffset = Random.nextInt(presetFiles.size - 1)
         currentPresetIndex = if (randomOffset >= currentIndex) randomOffset + 1 else randomOffset
-        displayPreset(presetFiles[currentPresetIndex], showFeedback)
+        displayPreset(presetFiles[currentPresetIndex], showFeedback, smoothTransition)
     }
 
-    private fun displayPreset(preset: File, showFeedback: Boolean = true) {
+    private fun displayPreset(preset: File, showFeedback: Boolean = true, smoothTransition: Boolean = false) {
         currentPresetFile = preset
-        visualizerView.loadPreset(preset.absolutePath)
+        projectMSettings.lastPresetPath = preset.absolutePath
+        visualizerView.loadPreset(preset.absolutePath, smoothTransition)
+        if (!isFromNetworkSync && projectMSettings.syncPresetsOverUdp) {
+            val relativePath = try {
+                preset.relativeTo(presetManager.presetsDir).path
+            } catch (_: Exception) {
+                preset.name
+            }
+            AudioCaptureService.sInstance?.udpSync?.sendPresetSync(relativePath)
+        }
         if (showFeedback) {
             visualizerView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-            Toast.makeText(this, preset.nameWithoutExtension, Toast.LENGTH_SHORT).show()
         }
+        updateOsdAndShow()
         scheduleAutoSwitch()
+    }
+
+    private fun handleNetworkPresetSync(presetName: String) {
+        if (!projectMSettings.syncPresetsOverUdp) return
+        val targetFile = presetManager.getPresetFile(presetName)
+        if (targetFile != null && targetFile != currentPresetFile) {
+            isFromNetworkSync = true
+            val index = presetFiles.indexOf(targetFile)
+            if (index >= 0) {
+                currentPresetIndex = index
+            }
+            displayPreset(targetFile, showFeedback = true, smoothTransition = true)
+            isFromNetworkSync = false
+        }
     }
 
     private fun toggleCurrentFavorite() {
@@ -374,18 +400,63 @@ class ProjectMFullscreenActivity : ComponentActivity() {
             return
         }
 
-        val isFavorite = presetManager.toggleFavorite(preset)
-        val status = getString(
-            if (isFavorite) R.string.milkdrop_added_to_favorites
-            else R.string.milkdrop_removed_from_favorites
-        )
+        presetManager.toggleFavorite(preset)
         visualizerView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-        Toast.makeText(
-            this,
-            getString(R.string.milkdrop_favorite_status_format, status, preset.nameWithoutExtension),
-            Toast.LENGTH_SHORT
-        ).show()
         refreshPresetsForFilter()
+        updateOsdAndShow()
+    }
+
+    private fun updateOsdAndShow() {
+        val preset = currentPresetFile
+        if (preset != null) {
+            osdPresetTitle.text = preset.nameWithoutExtension
+            val category = presetManager.getCategoryForPreset(preset)
+            osdPresetCategory.text = category
+            osdPresetCategory.visibility = View.VISIBLE
+            val isFav = presetManager.isFavorite(preset)
+            osdFavoriteBadge.visibility = if (isFav) View.VISIBLE else View.GONE
+        } else {
+            osdPresetTitle.text = getString(R.string.full_screen_visualizer)
+            osdPresetCategory.visibility = View.GONE
+            osdFavoriteBadge.visibility = View.GONE
+        }
+        showOsd()
+    }
+
+    private fun showOsd() {
+        osdHandler.removeCallbacks(fadeOutRunnable)
+        osdContainer.animate().cancel()
+
+        if (osdContainer.visibility != View.VISIBLE || osdContainer.alpha < 1f) {
+            osdContainer.visibility = View.VISIBLE
+            osdContainer.alpha = 0f
+            osdContainer.animate()
+                .alpha(1f)
+                .setDuration(250)
+                .start()
+        }
+
+        osdHandler.postDelayed(fadeOutRunnable, OSD_AUTO_HIDE_DELAY_MS)
+    }
+
+    private fun hideOsd() {
+        osdHandler.removeCallbacks(fadeOutRunnable)
+        osdContainer.animate().cancel()
+        osdContainer.animate()
+            .alpha(0f)
+            .setDuration(300)
+            .withEndAction {
+                osdContainer.visibility = View.GONE
+            }
+            .start()
+    }
+
+    private fun toggleOsd() {
+        if (osdContainer.visibility == View.VISIBLE && osdContainer.alpha > 0.5f) {
+            hideOsd()
+        } else {
+            updateOsdAndShow()
+        }
     }
 
     private fun handleAccelerometer(event: SensorEvent) {
@@ -407,9 +478,9 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         }
 
         val now = SystemClock.elapsedRealtime()
-        if (acceleration >= SHAKE_THRESHOLD && now - lastShakeAtMs >= SHAKE_COOLDOWN_MS) {
+        if (projectMSettings.shakeToSwitchPresets && acceleration >= SHAKE_THRESHOLD && now - lastShakeAtMs >= SHAKE_COOLDOWN_MS) {
             lastShakeAtMs = now
-            switchToRandomPreset()
+            switchToRandomPreset(showFeedback = true, smoothTransition = false)
         }
     }
 
@@ -423,6 +494,13 @@ class ProjectMFullscreenActivity : ComponentActivity() {
             activePresetFilter = presetFilter
             refreshPresetsForFilter()
         }
+        if (projectMSettings.syncPresetsOverUdp) {
+            AudioCaptureService.sInstance?.udpSync?.startPresetSyncListener { presetName ->
+                lifecycleScope.launch(Dispatchers.Main) {
+                    handleNetworkPresetSync(presetName)
+                }
+            }
+        }
         visualizerView.keepScreenOn = projectMSettings.keepScreenOn
         window.attributes = window.attributes.apply {
             screenBrightness = if (projectMSettings.maxScreenBrightness) {
@@ -430,6 +508,9 @@ class ProjectMFullscreenActivity : ComponentActivity() {
             } else {
                 WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
             }
+        }
+        if (presetFiles.isNotEmpty() && currentPresetFile != null) {
+            updateOsdAndShow()
         }
         scheduleAutoSwitch()
         val sensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
@@ -446,10 +527,12 @@ class ProjectMFullscreenActivity : ComponentActivity() {
     }
 
     override fun onPause() {
+        osdHandler.removeCallbacks(fadeOutRunnable)
         MainViewModel.instance?.setFullscreenActive(false)
         activityResumed = false
         autoSwitchHandler.removeCallbacks(autoSwitchRunnable)
         sensorManager.unregisterListener(shakeSensorListener)
+        AudioCaptureService.sInstance?.udpSync?.stopPresetSyncListener()
         hasGravityEstimate = false
         visualizerView.keepScreenOn = false
         window.attributes = window.attributes.apply {
@@ -483,9 +566,11 @@ class ProjectMFullscreenActivity : ComponentActivity() {
             per_frame_2=zoom=zoom+0.01*cos(time*0.7);
         """.trimIndent()
         visualizerView.loadPresetString(defaultPreset)
+        updateOsdAndShow()
     }
 
     override fun onDestroy() {
+        osdHandler.removeCallbacks(fadeOutRunnable)
         MainViewModel.instance?.setFullscreenActive(false)
         visualizerView.onDestroy()
         super.onDestroy()
@@ -497,8 +582,6 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         private const val GRAVITY_FILTER_ALPHA = 0.8f
         private const val SHAKE_THRESHOLD = 12f
         private const val SHAKE_COOLDOWN_MS = 1_200L
+        private const val OSD_AUTO_HIDE_DELAY_MS = 3_000L
     }
-
-    private val Int.dp: Int
-        get() = (this * resources.displayMetrics.density).toInt()
 }

@@ -1,5 +1,8 @@
 package com.better.nothing.music.vizualizer.ui.SecondaryScreens
 
+import android.content.Intent
+import org.json.JSONArray
+import org.json.JSONObject
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,15 +11,21 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +64,8 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
     val settings = remember(context) { ProjectMSettings(context) }
     var maxScreenBrightness by rememberSaveable { mutableStateOf(settings.maxScreenBrightness) }
     var keepScreenOn by rememberSaveable { mutableStateOf(settings.keepScreenOn) }
+    var shakeToSwitchPresets by rememberSaveable { mutableStateOf(settings.shakeToSwitchPresets) }
+    var syncPresetsOverUdp by rememberSaveable { mutableStateOf(settings.syncPresetsOverUdp) }
     var autoSwitchPresets by rememberSaveable { mutableStateOf(settings.autoSwitchPresets) }
     var autoSwitchDurationSeconds by rememberSaveable {
         mutableIntStateOf(settings.autoSwitchDurationSeconds)
@@ -64,6 +75,13 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
     var presetFilterExpanded by rememberSaveable { mutableStateOf(false) }
     var presetFilter by rememberSaveable { mutableStateOf(settings.presetFilter) }
     var renderResolution by rememberSaveable { mutableStateOf(settings.renderResolution) }
+    val presetManager = remember(context) { com.better.nothing.music.vizualizer.projectm.ProjectMPresetManager(context) }
+    var disabledCategories by remember { mutableStateOf(settings.disabledCategories) }
+    val categories = remember(presetManager) { presetManager.getAllCategories() }
+    var favoritePresets by remember {
+        mutableStateOf(presetManager.getAvailablePresets().filter { presetManager.isFavorite(it) })
+    }
+    var favoritesExpanded by rememberSaveable { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize()) {
         Surface(
@@ -124,6 +142,38 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                         },
                     )
                     BodyText(stringResource(R.string.milkdrop_keep_screen_on_desc))
+                }
+
+                ExpressiveCard(modifier = Modifier.fillMaxWidth()) {
+                    CardHeader(
+                        title = "Shake to switch presets",
+                        trailingContent = {
+                            ExpressiveSwitch(
+                                checked = shakeToSwitchPresets,
+                                onCheckedChange = {
+                                    shakeToSwitchPresets = it
+                                    settings.setShakeToSwitchPresets(it)
+                                },
+                            )
+                        },
+                    )
+                    BodyText("Switch to a random preset when shaking the device.")
+                }
+
+                ExpressiveCard(modifier = Modifier.fillMaxWidth()) {
+                    CardHeader(
+                        title = stringResource(R.string.milkdrop_sync_presets_udp),
+                        trailingContent = {
+                            ExpressiveSwitch(
+                                checked = syncPresetsOverUdp,
+                                onCheckedChange = {
+                                    syncPresetsOverUdp = it
+                                    settings.setSyncPresetsOverUdp(it)
+                                },
+                            )
+                        },
+                    )
+                    BodyText(stringResource(R.string.milkdrop_sync_presets_udp_desc))
                 }
 
                 ExpandableExpressiveCard(
@@ -190,7 +240,7 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                     onExpandedChange = { presetFilterExpanded = it },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         ExpressiveSplitButton(
                             items = ProjectMSettings.PresetFilter.entries,
                             selectedItem = presetFilter,
@@ -211,6 +261,144 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                                 )
                             },
                         )
+
+                        if (presetFilter == ProjectMSettings.PresetFilter.ALL_PRESETS) {
+                            Spacer(Modifier.height(4.dp))
+                            CardHeader(
+                                title = stringResource(R.string.milkdrop_categories),
+                            )
+                            BodyText(stringResource(R.string.milkdrop_categories_desc))
+
+                            Column(
+                                modifier = Modifier.padding(top = 4.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                categories.forEach { category ->
+                                    val isEnabled = category !in disabledCategories
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            text = category,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            fontWeight = FontWeight.Medium,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        ExpressiveSwitch(
+                                            checked = isEnabled,
+                                            onCheckedChange = { checked ->
+                                                settings.setCategoryEnabled(category, checked)
+                                                disabledCategories = settings.disabledCategories
+                                            },
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                ExpandableExpressiveCard(
+                    title = stringResource(R.string.milkdrop_favorite_presets_title),
+                    subtitle = stringResource(R.string.milkdrop_favorite_presets_subtitle),
+                    icon = Icons.Default.Favorite,
+                    expanded = favoritesExpanded,
+                    onExpandedChange = { favoritesExpanded = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    trailingContent = {
+                        Text(
+                            text = favoritePresets.size.toString(),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    },
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        if (favoritePresets.isEmpty()) {
+                            BodyText(stringResource(R.string.milkdrop_no_favorite_presets))
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                            ) {
+                                FilledTonalButton(
+                                    onClick = {
+                                        try {
+                                            val jsonObject = JSONObject().apply {
+                                                put("favorite_milkdrop_presets", JSONArray(presetManager.getFavoritePresetPathsForExport()))
+                                                put("presets", JSONArray().apply {
+                                                    favoritePresets.forEach { file ->
+                                                        put(JSONObject().apply {
+                                                            put("name", file.name)
+                                                            put("category", presetManager.getCategoryForPreset(file))
+                                                            put("path", presetManager.presetsDir.canonicalFile.toPath().relativize(file.canonicalFile.toPath()).toString())
+                                                        })
+                                                    }
+                                                })
+                                            }
+                                            val jsonString = jsonObject.toString(2)
+                                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                                type = "application/json"
+                                                putExtra(Intent.EXTRA_SUBJECT, "BNMV Favorite MilkDrop Presets")
+                                                putExtra(Intent.EXTRA_TEXT, jsonString)
+                                            }
+                                            context.startActivity(Intent.createChooser(sendIntent, "Share Favorite Presets JSON"))
+                                        } catch (e: Exception) {
+                                            android.widget.Toast.makeText(context, "Failed to share JSON", android.widget.Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                ) {
+                                    Icon(Icons.Default.Share, contentDescription = null)
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(stringResource(R.string.milkdrop_share_json_button))
+                                }
+                            }
+
+                            Spacer(Modifier.height(4.dp))
+                            CardHeader(title = "Favorites List (${favoritePresets.size})")
+
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                favoritePresets.forEach { presetFile ->
+                                    val category = presetManager.getCategoryForPreset(presetFile)
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = presetFile.name,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                fontWeight = FontWeight.Medium,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                            )
+                                            Text(
+                                                text = category,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        }
+                                        IconButton(
+                                            onClick = {
+                                                presetManager.toggleFavorite(presetFile)
+                                                favoritePresets = presetManager.getAvailablePresets().filter { presetManager.isFavorite(it) }
+                                            }
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Delete,
+                                                contentDescription = "Remove from favorites",
+                                                tint = MaterialTheme.colorScheme.error,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 
