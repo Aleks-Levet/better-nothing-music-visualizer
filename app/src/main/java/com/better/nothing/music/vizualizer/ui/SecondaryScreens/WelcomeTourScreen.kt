@@ -386,8 +386,20 @@ fun WelcomeTourScreen(
 
                                 LinkCard(
                                     icon = ImageVector.vectorResource(id = R.drawable.ic_discord),
-                                    title = stringResource(R.string.discord_server),
-                                    subtitle = stringResource(R.string.discord_long_press_desc),
+                                    title = stringResource(R.string.welcome_tour_discord_button),
+                                    onClick = {
+                                        viewModel.markDiscordClicked()
+                                        uriHandler.openUri("https://discord.gg/h7DYNttc8K")
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+
+                                Spacer(modifier = Modifier.height(12.dp))
+
+                                LinkCard(
+                                    icon = ImageVector.vectorResource(id = R.drawable.ic_discord),
+                                    title = stringResource(R.string.welcome_tour_translate_title),
+                                    subtitle = stringResource(R.string.welcome_tour_translate_subtitle),
                                     onClick = {
                                         viewModel.markDiscordClicked()
                                         uriHandler.openUri("https://discord.gg/h7DYNttc8K")

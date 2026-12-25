@@ -277,7 +277,7 @@ fun AudioScreen(
             text = if (isTitleToggled) shortTitle else fullTitle,
             onClick = {
                 viewModel.logEasterEggEvent("easter_egg_bnmv_toast")
-                android.widget.Toast.makeText(context, context.getString(R.string.toast_audio_title_tap), android.widget.Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, R.string.toast_audio_title_tap, Toast.LENGTH_SHORT).show()
             },
             onLongPress = {
                 viewModel.logEasterEggEvent("easter_egg_bnmv_long_press")
@@ -391,13 +391,24 @@ fun AudioScreen(
                 onClick = openProjectMVisualizer,
                 modifier = Modifier.fillMaxWidth(),
                 trailingContent = {
-                    IndicatorPill(
-                        isExpanded = false,
-                        isLink = true,
-                        onClick = onOpenProjectMSettings,
-                        icon = Icons.Default.Settings,
-                        contentDescription = stringResource(R.string.milkdrop_visualizer_settings),
-                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IndicatorPill(
+                            isExpanded = false,
+                            isLink = true,
+                            onClick = onOpenProjectMSettings,
+                            icon = Icons.Default.Settings,
+                            contentDescription = stringResource(R.string.milkdrop_visualizer_settings),
+                        )
+                        IndicatorPill(
+                            isExpanded = false,
+                            isLink = true,
+                            onClick = openProjectMVisualizer,
+                            contentDescription = null,
+                        )
+                    }
                 }
             )
         }
@@ -1074,11 +1085,29 @@ fun LatencyCard(
     }
 
     ShowMoreSlidersSubCard(
-        title = "${stringResource(R.string.latency_compensation)} - ${latencyMs}ms",
+        title = stringResource(R.string.latency_compensation),
         isExpanded = isExpanded,
         onToggle = { isExpanded = !isExpanded },
         modifier = Modifier.padding(top = 4.dp)
     ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(R.string.latency_compensation),
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "${latencyMs}ms",
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.7f),
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()

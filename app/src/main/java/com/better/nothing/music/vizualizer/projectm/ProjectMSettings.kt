@@ -3,6 +3,27 @@ package com.better.nothing.music.vizualizer.projectm
 import android.content.Context
 
 class ProjectMSettings(context: Context) {
+    companion object {
+        private const val PREFERENCES_NAME = "projectm_prefs"
+        private const val KEY_HAS_SEEN_FLICKER_WARNING = "has_seen_flicker_warning"
+        private const val KEY_HAS_SEEN_SWIPE_PRESET_HINT = "has_seen_swipe_preset_hint"
+        private const val KEY_MAX_SCREEN_BRIGHTNESS = "max_screen_brightness"
+        private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
+        private const val KEY_AUTO_SWITCH_PRESETS = "auto_switch_presets"
+        private const val KEY_AUTO_SWITCH_DURATION_SECONDS = "auto_switch_duration_seconds"
+        private const val KEY_PRESET_FILTER = "preset_filter"
+        private const val KEY_RENDER_RESOLUTION = "render_resolution"
+        private const val KEY_DISABLED_CATEGORIES = "disabled_categories"
+        private const val KEY_LAST_PRESET_PATH = "last_preset_path"
+        private const val KEY_SHAKE_TO_SWITCH_PRESETS = "shake_to_switch_presets"
+        private const val KEY_SYNC_PRESETS_OVER_UDP = "sync_presets_over_udp"
+
+        const val DEFAULT_AUTO_SWITCH_DURATION_SECONDS = 10
+        val DEFAULT_PRESET_FILTER = PresetFilter.BNMV_OPTIMIZED
+        val DEFAULT_RENDER_RESOLUTION = RenderResolution.HALF
+        val AUTO_SWITCH_DURATIONS = listOf(5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100)
+    }
+
     private val preferences =
         context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
@@ -45,6 +66,26 @@ class ProjectMSettings(context: Context) {
         set(value) {
             preferences.edit().putBoolean(KEY_HAS_SEEN_SWIPE_PRESET_HINT, value).apply()
         }
+
+    var lastPresetPath: String?
+        get() = preferences.getString(KEY_LAST_PRESET_PATH, null)
+        set(value) {
+            preferences.edit().putString(KEY_LAST_PRESET_PATH, value).apply()
+        }
+
+    val shakeToSwitchPresets: Boolean
+        get() = preferences.getBoolean(KEY_SHAKE_TO_SWITCH_PRESETS, true)
+
+    fun setShakeToSwitchPresets(enabled: Boolean) {
+        preferences.edit().putBoolean(KEY_SHAKE_TO_SWITCH_PRESETS, enabled).apply()
+    }
+
+    val syncPresetsOverUdp: Boolean
+        get() = preferences.getBoolean(KEY_SYNC_PRESETS_OVER_UDP, false)
+
+    fun setSyncPresetsOverUdp(enabled: Boolean) {
+        preferences.edit().putBoolean(KEY_SYNC_PRESETS_OVER_UDP, enabled).apply()
+    }
 
     fun setMaxScreenBrightness(enabled: Boolean) {
         preferences.edit().putBoolean(KEY_MAX_SCREEN_BRIGHTNESS, enabled).apply()
@@ -99,23 +140,5 @@ class ProjectMSettings(context: Context) {
         HALF(0.5f, "half"),
         QUARTER(0.25f, "quarter"),
         ONE_EIGHTH(0.125f, "one_eighth"),
-    }
-
-    companion object {
-        private const val PREFERENCES_NAME = "projectm_prefs"
-        private const val KEY_HAS_SEEN_FLICKER_WARNING = "has_seen_flicker_warning"
-        private const val KEY_HAS_SEEN_SWIPE_PRESET_HINT = "has_seen_swipe_preset_hint"
-        private const val KEY_MAX_SCREEN_BRIGHTNESS = "max_screen_brightness"
-        private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
-        private const val KEY_AUTO_SWITCH_PRESETS = "auto_switch_presets"
-        private const val KEY_AUTO_SWITCH_DURATION_SECONDS = "auto_switch_duration_seconds"
-        private const val KEY_PRESET_FILTER = "preset_filter"
-        private const val KEY_RENDER_RESOLUTION = "render_resolution"
-        private const val KEY_DISABLED_CATEGORIES = "disabled_categories"
-
-        const val DEFAULT_AUTO_SWITCH_DURATION_SECONDS = 10
-        val DEFAULT_PRESET_FILTER = PresetFilter.BNMV_OPTIMIZED
-        val DEFAULT_RENDER_RESOLUTION = RenderResolution.HALF
-        val AUTO_SWITCH_DURATIONS = listOf(5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100)
     }
 }

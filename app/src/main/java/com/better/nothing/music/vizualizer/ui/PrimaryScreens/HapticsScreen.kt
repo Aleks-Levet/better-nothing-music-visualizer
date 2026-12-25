@@ -35,7 +35,7 @@ import com.better.nothing.music.vizualizer.R
 import com.better.nothing.music.vizualizer.model.BeatEngineMode
 import com.better.nothing.music.vizualizer.model.HapticMode
 import com.better.nothing.music.vizualizer.ui.ActuatorSettingsLayout
-import com.better.nothing.music.vizualizer.ui.CardHeader
+import com.better.nothing.music.vizualizer.ui.CompactSliderHeader
 import com.better.nothing.music.vizualizer.ui.ExpressiveSlider
 import com.better.nothing.music.vizualizer.ui.MainViewModel
 import kotlinx.coroutines.flow.StateFlow
@@ -123,13 +123,13 @@ fun HapticsScreen(
 
         // Card 1: Multiplier & Frequency Range
         intensityControl = {
-            CardHeader(
-                title = stringResource(
-                    R.string.haptics_amplitude_label1,
-                    hapticMultiplier
-                ),
-                centerTitle = true
+            val labelStr = stringResource(R.string.haptics_amplitude_label1, hapticMultiplier)
+            val titleStr = if (labelStr.contains(":")) labelStr.substringBefore(":").trim() else stringResource(R.string.haptic_feedback)
+            CompactSliderHeader(
+                title = titleStr,
+                value = String.format("%.1fx", hapticMultiplier)
             )
+            Spacer(modifier = Modifier.height(2.dp))
             ExpressiveSlider(
                 value = hapticMultiplier,
                 onValueChange = onHapticMultiplierChanged,
@@ -171,13 +171,13 @@ fun HapticsScreen(
 
         // Card 3: Amplitude Mode Controls (Audio Gain & Gamma)
         amplitudeModeContent = {
-            CardHeader(
-                title = stringResource(
-                    R.string.haptics_audio_gain_label,
-                    hapticAudioGain
-                ),
-                centerTitle = true
+            val gainStr = stringResource(R.string.haptics_audio_gain_label, hapticAudioGain)
+            val gainTitle = if (gainStr.contains(":")) gainStr.substringBefore(":").trim() else "Audio Gain"
+            CompactSliderHeader(
+                title = gainTitle,
+                value = String.format("%.1fx", hapticAudioGain)
             )
+            Spacer(modifier = Modifier.height(2.dp))
             ExpressiveSlider(
                 value = hapticAudioGain,
                 onValueChange = onHapticAudioGainChanged,
@@ -185,15 +185,15 @@ fun HapticsScreen(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(modifier = Modifier.height(3.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            CardHeader(
-                title = stringResource(
-                    R.string.haptics_gamma_label,
-                    hapticGamma
-                ),
-                centerTitle = true
+            val gammaStr = stringResource(R.string.haptics_gamma_label, hapticGamma)
+            val gammaTitle = if (gammaStr.contains(":")) gammaStr.substringBefore(":").trim() else "Gamma"
+            CompactSliderHeader(
+                title = gammaTitle,
+                value = String.format("%.1f", hapticGamma)
             )
+            Spacer(modifier = Modifier.height(2.dp))
             ExpressiveSlider(
                 value = hapticGamma,
                 onValueChange = onHapticGammaChanged,

@@ -39,12 +39,12 @@ class ProjectMVisualizerView @JvmOverloads constructor(
         }
     }
 
-    fun loadPreset(presetPath: String) {
-        renderer.loadPreset(presetPath)
+    fun loadPreset(presetPath: String, smoothTransition: Boolean = true) {
+        renderer.loadPreset(presetPath, smoothTransition)
     }
 
-    fun loadPresetString(presetContent: String) {
-        renderer.loadPresetString(presetContent)
+    fun loadPresetString(presetContent: String, smoothTransition: Boolean = true) {
+        renderer.loadPresetString(presetContent, smoothTransition)
     }
 
     fun touchDown(pointerId: Int, x: Float, y: Float, pressure: Int) {
