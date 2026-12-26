@@ -1,157 +1,138 @@
 # Connecting BNMV to Your Linux PC
 
 This guide walks you through streaming your PC's audio to **Better Nothing
-Music Visualizer (BNMV)** on your phone, so the visualizer reacts to
-whatever's playing on your computer instead of your phone's mic or local
-music.
-
-You'll need two things from your PC setup: `run-bnmv-stream.sh` and
-`bnmv_stream.py`, kept in the same folder.
-
-The streamer supports BNMV's Wi-Fi discovery protocol: it listens for
-`BNMV_DISCOVER` packets on UDP port `8888`, advertises itself on the
-`224.0.0.167` discovery group and through broadcast/subnet discovery, and
-streams 512-bin, 12-bit FFT frames to the phone on UDP port `8889`. It also
-responds to latency probes on UDP port `8890` and host replies on UDP port
-`8891`.
-
----
+Music Visualizer (BNMV)** on your phone. You can use the command-line streamer,
+or try the optional desktop GUI if you'd rather use a window.
 
 ## What you need
 
-- **PC**: Linux with PulseAudio or PipeWire, Python 3, and the
-  `pulseaudio-utils` package (provides `pactl` and `parec`).
-- **Phone**: BNMV installed, connected to **the same Wi-Fi network** as your
-  PC.
-- On Android 17 or newer, BNMV may ask for the **Local Network** permission;
-  allow it for discovery and streaming.
+- A Linux PC with PulseAudio or PipeWire, Python 3, NumPy, and the `pactl` and
+  `parec` commands. These commands are usually provided by `pulseaudio-utils`
+  or `pipewire-pulse`.
+- BNMV on your phone. Keep the phone and PC on the same Wi-Fi network. Guest
+  networks sometimes block devices from talking to each other.
+- On Android 17 or newer, allow BNMV to use **Local Network** if it asks.
 
-### Distro-specific dependencies
+Here are some example package commands:
 
 | Distro | Install command |
 |---|---|
-| **Debian / Ubuntu / KDE Neon** | `sudo apt install pulseaudio-utils python3-venv` |
-| **Arch Linux** | `sudo pacman -S python python-pipewire` (or `python-pulseaudio` if you use PulseAudio) |
-| **Fedora** | `sudo dnf install pulseaudio-utils python3` |
+| Debian / Ubuntu | `sudo apt install pulseaudio-utils python3-numpy` |
+| Arch Linux | `sudo pacman -S python python-numpy pipewire-pulse` (or use `pulseaudio` if that's your audio setup) |
+| Fedora | `sudo dnf install pulseaudio-utils python3-numpy` |
 
-> **Note:** On Arch Linux and other distros that mark their Python as
-> [externally managed (PEP 668)](https://peps.python.org/pep-0668/),
-> `pip install --user` will fail. The script handles this automatically by
-> creating a local virtual environment (`.venv/`). If you prefer to set it up
-> manually first:
-> ```bash
-> python -m venv .venv
-> source .venv/bin/activate.fish   # or: source .venv/bin/activate (bash)
-> pip install numpy
-> ```
+The launcher tries to install NumPy with `pip3 install --user` if it is missing.
+Some distros block that because of [PEP 668](https://peps.python.org/pep-0668/).
+If that happens, install NumPy from your package manager, or set up a virtual
+environment yourself and keep it active while running the launcher:
 
----
-
-## Step 1: Set up the scripts on your PC
-
-1. Put `run-bnmv-stream.sh` and `bnmv_stream.py` in the same folder.
-2. Make the launcher executable:
-   ```bash
-   chmod +x run-bnmv-stream.sh
-   ```
-3. Run it:
-   ```bash
-   ./run-bnmv-stream.sh
-   ```
-
-The first run will install the `numpy` Python package automatically if it's
-missing. Once running, the terminal shows a colored connection summary and live status
-messages (colors are disabled automatically when output is redirected):
-
-```
-+-----------------------------------------------+
-|            BNMV  |  LINUX AUDIO STREAMER      |
-+-----------------------------------------------+
-| Capture source  alsa_output...monitor         |
-| This PC's IP    192.168.1.42                  |
-| Listen / send   UDP 8888 / 8889               |
-| Discovery       Automatic, or connect using...|
-+-----------------------------------------------+
-[INFO] Waiting for BNMV connection on UDP port 8888...
-[INFO] Latency checks listening on UDP port 8890.
-```
-
-Set `NO_COLOR=1` to disable ANSI colors in an interactive terminal.
-
----
-
-## Step 2: Make sure your phone is on the same network
-
-BNMV and the PC talk over your local Wi-Fi. Connect your phone to the same
-Wi-Fi network as your PC. This won't work over mobile data, and it usually
-won't work on "guest" Wi-Fi networks, since those often block devices from
-talking to each other (client isolation).
-
----
-
-## Step 3: Connect from BNMV
-
-Open BNMV on your phone and use **External Audio / Another device or app...**
-to open the network host list. The PC should appear automatically if multicast
-or Wi-Fi discovery is available. Select it to connect.
-
-If automatic discovery is blocked by your router or Wi-Fi network, use the
-app's manual connection option and enter the PC's LAN IP and port `8888`.
-
-On the PC, the terminal should show a handshake line and keep running
-silently after that (that's normal — it's streaming continuously).
-
-On the phone, confirm the visualizer is reacting to your PC's audio.
-
----
-
-## Step 4: Open your firewall (if needed)
-
-If your PC has a firewall enabled, you need to allow BNMV's UDP ports.
-
-**ufw** (Debian / Ubuntu / Arch):
 ```bash
-sudo ufw allow 8888:8891/udp
+cd bnmv-linux-cli
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install numpy
+./run-bnmv-stream.sh
 ```
 
-**firewalld** (Fedora / RHEL):
+If `python3 -m venv` is missing on Debian or Ubuntu, install `python3-venv`.
+
+## Step 1: Start the command-line streamer
+
+The two CLI scripts are in `bnmv-linux-cli/` and need to stay together. From
+this directory, run:
+
 ```bash
-sudo firewall-cmd --add-port=8888-8891/udp --permanent
+cd bnmv-linux-cli
+chmod +x run-bnmv-stream.sh
+./run-bnmv-stream.sh
+```
+
+The streamer uses the monitor for your default audio output. It prints the
+capture source and your PC's LAN IP, then waits for BNMV to connect. Once
+connected, it keeps sending audio and shows connection status in the terminal.
+
+If you want to use a different audio source or adjust the gain, you can pass
+options like these:
+
+```bash
+./run-bnmv-stream.sh --source <source-name>
+./run-bnmv-stream.sh --gain 3.0
+```
+
+For the full list of options, run `python3 bnmv_stream.py --help` from the CLI
+directory.
+
+## Optional: Use the desktop GUI
+
+The GTK desktop GUI is in `bnmv-linux-gui/`. It needs GTK4, libadwaita,
+PyGObject, and the same audio dependencies. `cava` is optional and adds some of
+the live visualizer features.
+
+Install the GTK packages for your distro, then start the GUI like this:
+
+```bash
+cd bnmv-linux-gui
+./run-gui.sh
+```
+
+You can also run `python3 gui.py`. For more on the GUI and its dependencies,
+see [the GUI guide](bnmv-linux-gui/README.md).
+
+## Step 2: Connect from BNMV
+
+Open BNMV and choose **Another device or app…** as the audio source. Pick your
+PC from the **Connect to Device** list. The streamer uses BNMV's Wi-Fi discovery
+to show up there automatically.
+
+If the PC does not appear, check that both devices are on the same network and
+that your firewall allows the traffic in Step 3. The host list does not have a
+manual IP-entry field. If you're connecting through an automation or another
+integration, BNMV also accepts the
+`com.better.nothing.music.vizualizer.ACTION_CONNECT_UDP` broadcast with the
+PC's IP as `ip` and `8888` as `port`.
+
+## Step 3: Check your firewall
+
+The PC listens for discovery and connection packets on UDP port `8888`, and
+latency checks on UDP port `8890`. If your firewall blocks local network
+traffic, allow those two incoming ports.
+
+**ufw:**
+
+```bash
+sudo ufw allow 8888/udp
+sudo ufw allow 8890/udp
+```
+
+**firewalld:**
+
+```bash
+sudo firewall-cmd --add-port=8888/udp --add-port=8890/udp --permanent
 sudo firewall-cmd --reload
 ```
 
----
+The audio is sent from the PC to the phone on UDP `8889`. UDP `8891` is used
+as a reply destination on the phone, so neither port needs to be opened for
+incoming traffic on the PC.
 
 ## Troubleshooting
 
-**Nothing happens after connecting from BNMV**
-- Double-check the PC's LAN IP hasn't changed (Wi-Fi/router restarts can
-  reassign it) — re-check the IP printed by `run-bnmv-stream.sh`.
-- Confirm phone and PC are genuinely on the same network/subnet.
-- Make sure your firewall allows UDP ports `8888`–`8891` (see Step 4).
+**BNMV can't find the PC**
+- Make sure the phone and PC are on the same Wi-Fi, not a guest network that
+  blocks devices from seeing each other.
+- Check that the firewall allows UDP `8888` and `8890`.
+- If the PC's IP changed, start discovery again in BNMV. For an integration,
+  update it with the current IP printed by the streamer.
 
-**Visualizer connects but shows no audio movement**
-- Make sure audio is actually playing on the PC through the **default**
-  output device — `run-bnmv-stream.sh` captures whatever your default sink
-  is playing. If you're outputting to a different device (e.g. HDMI,
-  headphones via a different sink), switch your PC's default output to
-  match, or restart the script after switching.
-- Check the PC isn't muted at the system mixer level.
+**BNMV connects, but the visualizer does not move**
+- Make sure audio is playing through the PC's default output. If you use a
+  different output, select its monitor with `--source <source-name>` or choose
+  it in the GUI.
+- Check that the PC isn't muted and that the selected source is available.
 
-**The visualizer looks too quiet or too loud**
-- The streamer uses the same 3-band adaptive gain and manual gain behavior as
-  BNMV's Android internal-audio processing. Give it a few seconds to adapt
-  after starting playback. If it is still off, tune the manual multiplier:
-  ```bash
-  ./run-bnmv-stream.sh --gain 3.0
-  ```
+**The audio is too quiet or too loud**
+- Automatic gain is on by default. Give it a few seconds to adjust, or change
+  the manual gain with `--gain 3.0` (or use the GUI controls).
 
-**I switched Wi-Fi networks or restarted my PC**
-- You'll need to repeat Step 3 (reconnect from BNMV), since
-  BNMV needs to be told the PC's current IP each time it changes.
-
----
-
-That's it — once connected, just leave `run-bnmv-stream.sh` running in the
-background on your PC whenever you want your phone's visualizer synced to
-your computer's audio.
+That's it. Leave the streamer running while you want your phone's visualizer
+synced to your PC's audio.
