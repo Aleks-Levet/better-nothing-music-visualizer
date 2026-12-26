@@ -679,6 +679,7 @@ fun ExpressiveCard(
     modifier: Modifier = Modifier,
     shape: CornerBasedShape = MaterialTheme.shapes.large,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    topPadding: Dp = 16.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -709,7 +710,7 @@ fun ExpressiveCard(
     ) {
         Column(
             modifier = Modifier
-                .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp)
+                .padding(start = 16.dp, top = topPadding, end = 16.dp, bottom = 16.dp)
         ) {
             content()
         }
