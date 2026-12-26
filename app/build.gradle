@@ -88,6 +88,20 @@ android {
         }
     }
 
+    flavorDimensions += "distribution"
+
+    productFlavors {
+        lite {
+            dimension "distribution"
+            buildConfigField "boolean", "SUPPORTS_NOTIFICATION_LISTENER", "false"
+        }
+
+        noPlayProtect {
+            dimension "distribution"
+            buildConfigField "boolean", "SUPPORTS_NOTIFICATION_LISTENER", "true"
+        }
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -127,15 +141,32 @@ android {
     }
 }
 
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        if (variant.buildType == 'release') {
+            if (variant.flavorName == 'lite') {
+                variant.outputs.forEach { output ->
+                    output.outputFileName.set("BNMV.apk")
+                }
+            } else if (variant.flavorName == 'noPlayProtect') {
+                variant.outputs.forEach { output ->
+                    output.outputFileName.set("BNMV-no-play-protect.apk")
+                }
+            }
+        }
+    }
+}
+
 // -----------------------------------------------------------------------------
 // Release version code
 // -----------------------------------------------------------------------------
 
 def bumpReleaseVersionCode = tasks.register('bumpReleaseVersionCode') {
     onlyIf {
-        ['assembleRelease', 'bundleRelease'].any { taskName ->
-            def task = tasks.findByName(taskName)
-            task != null && task.state.executed && task.state.failure == null
+        tasks.matching { task ->
+            task.name.contains('Release') && (task.name.startsWith('assemble') || task.name.startsWith('bundle'))
+        }.any { task ->
+            task.state.executed && task.state.failure == null
         }
     }
 
@@ -386,7 +417,7 @@ tasks.register('installRootModule') {
 }
 
 tasks.configureEach {
-    if (name in ['assembleRelease', 'bundleRelease']) {
+    if (name.contains('Release') && (name.startsWith('assemble') || name.startsWith('bundle'))) {
         finalizedBy(bumpReleaseVersionCode)
     }
 }
