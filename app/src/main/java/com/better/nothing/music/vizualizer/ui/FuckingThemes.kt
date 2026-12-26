@@ -85,6 +85,7 @@ fun BetterVizTheme(
                         androidx.compose.material3.darkColorScheme(
                             background = Color.Black,
                             surface = Color(0xFF141414),
+                            surfaceBright = Color(0xFF262626),
                             surfaceContainerHighest = Color(0xFF242424)
                         )
                     }
@@ -112,6 +113,7 @@ fun BetterVizTheme(
                     androidx.compose.material3.darkColorScheme(
                         background = Color.Black,
                         surface = Color(0xFF0D0D0D),
+                        surfaceBright = Color(0xFF222222),
                         primary = Color(0xFFD71921),    // Authentic Nothing Red
                         primaryContainer = Color(0xFF330000),
                         onPrimaryContainer = Color.White,
@@ -154,6 +156,7 @@ fun BetterVizTheme(
                 androidx.compose.material3.darkColorScheme(
                     background = Color.Black,
                     surface = Color(0xFF0D0D0D),
+                    surfaceBright = Color(0xFF222222),
                     primary = Color(0xFFD71921),
                     primaryContainer = Color(0xFF330000),
                     onPrimaryContainer = Color.White,
@@ -194,6 +197,7 @@ fun BetterVizTheme(
                     androidx.compose.material3.darkColorScheme(
                         background = Color.Black,
                         surface = Color(0xFF141414),
+                        surfaceBright = Color(0xFF262626),
                         primary = Color(0xFFDCDCDC),
                         primaryContainer = Color(0xFF262626),
                         onPrimaryContainer = Color.White,
