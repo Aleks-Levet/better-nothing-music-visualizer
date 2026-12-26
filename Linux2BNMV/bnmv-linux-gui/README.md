@@ -15,6 +15,23 @@ The app code is in the `bnmv_gui/` package. `gui.py` is a small launcher.
 - **Optional: `cava`** - drives the live visualizer bars, the window overlay
   and the haptics monitor
 
+On Debian or Ubuntu, install the required packages with:
+
+```bash
+sudo apt update
+sudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 pulseaudio-utils python3-numpy
+```
+
+Install `cava` separately if you want the optional live visualizer features:
+
+```bash
+sudo apt install cava
+```
+
+The launcher uses `python3` from your `PATH`. If you use a virtual environment,
+make sure its Python can access the system PyGObject and GTK typelibs; otherwise
+run the GUI with your distribution's system Python.
+
 ## Run
 
 ```bash
