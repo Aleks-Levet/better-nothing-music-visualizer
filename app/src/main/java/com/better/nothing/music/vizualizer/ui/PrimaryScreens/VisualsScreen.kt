@@ -107,6 +107,14 @@ fun VisualsScreen(
     var createGradientTarget by remember { mutableStateOf(GradientTarget.OVERLAY) }
     var showAlbumArtPermissionDialog by remember { mutableStateOf(false) }
 
+    val availableColorTypes = remember {
+        if (com.better.nothing.music.vizualizer.BuildConfig.SUPPORTS_NOTIFICATION_LISTENER) {
+            listOf("solid", "gradient", "album_art")
+        } else {
+            listOf("solid", "gradient")
+        }
+    }
+
     val scrollState = rememberScrollState()
 
     Column(

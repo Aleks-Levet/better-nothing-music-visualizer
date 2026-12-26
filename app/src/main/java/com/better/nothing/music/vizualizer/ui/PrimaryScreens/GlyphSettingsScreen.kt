@@ -355,7 +355,6 @@ internal fun GlyphsScreen(
                         title = stringResource(
                             R.string.visualizer_presets
                         ),
-                        centerTitle = true,
                         trailingContent = {
                             if (isMatrixDevice && presets.isNotEmpty()) {
                                 Row(
@@ -548,8 +547,7 @@ internal fun GlyphsScreen(
 
         ExpressiveCard {
             CardHeader(
-                title = stringResource(R.string.visualizer_configuration),
-                centerTitle = true
+                title = stringResource(R.string.visualizer_configuration)
             )
 
             BodyText(
@@ -731,8 +729,7 @@ fun BrightnessCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         CardHeader(
-            title = stringResource(R.string.glyph_brightness),
-            centerTitle = true
+            title = stringResource(R.string.glyph_brightness)
         )
 
         val currentVal = if (maxBrightness > 0) maxBrightness else lastNonZero
