@@ -24,6 +24,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.better.nothing.music.vizualizer.BuildConfig
 import com.better.nothing.music.vizualizer.R
 import com.better.nothing.music.vizualizer.ui.CardHeader
 import com.better.nothing.music.vizualizer.ui.ExpandableExpressiveCard
@@ -216,7 +217,7 @@ fun VisualsScreen(
                         color = MaterialTheme.colorScheme.primary
                     )
                     ExpressiveSplitButton(
-                        items = listOf("solid", "gradient", "album_art"),
+                        items = availableColorTypes,
                         selectedItem = colorType,
                         onItemSelection = { type ->
                             if (type == "album_art" && !NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)) {
@@ -456,7 +457,7 @@ fun VisualsScreen(
                         color = MaterialTheme.colorScheme.primary
                     )
                     ExpressiveSplitButton(
-                        items = listOf("solid", "gradient", "album_art"),
+                        items = availableColorTypes,
                         selectedItem = colorType,
                         onItemSelection = { type ->
                             if (type == "album_art" && !NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)) {
@@ -630,7 +631,7 @@ fun VisualsScreen(
                         color = MaterialTheme.colorScheme.primary
                     )
                     ExpressiveSplitButton(
-                        items = listOf("solid", "gradient", "album_art"),
+                        items = availableColorTypes,
                         selectedItem = colorType,
                         onItemSelection = { type ->
                             if (type == "album_art" && !NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)) {

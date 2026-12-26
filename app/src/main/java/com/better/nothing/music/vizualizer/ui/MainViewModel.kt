@@ -16,6 +16,7 @@ import android.widget.Toast
 import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.better.nothing.music.vizualizer.BuildConfig
 import com.better.nothing.music.vizualizer.R
 import com.better.nothing.music.vizualizer.logic.*
 import com.better.nothing.music.vizualizer.logic.settings.*
@@ -880,11 +881,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _visualizerColorType = MutableStateFlow("solid") // "solid", "gradient", or "album_art"
     val visualizerColorType = _visualizerColorType.asStateFlow()
     fun setVisualizerColorType(type: String) {
-        _visualizerColorType.value = type
-        MainActivity.serviceStatic?.setVisualizerColorType(type)
+        val effectiveType = if (!com.better.nothing.music.vizualizer.BuildConfig.SUPPORTS_NOTIFICATION_LISTENER && type == "album_art") {
+            "solid"
+        } else {
+            type
+        }
+        _visualizerColorType.value = effectiveType
+        MainActivity.serviceStatic?.setVisualizerColorType(effectiveType)
         viewModelScope.launch(Dispatchers.IO) {
             ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
-                .edit { putString("visualizer_color_type", type) }
+                .edit { putString("visualizer_color_type", effectiveType) }
         }
     }
 
@@ -1148,15 +1154,48 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     val tagName = rawTagName.removePrefix("v").removePrefix("V").trim()
                     val htmlUrl = json.optString("html_url", "https://github.com/Aleks-Levet/better-nothing-music-visualizer/releases")
 
+                    val isNoPlayProtect = com.better.nothing.music.vizualizer.BuildConfig.SUPPORTS_NOTIFICATION_LISTENER
+                    val targetApkName = if (isNoPlayProtect) "BNMV-no-play-protect.apk" else "BNMV.apk"
+
                     var apkUrl: String? = null
                     val assets = json.optJSONArray("assets")
                     if (assets != null) {
+                        // 1. Exact match for target flavor APK name
                         for (i in 0 until assets.length()) {
                             val asset = assets.getJSONObject(i)
                             val name = asset.optString("name", "")
-                            if (name.endsWith(".apk", ignoreCase = true)) {
+                            if (name.equals(targetApkName, ignoreCase = true)) {
                                 apkUrl = asset.optString("browser_download_url", null)
                                 break
+                            }
+                        }
+                        // 2. Flavor keyword match
+                        if (apkUrl.isNullOrBlank()) {
+                            for (i in 0 until assets.length()) {
+                                val asset = assets.getJSONObject(i)
+                                val name = asset.optString("name", "")
+                                if (name.endsWith(".apk", ignoreCase = true)) {
+                                    val matchesFlavor = if (isNoPlayProtect) {
+                                        name.contains("no-play-protect", ignoreCase = true) || name.contains("noplayprotect", ignoreCase = true)
+                                    } else {
+                                        !name.contains("no-play-protect", ignoreCase = true) && !name.contains("noplayprotect", ignoreCase = true)
+                                    }
+                                    if (matchesFlavor) {
+                                        apkUrl = asset.optString("browser_download_url", null)
+                                        break
+                                    }
+                                }
+                            }
+                        }
+                        // 3. Fallback to any APK
+                        if (apkUrl.isNullOrBlank()) {
+                            for (i in 0 until assets.length()) {
+                                val asset = assets.getJSONObject(i)
+                                val name = asset.optString("name", "")
+                                if (name.endsWith(".apk", ignoreCase = true)) {
+                                    apkUrl = asset.optString("browser_download_url", null)
+                                    break
+                                }
                             }
                         }
                     }
@@ -1164,7 +1203,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     // If release JSON assets didn't contain an explicit APK link, guess direct APK download links
                     if (apkUrl.isNullOrBlank() && rawTagName.isNotBlank()) {
                         val repoBase = "https://github.com/Aleks-Levet/better-nothing-music-visualizer/releases/download"
-                        apkUrl = "$repoBase/$rawTagName/app-release.apk"
+                        apkUrl = "$repoBase/$rawTagName/$targetApkName"
                     }
 
                     val currentVersion = com.better.nothing.music.vizualizer.BuildConfig.VERSION_NAME
@@ -1253,14 +1292,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val cleanTag = versionName.removePrefix("v").removePrefix("V")
             val repoBase = "https://github.com/Aleks-Levet/better-nothing-music-visualizer/releases/download"
 
+            val isNoPlayProtect = com.better.nothing.music.vizualizer.BuildConfig.SUPPORTS_NOTIFICATION_LISTENER
+            val primaryApkName = if (isNoPlayProtect) "BNMV-no-play-protect.apk" else "BNMV.apk"
             val guessedUrls = listOf(
+                "$repoBase/$rawTag/$primaryApkName",
+                "$repoBase/$cleanTag/$primaryApkName",
+                if (isNoPlayProtect) "$repoBase/$rawTag/app-noPlayProtect-release.apk" else "$repoBase/$rawTag/app-lite-release.apk",
                 "$repoBase/$rawTag/app-release.apk",
-                "$repoBase/$rawTag/app-debug.apk",
-                "$repoBase/$rawTag/app.apk",
-                "$repoBase/$rawTag/better-nothing-music-visualizer.apk",
-                "$repoBase/$cleanTag/app-release.apk",
-                "$repoBase/$cleanTag/app-debug.apk",
-                "$repoBase/$cleanTag/app.apk"
+                "$repoBase/$rawTag/app.apk"
             )
             for (guessed in guessedUrls) {
                 if (!candidateUrls.contains(guessed)) {
@@ -3209,7 +3248,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         _lensStyle.value = safeValueOf(get("lens_style", ""), VisualizerStyle.BARS)
         _roundedBarsEnabled.value = get("rounded_bars_enabled", false)
 
-        _visualizerColorType.value = get("visualizer_color_type", "solid")
+        val savedColorType = get("visualizer_color_type", "solid")
+        _visualizerColorType.value = if (!com.better.nothing.music.vizualizer.BuildConfig.SUPPORTS_NOTIFICATION_LISTENER && savedColorType == "album_art") {
+            "solid"
+        } else {
+            savedColorType
+        }
         val customs = loadCustomGradientsFromPrefs()
         _visualizerGradients.value = VisualizerGradient.DEFAULT_PRESETS + customs
         val legacyGradientId = get("active_gradient_id", "preset_nothing_red")

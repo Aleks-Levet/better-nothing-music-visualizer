@@ -1,33 +1,48 @@
 package com.better.nothing.music.vizualizer.projectm
 
-import com.better.nothing.music.vizualizer.R
+import android.content.Intent
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.os.Bundle
 import android.os.SystemClock
 import android.util.Log
-import android.view.GestureDetector
 import android.view.HapticFeedbackConstants
-import android.view.MotionEvent
 import android.view.View
-import android.view.ViewGroup
 import android.view.WindowManager
-import android.widget.FrameLayout
-import android.widget.LinearLayout
-import android.widget.ProgressBar
-import android.widget.TextView
-import android.widget.Toast
-import android.content.Intent
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.res.ResourcesCompat
+import androidx.lifecycle.lifecycleScope
+import com.better.nothing.music.vizualizer.R
 import com.better.nothing.music.vizualizer.service.AudioCaptureService
 import com.better.nothing.music.vizualizer.ui.MainViewModel
 import com.better.nothing.music.vizualizer.ui.TrampolineActivity
-import androidx.activity.ComponentActivity
-import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -38,13 +53,6 @@ import kotlin.random.Random
 
 class ProjectMFullscreenActivity : ComponentActivity() {
 
-    private lateinit var visualizerView: ProjectMVisualizerView
-    private lateinit var progressBar: ProgressBar
-    private lateinit var statusText: TextView
-    private lateinit var osdContainer: View
-    private lateinit var osdPresetTitle: TextView
-    private lateinit var osdPresetCategory: TextView
-    private lateinit var osdFavoriteBadge: TextView
     private lateinit var presetManager: ProjectMPresetManager
     private lateinit var projectMSettings: ProjectMSettings
 
@@ -52,15 +60,25 @@ class ProjectMFullscreenActivity : ComponentActivity() {
     private var currentPresetIndex = 0
     private var currentPresetFile: File? = null
     private var activePresetFilter: ProjectMSettings.PresetFilter? = null
-    private var longPressActive = false
-    private val osdHandler = Handler(Looper.getMainLooper())
-    private val fadeOutRunnable = Runnable { hideOsd() }
+
+    // Compose State exposed to UI
+    private val _uiState = mutableStateOf(FullscreenUiState())
+    val uiState: State<FullscreenUiState> = _uiState
+
+    // References to GL view for method calls
+    private var visualizerViewRef: ProjectMVisualizerView? = null
+
     private val sensorManager by lazy { getSystemService(SENSOR_SERVICE) as SensorManager }
     private val gravity = FloatArray(3)
     private var hasGravityEstimate = false
     private var lastShakeAtMs = 0L
     private var activityResumed = false
     private var isFromNetworkSync = false
+
+    private val osdHandler = Handler(Looper.getMainLooper())
+    private val pillFadeOutRunnable = Runnable { hidePill() }
+    private val fullOsdFadeOutRunnable = Runnable { hideFullOsd() }
+
     private val autoSwitchHandler = Handler(Looper.getMainLooper())
     private val autoSwitchRunnable = Runnable {
         if (activityResumed) {
@@ -102,181 +120,59 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         presetManager = ProjectMPresetManager(this)
         projectMSettings = ProjectMSettings(this)
         activePresetFilter = projectMSettings.presetFilter
-
-        // Preload available presets immediately if already downloaded
         presetFiles = getSwitchablePresets()
 
-        val rootLayout = FrameLayout(this).apply {
-            layoutParams = ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
-            )
-        }
-
-        visualizerView = ProjectMVisualizerView(
-            this,
-            renderResolution = projectMSettings.renderResolution,
-        ).apply {
-            layoutParams = ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
-            )
-        }
-
-        val gestureDetector = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onFling(
-                e1: MotionEvent?,
-                e2: MotionEvent,
-                velocityX: Float,
-                velocityY: Float,
-            ): Boolean {
-                if (e1 == null) return false
-                val diffX = e2.x - e1.x
-                val diffY = e2.y - e1.y
-                if (abs(diffX) > abs(diffY)) {
-                    if (abs(diffX) > 60 && abs(velocityX) > 80) {
-                        if (diffX > 0) {
-                            // Swipe Right -> Previous Preset
-                            switchPreset(-1)
-                        } else {
-                            // Swipe Left -> Next Preset
-                            switchPreset(1)
-                        }
-                        return true
-                    }
-                } else {
-                    if (diffY > 100 && abs(velocityY) > 100) {
-                        // Swipe Down -> Exit
+        setContent {
+            MaterialTheme(colorScheme = darkColorScheme()) {
+                FullscreenVisualizerScreen(
+                    uiState = _uiState.value,
+                    onVisualizerCreated = { view ->
+                        visualizerViewRef = view
+                        checkAndLoadInitialPresets()
+                    },
+                    onTap = {
+                        toggleFullOsd()
+                    },
+                    onDoubleTap = {
                         finish()
-                        return true
-                    } else if (diffY < -100 && abs(velocityY) > 100) {
+                    },
+                    onSwipeLeft = {
+                        switchPreset(1)
+                    },
+                    onSwipeRight = {
+                        switchPreset(-1)
+                    },
+                    onSwipeUp = {
                         toggleCurrentFavorite()
-                        return true
+                    },
+                    onSwipeDown = {
+                        finish()
                     }
-                }
-                return false
+                )
             }
-
-            override fun onLongPress(e: MotionEvent) {
-                longPressActive = true
-            }
-
-            override fun onDoubleTap(e: MotionEvent): Boolean {
-                // Double tap -> Exit
-                finish()
-                return true
-            }
-
-            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-                toggleOsd()
-                return true
-            }
-        })
-
-        visualizerView.setOnTouchListener { _, event ->
-            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-                longPressActive = false
-            }
-            if (!longPressActive) {
-                gestureDetector.onTouchEvent(event)
-            }
-            when (event.actionMasked) {
-                MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
-                    val index = event.actionIndex
-                    visualizerView.touchDown(
-                        event.getPointerId(index),
-                        event.getX(index) / visualizerView.width.coerceAtLeast(1),
-                        1f - event.getY(index) / visualizerView.height.coerceAtLeast(1),
-                        (event.getPressure(index) * 255).toInt(),
-                    )
-                }
-                MotionEvent.ACTION_MOVE -> {
-                    for (index in 0 until event.pointerCount) {
-                        visualizerView.touchMove(
-                            event.getPointerId(index),
-                            event.getX(index) / visualizerView.width.coerceAtLeast(1),
-                            1f - event.getY(index) / visualizerView.height.coerceAtLeast(1),
-                            (event.getPressure(index) * 255).toInt(),
-                        )
-                    }
-                }
-                MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP ->
-                    visualizerView.touchUp(event.getPointerId(event.actionIndex))
-                MotionEvent.ACTION_CANCEL -> visualizerView.touchCancel()
-            }
-            if (event.actionMasked == MotionEvent.ACTION_UP ||
-                event.actionMasked == MotionEvent.ACTION_CANCEL
-            ) {
-                longPressActive = false
-            }
-            true
         }
-
-        rootLayout.addView(visualizerView)
-
-        // Status text & progress bar for downloading presets if needed
-        val loadingContainer = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = android.view.Gravity.CENTER
-            layoutParams = FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                android.view.Gravity.CENTER
-            )
-            visibility = View.GONE
-        }
-
-        progressBar = ProgressBar(this).apply {
-            isIndeterminate = false
-            max = 100
-        }
-        loadingContainer.addView(progressBar)
-
-        statusText = TextView(this).apply {
-            setTextColor(android.graphics.Color.WHITE)
-            textSize = 14f
-            setPadding(0, 16, 0, 0)
-            text = getString(R.string.milkdrop_downloading_presets)
-        }
-        loadingContainer.addView(statusText)
-        rootLayout.addView(loadingContainer)
-
-        // On-Screen Display (OSD) layout explaining gestures & showing preset info
-        val osdView = layoutInflater.inflate(R.layout.osd_fullscreen_visualizer, rootLayout, false)
-        osdContainer = osdView.findViewById(R.id.osdContainer)
-        osdPresetTitle = osdView.findViewById(R.id.osdPresetTitle)
-        osdPresetCategory = osdView.findViewById(R.id.osdPresetCategory)
-        osdFavoriteBadge = osdView.findViewById(R.id.osdFavoriteBadge)
-        try {
-            val font = ResourcesCompat.getFont(this, R.font.ndot57)
-            if (font != null) {
-                osdPresetTitle.typeface = font
-                osdPresetCategory.typeface = font
-            }
-        } catch (_: Exception) {
-            // Fall back to default typeface
-        }
-        rootLayout.addView(osdView)
-
-        setContentView(rootLayout)
-
-        checkAndLoadPresets(loadingContainer)
     }
 
-    private fun checkAndLoadPresets(loadingContainer: View) {
+    private fun checkAndLoadInitialPresets() {
         lifecycleScope.launch {
             if (!presetManager.hasPresets()) {
                 withContext(Dispatchers.Main) {
-                    loadingContainer.visibility = View.VISIBLE
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = true,
+                        downloadProgress = 0,
+                        statusMessage = getString(R.string.milkdrop_downloading_presets)
+                    )
                 }
                 val result = presetManager.downloadPresetPack { progress ->
                     lifecycleScope.launch(Dispatchers.Main) {
-                        progressBar.progress = progress
-                        statusText.text = getString(R.string.milkdrop_downloading_presets_progress, progress)
+                        _uiState.value = _uiState.value.copy(
+                            downloadProgress = progress,
+                            statusMessage = getString(R.string.milkdrop_downloading_presets_progress, progress)
+                        )
                     }
                 }
                 withContext(Dispatchers.Main) {
-                    loadingContainer.visibility = View.GONE
+                    _uiState.value = _uiState.value.copy(isLoading = false)
                 }
                 if (result.isFailure) {
                     withContext(Dispatchers.Main) {
@@ -303,8 +199,8 @@ class ProjectMFullscreenActivity : ComponentActivity() {
                 currentPresetIndex = presetFiles.indexOf(vibrantPreset).coerceAtLeast(0)
                 currentPresetFile = vibrantPreset
                 projectMSettings.lastPresetPath = vibrantPreset.absolutePath
-                visualizerView.loadPreset(vibrantPreset.absolutePath)
-                updateOsdAndShow()
+                visualizerViewRef?.loadPreset(vibrantPreset.absolutePath)
+                showPresetPill(vibrantPreset)
                 scheduleAutoSwitch()
             } else {
                 loadFallbackPreset()
@@ -363,7 +259,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
     private fun displayPreset(preset: File, showFeedback: Boolean = true, smoothTransition: Boolean = false) {
         currentPresetFile = preset
         projectMSettings.lastPresetPath = preset.absolutePath
-        visualizerView.loadPreset(preset.absolutePath, smoothTransition)
+        visualizerViewRef?.loadPreset(preset.absolutePath, smoothTransition)
         if (!isFromNetworkSync && projectMSettings.syncPresetsOverUdp) {
             val relativePath = try {
                 preset.relativeTo(presetManager.presetsDir).path
@@ -373,9 +269,9 @@ class ProjectMFullscreenActivity : ComponentActivity() {
             AudioCaptureService.sInstance?.udpSync?.sendPresetSync(relativePath)
         }
         if (showFeedback) {
-            visualizerView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            visualizerViewRef?.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         }
-        updateOsdAndShow()
+        showPresetPill(preset)
         scheduleAutoSwitch()
     }
 
@@ -396,66 +292,68 @@ class ProjectMFullscreenActivity : ComponentActivity() {
     private fun toggleCurrentFavorite() {
         val preset = currentPresetFile
         if (preset == null) {
-            Toast.makeText(this, getString(R.string.milkdrop_no_preset_favorite), Toast.LENGTH_SHORT).show()
+            android.widget.Toast.makeText(this, getString(R.string.milkdrop_no_preset_favorite), android.widget.Toast.LENGTH_SHORT).show()
             return
         }
 
         presetManager.toggleFavorite(preset)
-        visualizerView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+        visualizerViewRef?.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         refreshPresetsForFilter()
-        updateOsdAndShow()
+        showPresetPill(preset)
     }
 
-    private fun updateOsdAndShow() {
+    private fun showPresetPill(preset: File) {
+        osdHandler.removeCallbacks(pillFadeOutRunnable)
+        osdHandler.removeCallbacks(fullOsdFadeOutRunnable)
+
+        val title = preset.nameWithoutExtension
+        val category = presetManager.getCategoryForPreset(preset)
+        val isFav = presetManager.isFavorite(preset)
+
+        _uiState.value = _uiState.value.copy(
+            pillTitle = title,
+            pillCategory = category,
+            pillIsFavorite = isFav,
+            showPill = true,
+            showFullOsd = false
+        )
+
+        osdHandler.postDelayed(pillFadeOutRunnable, PILL_AUTO_HIDE_DELAY_MS)
+    }
+
+    private fun hidePill() {
+        _uiState.value = _uiState.value.copy(showPill = false)
+    }
+
+    private fun showFullOsd() {
+        osdHandler.removeCallbacks(pillFadeOutRunnable)
+        osdHandler.removeCallbacks(fullOsdFadeOutRunnable)
+
         val preset = currentPresetFile
-        if (preset != null) {
-            osdPresetTitle.text = preset.nameWithoutExtension
-            val category = presetManager.getCategoryForPreset(preset)
-            osdPresetCategory.text = category
-            osdPresetCategory.visibility = View.VISIBLE
-            val isFav = presetManager.isFavorite(preset)
-            osdFavoriteBadge.visibility = if (isFav) View.VISIBLE else View.GONE
+        val title = preset?.nameWithoutExtension ?: getString(R.string.full_screen_visualizer)
+        val category = preset?.let { presetManager.getCategoryForPreset(it) } ?: ""
+        val isFav = preset?.let { presetManager.isFavorite(it) } ?: false
+
+        _uiState.value = _uiState.value.copy(
+            showPill = false,
+            showFullOsd = true,
+            fullOsdTitle = title,
+            fullOsdCategory = category,
+            fullOsdIsFavorite = isFav
+        )
+
+        osdHandler.postDelayed(fullOsdFadeOutRunnable, FULL_OSD_AUTO_HIDE_DELAY_MS)
+    }
+
+    private fun hideFullOsd() {
+        _uiState.value = _uiState.value.copy(showFullOsd = false)
+    }
+
+    private fun toggleFullOsd() {
+        if (_uiState.value.showFullOsd) {
+            hideFullOsd()
         } else {
-            osdPresetTitle.text = getString(R.string.full_screen_visualizer)
-            osdPresetCategory.visibility = View.GONE
-            osdFavoriteBadge.visibility = View.GONE
-        }
-        showOsd()
-    }
-
-    private fun showOsd() {
-        osdHandler.removeCallbacks(fadeOutRunnable)
-        osdContainer.animate().cancel()
-
-        if (osdContainer.visibility != View.VISIBLE || osdContainer.alpha < 1f) {
-            osdContainer.visibility = View.VISIBLE
-            osdContainer.alpha = 0f
-            osdContainer.animate()
-                .alpha(1f)
-                .setDuration(250)
-                .start()
-        }
-
-        osdHandler.postDelayed(fadeOutRunnable, OSD_AUTO_HIDE_DELAY_MS)
-    }
-
-    private fun hideOsd() {
-        osdHandler.removeCallbacks(fadeOutRunnable)
-        osdContainer.animate().cancel()
-        osdContainer.animate()
-            .alpha(0f)
-            .setDuration(300)
-            .withEndAction {
-                osdContainer.visibility = View.GONE
-            }
-            .start()
-    }
-
-    private fun toggleOsd() {
-        if (osdContainer.visibility == View.VISIBLE && osdContainer.alpha > 0.5f) {
-            hideOsd()
-        } else {
-            updateOsdAndShow()
+            showFullOsd()
         }
     }
 
@@ -501,7 +399,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
                 }
             }
         }
-        visualizerView.keepScreenOn = projectMSettings.keepScreenOn
+        visualizerViewRef?.keepScreenOn = projectMSettings.keepScreenOn
         window.attributes = window.attributes.apply {
             screenBrightness = if (projectMSettings.maxScreenBrightness) {
                 WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL
@@ -510,7 +408,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
             }
         }
         if (presetFiles.isNotEmpty() && currentPresetFile != null) {
-            updateOsdAndShow()
+            showPresetPill(currentPresetFile!!)
         }
         scheduleAutoSwitch()
         val sensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
@@ -527,14 +425,15 @@ class ProjectMFullscreenActivity : ComponentActivity() {
     }
 
     override fun onPause() {
-        osdHandler.removeCallbacks(fadeOutRunnable)
+        osdHandler.removeCallbacks(pillFadeOutRunnable)
+        osdHandler.removeCallbacks(fullOsdFadeOutRunnable)
         MainViewModel.instance?.setFullscreenActive(false)
         activityResumed = false
         autoSwitchHandler.removeCallbacks(autoSwitchRunnable)
         sensorManager.unregisterListener(shakeSensorListener)
         AudioCaptureService.sInstance?.udpSync?.stopPresetSyncListener()
         hasGravityEstimate = false
-        visualizerView.keepScreenOn = false
+        visualizerViewRef?.keepScreenOn = false
         window.attributes = window.attributes.apply {
             screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
         }
@@ -565,14 +464,21 @@ class ProjectMFullscreenActivity : ComponentActivity() {
             per_frame_1=rot=rot+0.02*sin(time);
             per_frame_2=zoom=zoom+0.01*cos(time*0.7);
         """.trimIndent()
-        visualizerView.loadPresetString(defaultPreset)
-        updateOsdAndShow()
+        visualizerViewRef?.loadPresetString(defaultPreset)
+        _uiState.value = _uiState.value.copy(
+            pillTitle = getString(R.string.full_screen_visualizer),
+            pillCategory = "",
+            pillIsFavorite = false,
+            showPill = true
+        )
+        osdHandler.postDelayed(pillFadeOutRunnable, PILL_AUTO_HIDE_DELAY_MS)
     }
 
     override fun onDestroy() {
-        osdHandler.removeCallbacks(fadeOutRunnable)
+        osdHandler.removeCallbacks(pillFadeOutRunnable)
+        osdHandler.removeCallbacks(fullOsdFadeOutRunnable)
         MainViewModel.instance?.setFullscreenActive(false)
-        visualizerView.onDestroy()
+        visualizerViewRef?.onDestroy()
         super.onDestroy()
     }
 
@@ -582,6 +488,309 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         private const val GRAVITY_FILTER_ALPHA = 0.8f
         private const val SHAKE_THRESHOLD = 12f
         private const val SHAKE_COOLDOWN_MS = 1_200L
-        private const val OSD_AUTO_HIDE_DELAY_MS = 3_000L
+        private const val PILL_AUTO_HIDE_DELAY_MS = 2_500L
+        private const val FULL_OSD_AUTO_HIDE_DELAY_MS = 5_000L
+    }
+}
+
+data class FullscreenUiState(
+    val isLoading: Boolean = false,
+    val downloadProgress: Int = 0,
+    val statusMessage: String = "",
+    val showPill: Boolean = false,
+    val pillTitle: String = "",
+    val pillCategory: String = "",
+    val pillIsFavorite: Boolean = false,
+    val showFullOsd: Boolean = false,
+    val fullOsdTitle: String = "",
+    val fullOsdCategory: String = "",
+    val fullOsdIsFavorite: Boolean = false,
+)
+
+@Composable
+fun FullscreenVisualizerScreen(
+    uiState: FullscreenUiState,
+    onVisualizerCreated: (ProjectMVisualizerView) -> Unit,
+    onTap: () -> Unit,
+    onDoubleTap: () -> Unit,
+    onSwipeLeft: () -> Unit,
+    onSwipeRight: () -> Unit,
+    onSwipeUp: () -> Unit,
+    onSwipeDown: () -> Unit,
+) {
+    val context = LocalContext.current
+    val ndotFont = remember {
+        try {
+            ResourcesCompat.getFont(context, R.font.ndot57)?.let { FontFamily(it) }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onTap = { onTap() },
+                    onDoubleTap = { onDoubleTap() }
+                )
+            }
+            .pointerInput(Unit) {
+                var totalDragX = 0f
+                var totalDragY = 0f
+                detectDragGestures(
+                    onDragStart = {
+                        totalDragX = 0f
+                        totalDragY = 0f
+                    },
+                    onDrag = { change, dragAmount ->
+                        change.consume()
+                        totalDragX += dragAmount.x
+                        totalDragY += dragAmount.y
+                    },
+                    onDragEnd = {
+                        if (abs(totalDragX) > abs(totalDragY)) {
+                            if (abs(totalDragX) > 60) {
+                                if (totalDragX > 0) {
+                                    onSwipeRight() // Previous preset
+                                } else {
+                                    onSwipeLeft() // Next preset
+                                }
+                            }
+                        } else {
+                            if (abs(totalDragY) > 80) {
+                                if (totalDragY > 0) {
+                                    onSwipeDown() // Exit activity
+                                } else {
+                                    onSwipeUp() // Toggle favorite
+                                }
+                            }
+                        }
+                    }
+                )
+            }
+    ) {
+        // 1. OpenGL Visualizer Surface View
+        AndroidView(
+            factory = { ctx ->
+                ProjectMVisualizerView(ctx).apply {
+                    onVisualizerCreated(this)
+                }
+            },
+            modifier = Modifier.fillMaxSize()
+        )
+
+        // 2. Loading State (Preset download progress)
+        if (uiState.isLoading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.7f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                    modifier = Modifier.padding(24.dp)
+                ) {
+                    CircularProgressIndicator(
+                        progress = { uiState.downloadProgress / 100f },
+                        modifier = Modifier.size(64.dp),
+                        color = Color.White,
+                        trackColor = Color.Gray
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = uiState.statusMessage,
+                        color = Color.White,
+                        fontSize = 14.sp,
+                        fontFamily = ndotFont
+                    )
+                }
+            }
+        }
+
+        // 3. Minimal Preset Feedback Pill (Shown on preset change or favorite toggle)
+        AnimatedVisibility(
+            visible = uiState.showPill && !uiState.showFullOsd,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 36.dp)
+        ) {
+            Surface(
+                shape = RoundedCornerShape(24.dp),
+                color = Color.Black.copy(alpha = 0.75f),
+                tonalElevation = 8.dp,
+                shadowElevation = 8.dp,
+                modifier = Modifier.padding(horizontal = 16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Column(modifier = Modifier.weight(1f, fill = false)) {
+                        Text(
+                            text = uiState.pillTitle,
+                            color = Color.White,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = ndotFont,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (uiState.pillCategory.isNotBlank()) {
+                            Text(
+                                text = uiState.pillCategory,
+                                color = Color.LightGray,
+                                fontSize = 11.sp,
+                                fontFamily = ndotFont,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                    if (uiState.pillIsFavorite) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = Color(0xFF332B00)
+                        ) {
+                            Text(
+                                text = "★",
+                                color = Color(0xFFFFD700),
+                                fontSize = 12.sp,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // 4. Full OSD Gesture Guide & Preset Info Card (Shown on Single Tap)
+        AnimatedVisibility(
+            visible = uiState.showFullOsd,
+            enter = fadeIn(),
+            exit = fadeOut(),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(start = 16.dp, end = 16.dp, bottom = 24.dp)
+        ) {
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = Color.Black.copy(alpha = 0.85f),
+                tonalElevation = 12.dp,
+                shadowElevation = 12.dp,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    // Header: Preset Info
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = uiState.fullOsdTitle,
+                                color = Color.White,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = ndotFont,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            if (uiState.fullOsdCategory.isNotBlank()) {
+                                Text(
+                                    text = uiState.fullOsdCategory,
+                                    color = Color.LightGray,
+                                    fontSize = 12.sp,
+                                    fontFamily = ndotFont,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                        if (uiState.fullOsdIsFavorite) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = Color(0xFF332B00)
+                            ) {
+                                Text(
+                                    text = "FAVORITE",
+                                    color = Color(0xFFFFD700),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(color = Color.White.copy(alpha = 0.15f))
+
+                    // Gesture Hints
+                    Text(
+                        text = "GESTURES & CONTROLS",
+                        color = Color.Gray,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.sp
+                    )
+
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        GestureItem(badge = "Swipe L / R", title = "Switch Preset", desc = "Browse next or previous visualizer preset")
+                        GestureItem(badge = "Swipe Up", title = "Favorite Preset", desc = "Add or remove from favorite presets")
+                        GestureItem(badge = "Swipe Down", title = "Exit Visualizer", desc = "Return to main app screen")
+                        GestureItem(badge = "Double Tap", title = "Quick Exit", desc = "Instantly close full-screen mode")
+                        GestureItem(badge = "Shake", title = "Randomize", desc = "Jump to random preset")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun GestureItem(badge: String, title: String, desc: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Surface(
+            shape = RoundedCornerShape(8.dp),
+            color = Color.DarkGray.copy(alpha = 0.6f),
+            modifier = Modifier.width(90.dp)
+        ) {
+            Text(
+                text = badge,
+                color = Color.White,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                modifier = Modifier.padding(vertical = 4.dp, horizontal = 6.dp),
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+            )
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                color = Color.White,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = desc,
+                color = Color.LightGray,
+                fontSize = 11.sp
+            )
+        }
     }
 }
