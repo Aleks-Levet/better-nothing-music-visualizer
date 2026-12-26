@@ -1260,7 +1260,26 @@ public class AudioCaptureService extends Service {
         mOverlayGlowSmooth = appPrefs.getBoolean("overlay_glow_smooth", true);
         mOverlayColor = getSafeInt(appPrefs, "overlay_color", android.graphics.Color.WHITE);
         mOverlayOpacity = getSafeFloat(appPrefs, "overlay_opacity", 1.0f);
-        mOverlayGradientColors = getAlbumArtGradientColors(appPrefs, mOverlayColor);
+
+        mVisualizerColorType = appPrefs.getString("visualizer_color_type", "solid");
+        mGradientSpinToBeat = appPrefs.getBoolean("gradient_spin_to_beat", true);
+        mGradientSmoothness = getSafeFloat(appPrefs, "gradient_smoothness", 0.7f);
+
+        String legacyGradientId = appPrefs.getString("active_gradient_id", "preset_nothing_red");
+        String overlayGradId = appPrefs.getString("overlay_gradient_id", legacyGradientId);
+        String edgeGradId = appPrefs.getString("edge_gradient_id", legacyGradientId);
+        String lensGradId = appPrefs.getString("lens_gradient_id", legacyGradientId);
+
+        if ("album_art".equals(mVisualizerColorType)) {
+            int[] albumArtColors = getAlbumArtGradientColors(appPrefs, mOverlayColor);
+            mOverlayGradientColors = albumArtColors;
+            mEdgeGradientColors = albumArtColors;
+            mLensGradientColors = albumArtColors;
+        } else {
+            mOverlayGradientColors = getGradientColorsForId(appPrefs, overlayGradId, mOverlayColor);
+            mEdgeGradientColors = getGradientColorsForId(appPrefs, edgeGradId, mEdgeColor);
+            mLensGradientColors = getGradientColorsForId(appPrefs, lensGradId, mLensColor);
+        }
 
         setEdgeVisualizerEnabled(appPrefs.getBoolean("edge_visualizer_enabled", false));
         mEdgeThickness = getSafeInt(appPrefs, "edge_thickness", 12);
@@ -3043,6 +3062,67 @@ public class AudioCaptureService extends Service {
             };
         } catch (NumberFormatException ignored) {
             return new int[] { fallbackColor, fallbackColor, fallbackColor };
+        }
+    }
+
+    private static int[] getGradientColorsForId(SharedPreferences prefs, String gradientId, int fallbackColor) {
+        if (gradientId == null) {
+            return new int[] { (int) 0xFFFF1744, (int) 0xFFD71921, (int) 0xFF6D1016, (int) 0xFFFFFFFF };
+        }
+        int[] colors = getDefaultPresetColors(gradientId);
+        if (colors != null) {
+            return colors;
+        }
+        String customJson = prefs.getString("custom_visualizer_gradients", null);
+        if (customJson != null) {
+            try {
+                org.json.JSONArray arr = new org.json.JSONArray(customJson);
+                for (int i = 0; i < arr.length(); i++) {
+                    org.json.JSONObject obj = arr.getJSONObject(i);
+                    if (gradientId.equals(obj.optString("id"))) {
+                        org.json.JSONArray cArr = obj.optJSONArray("colors");
+                        if (cArr != null && cArr.length() > 0) {
+                            int[] cList = new int[cArr.length()];
+                            for (int j = 0; j < cArr.length(); j++) {
+                                cList[j] = cArr.getInt(j);
+                            }
+                            return cList;
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
+        }
+        return new int[] { (int) 0xFFFF1744, (int) 0xFFD71921, (int) 0xFF6D1016, (int) 0xFFFFFFFF };
+    }
+
+    private static int[] getDefaultPresetColors(String id) {
+        switch (id) {
+            case "preset_nothing_red":
+                return new int[] { (int) 0xFFFF1744, (int) 0xFFD71921, (int) 0xFF6D1016, (int) 0xFFFFFFFF };
+            case "preset_neon_cyber":
+                return new int[] { (int) 0xFF00F5FF, (int) 0xFF00A3FF, (int) 0xFFB52EFF, (int) 0xFFFF25A8 };
+            case "preset_sunset":
+                return new int[] { (int) 0xFFFF3D71, (int) 0xFFFF7A45, (int) 0xFFFFC83D, (int) 0xFFFFE08A };
+            case "preset_aurora":
+                return new int[] { (int) 0xFF00E676, (int) 0xFF20E3B2, (int) 0xFF00CFF2, (int) 0xFF7A52FF };
+            case "preset_rainbow":
+                return new int[] { (int) 0xFFFF365D, (int) 0xFFFFC400, (int) 0xFF5BE12C, (int) 0xFF20C6FF, (int) 0xFF8B5CF6 };
+            case "preset_soft_pastel":
+                return new int[] { (int) 0xFFFFC2CC, (int) 0xFFFFD9A8, (int) 0xFFE8F5B7, (int) 0xFFA9E7D1, (int) 0xFFC4C6FF };
+            case "preset_monochrome":
+                return new int[] { (int) 0xFFFFFFFF, (int) 0xFFC5C8CC, (int) 0xFF7C828A, (int) 0xFF34383D, (int) 0xFF111315 };
+            case "preset_deep_space":
+                return new int[] { (int) 0xFF071A3D, (int) 0xFF102F77, (int) 0xFF7B2CBF, (int) 0xFF00D4FF };
+            case "preset_ocean":
+                return new int[] { (int) 0xFF001B48, (int) 0xFF005A8D, (int) 0xFF009FC5, (int) 0xFF62D9D4, (int) 0xFFDAF7F5 };
+            case "preset_electric_lime":
+                return new int[] { (int) 0xFF0B301C, (int) 0xFF18A558, (int) 0xFF72F22A, (int) 0xFFE1FF5C };
+            case "preset_rose_gold":
+                return new int[] { (int) 0xFF5A1A38, (int) 0xFFB84E75, (int) 0xFFE8A1A1, (int) 0xFFF6D1A7 };
+            case "preset_thermal":
+                return new int[] { (int) 0xFF10122E, (int) 0xFF4B30A8, (int) 0xFFF12F76, (int) 0xFFFFA62B, (int) 0xFFFFF48C };
+            default:
+                return null;
         }
     }
 
