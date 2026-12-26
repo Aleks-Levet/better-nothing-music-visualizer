@@ -556,9 +556,13 @@ fun OutputSelectionCard(
         return
     }
 
-    ExpressiveCard(modifier = Modifier.fillMaxWidth()) {
+    ExpressiveCard(
+        modifier = Modifier.fillMaxWidth(),
+        topPadding = 8.dp
+    ) {
         CardHeader(
             title = stringResource(R.string.output_selection),
+            centerTitle = true,
             trailingContent = {
                 IconButton(
                     onClick = { isHelpExpanded = !isHelpExpanded },
@@ -727,9 +731,13 @@ fun CaptureSourceCard(
     val context = LocalContext.current
     var isHelpExpanded by rememberSaveable { mutableStateOf(false) }
 
-    ExpressiveCard(modifier = Modifier.fillMaxWidth()) {
+    ExpressiveCard(
+        modifier = Modifier.fillMaxWidth(),
+        topPadding = 8.dp
+    ) {
         CardHeader(
             title = stringResource(R.string.select_capture_source),
+            centerTitle = true,
             trailingContent = {
                 IconButton(
                     onClick = { isHelpExpanded = !isHelpExpanded },
