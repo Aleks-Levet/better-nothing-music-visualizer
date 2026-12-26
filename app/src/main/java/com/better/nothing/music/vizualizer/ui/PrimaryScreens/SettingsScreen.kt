@@ -100,7 +100,7 @@ internal fun SettingsScreen(
             LinkCard(
                 title = stringResource(R.string.vizualizer_stats),
                 subtitle = stringResource(R.string.vizualizer_stats_subtitle),
-                icon = Icons.Default.BarChart,
+                icon = Icons.Default.Timer,
                 onClick = onOpenStats
             )
         }
@@ -308,7 +308,7 @@ internal fun SettingsScreen(
             LinkCard(
                 title = stringResource(R.string.idle_breathing_title),
                 subtitle = stringResource(R.string.idle_breathing_desc),
-                icon = Icons.Default.Air,
+                icon = Icons.Default.LightbulbCircle,
                 onClick = onOpenIdleBreathingSettings,
                 showIndicator = true,
                 trailingContent = {
@@ -322,7 +322,7 @@ internal fun SettingsScreen(
         LinkCard(
             title = stringResource(R.string.milkdrop_visualizer_settings),
             subtitle = stringResource(R.string.milkdrop_visualizer_subtitle),
-            icon = Icons.Default.Fullscreen,
+            icon = Icons.Default.DisplaySettings,
             onClick = onOpenFullscreenVisualizerSettings
         )
 
@@ -330,7 +330,7 @@ internal fun SettingsScreen(
         AnimatedVisibility(devModeEnabled) {
             ExpandableExpressiveCard(
                 title = stringResource(R.string.developer_mode),
-                icon = Icons.Default.Code,
+                icon = Icons.Default.PhonelinkSetup,
                 expanded = expandedCardId == "dev",
                 onExpandedChange = { expandedCardId = if (it) "dev" else null },
             ) {
@@ -410,7 +410,7 @@ internal fun SettingsScreen(
         ExpandableExpressiveCard(
             title = stringResource(R.string.notification_settings),
             subtitle = stringResource(R.string.settings_subtitle_notification_buttons),
-            icon = Icons.Default.Notifications,
+            icon = Icons.Default.EditNotifications,
             expanded = expandedCardId == "notification_settings",
             onExpandedChange = { expandedCardId = if (it) "notification_settings" else null }
         ) {
@@ -480,7 +480,7 @@ internal fun SettingsScreen(
         ExpandableExpressiveCard(
             title = stringResource(R.string.backup_restore_title),
             subtitle = stringResource(R.string.backup_restore_subtitle),
-            icon = Icons.Default.Backup,
+            icon = Icons.Default.Save,
             expanded = expandedCardId == "backup_restore",
             onExpandedChange = { expandedCardId = if (it) "backup_restore" else null }
         ) {

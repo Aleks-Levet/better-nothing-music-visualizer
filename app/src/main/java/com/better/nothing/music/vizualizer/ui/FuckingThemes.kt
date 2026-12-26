@@ -85,7 +85,7 @@ fun BetterVizTheme(
                         androidx.compose.material3.darkColorScheme(
                             background = Color.Black,
                             surface = Color(0xFF141414),
-                            surfaceBright = Color(0xFF262626),
+                            surfaceBright = Color(0xFF4F4F4F),
                             surfaceContainerHighest = Color(0xFF242424)
                         )
                     }
@@ -94,8 +94,7 @@ fun BetterVizTheme(
                         val dynamic = dynamicLightColorScheme(context)
                         dynamic.copy(
                             surface = dynamic.surfaceContainer,
-                            surfaceBright = dynamic.surfaceContainerLow,
-                            surfaceContainerHigh = dynamic.surfaceContainerLow
+                            surfaceBright = dynamic.surfaceContainerLow
                         )
                     } else {
                         androidx.compose.material3.lightColorScheme(
@@ -156,7 +155,7 @@ fun BetterVizTheme(
                 androidx.compose.material3.darkColorScheme(
                     background = Color.Black,
                     surface = Color(0xFF0D0D0D),
-                    surfaceBright = Color(0xFF222222),
+                    surfaceBright = Color(0xFF3D3D3D),
                     primary = Color(0xFFD71921),
                     primaryContainer = Color(0xFF330000),
                     onPrimaryContainer = Color.White,
@@ -167,7 +166,7 @@ fun BetterVizTheme(
                     onPrimary = Color.White,
                     onSecondary = Color.White,
                     onError = Color.White,
-                    surfaceContainerHighest = Color(0xFF1A1A1A),
+                    surfaceContainerHighest = Color(0xFF262626),
                     onSurfaceVariant = Color(0xFFB3B3B3),
                     outline = Color(0xFF333333)
                 )
@@ -197,18 +196,18 @@ fun BetterVizTheme(
                     androidx.compose.material3.darkColorScheme(
                         background = Color.Black,
                         surface = Color(0xFF141414),
-                        surfaceBright = Color(0xFF262626),
+                        surfaceBright = Color(0xFF545454),
                         primary = Color(0xFFDCDCDC),
-                        primaryContainer = Color(0xFF262626),
+                        primaryContainer = Color(0xFF4B4B4B),
                         onPrimaryContainer = Color.White,
-                        secondary = Color(0xFFA0FFA3),
+                        secondary = Color(0xFF80FF83),
                         error = Color(0xFFC83B3B),
                         onBackground = Color.White,
                         onSurface = Color.White,
                         onPrimary = Color(0xFF1C1A1D),
-                        onSecondary = Color(0xFF1C5A21),
+                        onSecondary = Color(0xFF1E5E22),
                         onError = Color.White,
-                        surfaceContainerHighest = Color(0xFF242424),
+                        surfaceContainerHighest = Color(0xFF363636),
                         onSurfaceVariant = Color(0xFFA0A0A0),
                         outline = Color(0xFF2C2C2C)
                     )

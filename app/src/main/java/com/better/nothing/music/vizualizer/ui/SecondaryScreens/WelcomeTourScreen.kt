@@ -17,6 +17,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.ScreenShare
 import androidx.compose.material.icons.filled.Cast
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -385,7 +386,7 @@ fun WelcomeTourScreen(
                                 Spacer(modifier = Modifier.height(24.dp))
 
                                 LinkCard(
-                                    icon = ImageVector.vectorResource(id = R.drawable.ic_discord),
+                                    icon = Icons.Default.Language,
                                     title = stringResource(R.string.welcome_tour_discord_button),
                                     onClick = {
                                         viewModel.markDiscordClicked()

@@ -109,6 +109,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import android.view.HapticFeedbackConstants
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
@@ -144,6 +146,8 @@ import com.better.nothing.music.vizualizer.ui.TrampolineActivity
 import com.better.nothing.music.vizualizer.projectm.ProjectMFullscreenActivity
 import com.better.nothing.music.vizualizer.projectm.ProjectMSettings
 import androidx.compose.material.icons.filled.Fullscreen
+import androidx.compose.material.icons.filled.SurroundSound
+import androidx.compose.material.icons.filled.Tv
 import java.util.Locale
 import java.net.InetAddress
 import kotlin.math.log10
@@ -387,7 +391,7 @@ fun AudioScreen(
             LinkCard(
                 title = stringResource(R.string.full_screen_visualizer),
                 subtitle = stringResource(R.string.milkdrop_visualizer_subtitle),
-                icon = Icons.Default.Fullscreen,
+                icon = Icons.Default.SurroundSound,
                 onClick = openProjectMVisualizer,
                 modifier = Modifier.fillMaxWidth(),
                 trailingContent = {
@@ -1312,7 +1316,7 @@ fun FFTSpectrumCard(
         } else {
             stringResource(R.string.audio_adjustments)
         },
-        icon = Icons.Default.Leaderboard,
+        icon = Icons.AutoMirrored.Filled.VolumeUp,
         expanded = isExpanded,
         onExpandedChange = { isExpanded = it }
     ) {
