@@ -26,11 +26,6 @@ Whether you want to:
 Feel free to submit a **Pull Request (PR)**! We will review them as soon as we can get a breather from the textbooks. Thanks for your patience and support! 🚀
 
 
-## 🌐 Read this in other languages: 
-🇮🇳 [हिन्दी](Docs/README_HI.md)
-🇮🇳 [Marathi](Docs/README_MR.md)
-🇹🇷 [Türkçe](Docs/README_TR.md)
-
 ## <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Smilies/Partying%20Face.png" alt="Partying Face" width="25" height="25" /> The Android App is here!
 We have successfully moved from the simple Python script to a powerful Android app! It grabs the live audio stream from your device using **Media Projection** and processes it directly into the glyphs. This means you can visualize music from **Spotify, YouTube Music**, and basically any other app! No more local files only! The app not only visualises mucic on the glyphs, but also on the vibration motor! More on that soon!
 

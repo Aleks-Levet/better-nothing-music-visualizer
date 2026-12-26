@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -333,13 +334,15 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         val title = preset?.nameWithoutExtension ?: getString(R.string.full_screen_visualizer)
         val category = preset?.let { presetManager.getCategoryForPreset(it) } ?: ""
         val isFav = preset?.let { presetManager.isFavorite(it) } ?: false
+        val isShakeEnabled = projectMSettings.shakeToSwitchPresets
 
         _uiState.value = _uiState.value.copy(
             showPill = false,
             showFullOsd = true,
             fullOsdTitle = title,
             fullOsdCategory = category,
-            fullOsdIsFavorite = isFav
+            fullOsdIsFavorite = isFav,
+            isShakeEnabled = isShakeEnabled
         )
 
         osdHandler.postDelayed(fullOsdFadeOutRunnable, FULL_OSD_AUTO_HIDE_DELAY_MS)
@@ -505,6 +508,7 @@ data class FullscreenUiState(
     val fullOsdTitle: String = "",
     val fullOsdCategory: String = "",
     val fullOsdIsFavorite: Boolean = false,
+    val isShakeEnabled: Boolean = false,
 )
 
 @Composable
@@ -618,52 +622,62 @@ fun FullscreenVisualizerScreen(
             exit = fadeOut(),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .fillMaxWidth()
                 .padding(bottom = 36.dp)
         ) {
-            Surface(
-                shape = RoundedCornerShape(24.dp),
-                color = Color.Black.copy(alpha = 0.75f),
-                tonalElevation = 8.dp,
-                shadowElevation = 8.dp,
-                modifier = Modifier.padding(horizontal = 16.dp)
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = Color.Black.copy(alpha = 0.75f),
+                    tonalElevation = 0.dp,
+                    shadowElevation = 0.dp,
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                        .widthIn(max = 620.dp)
                 ) {
-                    Column(modifier = Modifier.weight(1f, fill = false)) {
-                        Text(
-                            text = uiState.pillTitle,
-                            color = Color.White,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = ndotFont,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        if (uiState.pillCategory.isNotBlank()) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Column(modifier = Modifier.weight(1f, fill = false)) {
                             Text(
-                                text = uiState.pillCategory,
-                                color = Color.LightGray,
-                                fontSize = 11.sp,
+                                text = uiState.pillTitle,
+                                color = Color.White,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
                                 fontFamily = ndotFont,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
+                            if (uiState.pillCategory.isNotBlank()) {
+                                Text(
+                                    text = uiState.pillCategory,
+                                    color = Color.LightGray,
+                                    fontSize = 11.sp,
+                                    fontFamily = ndotFont,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                         }
-                    }
-                    if (uiState.pillIsFavorite) {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFF332B00)
-                        ) {
-                            Text(
-                                text = "★",
-                                color = Color(0xFFFFD700),
-                                fontSize = 12.sp,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                            )
+                        if (uiState.pillIsFavorite) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = Color(0xFF332B00),
+                                tonalElevation = 0.dp,
+                                shadowElevation = 0.dp
+                            ) {
+                                Text(
+                                    text = "★",
+                                    color = Color(0xFFFFD700),
+                                    fontSize = 12.sp,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -677,19 +691,26 @@ fun FullscreenVisualizerScreen(
             exit = fadeOut(),
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .fillMaxWidth()
                 .padding(start = 16.dp, end = 16.dp, bottom = 24.dp)
         ) {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = Color.Black.copy(alpha = 0.85f),
-                tonalElevation = 12.dp,
-                shadowElevation = 12.dp,
-                modifier = Modifier.fillMaxWidth()
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
             ) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = Color.Black.copy(alpha = 0.75f),
+                    tonalElevation = 0.dp,
+                    shadowElevation = 0.dp,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .widthIn(max = 480.dp)
                 ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
                     // Header: Preset Info
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -703,14 +724,14 @@ fun FullscreenVisualizerScreen(
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
                                 fontFamily = ndotFont,
-                                maxLines = 1,
+                                maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
                             if (uiState.fullOsdCategory.isNotBlank()) {
                                 Text(
                                     text = uiState.fullOsdCategory,
                                     color = Color.LightGray,
-                                    fontSize = 12.sp,
+                                    fontSize = 13.sp,
                                     fontFamily = ndotFont,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
@@ -723,7 +744,7 @@ fun FullscreenVisualizerScreen(
                                 color = Color(0xFF332B00)
                             ) {
                                 Text(
-                                    text = "FAVORITE",
+                                    text = "★ ${stringResource(R.string.osd_favorite)}",
                                     color = Color(0xFFFFD700),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
@@ -737,7 +758,7 @@ fun FullscreenVisualizerScreen(
 
                     // Gesture Hints
                     Text(
-                        text = "GESTURES & CONTROLS",
+                        text = stringResource(R.string.osd_gestures_controls),
                         color = Color.Gray,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
@@ -745,13 +766,16 @@ fun FullscreenVisualizerScreen(
                     )
 
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        GestureItem(badge = "Swipe L / R", title = "Switch Preset", desc = "Browse next or previous visualizer preset")
-                        GestureItem(badge = "Swipe Up", title = "Favorite Preset", desc = "Add or remove from favorite presets")
-                        GestureItem(badge = "Swipe Down", title = "Exit Visualizer", desc = "Return to main app screen")
-                        GestureItem(badge = "Double Tap", title = "Quick Exit", desc = "Instantly close full-screen mode")
-                        GestureItem(badge = "Shake", title = "Randomize", desc = "Jump to random preset")
+                        GestureItem(badge = stringResource(R.string.osd_swipe_lr), title = stringResource(R.string.osd_switch_preset), desc = stringResource(R.string.osd_browse_presets_desc))
+                        GestureItem(badge = stringResource(R.string.osd_swipe_up), title = stringResource(R.string.osd_favorite_preset), desc = stringResource(R.string.osd_favorite_preset_desc))
+                        GestureItem(badge = stringResource(R.string.osd_swipe_down), title = stringResource(R.string.osd_exit_visualizer), desc = stringResource(R.string.osd_return_main_screen))
+                        GestureItem(badge = stringResource(R.string.osd_double_tap), title = stringResource(R.string.osd_also_exit), desc = stringResource(R.string.osd_same_as_swipe_down))
+                        if (uiState.isShakeEnabled) {
+                            GestureItem(badge = stringResource(R.string.osd_shake), title = stringResource(R.string.osd_randomize), desc = stringResource(R.string.osd_jump_random_preset))
+                        }
                     }
                 }
+              }
             }
         }
     }
