@@ -48,6 +48,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -1092,7 +1094,11 @@ internal fun BetterVizApp(
     ) {
         Scaffold(
             bottomBar = {
-                Column(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(if (isTablet) Modifier.windowInsetsPadding(WindowInsets.navigationBars) else Modifier)
+                ) {
                     AnimatedVisibility(
                         visible = showWelcomeRibbon,
                         enter = expandVertically() + fadeIn(),

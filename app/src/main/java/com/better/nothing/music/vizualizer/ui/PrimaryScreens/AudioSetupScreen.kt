@@ -109,7 +109,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import android.view.HapticFeedbackConstants
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -1172,7 +1171,8 @@ fun LatencyCard(
             value = latencyMs.toFloat(),
             onValueChange = { updateLatency(it.toInt()) },
             valueRange = 0f..500f,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            enableCornerShrinking = true
         )
 
         Row(
@@ -1515,7 +1515,8 @@ fun FFTSpectrumCard(
                         value = sensitivity,
                         onValueChange = onSensitivityChanged,
                         valueRange = sensitivityRange,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        enableCornerShrinking = true
                     )
 
                     ShowMoreSlidersSubCard(
@@ -1553,7 +1554,8 @@ fun FFTSpectrumCard(
                                     value = hqBackgroundNoise,
                                     onValueChange = onHqBackgroundNoiseChanged,
                                     valueRange = 0.5f..2.0f,
-                                    modifier = Modifier.fillMaxWidth()
+                                    modifier = Modifier.fillMaxWidth(),
+                                    enableCornerShrinking = true
                                 )
                             }
 
@@ -1580,7 +1582,8 @@ fun FFTSpectrumCard(
                                     value = hqPunchiness,
                                     onValueChange = onHqPunchinessChanged,
                                     valueRange = 0.5f..2.0f,
-                                    modifier = Modifier.fillMaxWidth()
+                                    modifier = Modifier.fillMaxWidth(),
+                                    enableCornerShrinking = true
                                 )
                             }
                         }

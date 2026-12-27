@@ -2313,7 +2313,8 @@ fun ExpressiveSlider(
     onValueChange: (Float) -> Unit,
     valueRange: ClosedFloatingPointRange<Float>,
     steps: Int = 0,
-    animateValueChanges: Boolean = true
+    animateValueChanges: Boolean = true,
+    enableCornerShrinking: Boolean = false
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val haptics = LocalHapticFeedback.current
@@ -2462,12 +2463,21 @@ fun ExpressiveSlider(
                 val subCardInactiveTrackColor = LocalSliderInactiveTrackColor.current
                 val effectiveInactiveTrackColor = subCardInactiveTrackColor ?: MaterialTheme.colorScheme.surfaceBright
 
+                val cornerShrinkFactor = if (enableCornerShrinking) {
+                    val progress = (animatedValue - valueRange.start) / (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.001f)
+                    val edgeDistance = minOf(progress, 1f - progress)
+                    if (isActive) 0.4f else (0.5f + edgeDistance * 0.5f)
+                } else {
+                    1.0f
+                }
+                val effectiveInsideCornerSize = 2.dp * cornerShrinkFactor
+
                 SliderDefaults.Track(
                     sliderState = sliderState,
                     modifier = Modifier
                         .height(trackHeight),
                     thumbTrackGapSize = 4.dp,
-                    trackInsideCornerSize = 2.dp,
+                    trackInsideCornerSize = effectiveInsideCornerSize,
                     colors = SliderDefaults.colors(
                         activeTrackColor = MaterialTheme.colorScheme.primary,
                         inactiveTrackColor = effectiveInactiveTrackColor

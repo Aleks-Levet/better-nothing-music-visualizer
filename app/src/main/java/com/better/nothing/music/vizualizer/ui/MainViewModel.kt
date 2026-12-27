@@ -258,7 +258,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
 
-    private val _uiAmplitudeSyncEnabled = MutableStateFlow(true)
+    private val _uiAmplitudeSyncEnabled = MutableStateFlow(false)
     val uiAmplitudeSyncEnabled = _uiAmplitudeSyncEnabled.asStateFlow()
     fun setUiAmplitudeSyncEnabled(enabled: Boolean) {
         _uiAmplitudeSyncEnabled.value = enabled
@@ -3063,7 +3063,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             get("capture_source", ""),
             AudioCaptureService.defaultCaptureSource(ctx)
         )
-        _uiAmplitudeSyncEnabled.value = get("ui_amplitude_sync_enabled", true)
+        _uiAmplitudeSyncEnabled.value = get("ui_amplitude_sync_enabled", false)
         _totalVisualizedTime.value = get("total_visualized_time", 0L)
         _totalIdleTime.value = get("total_idle_time", 0L)
         _totalActiveTime.value = get("total_active_time", 0L)
