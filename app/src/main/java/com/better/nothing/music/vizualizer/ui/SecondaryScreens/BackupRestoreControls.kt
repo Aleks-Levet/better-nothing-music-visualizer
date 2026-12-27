@@ -59,6 +59,7 @@ internal fun BackupRestoreControls(
                                 }
                             }
                         }
+                        Toast.makeText(context, R.string.backup_export_success, Toast.LENGTH_SHORT).show()
                     } catch (e: Exception) {
                         Log.e(tag, "Backup export failed", e)
                         Toast.makeText(context, R.string.backup_export_error, Toast.LENGTH_SHORT).show()
