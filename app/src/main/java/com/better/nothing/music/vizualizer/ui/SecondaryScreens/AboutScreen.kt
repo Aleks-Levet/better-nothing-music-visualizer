@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.better.nothing.music.vizualizer.BuildConfig
 import com.better.nothing.music.vizualizer.R
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import com.better.nothing.music.vizualizer.ui.ExpressiveCard
 import com.better.nothing.music.vizualizer.ui.LinkCard
 import com.better.nothing.music.vizualizer.ui.MainActivity
@@ -33,6 +34,7 @@ import com.better.nothing.music.vizualizer.ui.secondaryScreenTopInset
 @Composable
 internal fun AboutScreen(
     viewModel: MainViewModel,
+    onBack: () -> Unit,
     onOpenLicense: () -> Unit,
     onOpenWelcomeTour: () -> Unit
 ) {
@@ -52,7 +54,21 @@ internal fun AboutScreen(
                 .verticalScroll(scrollState),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
-            ScreenTitle(text = stringResource(R.string.about_title), modifier = Modifier.padding(bottom = 0.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.back)
+                    )
+                }
+                ScreenTitle(
+                    text = stringResource(R.string.about_title),
+                    modifier = Modifier.padding(bottom = 0.dp)
+                )
+            }
 
             // App Intro Card
             ExpressiveCard {

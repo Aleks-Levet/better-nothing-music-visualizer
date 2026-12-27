@@ -18,6 +18,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.better.nothing.music.vizualizer.R
@@ -26,7 +28,10 @@ import com.better.nothing.music.vizualizer.ui.*
 
 @SuppressLint("NewApi")
 @Composable
-internal fun IdleBreathingSettingsScreen(viewModel: MainViewModel) {
+internal fun IdleBreathingSettingsScreen(
+    viewModel: MainViewModel,
+    onBack: () -> Unit
+) {
     val scrollState = rememberScrollState()
     val context = LocalContext.current
     val tileTitle = stringResource(R.string.idle_breathing_title)
@@ -48,7 +53,21 @@ internal fun IdleBreathingSettingsScreen(viewModel: MainViewModel) {
                 .verticalScroll(scrollState),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            ScreenTitle(text = tileTitle, modifier = Modifier.padding(bottom = 0.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.back)
+                    )
+                }
+                ScreenTitle(
+                    text = tileTitle,
+                    modifier = Modifier.padding(bottom = 0.dp)
+                )
+            }
 
             ExpressiveCard {
                 Column(

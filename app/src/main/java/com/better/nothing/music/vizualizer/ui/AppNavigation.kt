@@ -129,6 +129,7 @@ internal fun MainNavigationHost(
             ) {
                 AboutScreen(
                     viewModel = viewModel,
+                    onBack = { navController.popBackStack() },
                     onOpenLicense = {
                         navController.navigate(AppNavigationRoutes.LICENSE) {
                             launchSingleTop = true
@@ -153,7 +154,10 @@ internal fun MainNavigationHost(
                 LaunchedEffect(viewModel) {
                     viewModel.ensureLicenseLoaded()
                 }
-                LicenseScreen(viewModel = viewModel)
+                LicenseScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() }
+                )
             }
         }
 
@@ -163,7 +167,10 @@ internal fun MainNavigationHost(
                 navController = navController,
                 onDismiss = { navController.popBackStack() }
             ) {
-                StatsScreen(viewModel = viewModel)
+                StatsScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() }
+                )
             }
         }
 
@@ -186,7 +193,10 @@ internal fun MainNavigationHost(
                 navController = navController,
                 onDismiss = { navController.popBackStack() }
             ) {
-                IdleBreathingSettingsScreen(viewModel = viewModel)
+                IdleBreathingSettingsScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() }
+                )
             }
         }
 
@@ -205,7 +215,8 @@ internal fun MainNavigationHost(
                 isTablet = isTablet,
                 navController = navController,
                 onDismiss = {},
-                dismissOnBackdropTap = false
+                dismissOnBackdropTap = false,
+                enablePredictiveBack = false
             ) {
                 val isFirstTime by viewModel.isFirstTime.collectAsStateWithLifecycle()
                 WelcomeTourScreen(
@@ -228,6 +239,7 @@ private fun SecondaryDestinationFrame(
     navController: NavHostController,
     onDismiss: () -> Unit,
     dismissOnBackdropTap: Boolean = true,
+    enablePredictiveBack: Boolean = true,
     content: @Composable () -> Unit
 ) {
     if (!isTablet) {
@@ -236,7 +248,7 @@ private fun SecondaryDestinationFrame(
         var touchPivotY by remember { mutableStateOf(0.5f) }
         var boxHeight by remember { mutableStateOf(1f) }
 
-        PredictiveBackHandler(enabled = true) { progress ->
+        PredictiveBackHandler(enabled = enablePredictiveBack) { progress ->
             try {
                 progress.collect { backEvent ->
                     backProgress = backEvent.progress

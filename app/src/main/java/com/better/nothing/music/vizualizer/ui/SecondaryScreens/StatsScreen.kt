@@ -47,10 +47,14 @@ import com.better.nothing.music.vizualizer.ui.MainViewModel
 import com.better.nothing.music.vizualizer.ui.ScreenTitle
 import com.better.nothing.music.vizualizer.ui.SectionHeader
 import com.better.nothing.music.vizualizer.ui.secondaryScreenTopInset
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import java.util.concurrent.TimeUnit
 
 @Composable
-internal fun StatsScreen(viewModel: MainViewModel) {
+internal fun StatsScreen(
+    viewModel: MainViewModel,
+    onBack: () -> Unit
+) {
     val scrollState = rememberScrollState()
     
     val isRunning by viewModel.runningState.collectAsStateWithLifecycle()
@@ -98,7 +102,21 @@ internal fun StatsScreen(viewModel: MainViewModel) {
                 .verticalScroll(scrollState),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            ScreenTitle(text = stringResource(R.string.usage_stats), modifier = Modifier.padding(bottom = 0.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.back)
+                    )
+                }
+                ScreenTitle(
+                    text = stringResource(R.string.usage_stats),
+                    modifier = Modifier.padding(bottom = 0.dp)
+                )
+            }
 
             // Hero Card
             HeroStatCard(

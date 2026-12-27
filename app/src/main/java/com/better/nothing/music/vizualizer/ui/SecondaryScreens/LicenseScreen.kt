@@ -24,7 +24,10 @@ import com.better.nothing.music.vizualizer.ui.ScreenTitle
 import com.better.nothing.music.vizualizer.ui.secondaryScreenTopInset
 
 @Composable
-internal fun LicenseScreen(viewModel: MainViewModel) {
+internal fun LicenseScreen(
+    viewModel: MainViewModel,
+    onBack: () -> Unit
+) {
     val scrollState = rememberScrollState()
     val licenseStatus by viewModel.licenseStatus.collectAsStateWithLifecycle()
 
@@ -38,8 +41,23 @@ internal fun LicenseScreen(viewModel: MainViewModel) {
                 .secondaryScreenTopInset()
                 .padding(horizontal = LocalAppSpacing.current.edge)
                 .verticalScroll(scrollState),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            ScreenTitle(text = stringResource(R.string.license_title).uppercase())
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onBack) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = stringResource(R.string.back)
+                    )
+                }
+                ScreenTitle(
+                    text = stringResource(R.string.license_title).uppercase(),
+                    modifier = Modifier.padding(bottom = 0.dp)
+                )
+            }
 
             ExpressiveCard {
                 when (val status = licenseStatus) {
