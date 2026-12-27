@@ -1268,7 +1268,7 @@ fun ShowMoreSlidersSubCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val verticalPadding by animateDpAsState(
-        targetValue = if (isExpanded) 12.dp else 4.dp,
+        targetValue = if (isExpanded) 16.dp else 12.dp,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessLow
