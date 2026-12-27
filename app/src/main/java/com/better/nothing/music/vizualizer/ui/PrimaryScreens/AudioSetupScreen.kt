@@ -134,6 +134,7 @@ import com.better.nothing.music.vizualizer.ui.CardHeader
 import com.better.nothing.music.vizualizer.ui.ExpressiveSlider
 import com.better.nothing.music.vizualizer.ui.FineTuneButton
 import com.better.nothing.music.vizualizer.ui.ExpressiveSwitch
+import com.better.nothing.music.vizualizer.ui.FuckingSwitchCard
 import com.better.nothing.music.vizualizer.ui.MicrophoneMode
 import com.better.nothing.music.vizualizer.ui.ShowMoreSlidersSubCard
 import com.better.nothing.music.vizualizer.ui.ExpressiveSplitButton
@@ -648,21 +649,12 @@ private fun BroadcastCard(
     connectedClients: Map<InetAddress, Int?>,
     isRunning: Boolean
 ) {
-    ExpressiveCard(modifier = Modifier.fillMaxWidth()) {
-        CardHeader(
-            title = stringResource(R.string.broadcast_switch),
-            trailingContent = {
-                ExpressiveSwitch(
-                    checked = enabled,
-                    onCheckedChange = onEnabledChanged
-                )
-            }
-        )
-        Spacer(modifier = Modifier.height(7.dp))
-        BodyText(
-            text = stringResource(R.string.broadcast_card_description),
-            size = 14.sp
-        )
+    FuckingSwitchCard(
+        title = stringResource(R.string.broadcast_switch),
+        subtitle = stringResource(R.string.broadcast_card_description),
+        checked = enabled,
+        onCheckedChange = onEnabledChanged
+    ) {
         AnimatedVisibility(visible = enabled && isRunning) {
             BroadcastClientDetails(connectedClients)
         }

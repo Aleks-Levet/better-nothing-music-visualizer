@@ -48,9 +48,9 @@ import com.better.nothing.music.vizualizer.R
 import com.better.nothing.music.vizualizer.projectm.ProjectMSettings
 import com.better.nothing.music.vizualizer.ui.BodyText
 import com.better.nothing.music.vizualizer.ui.CardHeader
-import com.better.nothing.music.vizualizer.ui.ExpressiveCard
 import com.better.nothing.music.vizualizer.ui.ExpressiveSlider
 import com.better.nothing.music.vizualizer.ui.ExpressiveSwitch
+import com.better.nothing.music.vizualizer.ui.FuckingSwitchCard
 import com.better.nothing.music.vizualizer.ui.ExpressiveSplitButton
 import com.better.nothing.music.vizualizer.ui.ExpandableExpressiveCard
 import com.better.nothing.music.vizualizer.ui.LocalAppSpacing
@@ -112,69 +112,45 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                     )
                 }
 
-                ExpressiveCard(modifier = Modifier.fillMaxWidth()) {
-                    CardHeader(
-                        title = stringResource(R.string.milkdrop_max_brightness),
-                        trailingContent = {
-                            ExpressiveSwitch(
-                                checked = maxScreenBrightness,
-                                onCheckedChange = {
-                                    maxScreenBrightness = it
-                                    settings.setMaxScreenBrightness(it)
-                                },
-                            )
-                        },
-                    )
-                    BodyText(stringResource(R.string.milkdrop_max_brightness_desc))
-                }
+                FuckingSwitchCard(
+                    title = stringResource(R.string.milkdrop_max_brightness),
+                    subtitle = stringResource(R.string.milkdrop_max_brightness_desc),
+                    checked = maxScreenBrightness,
+                    onCheckedChange = {
+                        maxScreenBrightness = it
+                        settings.setMaxScreenBrightness(it)
+                    }
+                )
 
-                ExpressiveCard(modifier = Modifier.fillMaxWidth()) {
-                    CardHeader(
-                        title = stringResource(R.string.milkdrop_keep_screen_on),
-                        trailingContent = {
-                            ExpressiveSwitch(
-                                checked = keepScreenOn,
-                                onCheckedChange = {
-                                    keepScreenOn = it
-                                    settings.setKeepScreenOn(it)
-                                },
-                            )
-                        },
-                    )
-                    BodyText(stringResource(R.string.milkdrop_keep_screen_on_desc))
-                }
+                FuckingSwitchCard(
+                    title = stringResource(R.string.milkdrop_keep_screen_on),
+                    subtitle = stringResource(R.string.milkdrop_keep_screen_on_desc),
+                    checked = keepScreenOn,
+                    onCheckedChange = {
+                        keepScreenOn = it
+                        settings.setKeepScreenOn(it)
+                    }
+                )
 
-                ExpressiveCard(modifier = Modifier.fillMaxWidth()) {
-                    CardHeader(
-                        title = "Shake to switch presets",
-                        trailingContent = {
-                            ExpressiveSwitch(
-                                checked = shakeToSwitchPresets,
-                                onCheckedChange = {
-                                    shakeToSwitchPresets = it
-                                    settings.setShakeToSwitchPresets(it)
-                                },
-                            )
-                        },
-                    )
-                    BodyText("Switch to a random preset when shaking the device.")
-                }
+                FuckingSwitchCard(
+                    title = "Shake to switch presets",
+                    subtitle = "Switch to a random preset when shaking the device.",
+                    checked = shakeToSwitchPresets,
+                    onCheckedChange = {
+                        shakeToSwitchPresets = it
+                        settings.setShakeToSwitchPresets(it)
+                    }
+                )
 
-                ExpressiveCard(modifier = Modifier.fillMaxWidth()) {
-                    CardHeader(
-                        title = stringResource(R.string.milkdrop_sync_presets_udp),
-                        trailingContent = {
-                            ExpressiveSwitch(
-                                checked = syncPresetsOverUdp,
-                                onCheckedChange = {
-                                    syncPresetsOverUdp = it
-                                    settings.setSyncPresetsOverUdp(it)
-                                },
-                            )
-                        },
-                    )
-                    BodyText(stringResource(R.string.milkdrop_sync_presets_udp_desc))
-                }
+                FuckingSwitchCard(
+                    title = stringResource(R.string.milkdrop_sync_presets_udp),
+                    subtitle = stringResource(R.string.milkdrop_sync_presets_udp_desc),
+                    checked = syncPresetsOverUdp,
+                    onCheckedChange = {
+                        syncPresetsOverUdp = it
+                        settings.setSyncPresetsOverUdp(it)
+                    }
+                )
 
                 ExpandableExpressiveCard(
                     title = stringResource(R.string.milkdrop_auto_switch),
