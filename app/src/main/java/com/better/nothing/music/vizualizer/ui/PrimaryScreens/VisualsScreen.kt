@@ -1099,7 +1099,6 @@ private fun EdgeMoreSliders(
     viewModel: MainViewModel,
     isExpanded: Boolean,
     onToggle: () -> Unit,
-    edgeThickness: Int,
     edgeCornerRadius: Float,
     edgeBarCountHoriz: Int,
     edgeTopEnabled: Boolean,
@@ -1110,29 +1109,6 @@ private fun EdgeMoreSliders(
         isExpanded = isExpanded,
         onToggle = onToggle
     ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(R.string.edge_bar_height),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Text(
-                    text = "${edgeThickness}dp",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-            VisualSlider(
-                value = edgeThickness.toFloat(),
-                onValueChange = { viewModel.setEdgeThickness(it.toInt()) },
-                valueRange = 1f..128f,
-                modifier = Modifier.fillMaxWidth()
-            )
-
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
