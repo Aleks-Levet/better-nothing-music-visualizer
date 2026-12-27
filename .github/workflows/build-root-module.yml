@@ -1,0 +1,98 @@
+name: Build BNMV Root Module Zip
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to build module for (e.g. v4.4)"
+        required: true
+        type: string
+      apk_asset_name:
+        description: "Exact APK asset filename (leave default if named BNMV.apk)"
+        required: false
+        default: "BNMV.apk"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Resolve release tag and APK filename
+        id: meta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.event_name }}" = "release" ]; then
+            TAG="${{ github.event.release.tag_name }}"
+          else
+            TAG="${{ inputs.tag }}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+          # Find the first .apk asset on the release
+          APK_NAME="$(gh release view "$TAG" --json assets --jq '.assets[] | select(.name | endswith(".apk")) | .name' | head -n 1)"
+          if [ -z "$APK_NAME" ]; then
+            echo "ERROR: No .apk asset found on release ${TAG}"
+            exit 1
+          fi
+          echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
+
+      - name: Download APK from release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          APK_NAME: ${{ steps.meta.outputs.apk_name }}
+        run: |
+          mkdir -p work/apk
+          gh release download "$TAG" --pattern "$APK_NAME" --dir work/apk
+          ls -lh "work/apk/$APK_NAME"
+
+      - name: Stage root_module and update module.prop
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+          APK_NAME: ${{ steps.meta.outputs.apk_name }}
+        run: |
+          STAGE="work/stage"
+          rm -rf "$STAGE"
+          cp -a root_module/source/. "$STAGE/"
+
+          # Strip leading 'v' for version (e.g. v4.4 -> 4.4)
+          VERSION_NAME="${TAG#v}"
+          # Derive numeric versionCode (e.g. 4.4 -> 40400, 4.3.1 -> 40301)
+          VERSION_CODE="$(echo "$VERSION_NAME" | tr -cd '0-9.' | awk -F. '{printf "%d%02d%02d", $1+0, $2+0, $3+0}')"
+
+          PROP="$STAGE/module.prop"
+          sed -i "s/^version=.*/version=${VERSION_NAME}/" "$PROP"
+          sed -i "s/^versionCode=.*/versionCode=${VERSION_CODE}/" "$PROP"
+
+          # Adjust this destination path if your root_module expects a different folder/name
+          mkdir -p "$STAGE/system/priv-app/BNMV"
+          cp "work/apk/$APK_NAME" "$STAGE/system/priv-app/BNMV/BNMV.apk"
+
+          # Preserve Unix execute permissions on module shell scripts
+          find "$STAGE" -name "*.sh" -exec chmod 0755 {} +
+
+      - name: Pack flashable module zip
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          ZIP_NAME="BNMV-root-module-${TAG}.zip"
+          (cd work/stage && zip -r "../../${ZIP_NAME}" .)
+          echo "zip_name=${ZIP_NAME}" >> "$GITHUB_ENV"
+          ls -lh "${ZIP_NAME}"
+
+      - name: Upload zip to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          ZIP_NAME: ${{ env.zip_name }}
+        run: |
+          gh release upload "$TAG" "${ZIP_NAME}" --clobber
