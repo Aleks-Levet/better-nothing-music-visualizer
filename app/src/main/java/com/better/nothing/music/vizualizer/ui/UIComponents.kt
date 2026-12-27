@@ -2354,7 +2354,7 @@ fun ExpressiveSlider(
     val sliderShadowTarget = if (isHovered) 8.dp else 0.dp
     val animatedSliderShadow by animateDpAsState(
         targetValue = sliderShadowTarget,
-        animationSpec = tween(300),
+        animationSpec = tween(120),
         label = "sliderHoverShadow"
     )
 
@@ -2363,7 +2363,7 @@ fun ExpressiveSlider(
         targetValue = if (isActive) 2.1f else 1.0f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessLow
+            stiffness = Spring.StiffnessMedium
         ),
         label = "expressive_bounce"
     )
@@ -2437,12 +2437,12 @@ fun ExpressiveSlider(
                 val hoverThumbWidth = if (isHovered) 8.dp else (4.dp / animationFactor)
                 val animatedThumbWidth by animateDpAsState(
                     targetValue = hoverThumbWidth,
-                    animationSpec = tween(300),
+                    animationSpec = spring(stiffness = Spring.StiffnessMedium),
                     label = "sliderThumbWidth"
                 )
                 val animatedThumbShadow by animateDpAsState(
                     targetValue = if (isHovered) 8.dp else 0.dp,
-                    animationSpec = tween(300),
+                    animationSpec = tween(120),
                     label = "sliderThumbShadow"
                 )
 
