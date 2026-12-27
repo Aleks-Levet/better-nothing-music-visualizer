@@ -62,7 +62,7 @@ jobs:
         run: |
           STAGE="work/stage"
           rm -rf "$STAGE"
-          cp -r root_module/. "$STAGE/"
+          cp -a root_module/source/. "$STAGE/"
 
           # Strip leading 'v' for version (e.g. v4.4 -> 4.4)
           VERSION_NAME="${TAG#v}"
