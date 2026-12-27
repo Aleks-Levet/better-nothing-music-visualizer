@@ -227,7 +227,7 @@ https://www.virustotal.com/gui/url/c92c1ff82b56eb60bfd1e159592d09f949f0ea2d195e0
       </a> 
     </td> 
     <td> 
-      <strong>Root Specialist</strong> 
+      <strong>Root Specialist</strong><br/> 
       Root module and Root testing
     </td> 
   </tr>
