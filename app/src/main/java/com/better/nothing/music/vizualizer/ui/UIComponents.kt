@@ -1268,7 +1268,7 @@ fun ShowMoreSlidersSubCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val verticalPadding by animateDpAsState(
-        targetValue = if (isExpanded) 16.dp else 12.dp,
+        targetValue = if (isExpanded) 12.dp else 4.dp,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessLow
@@ -1282,6 +1282,14 @@ fun ShowMoreSlidersSubCard(
             stiffness = Spring.StiffnessLow
         ),
         label = "showMoreSpacedBy"
+    )
+    val pillEndOffset by animateDpAsState(
+        targetValue = if (isExpanded) 0.dp else 8.dp,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessLow
+        ),
+        label = "showMorePillEndOffset"
     )
 
     CompositionLocalProvider(
@@ -1322,13 +1330,15 @@ fun ShowMoreSlidersSubCard(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                if (trailingContent != null) {
-                    trailingContent()
-                } else {
-                    IndicatorPill(
-                        isExpanded = isExpanded,
-                        onClick = onToggle
-                    )
+                Box(modifier = Modifier.offset(x = pillEndOffset)) {
+                    if (trailingContent != null) {
+                        trailingContent(this@Row)
+                    } else {
+                        IndicatorPill(
+                            isExpanded = isExpanded,
+                            onClick = onToggle
+                        )
+                    }
                 }
             }
 
