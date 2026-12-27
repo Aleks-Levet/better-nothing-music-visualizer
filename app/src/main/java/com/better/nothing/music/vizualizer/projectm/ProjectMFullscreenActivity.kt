@@ -445,7 +445,8 @@ class ProjectMFullscreenActivity : ComponentActivity() {
 
     private fun scheduleAutoSwitch() {
         autoSwitchHandler.removeCallbacks(autoSwitchRunnable)
-        if (!activityResumed || !projectMSettings.autoSwitchPresets || presetFiles.size < 2) return
+        val isSlave = AudioCaptureService.sInstance?.isSlaveDevice() ?: false
+        if (!activityResumed || !projectMSettings.autoSwitchPresets || presetFiles.size < 2 || isSlave) return
 
         autoSwitchHandler.postDelayed(
             autoSwitchRunnable,

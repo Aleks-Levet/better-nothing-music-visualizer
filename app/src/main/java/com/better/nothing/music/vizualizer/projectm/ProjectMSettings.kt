@@ -81,7 +81,7 @@ class ProjectMSettings(context: Context) {
     }
 
     val syncPresetsOverUdp: Boolean
-        get() = preferences.getBoolean(KEY_SYNC_PRESETS_OVER_UDP, false)
+        get() = preferences.getBoolean(KEY_SYNC_PRESETS_OVER_UDP, true)
 
     fun setSyncPresetsOverUdp(enabled: Boolean) {
         preferences.edit().putBoolean(KEY_SYNC_PRESETS_OVER_UDP, enabled).apply()

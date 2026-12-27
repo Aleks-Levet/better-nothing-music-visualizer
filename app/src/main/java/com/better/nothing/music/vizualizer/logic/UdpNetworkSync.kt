@@ -69,6 +69,9 @@ class UdpNetworkSync(private val context: Context) {
     @Volatile private var isDiscovering = false
     @Volatile private var isListening = false
     @Volatile private var isListeningPreset = false
+
+    fun isListening(): Boolean = isListening
+    fun isBroadcasting(): Boolean = isBroadcasting
     @Volatile private var listeningGeneration = 0L
     @Volatile private var isMeasuringLatency = false
     @Volatile private var isRespondingToPings = false

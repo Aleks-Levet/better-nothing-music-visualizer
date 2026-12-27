@@ -387,7 +387,7 @@ fun WelcomeTourScreen(
                                 Spacer(modifier = Modifier.height(24.dp))
 
                                 LinkCard(
-                                    icon = Icons.Default.Language,
+                                    icon = ImageVector.vectorResource(id = R.drawable.ic_discord),
                                     title = stringResource(R.string.welcome_tour_discord_button),
                                     onClick = {
                                         viewModel.markDiscordClicked()
@@ -399,7 +399,7 @@ fun WelcomeTourScreen(
                                 Spacer(modifier = Modifier.height(12.dp))
 
                                 LinkCard(
-                                    icon = ImageVector.vectorResource(id = R.drawable.ic_discord),
+                                    icon = Icons.Default.Language,
                                     title = stringResource(R.string.welcome_tour_translate_title),
                                     subtitle = stringResource(R.string.welcome_tour_translate_subtitle),
                                     onClick = {

@@ -234,6 +234,14 @@ public class AudioCaptureService extends Service {
         return mUdpSync;
     }
 
+    public CaptureSource getCaptureSource() {
+        return mCaptureSource;
+    }
+
+    public boolean isSlaveDevice() {
+        return (mCaptureSource == CaptureSource.NETWORK) || (mUdpSync != null && mUdpSync.isListening());
+    }
+
     private void setRunning(boolean running) {
         boolean wasRunning = sIsRunning;
         sIsRunning = running;
