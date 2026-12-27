@@ -32,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -57,6 +58,9 @@ import com.better.nothing.music.vizualizer.ui.LocalAppSpacing
 import com.better.nothing.music.vizualizer.ui.ScreenTitle
 import com.better.nothing.music.vizualizer.ui.secondaryScreenTopInset
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
 
 @Composable
 internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
@@ -77,9 +81,18 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
     var renderResolution by rememberSaveable { mutableStateOf(settings.renderResolution) }
     val presetManager = remember(context) { com.better.nothing.music.vizualizer.projectm.ProjectMPresetManager(context) }
     var disabledCategories by remember { mutableStateOf(settings.disabledCategories) }
-    val categories = remember(presetManager) { presetManager.getAllCategories() }
-    var favoritePresets by remember {
-        mutableStateOf(presetManager.getAvailablePresets().filter { presetManager.isFavorite(it) })
+    var categories by remember { mutableStateOf<List<String>>(emptyList()) }
+    var favoritePresets by remember { mutableStateOf<List<File>>(emptyList()) }
+
+    LaunchedEffect(presetManager) {
+        withContext(Dispatchers.IO) {
+            val cats = presetManager.getAllCategories()
+            val favs = presetManager.getAvailablePresets().filter { presetManager.isFavorite(it) }
+            withContext(Dispatchers.Main) {
+                categories = cats
+                favoritePresets = favs
+            }
+        }
     }
     var favoritesExpanded by rememberSaveable { mutableStateOf(false) }
 
