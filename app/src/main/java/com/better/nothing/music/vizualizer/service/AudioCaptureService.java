@@ -122,7 +122,7 @@ import kotlinx.coroutines.flow.StateFlowKt;
 public class AudioCaptureService extends Service {
 
     private static final String TAG = "GlyphViz:Service";
-    private static final String CHANNEL_ID = "glyph_viz_channel";
+    private static final String CHANNEL_ID = "bnmv_audio_capture_channel";
     private static final int NOTIF_ID = 1;
     private static final long SILENCE_CONFIRMATION_MS = 250L;
     public enum CaptureSource { INTERNAL, MIC, VIZUALIZER, NETWORK, ROOT }
@@ -2912,7 +2912,18 @@ public class AudioCaptureService extends Service {
     }
 
     private String formatDuration(long ms) { long s = (ms / 1000) % 60; long m = (ms / 60000) % 60; long h = (ms / 3600000); return h > 0 ? String.format(Locale.US, "%d:%02d:%02d", h, m, s) : String.format(Locale.US, "%02d:%02d", m, s); }
-    private void ensureNotificationChannel() { NotificationManager nm = getSystemService(NotificationManager.class); if (nm != null && nm.getNotificationChannel(CHANNEL_ID) == null) nm.createNotificationChannel(new NotificationChannel(CHANNEL_ID, getString(R.string.notification_channel_name), NotificationManager.IMPORTANCE_LOW)); }
+    private void ensureNotificationChannel() {
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        if (nm != null && nm.getNotificationChannel(CHANNEL_ID) == null) {
+            NotificationChannel channel = new NotificationChannel(
+                    CHANNEL_ID,
+                    getString(R.string.notification_channel_audio_capture_name),
+                    NotificationManager.IMPORTANCE_LOW
+            );
+            channel.setDescription(getString(R.string.notification_channel_audio_capture_desc));
+            nm.createNotificationChannel(channel);
+        }
+    }
     private void refreshNotification() { if (mCapturing) { NotificationManager nm = getSystemService(NotificationManager.class); if (nm != null) nm.notify(NOTIF_ID, buildNotification()); } }
 
     private void updateOverlayVisibility() {

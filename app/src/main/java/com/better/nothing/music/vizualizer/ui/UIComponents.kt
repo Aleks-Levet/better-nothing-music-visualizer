@@ -146,8 +146,11 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.asComposePath
@@ -2588,42 +2591,90 @@ fun ExpressiveSlider(
                 )
 
                 Box(
-                    modifier = Modifier
-                        .size(width = animatedThumbWidth, height = 44.dp * (animationFactor * 0.8f).coerceAtLeast(1f))
-                        .shadow(elevation = animatedThumbShadow, shape = RoundedCornerShape(2.dp))
-                        .background(
-                            color = MaterialTheme.colorScheme.primary,
-                            shape = RoundedCornerShape(2.dp)
-                        )
-                )
+                    modifier = Modifier.size(
+                        width = maxOf(48.dp, animatedThumbWidth),
+                        height = 56.dp
+                    ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(width = animatedThumbWidth, height = (44.dp * (animationFactor * 0.8f)).coerceAtLeast(4.dp))
+                            .shadow(elevation = animatedThumbShadow, shape = RoundedCornerShape(2.dp))
+                            .background(
+                                color = MaterialTheme.colorScheme.primary,
+                                shape = RoundedCornerShape(2.dp)
+                            )
+                    )
+                }
             },
             track = @Composable { sliderState ->
-                // TRACK: Gets THICKER
-                // Radius: We want it to look like a pill when thin, but less rounded when thick
                 val trackHeight = 16.dp * animationFactor * uiAmp
                 val subCardInactiveTrackColor = LocalSliderInactiveTrackColor.current
                 val effectiveInactiveTrackColor = subCardInactiveTrackColor ?: MaterialTheme.colorScheme.surfaceBright
+                val activeTrackColor = MaterialTheme.colorScheme.primary
 
-                val cornerShrinkFactor = if (enableCornerShrinking) {
-                    val progress = (animatedValue - valueRange.start) / (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.001f)
-                    val edgeDistance = minOf(progress, 1f - progress)
-                    if (isActive) 0.4f else (0.5f + edgeDistance * 0.5f)
-                } else {
-                    1.0f
-                }
-                val effectiveInsideCornerSize = 2.dp * cornerShrinkFactor
-
-                SliderDefaults.Track(
-                    sliderState = sliderState,
+                Canvas(
                     modifier = Modifier
-                        .height(trackHeight),
-                    thumbTrackGapSize = 4.dp,
-                    trackInsideCornerSize = effectiveInsideCornerSize,
-                    colors = SliderDefaults.colors(
-                        activeTrackColor = MaterialTheme.colorScheme.primary,
-                        inactiveTrackColor = effectiveInactiveTrackColor
-                    )
-                )
+                        .fillMaxWidth()
+                        .height(trackHeight)
+                ) {
+                    val width = size.width
+                    val height = size.height
+                    val maxCorner = height / 2f
+
+                    val fraction = sliderState.coercedValueAsFraction.coerceIn(0f, 1f)
+                    val thumbGapPx = 4.dp.toPx()
+                    val thumbWidthPx = (4.dp / animationFactor).toPx()
+                    val halfThumbWidth = thumbWidthPx / 2f
+
+                    val thumbCenterX = fraction * width
+                    val activeTrackEnd = (thumbCenterX - halfThumbWidth - thumbGapPx).coerceIn(0f, width)
+                    val inactiveTrackStart = (thumbCenterX + halfThumbWidth + thumbGapPx).coerceIn(0f, width)
+
+                    val shrinkThreshold = 0.25f
+                    val leftOuterCorner = if (enableCornerShrinking) {
+                        val factor = (fraction / shrinkThreshold).coerceIn(0.1f, 1f)
+                        maxCorner * factor
+                    } else maxCorner
+
+                    val rightOuterCorner = if (enableCornerShrinking) {
+                        val factor = ((1f - fraction) / shrinkThreshold).coerceIn(0.1f, 1f)
+                        maxCorner * factor
+                    } else maxCorner
+
+                    val innerCorner = 2.dp.toPx()
+
+                    if (activeTrackEnd > 0f) {
+                        val path = Path().apply {
+                            addRoundRect(
+                                RoundRect(
+                                    rect = Rect(left = 0f, top = 0f, right = activeTrackEnd, bottom = height),
+                                    topLeft = CornerRadius(leftOuterCorner, leftOuterCorner),
+                                    bottomLeft = CornerRadius(leftOuterCorner, leftOuterCorner),
+                                    topRight = CornerRadius(innerCorner, innerCorner),
+                                    bottomRight = CornerRadius(innerCorner, innerCorner)
+                                )
+                            )
+                        }
+                        drawPath(path, color = activeTrackColor)
+                    }
+
+                    if (inactiveTrackStart < width) {
+                        val path = Path().apply {
+                            addRoundRect(
+                                RoundRect(
+                                    rect = Rect(left = inactiveTrackStart, top = 0f, right = width, bottom = height),
+                                    topLeft = CornerRadius(innerCorner, innerCorner),
+                                    bottomLeft = CornerRadius(innerCorner, innerCorner),
+                                    topRight = CornerRadius(rightOuterCorner, rightOuterCorner),
+                                    bottomRight = CornerRadius(rightOuterCorner, rightOuterCorner)
+                                )
+                            )
+                        }
+                        drawPath(path, color = effectiveInactiveTrackColor)
+                    }
+                }
             }
         )
     }
@@ -3162,28 +3213,93 @@ fun ExpressiveRangeSlider(
                 val trackHeight = 16.dp * animationFactor * uiAmp
                 val subCardInactiveTrackColor = LocalSliderInactiveTrackColor.current
                 val effectiveInactiveTrackColor = subCardInactiveTrackColor ?: MaterialTheme.colorScheme.surfaceBright
+                val activeTrackColor = MaterialTheme.colorScheme.primary
 
-                val startProgress = (animatedStart - valueRange.start) / (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.001f)
-                val endProgress = (animatedEnd - valueRange.start) / (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.001f)
-                val minEdgeDistance = minOf(startProgress, 1f - startProgress, endProgress, 1f - endProgress)
-                val cornerShrinkFactor = if (enableCornerShrinking) {
-                    if (isAnyActive) 0.3f else (0.4f + minEdgeDistance * 0.6f)
-                } else {
-                    1.0f
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(trackHeight)
+                ) {
+                    val width = size.width
+                    val height = size.height
+                    val maxCorner = height / 2f
+
+                    val startFraction = ((animatedStart - valueRange.start) / (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.001f)).coerceIn(0f, 1f)
+                    val endFraction = ((animatedEnd - valueRange.start) / (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.001f)).coerceIn(0f, 1f)
+
+                    val thumbGapPx = 4.dp.toPx()
+                    val startThumbWidthPx = (4.dp / startThumbFactor).toPx()
+                    val endThumbWidthPx = (4.dp / endThumbFactor).toPx()
+
+                    val startCenterX = startFraction * width
+                    val endCenterX = endFraction * width
+
+                    val leftInactiveEnd = (startCenterX - startThumbWidthPx / 2f - thumbGapPx).coerceIn(0f, width)
+                    val activeStart = (startCenterX + startThumbWidthPx / 2f + thumbGapPx).coerceIn(0f, width)
+                    val activeEnd = (endCenterX - endThumbWidthPx / 2f - thumbGapPx).coerceIn(0f, width)
+                    val rightInactiveStart = (endCenterX + endThumbWidthPx / 2f + thumbGapPx).coerceIn(0f, width)
+
+                    val shrinkThreshold = 0.25f
+                    val leftOuterCorner = if (enableCornerShrinking) {
+                        val factor = (startFraction / shrinkThreshold).coerceIn(0.1f, 1f)
+                        maxCorner * factor
+                    } else maxCorner
+
+                    val rightOuterCorner = if (enableCornerShrinking) {
+                        val factor = ((1f - endFraction) / shrinkThreshold).coerceIn(0.1f, 1f)
+                        maxCorner * factor
+                    } else maxCorner
+
+                    val innerCorner = 2.dp.toPx()
+
+                    // Left inactive segment (0 to leftInactiveEnd)
+                    if (leftInactiveEnd > 0f) {
+                        val path = Path().apply {
+                            addRoundRect(
+                                RoundRect(
+                                    rect = Rect(left = 0f, top = 0f, right = leftInactiveEnd, bottom = height),
+                                    topLeft = CornerRadius(leftOuterCorner, leftOuterCorner),
+                                    bottomLeft = CornerRadius(leftOuterCorner, leftOuterCorner),
+                                    topRight = CornerRadius(innerCorner, innerCorner),
+                                    bottomRight = CornerRadius(innerCorner, innerCorner)
+                                )
+                            )
+                        }
+                        drawPath(path, color = effectiveInactiveTrackColor)
+                    }
+
+                    // Active segment (activeStart to activeEnd)
+                    if (activeEnd > activeStart) {
+                        val path = Path().apply {
+                            addRoundRect(
+                                RoundRect(
+                                    rect = Rect(left = activeStart, top = 0f, right = activeEnd, bottom = height),
+                                    topLeft = CornerRadius(innerCorner, innerCorner),
+                                    bottomLeft = CornerRadius(innerCorner, innerCorner),
+                                    topRight = CornerRadius(innerCorner, innerCorner),
+                                    bottomRight = CornerRadius(innerCorner, innerCorner)
+                                )
+                            )
+                        }
+                        drawPath(path, color = activeTrackColor)
+                    }
+
+                    // Right inactive segment (rightInactiveStart to width)
+                    if (rightInactiveStart < width) {
+                        val path = Path().apply {
+                            addRoundRect(
+                                RoundRect(
+                                    rect = Rect(left = rightInactiveStart, top = 0f, right = width, bottom = height),
+                                    topLeft = CornerRadius(innerCorner, innerCorner),
+                                    bottomLeft = CornerRadius(innerCorner, innerCorner),
+                                    topRight = CornerRadius(rightOuterCorner, rightOuterCorner),
+                                    bottomRight = CornerRadius(rightOuterCorner, rightOuterCorner)
+                                )
+                            )
+                        }
+                        drawPath(path, color = effectiveInactiveTrackColor)
+                    }
                 }
-                val effectiveInsideCornerSize = 2.dp * cornerShrinkFactor
-
-                SliderDefaults.Track(
-                    rangeSliderState = rangeSliderState,
-                    modifier = Modifier.height(trackHeight),
-                    thumbTrackGapSize = 4.dp,
-                    trackInsideCornerSize = effectiveInsideCornerSize,
-                    drawStopIndicator = null,
-                    colors = SliderDefaults.colors(
-                        activeTrackColor = MaterialTheme.colorScheme.primary,
-                        inactiveTrackColor = effectiveInactiveTrackColor
-                    )
-                )
             }
         )
     }
@@ -3215,18 +3331,24 @@ private fun ExpressiveThumb(factor: Float, interactionSource: MutableInteraction
         animationSpec = tween(300),
         label = "rangeThumbShadow"
     )
-    val thumbHeight = 40.dp * (factor * 0.8f).coerceAtLeast(1f)
 
     Box(
-        modifier = Modifier
-            .hoverable(interactionSource)
-            .size(width = animatedThumbWidth, height = thumbHeight)
-            .shadow(elevation = animatedThumbShadow, shape = RoundedCornerShape(2.dp))
-            .background(
-                color = MaterialTheme.colorScheme.primary,
-                shape = RoundedCornerShape(2.dp)
-            )
-    )
+        modifier = Modifier.size(
+            width = maxOf(48.dp, animatedThumbWidth),
+            height = 56.dp
+        ),
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(width = animatedThumbWidth, height = (44.dp * (factor * 0.8f)).coerceAtLeast(4.dp))
+                .shadow(elevation = animatedThumbShadow, shape = RoundedCornerShape(2.dp))
+                .background(
+                    color = MaterialTheme.colorScheme.primary,
+                    shape = RoundedCornerShape(2.dp)
+                )
+        )
+    }
 }
 
 @Composable

@@ -271,8 +271,12 @@
     <string name="vizualizer_stats_subtitle" tools:ignore="MissingTranslation">See how much you\'ve used BNMV</string>
     <string name="tablet_width_title">Tablet Tab Width</string>
 
-    <!-- Notification Extra -->
+    <!-- Notification Channels -->
     <string name="notification_channel_name">BNMV Notification</string>
+    <string name="notification_channel_audio_capture_name" tools:ignore="MissingTranslation">Music Visualizer Service</string>
+    <string name="notification_channel_audio_capture_desc" tools:ignore="MissingTranslation">Foreground service notification for active music visualization</string>
+    <string name="notification_channel_idle_breathing_name" tools:ignore="MissingTranslation">Idle Breathing Service</string>
+    <string name="notification_channel_idle_breathing_desc" tools:ignore="MissingTranslation">Foreground service notification for active idle breathing animations</string>
     <string name="notification_title">Better Nothing Music Visualizer</string>
     <string name="notification_swipe_away_1" tools:ignore="MissingTranslation"> (Why did you swipe me away???)</string>
     <string name="notification_swipe_away_2" tools:ignore="MissingTranslation"> (Don\'t clear me!!)</string>

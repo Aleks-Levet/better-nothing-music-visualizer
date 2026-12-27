@@ -37,7 +37,7 @@ import com.nothing.ketchum.GlyphMatrixManager;
 
 public class IdleBreathingService extends Service {
     private static final String TAG = "IdleBreathingService";
-    private static final String CHANNEL_ID = "idle_breathing";
+    private static final String CHANNEL_ID = "bnmv_idle_breathing_channel";
     private static final int NOTIFICATION_ID = 4102;
     public static final String ACTION_START =
             "com.better.nothing.music.vizualizer.action.IDLE_START";
@@ -461,10 +461,13 @@ public class IdleBreathingService extends Service {
 
     private void startAsForegroundService() {
         NotificationManager notificationManager = getSystemService(NotificationManager.class);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && notificationManager != null) {
             NotificationChannel channel = new NotificationChannel(
-                    CHANNEL_ID, getString(R.string.idle_breathing_title), NotificationManager.IMPORTANCE_LOW);
-            channel.setDescription(getString(R.string.idle_breathing_title));
+                    CHANNEL_ID,
+                    getString(R.string.notification_channel_idle_breathing_name),
+                    NotificationManager.IMPORTANCE_LOW
+            );
+            channel.setDescription(getString(R.string.notification_channel_idle_breathing_desc));
             notificationManager.createNotificationChannel(channel);
         }
 

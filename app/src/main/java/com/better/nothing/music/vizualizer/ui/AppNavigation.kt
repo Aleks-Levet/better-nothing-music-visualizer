@@ -216,7 +216,7 @@ internal fun MainNavigationHost(
                 navController = navController,
                 onDismiss = {},
                 dismissOnBackdropTap = false,
-                enablePredictiveBack = false
+                allowBack = false
             ) {
                 val isFirstTime by viewModel.isFirstTime.collectAsStateWithLifecycle()
                 WelcomeTourScreen(
@@ -239,16 +239,23 @@ private fun SecondaryDestinationFrame(
     navController: NavHostController,
     onDismiss: () -> Unit,
     dismissOnBackdropTap: Boolean = true,
-    enablePredictiveBack: Boolean = true,
+    allowBack: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    if (!isTablet) {
-        var backProgress by remember { mutableStateOf(0f) }
-        var touchPivotX by remember { mutableStateOf(0.5f) }
-        var touchPivotY by remember { mutableStateOf(0.5f) }
-        var boxHeight by remember { mutableStateOf(1f) }
+    var backProgress by remember { mutableStateOf(0f) }
+    var touchPivotX by remember { mutableStateOf(0.5f) }
+    var touchPivotY by remember { mutableStateOf(0.5f) }
+    var boxHeight by remember { mutableStateOf(1f) }
 
-        PredictiveBackHandler(enabled = enablePredictiveBack) { progress ->
+    PredictiveBackHandler(enabled = true) { progress ->
+        if (!allowBack) {
+            try {
+                progress.collect { }
+            } catch (_: Exception) {
+            }
+            return@PredictiveBackHandler
+        }
+        if (!isTablet) {
             try {
                 progress.collect { backEvent ->
                     backProgress = backEvent.progress
@@ -274,8 +281,16 @@ private fun SecondaryDestinationFrame(
             } finally {
                 backProgress = 0f
             }
+        } else {
+            try {
+                progress.collect { }
+                onDismiss()
+            } catch (_: Exception) {
+            }
         }
+    }
 
+    if (!isTablet) {
         val cornerRadius = 32.dp * backProgress
         val elevation = 16.dp * backProgress
         val scale = 1f - 0.12f * backProgress
