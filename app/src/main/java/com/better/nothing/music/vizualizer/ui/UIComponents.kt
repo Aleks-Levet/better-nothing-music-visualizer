@@ -732,6 +732,7 @@ fun FuckingSwitchCard(
     val interactionSource = remember { MutableInteractionSource() }
     val isHovered by interactionSource.collectIsHoveredAsState()
     val view = LocalView.current
+    var isCardPressed by remember { mutableStateOf(false) }
 
     val isPureBlack = MaterialTheme.colorScheme.background == Color.Black
     val targetElevation = if (isPureBlack) 0.dp else if (isHovered) 18.dp else 4.dp
@@ -745,6 +746,15 @@ fun FuckingSwitchCard(
         modifier = modifier
             .fillMaxWidth()
             .hoverable(interactionSource)
+            .pointerInput(enabled) {
+                if (!enabled) return@pointerInput
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    isCardPressed = true
+                    waitForUpOrCancellation()
+                    isCardPressed = false
+                }
+            }
             .clickable(
                 interactionSource = interactionSource,
                 indication = androidx.compose.foundation.LocalIndication.current,
@@ -819,8 +829,9 @@ fun FuckingSwitchCard(
 
                 ExpressiveSwitch(
                     checked = checked,
-                    onCheckedChange = null,
-                    enabled = enabled
+                    onCheckedChange = onCheckedChange,
+                    enabled = enabled,
+                    externalIsPressed = isCardPressed
                 )
             }
 
@@ -1761,6 +1772,7 @@ fun ExpressiveSwitch(
     onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    externalIsPressed: Boolean? = null,
 ) {
     val view = LocalView.current
     val uiAmp = LocalUIAmplitude.current // E.g., 1.0f base
@@ -1774,6 +1786,8 @@ fun ExpressiveSwitch(
     var isVisuallyPressed by remember { mutableStateOf(false) }
     var pressStartTime by remember { mutableLongStateOf(0L) }
 
+    val shouldBePressed = isActuallyPressed || (externalIsPressed == true)
+
     // 1. Base Dimensions
     val trackHeight = 32.dp
     val baseTrackWidth = 52.dp
@@ -1784,12 +1798,14 @@ fun ExpressiveSwitch(
     val dynamicTrackWidth = baseTrackWidth * (1 + ((uiAmp - 1) / 2))
 
     // 2. Minimum Press Duration & Haptics
-    LaunchedEffect(isActuallyPressed) {
-        if (isActuallyPressed) {
+    LaunchedEffect(shouldBePressed) {
+        if (shouldBePressed) {
             // User pressed down
             pressStartTime = System.currentTimeMillis()
             isVisuallyPressed = true
-            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            if (isActuallyPressed) {
+                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            }
         } else {
             // User released. Check how long it's been.
             val elapsed = System.currentTimeMillis() - pressStartTime
@@ -2438,7 +2454,7 @@ fun ExpressiveSlider(
     valueRange: ClosedFloatingPointRange<Float>,
     steps: Int = 0,
     animateValueChanges: Boolean = true,
-    enableCornerShrinking: Boolean = false
+    enableCornerShrinking: Boolean = true
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val haptics = LocalHapticFeedback.current
@@ -2478,7 +2494,7 @@ fun ExpressiveSlider(
     val sliderShadowTarget = if (isHovered) 8.dp else 0.dp
     val animatedSliderShadow by animateDpAsState(
         targetValue = sliderShadowTarget,
-        animationSpec = tween(120),
+        animationSpec = tween(300),
         label = "sliderHoverShadow"
     )
 
@@ -2487,7 +2503,7 @@ fun ExpressiveSlider(
         targetValue = if (isActive) 2.1f else 1.0f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
+            stiffness = Spring.StiffnessLow
         ),
         label = "expressive_bounce"
     )
@@ -2561,12 +2577,12 @@ fun ExpressiveSlider(
                 val hoverThumbWidth = if (isHovered) 8.dp else (4.dp / animationFactor)
                 val animatedThumbWidth by animateDpAsState(
                     targetValue = hoverThumbWidth,
-                    animationSpec = spring(stiffness = Spring.StiffnessMedium),
+                    animationSpec = tween(300),
                     label = "sliderThumbWidth"
                 )
                 val animatedThumbShadow by animateDpAsState(
                     targetValue = if (isHovered) 8.dp else 0.dp,
-                    animationSpec = tween(120),
+                    animationSpec = tween(300),
                     label = "sliderThumbShadow"
                 )
 
@@ -3008,7 +3024,8 @@ fun ExpressiveRangeSlider(
     value: ClosedFloatingPointRange<Float>,
     onValueChange: (ClosedFloatingPointRange<Float>) -> Unit,
     valueRange: ClosedFloatingPointRange<Float>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    enableCornerShrinking: Boolean = true
 ) {
     val startInteractionSource = remember { MutableInteractionSource() }
     val endInteractionSource = remember { MutableInteractionSource() }
@@ -3145,10 +3162,21 @@ fun ExpressiveRangeSlider(
                 val subCardInactiveTrackColor = LocalSliderInactiveTrackColor.current
                 val effectiveInactiveTrackColor = subCardInactiveTrackColor ?: MaterialTheme.colorScheme.surfaceBright
 
+                val startProgress = (animatedStart - valueRange.start) / (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.001f)
+                val endProgress = (animatedEnd - valueRange.start) / (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.001f)
+                val minEdgeDistance = minOf(startProgress, 1f - startProgress, endProgress, 1f - endProgress)
+                val cornerShrinkFactor = if (enableCornerShrinking) {
+                    if (isAnyActive) 0.3f else (0.4f + minEdgeDistance * 0.6f)
+                } else {
+                    1.0f
+                }
+                val effectiveInsideCornerSize = 2.dp * cornerShrinkFactor
+
                 SliderDefaults.Track(
                     rangeSliderState = rangeSliderState,
                     modifier = Modifier.height(trackHeight),
                     thumbTrackGapSize = 4.dp,
+                    trackInsideCornerSize = effectiveInsideCornerSize,
                     drawStopIndicator = null,
                     colors = SliderDefaults.colors(
                         activeTrackColor = MaterialTheme.colorScheme.primary,
