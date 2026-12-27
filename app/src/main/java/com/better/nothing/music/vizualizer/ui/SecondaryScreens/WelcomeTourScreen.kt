@@ -216,7 +216,8 @@ fun WelcomeTourScreen(
                                         )
                                         BackupRestoreControls(
                                             viewModel = viewModel,
-                                            includeExport = false
+                                            includeExport = false,
+                                            onImportSuccess = onDismiss
                                         )
                                     }
                                 }
