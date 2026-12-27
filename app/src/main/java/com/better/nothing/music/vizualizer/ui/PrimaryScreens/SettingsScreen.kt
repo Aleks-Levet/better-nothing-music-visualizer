@@ -547,7 +547,7 @@ internal fun SettingsScreen(
         LinkCard(
             title = stringResource(R.string.discord_server),
             icon = ImageVector.vectorResource(id = R.drawable.ic_discord),
-            subtitle = stringResource(R.string.discord_long_press_desc),
+            subtitle = if (!discordClicked) stringResource(R.string.discord_long_press_desc) else null,
             isGlowing = !discordClicked,
             uiAmplitude = uiAmplitude,
             onClick = {
