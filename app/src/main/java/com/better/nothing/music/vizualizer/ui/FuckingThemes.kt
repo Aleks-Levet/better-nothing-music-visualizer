@@ -196,20 +196,20 @@ fun BetterVizTheme(
                     androidx.compose.material3.darkColorScheme(
                         background = Color.Black,
                         surface = Color(0xFF141414),
-                        surfaceBright = Color(0xFF545454),
-                        primary = Color(0xFFDCDCDC),
+                        surfaceBright = Color(0xFF494949),
+                        primary = Color(0xFFE7E7E7),
                         primaryContainer = Color(0xFF4B4B4B),
                         onPrimaryContainer = Color.White,
                         secondary = Color(0xFF80FF83),
-                        error = Color(0xFFC83B3B),
+                        error = Color(0xFFC93535),
                         onBackground = Color.White,
                         onSurface = Color.White,
                         onPrimary = Color(0xFF1C1A1D),
                         onSecondary = Color(0xFF1E5E22),
                         onError = Color.White,
-                        surfaceContainerHighest = Color(0xFF363636),
-                        onSurfaceVariant = Color(0xFFA0A0A0),
-                        outline = Color(0xFF2C2C2C)
+                        surfaceContainerHighest = Color(0xFF2A2A2A),
+                        onSurfaceVariant = Color(0xFFB7B7B7),
+                        outline = Color(0xFF333333)
                     )
                 }
             }

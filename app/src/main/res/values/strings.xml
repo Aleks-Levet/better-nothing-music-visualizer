@@ -321,6 +321,7 @@
     <string name="backup_restore_description" tools:ignore="MissingTranslation">The backup contains usage statistics, all app settings, and favorited Milkdrop presets.</string>
     <string name="backup_export_button" tools:ignore="MissingTranslation">Export Backup</string>
     <string name="backup_import_button" tools:ignore="MissingTranslation">Import Backup</string>
+    <string name="backup_export_success" tools:ignore="MissingTranslation">Backup exported successfully</string>
     <string name="backup_export_error" tools:ignore="MissingTranslation">Failed to export backup</string>
     <string name="backup_import_success" tools:ignore="MissingTranslation">Backup imported successfully</string>
     <string name="backup_import_error" tools:ignore="MissingTranslation">Failed to import backup</string>

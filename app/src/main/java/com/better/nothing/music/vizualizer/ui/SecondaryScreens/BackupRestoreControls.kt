@@ -37,6 +37,7 @@ internal fun BackupRestoreControls(
     viewModel: MainViewModel,
     includeExport: Boolean,
     modifier: Modifier = Modifier,
+    onImportSuccess: (() -> Unit)? = null,
 ) {
     val tag = "BackupRestoreControls"
     val context = LocalContext.current
@@ -84,6 +85,7 @@ internal fun BackupRestoreControls(
                         }
                         if (viewModel.importBackupJson(backup)) {
                             Toast.makeText(context, R.string.backup_import_success, Toast.LENGTH_LONG).show()
+                            onImportSuccess?.invoke()
                         } else {
                             Toast.makeText(context, R.string.backup_import_error, Toast.LENGTH_SHORT).show()
                         }
