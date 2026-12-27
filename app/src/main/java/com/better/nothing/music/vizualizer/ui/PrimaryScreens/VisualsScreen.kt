@@ -401,11 +401,35 @@ fun VisualsScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                     Spacer(modifier = Modifier.height(4.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.edge_bar_height),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = "${edgeThickness}dp",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    VisualSlider(
+                        value = edgeThickness.toFloat(),
+                        onValueChange = { viewModel.setEdgeThickness(it.toInt()) },
+                        valueRange = 1f..128f,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
+
                     EdgeMoreSliders(
                         viewModel = viewModel,
                         isExpanded = isEdgeMoreExpanded,
                         onToggle = { isEdgeMoreExpanded = !isEdgeMoreExpanded },
-                        edgeThickness = edgeThickness,
                         edgeCornerRadius = edgeCornerRadius,
                         edgeBarCountHoriz = edgeBarCountHoriz,
                         edgeTopEnabled = edgeTopEnabled,
@@ -1038,7 +1062,7 @@ private fun OverlayMoreSliders(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = stringResource(R.string.overlay_bar_count),
+                    text = stringResource(R.string.lens_bar_count),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary
                 )
