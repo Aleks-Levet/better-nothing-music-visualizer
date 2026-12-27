@@ -18,6 +18,12 @@ class ProjectMPresetManager(private val context: Context) {
     private val favoritesPreferences =
         context.getSharedPreferences("projectm_prefs", Context.MODE_PRIVATE)
 
+    private var cachedPresets: List<File>? = null
+
+    fun invalidateCache() {
+        cachedPresets = null
+    }
+
     fun isFavorite(preset: File): Boolean {
         val favorites = favoritesPreferences.getStringSet(FAVORITES_KEY, emptySet()).orEmpty()
         return preset.absolutePath in favorites
@@ -93,6 +99,7 @@ class ProjectMPresetManager(private val context: Context) {
     }
 
     fun getAvailablePresets(): List<File> {
+        cachedPresets?.let { return it }
         val results = mutableListOf<File>()
         fun walk(dir: File) {
             dir.listFiles()?.forEach { file ->
@@ -106,6 +113,7 @@ class ProjectMPresetManager(private val context: Context) {
             }
         }
         walk(presetsDir)
+        cachedPresets = results
         return results
     }
 
@@ -231,6 +239,7 @@ class ProjectMPresetManager(private val context: Context) {
             connection.disconnect()
 
             onProgress(100)
+            invalidateCache()
             Log.i(TAG, "Successfully extracted $extractedCount Milkdrop presets into $presetsDir preserving theme categories")
             Result.success(extractedCount)
         } catch (e: Exception) {
@@ -269,6 +278,7 @@ class ProjectMPresetManager(private val context: Context) {
             }
             connection.disconnect()
 
+            invalidateCache()
             Log.i(TAG, "Downloaded single preset $presetName to ${targetFile.absolutePath}")
             Result.success(targetFile)
         } catch (e: Exception) {
