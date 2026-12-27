@@ -2598,33 +2598,40 @@ fun ExpressiveSlider(
                 )
             },
             track = @Composable { sliderState ->
-                // TRACK: Gets THICKER
-                // Radius: We want it to look like a pill when thin, but less rounded when thick
-                val trackHeight = 16.dp * animationFactor * uiAmp
-                val subCardInactiveTrackColor = LocalSliderInactiveTrackColor.current
-                val effectiveInactiveTrackColor = subCardInactiveTrackColor ?: MaterialTheme.colorScheme.surfaceBright
+    val trackHeight = 16.dp * animationFactor * uiAmp
 
-                val cornerShrinkFactor = if (enableCornerShrinking) {
-                    val progress = (animatedValue - valueRange.start) / (valueRange.endInclusive - valueRange.start).coerceAtLeast(0.001f)
-                    val edgeDistance = minOf(progress, 1f - progress)
-                    if (isActive) 0.4f else (0.5f + edgeDistance * 0.5f)
-                } else {
-                    1.0f
-                }
-                val effectiveInsideCornerSize = 2.dp * cornerShrinkFactor
+    val subCardInactiveTrackColor = LocalSliderInactiveTrackColor.current
+    val effectiveInactiveTrackColor =
+        subCardInactiveTrackColor ?: MaterialTheme.colorScheme.surfaceBright
 
-                SliderDefaults.Track(
-                    sliderState = sliderState,
-                    modifier = Modifier
-                        .height(trackHeight),
-                    thumbTrackGapSize = 4.dp,
-                    trackInsideCornerSize = effectiveInsideCornerSize,
-                    colors = SliderDefaults.colors(
-                        activeTrackColor = MaterialTheme.colorScheme.primary,
-                        inactiveTrackColor = effectiveInactiveTrackColor
-                    )
-                )
-            }
+    val trackColors = SliderDefaults.colors(
+        activeTrackColor = MaterialTheme.colorScheme.primary,
+        inactiveTrackColor = effectiveInactiveTrackColor
+    )
+
+    val trackModifier = Modifier.height(trackHeight)
+
+    if (enableCornerShrinking) {
+        // New overload: enables Google's built-in corner shrinking.
+        SliderDefaults.Track(
+            sliderState = sliderState,
+            trackCornerSize = trackHeight / 2,
+            modifier = trackModifier,
+            thumbTrackGapSize = 4.dp,
+            trackInsideCornerSize = 2.dp,
+            colors = trackColors
+        )
+    } else {
+        // Legacy overload: corner shrinking disabled.
+        SliderDefaults.Track(
+            sliderState = sliderState,
+            modifier = trackModifier,
+            thumbTrackGapSize = 4.dp,
+            trackInsideCornerSize = 2.dp,
+            colors = trackColors
+        )
+    }
+}
         )
     }
 
