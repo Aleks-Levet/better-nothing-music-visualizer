@@ -150,7 +150,7 @@
     <string name="idle_pattern_heartbeat">Heartbeat</string>
     <string name="idle_pattern_orbit">Orbit</string>
     <string name="idle_pattern_rain">Rain</string>
-    <string name="idle_pulse_brightness">Pulse Brightness: %d%%</string>
+    <string name="idle_pulse_brightness">Glyph Brightness: %d%%</string>
     <string name="idle_background_brightness">Background Brightness: %d%%</string>
     <string name="idle_animation_speed">Animation Speed: %.1fx</string>
     <string name="cancel">Cancel</string>
