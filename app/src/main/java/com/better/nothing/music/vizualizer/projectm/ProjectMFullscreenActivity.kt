@@ -1,6 +1,7 @@
 package com.better.nothing.music.vizualizer.projectm
 
 import android.content.Intent
+import android.graphics.Bitmap
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -11,8 +12,10 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.view.HapticFeedbackConstants
+import android.view.PixelCopy
 import android.view.View
 import android.view.WindowManager
+import java.io.FileOutputStream
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
@@ -68,6 +71,19 @@ class ProjectMFullscreenActivity : ComponentActivity() {
 
     // References to GL view for method calls
     private var visualizerViewRef: ProjectMVisualizerView? = null
+    private var isCurrentlySilent5Sec = false
+
+    private fun updateScreenBrightness() {
+        val shouldForceMax = projectMSettings.maxScreenBrightness &&
+            !(projectMSettings.releaseBrightnessWhenSilent && isCurrentlySilent5Sec)
+        window.attributes = window.attributes.apply {
+            screenBrightness = if (shouldForceMax) {
+                WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL
+            } else {
+                WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+            }
+        }
+    }
 
     private val sensorManager by lazy { getSystemService(SENSOR_SERVICE) as SensorManager }
     private val gravity = FloatArray(3)
@@ -129,6 +145,10 @@ class ProjectMFullscreenActivity : ComponentActivity() {
                     uiState = _uiState.value,
                     onVisualizerCreated = { view ->
                         visualizerViewRef = view
+                        view.setOnSilenceStateChangedListener { isSilent5Sec ->
+                            isCurrentlySilent5Sec = isSilent5Sec
+                            updateScreenBrightness()
+                        }
                         checkAndLoadInitialPresets()
                     },
                     onTap = {
@@ -297,10 +317,56 @@ class ProjectMFullscreenActivity : ComponentActivity() {
             return
         }
 
-        presetManager.toggleFavorite(preset)
+        val isNowFavorite = presetManager.toggleFavorite(preset)
+        if (isNowFavorite) {
+            captureFrameAndSaveThumbnail(preset)
+        }
+
         visualizerViewRef?.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
         refreshPresetsForFilter()
         showPresetPill(preset)
+    }
+
+    private fun captureFrameAndSaveThumbnail(presetFile: File) {
+        val view = visualizerViewRef ?: return
+        val width = view.width
+        val height = view.height
+        if (width <= 0 || height <= 0) return
+
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        PixelCopy.request(
+            view,
+            bitmap,
+            { copyResult ->
+                if (copyResult == PixelCopy.SUCCESS) {
+                    lifecycleScope.launch(Dispatchers.IO) {
+                        try {
+                            val minDim = minOf(bitmap.width, bitmap.height)
+                            val startX = (bitmap.width - minDim) / 2
+                            val startY = (bitmap.height - minDim) / 2
+                            val croppedBitmap = Bitmap.createBitmap(bitmap, startX, startY, minDim, minDim)
+                            val scaledBitmap = Bitmap.createScaledBitmap(croppedBitmap, 500, 500, true)
+
+                            val thumbnailFile = presetManager.getThumbnailFile(presetFile)
+                            thumbnailFile.parentFile?.mkdirs()
+                            FileOutputStream(thumbnailFile).use { out ->
+                                scaledBitmap.compress(Bitmap.CompressFormat.JPEG, 75, out)
+                            }
+
+                            if (croppedBitmap != bitmap) croppedBitmap.recycle()
+                            scaledBitmap.recycle()
+                            bitmap.recycle()
+                        } catch (e: Exception) {
+                            Log.e(TAG, "Failed to save favorite preset thumbnail", e)
+                        }
+                    }
+                } else {
+                    bitmap.recycle()
+                    Log.w(TAG, "PixelCopy frame capture failed with result code: $copyResult")
+                }
+            },
+            Handler(Looper.getMainLooper())
+        )
     }
 
     private fun showPresetPill(preset: File) {
@@ -403,13 +469,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
             }
         }
         visualizerViewRef?.keepScreenOn = projectMSettings.keepScreenOn
-        window.attributes = window.attributes.apply {
-            screenBrightness = if (projectMSettings.maxScreenBrightness) {
-                WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL
-            } else {
-                WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
-            }
-        }
+        updateScreenBrightness()
         if (presetFiles.isNotEmpty() && currentPresetFile != null) {
             showPresetPill(currentPresetFile!!)
         }

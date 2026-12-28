@@ -15,6 +15,7 @@ class ProjectMPresetManager(private val context: Context) {
 
     val presetsDir: File = File(context.filesDir, "projectm/presets").apply { mkdirs() }
     val texturesDir: File = File(context.filesDir, "projectm/textures").apply { mkdirs() }
+    val thumbnailsDir: File = File(context.filesDir, "projectm/favorite_thumbnails").apply { mkdirs() }
     private val favoritesPreferences =
         context.getSharedPreferences("projectm_prefs", Context.MODE_PRIVATE)
 
@@ -22,6 +23,18 @@ class ProjectMPresetManager(private val context: Context) {
 
     fun invalidateCache() {
         cachedPresets = null
+    }
+
+    fun getThumbnailFile(preset: File): File {
+        val nameHash = preset.absolutePath.hashCode().toUInt().toString(16)
+        return File(thumbnailsDir, "fav_$nameHash.jpg")
+    }
+
+    fun deleteThumbnail(preset: File) {
+        val file = getThumbnailFile(preset)
+        if (file.exists()) {
+            file.delete()
+        }
     }
 
     fun isFavorite(preset: File): Boolean {
@@ -34,6 +47,7 @@ class ProjectMPresetManager(private val context: Context) {
             .orEmpty()
             .toMutableSet()
         val isFavorite = if (favorites.remove(preset.absolutePath)) {
+            deleteThumbnail(preset)
             false
         } else {
             favorites.add(preset.absolutePath)

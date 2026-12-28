@@ -1,5 +1,7 @@
 package com.better.nothing.music.vizualizer.projectm
 
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.opengl.GLSurfaceView
 import android.util.Log
@@ -18,6 +20,9 @@ class ProjectMGlRenderer(
     @Volatile private var pendingPresetContent: String? = null
     @Volatile private var pendingSmoothTransition: Boolean = true
     private var silenceStartedAtMs: Long? = null
+    @Volatile var onSilenceStateChanged: ((Boolean) -> Unit)? = null
+    private var isSilent5Sec = false
+    private val mainHandler = Handler(Looper.getMainLooper())
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
         Log.i(TAG, "GLES Surface created for libprojectM visualizer")
@@ -67,12 +72,26 @@ class ProjectMGlRenderer(
         if (hasSignal) {
             silenceStartedAtMs = null
             bridge.feedFft512(rawFft!!)
+            if (isSilent5Sec) {
+                isSilent5Sec = false
+                onSilenceStateChanged?.let { listener ->
+                    mainHandler.post { listener(false) }
+                }
+            }
         } else {
             val silentSince = silenceStartedAtMs ?: now.also { silenceStartedAtMs = it }
-            if (now - silentSince >= SILENCE_DELAY_MS) {
+            val silenceDuration = now - silentSince
+            if (silenceDuration >= SILENCE_DELAY_MS) {
                 bridge.feedFft512(ZERO_FFT)
             } else if (rawFft != null && rawFft.size == FFT_BIN_COUNT) {
                 bridge.feedFft512(rawFft)
+            }
+
+            if (!isSilent5Sec && silenceDuration >= SILENCE_RELEASE_BRIGHTNESS_DELAY_MS) {
+                isSilent5Sec = true
+                onSilenceStateChanged?.let { listener ->
+                    mainHandler.post { listener(true) }
+                }
             }
         }
 
@@ -114,6 +133,7 @@ class ProjectMGlRenderer(
         private const val FFT_BIN_COUNT = 512
         private const val SILENCE_BIN_THRESHOLD = 20
         private const val SILENCE_DELAY_MS = 4_000L
+        private const val SILENCE_RELEASE_BRIGHTNESS_DELAY_MS = 5_000L
         private const val TOUCH_TYPE_RANDOM = 0
         private val ZERO_FFT = IntArray(FFT_BIN_COUNT)
     }
