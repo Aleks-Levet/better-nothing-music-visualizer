@@ -2609,28 +2609,13 @@ fun ExpressiveSlider(
         inactiveTrackColor = effectiveInactiveTrackColor
     )
 
-    val trackModifier = Modifier.height(trackHeight)
-
-    if (enableCornerShrinking) {
-        // New overload: enables Google's built-in corner shrinking.
-        SliderDefaults.Track(
-            sliderState = sliderState,
-            trackCornerSize = trackHeight / 2,
-            modifier = trackModifier,
-            thumbTrackGapSize = 4.dp,
-            trackInsideCornerSize = 2.dp,
-            colors = trackColors
-        )
-    } else {
-        // Legacy overload: corner shrinking disabled.
-        SliderDefaults.Track(
-            sliderState = sliderState,
-            modifier = trackModifier,
-            thumbTrackGapSize = 4.dp,
-            trackInsideCornerSize = 2.dp,
-            colors = trackColors
-        )
-    }
+    SliderDefaults.Track(
+        sliderState = sliderState,
+        modifier = Modifier.height(trackHeight),
+        thumbTrackGapSize = 4.dp,
+        colors = trackColors
+    )
+}
 }
         )
     }
