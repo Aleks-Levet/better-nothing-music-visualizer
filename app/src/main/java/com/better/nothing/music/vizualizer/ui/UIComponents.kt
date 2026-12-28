@@ -743,14 +743,21 @@ fun FuckingSwitchCard(
     )
 
     val iconSurfaceElevation by animateDpAsState(
-        targetValue = if (isHovered) 8.dp else 0.dp,
+        targetValue = if (isHovered && enabled) 8.dp else 0.dp,
         animationSpec = tween(300),
         label = "fuckingSwitchCardIconSurfaceElevation"
+    )
+
+    val animatedAlpha by animateFloatAsState(
+        targetValue = if (enabled) 1f else 0.5f,
+        animationSpec = tween(300),
+        label = "fuckingSwitchCardAlpha"
     )
 
     Card(
         modifier = modifier
             .fillMaxWidth()
+            .graphicsLayer { alpha = animatedAlpha }
             .hoverable(interactionSource)
             .pointerInput(enabled) {
                 if (!enabled) return@pointerInput
