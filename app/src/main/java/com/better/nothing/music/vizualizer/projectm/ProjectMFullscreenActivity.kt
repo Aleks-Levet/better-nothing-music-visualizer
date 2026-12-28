@@ -149,6 +149,11 @@ class ProjectMFullscreenActivity : ComponentActivity() {
                             isCurrentlySilent5Sec = isSilent5Sec
                             updateScreenBrightness()
                         }
+                        view.setOnKeepScreenOnSilenceStateChangedListener { isSilent10Min ->
+                            if (projectMSettings.keepScreenOn) {
+                                visualizerViewRef?.keepScreenOn = !isSilent10Min
+                            }
+                        }
                         checkAndLoadInitialPresets()
                     },
                     onTap = {
