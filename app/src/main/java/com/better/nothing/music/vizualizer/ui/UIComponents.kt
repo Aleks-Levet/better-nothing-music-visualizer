@@ -742,6 +742,12 @@ fun FuckingSwitchCard(
         label = "fuckingSwitchCardElevation"
     )
 
+    val iconSurfaceElevation by animateDpAsState(
+        targetValue = if (isHovered) 8.dp else 0.dp,
+        animationSpec = tween(300),
+        label = "fuckingSwitchCardIconSurfaceElevation"
+    )
+
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -764,7 +770,7 @@ fun FuckingSwitchCard(
                     onCheckedChange(!checked)
                 }
             ),
-        shape = MaterialTheme.shapes.large,
+        shape = RoundedCornerShape(24.dp),
         elevation = CardDefaults.cardElevation(
             defaultElevation = animatedElevation,
             pressedElevation = animatedElevation,
@@ -790,6 +796,7 @@ fun FuckingSwitchCard(
                         shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.primaryContainer,
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        shadowElevation = iconSurfaceElevation,
                         modifier = Modifier.size(40.dp)
                     ) {
                         Box(
@@ -2598,22 +2605,24 @@ fun ExpressiveSlider(
                 )
             },
             track = @Composable { sliderState ->
-    val trackHeight = 16.dp * animationFactor * uiAmp
+                val trackHeight = 16.dp * animationFactor * uiAmp
 
-    val subCardInactiveTrackColor = LocalSliderInactiveTrackColor.current
-    val effectiveInactiveTrackColor =
-        subCardInactiveTrackColor ?: MaterialTheme.colorScheme.surfaceBright
+                val subCardInactiveTrackColor = LocalSliderInactiveTrackColor.current
+                val effectiveInactiveTrackColor =
+                    subCardInactiveTrackColor ?: MaterialTheme.colorScheme.surfaceBright
 
-    val trackColors = SliderDefaults.colors(
-        activeTrackColor = MaterialTheme.colorScheme.primary,
-        inactiveTrackColor = effectiveInactiveTrackColor
-    )
+                val trackColors = SliderDefaults.colors(
+                    activeTrackColor = MaterialTheme.colorScheme.primary,
+                    inactiveTrackColor = effectiveInactiveTrackColor
+                )
 
-    SliderDefaults.Track(
-        sliderState = sliderState,
-        modifier = Modifier.height(trackHeight),
-        thumbTrackGapSize = 4.dp,
-        colors = trackColors
+                SliderDefaults.Track(
+                    sliderState = sliderState,
+                    modifier = Modifier.height(trackHeight),
+                    thumbTrackGapSize = 4.dp,
+                    colors = trackColors
+                )
+            }
         )
     }
 
@@ -2629,7 +2638,7 @@ fun ExpressiveSlider(
             }
         )
     }
-}}
+}
 
 private fun formatSliderNumber(num: Float): String {
     return if (num == num.toInt().toFloat()) {
