@@ -2614,9 +2614,6 @@ fun ExpressiveSlider(
         modifier = Modifier.height(trackHeight),
         thumbTrackGapSize = 4.dp,
         colors = trackColors
-    )
-}
-}
         )
     }
 
