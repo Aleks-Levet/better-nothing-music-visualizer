@@ -527,6 +527,8 @@
     <string name="milkdrop_visualizer_settings" tools:ignore="MissingTranslation">Milkdrop visualizer settings</string>
     <string name="milkdrop_max_brightness" tools:ignore="MissingTranslation">Max screen brightness</string>
     <string name="milkdrop_max_brightness_desc" tools:ignore="MissingTranslation">Use full brightness while the fullscreen visualizer is open.</string>
+    <string name="milkdrop_release_when_silent" tools:ignore="MissingTranslation">Release when silent</string>
+    <string name="milkdrop_release_when_silent_desc" tools:ignore="MissingTranslation">Stops forcing max brightness when there is silence for more than 5 seconds</string>
     <string name="milkdrop_keep_screen_on" tools:ignore="MissingTranslation">Keep screen on</string>
     <string name="milkdrop_keep_screen_on_desc" tools:ignore="MissingTranslation">Prevent the display from sleeping during visualization.</string>
     <string name="milkdrop_auto_switch" tools:ignore="MissingTranslation">Auto-switch presets</string>

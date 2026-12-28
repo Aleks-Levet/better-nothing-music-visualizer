@@ -17,20 +17,32 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Brightness7
+import androidx.compose.material.icons.filled.BrightnessLow
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Smartphone
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
+import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,10 +53,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.better.nothing.music.vizualizer.R
 import com.better.nothing.music.vizualizer.projectm.ProjectMSettings
 import com.better.nothing.music.vizualizer.ui.BodyText
@@ -67,6 +84,7 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val settings = remember(context) { ProjectMSettings(context) }
     var maxScreenBrightness by rememberSaveable { mutableStateOf(settings.maxScreenBrightness) }
+    var releaseBrightnessWhenSilent by rememberSaveable { mutableStateOf(settings.releaseBrightnessWhenSilent) }
     var keepScreenOn by rememberSaveable { mutableStateOf(settings.keepScreenOn) }
     var shakeToSwitchPresets by rememberSaveable { mutableStateOf(settings.shakeToSwitchPresets) }
     var syncPresetsOverUdp by rememberSaveable { mutableStateOf(settings.syncPresetsOverUdp) }
@@ -128,6 +146,7 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                 FuckingSwitchCard(
                     title = stringResource(R.string.milkdrop_max_brightness),
                     subtitle = stringResource(R.string.milkdrop_max_brightness_desc),
+                    icon = Icons.Default.Brightness7,
                     checked = maxScreenBrightness,
                     onCheckedChange = {
                         maxScreenBrightness = it
@@ -136,8 +155,21 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                 )
 
                 FuckingSwitchCard(
+                    title = stringResource(R.string.milkdrop_release_when_silent),
+                    subtitle = stringResource(R.string.milkdrop_release_when_silent_desc),
+                    icon = Icons.Default.BrightnessLow,
+                    checked = releaseBrightnessWhenSilent,
+                    enabled = maxScreenBrightness,
+                    onCheckedChange = {
+                        releaseBrightnessWhenSilent = it
+                        settings.setReleaseBrightnessWhenSilent(it)
+                    }
+                )
+
+                FuckingSwitchCard(
                     title = stringResource(R.string.milkdrop_keep_screen_on),
                     subtitle = stringResource(R.string.milkdrop_keep_screen_on_desc),
+                    icon = Icons.Default.Smartphone,
                     checked = keepScreenOn,
                     onCheckedChange = {
                         keepScreenOn = it
@@ -148,6 +180,7 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                 FuckingSwitchCard(
                     title = "Shake to switch presets",
                     subtitle = "Switch to a random preset when shaking the device.",
+                    icon = Icons.Default.Shuffle,
                     checked = shakeToSwitchPresets,
                     onCheckedChange = {
                         shakeToSwitchPresets = it
@@ -158,6 +191,7 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                 FuckingSwitchCard(
                     title = stringResource(R.string.milkdrop_sync_presets_udp),
                     subtitle = stringResource(R.string.milkdrop_sync_presets_udp_desc),
+                    icon = Icons.Default.Sync,
                     checked = syncPresetsOverUdp,
                     onCheckedChange = {
                         syncPresetsOverUdp = it
@@ -349,40 +383,108 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                             Spacer(Modifier.height(4.dp))
                             CardHeader(title = "Favorites List (${favoritePresets.size})")
 
-                            Column(
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                favoritePresets.forEach { presetFile ->
-                                    val category = presetManager.getCategoryForPreset(presetFile)
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = presetFile.name,
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                fontWeight = FontWeight.Medium,
-                                                color = MaterialTheme.colorScheme.onSurface,
+                            @OptIn(ExperimentalMaterial3Api::class)
+                            val carouselState = rememberCarouselState(itemCount = { favoritePresets.size })
+
+                            @OptIn(ExperimentalMaterial3Api::class)
+                            HorizontalMultiBrowseCarousel(
+                                state = carouselState,
+                                preferredItemWidth = 160.dp,
+                                itemSpacing = 8.dp,
+                                contentPadding = PaddingValues(horizontal = 4.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(170.dp),
+                            ) { index ->
+                                val presetFile = favoritePresets.getOrNull(index) ?: return@HorizontalMultiBrowseCarousel
+                                val category = remember(presetFile) { presetManager.getCategoryForPreset(presetFile) }
+                                val thumbnailFile = remember(presetFile) { presetManager.getThumbnailFile(presetFile) }
+                                val hasThumbnail = remember(thumbnailFile) { thumbnailFile.exists() }
+
+                                Surface(
+                                    modifier = Modifier
+                                        .size(160.dp)
+                                        .maskClip(MaterialTheme.shapes.medium),
+                                    shape = MaterialTheme.shapes.medium,
+                                    color = MaterialTheme.colorScheme.surfaceVariant,
+                                    tonalElevation = 2.dp,
+                                ) {
+                                    Box(modifier = Modifier.fillMaxSize()) {
+                                        if (hasThumbnail) {
+                                            AsyncImage(
+                                                model = thumbnailFile,
+                                                contentDescription = presetFile.nameWithoutExtension,
+                                                contentScale = ContentScale.Crop,
+                                                modifier = Modifier.fillMaxSize(),
                                             )
-                                            Text(
-                                                text = category,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
-                                        IconButton(
-                                            onClick = {
-                                                presetManager.toggleFavorite(presetFile)
-                                                favoritePresets = presetManager.getAvailablePresets().filter { presetManager.isFavorite(it) }
+                                        } else {
+                                            Box(
+                                                modifier = Modifier
+                                                    .fillMaxSize()
+                                                    .background(MaterialTheme.colorScheme.primaryContainer),
+                                                contentAlignment = Alignment.Center,
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Star,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                    modifier = Modifier.size(36.dp),
+                                                )
                                             }
+                                        }
+
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .align(Alignment.BottomCenter)
+                                                .background(
+                                                    Brush.verticalGradient(
+                                                        colors = listOf(
+                                                            Color.Transparent,
+                                                            Color.Black.copy(alpha = 0.85f),
+                                                        )
+                                                    )
+                                                )
+                                                .padding(horizontal = 8.dp, vertical = 6.dp),
                                         ) {
-                                            Icon(
-                                                imageVector = Icons.Default.Delete,
-                                                contentDescription = "Remove from favorites",
-                                                tint = MaterialTheme.colorScheme.error,
-                                            )
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
+                                                Column(modifier = Modifier.weight(1f)) {
+                                                    Text(
+                                                        text = presetFile.nameWithoutExtension,
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = Color.White,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                    )
+                                                    Text(
+                                                        text = category,
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = Color.White.copy(alpha = 0.8f),
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                    )
+                                                }
+
+                                                IconButton(
+                                                    onClick = {
+                                                        presetManager.toggleFavorite(presetFile)
+                                                        favoritePresets = presetManager.getAvailablePresets().filter { presetManager.isFavorite(it) }
+                                                    },
+                                                    modifier = Modifier.size(28.dp),
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Default.Delete,
+                                                        contentDescription = "Remove from favorites",
+                                                        tint = Color.White.copy(alpha = 0.9f),
+                                                        modifier = Modifier.size(18.dp),
+                                                    )
+                                                }
+                                            }
                                         }
                                     }
                                 }

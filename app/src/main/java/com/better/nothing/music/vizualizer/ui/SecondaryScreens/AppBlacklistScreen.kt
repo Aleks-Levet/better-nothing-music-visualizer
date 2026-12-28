@@ -48,6 +48,7 @@ import com.better.nothing.music.vizualizer.R
 import com.better.nothing.music.vizualizer.service.AudioCaptureService
 import com.better.nothing.music.vizualizer.ui.ExpressiveCard
 import com.better.nothing.music.vizualizer.ui.ExpressiveSwitch
+import com.better.nothing.music.vizualizer.ui.FuckingSwitchCard
 import com.better.nothing.music.vizualizer.ui.LocalUIAmplitude
 import com.better.nothing.music.vizualizer.ui.MainViewModel
 import com.better.nothing.music.vizualizer.ui.ScreenTitle
@@ -307,70 +308,43 @@ internal fun AppBlacklistScreen(
                     ) {
                         filteredApps.forEach { app ->
                             val isSelected = selectedPackages.contains(app.packageName)
-                            ExpressiveCard(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        selectedPackages = if (isSelected) {
-                                            selectedPackages - app.packageName
-                                        } else {
-                                            selectedPackages + app.packageName
-                                        }
+                            val iconBitmap = remember(app.icon) { app.icon?.toBitmap() }
+                            FuckingSwitchCard(
+                                title = app.appName,
+                                subtitle = app.packageName,
+                                checked = isSelected,
+                                onCheckedChange = { checked ->
+                                    selectedPackages = if (checked) {
+                                        selectedPackages + app.packageName
+                                    } else {
+                                        selectedPackages - app.packageName
                                     }
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                ) {
-                                    val iconBitmap = remember(app.icon) { app.icon?.toBitmap() }
+                                },
+                                iconContent = {
                                     if (iconBitmap != null) {
                                         Image(
                                             bitmap = iconBitmap.asImageBitmap(),
                                             contentDescription = null,
                                             modifier = Modifier
-                                                .size(40.dp)
+                                                .size(32.dp)
                                                 .clip(CircleShape)
                                         )
                                     } else {
                                         Box(
                                             modifier = Modifier
-                                                .size(40.dp)
+                                                .fillMaxSize()
                                                 .clip(CircleShape),
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Text(
                                                 text = app.appName.take(1).uppercase(),
-                                                style = MaterialTheme.typography.titleMedium
+                                                style = MaterialTheme.typography.titleMedium,
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer
                                             )
                                         }
                                     }
-
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = app.appName,
-                                            style = MaterialTheme.typography.bodyLarge,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                        Text(
-                                            text = app.packageName,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-
-                                    ExpressiveSwitch(
-                                        checked = isSelected,
-                                        onCheckedChange = { checked ->
-                                            selectedPackages = if (checked) {
-                                                selectedPackages + app.packageName
-                                            } else {
-                                                selectedPackages - app.packageName
-                                            }
-                                        }
-                                    )
                                 }
-                            }
+                            )
                         }
                     }
                 }
