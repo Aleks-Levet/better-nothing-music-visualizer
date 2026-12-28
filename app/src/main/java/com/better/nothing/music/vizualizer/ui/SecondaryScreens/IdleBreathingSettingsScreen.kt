@@ -69,36 +69,42 @@ internal fun IdleBreathingSettingsScreen(
                 )
             }
 
-            ExpressiveCard {
+            ExpressiveCard(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = tileTitle,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.weight(1f)
+                    )
+                    ExpressiveSwitch(
+                        checked = idleBreathingEnabled,
+                        onCheckedChange = { viewModel.setIdleBreathingEnabled(it) }
+                    )
+                }
+            }
+
+            Text(
+                text = stringResource(R.string.idle_breathing_desc),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
+
+            ExpressiveCard(
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = tileTitle,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = stringResource(R.string.idle_breathing_desc),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                            )
-                        }
-                        ExpressiveSwitch(
-                            checked = idleBreathingEnabled,
-                            onCheckedChange = { viewModel.setIdleBreathingEnabled(it) }
-                        )
-                    }
-
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
                     Text(
                         text = stringResource(R.string.idle_pattern),
                         style = MaterialTheme.typography.labelLarge,
@@ -126,9 +132,15 @@ internal fun IdleBreathingSettingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                         maxButtonsPerRow = 3
                     )
+                }
+            }
 
-                    Spacer(modifier = Modifier.height(4.dp))
-
+            ExpressiveCard(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
                     Text(
                         text = stringResource(R.string.idle_pulse_brightness, (idleBrightness * 100).toInt()),
                         style = MaterialTheme.typography.labelLarge,
