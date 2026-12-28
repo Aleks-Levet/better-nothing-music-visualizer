@@ -2629,7 +2629,7 @@ fun ExpressiveSlider(
             }
         )
     }
-}
+}}
 
 private fun formatSliderNumber(num: Float): String {
     return if (num == num.toInt().toFloat()) {
