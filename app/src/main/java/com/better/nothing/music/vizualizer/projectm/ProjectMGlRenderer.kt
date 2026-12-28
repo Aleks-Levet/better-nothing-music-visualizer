@@ -20,8 +20,11 @@ class ProjectMGlRenderer(
     @Volatile private var pendingPresetContent: String? = null
     @Volatile private var pendingSmoothTransition: Boolean = true
     private var silenceStartedAtMs: Long? = null
+    private var keepScreenOnSilenceStartedAtMs: Long? = null
     @Volatile var onSilenceStateChanged: ((Boolean) -> Unit)? = null
+    @Volatile var onKeepScreenOnSilenceStateChanged: ((Boolean) -> Unit)? = null
     private var isSilent5Sec = false
+    private var isKeepScreenOnSilent10Min = false
     private val mainHandler = Handler(Looper.getMainLooper())
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
@@ -71,6 +74,7 @@ class ProjectMGlRenderer(
         val hasSignal = rawFft != null && rawFft.size == FFT_BIN_COUNT && rawFft.any { it > SILENCE_BIN_THRESHOLD }
         if (hasSignal) {
             silenceStartedAtMs = null
+            keepScreenOnSilenceStartedAtMs = null
             bridge.feedFft512(rawFft!!)
             if (isSilent5Sec) {
                 isSilent5Sec = false
@@ -78,9 +82,18 @@ class ProjectMGlRenderer(
                     mainHandler.post { listener(false) }
                 }
             }
+            if (isKeepScreenOnSilent10Min) {
+                isKeepScreenOnSilent10Min = false
+                onKeepScreenOnSilenceStateChanged?.let { listener ->
+                    mainHandler.post { listener(false) }
+                }
+            }
         } else {
             val silentSince = silenceStartedAtMs ?: now.also { silenceStartedAtMs = it }
+            val keepScreenOnSilentSince = keepScreenOnSilenceStartedAtMs ?: now.also { keepScreenOnSilenceStartedAtMs = it }
             val silenceDuration = now - silentSince
+            val keepScreenOnSilenceDuration = now - keepScreenOnSilentSince
+
             if (silenceDuration >= SILENCE_DELAY_MS) {
                 bridge.feedFft512(ZERO_FFT)
             } else if (rawFft != null && rawFft.size == FFT_BIN_COUNT) {
@@ -90,6 +103,13 @@ class ProjectMGlRenderer(
             if (!isSilent5Sec && silenceDuration >= SILENCE_RELEASE_BRIGHTNESS_DELAY_MS) {
                 isSilent5Sec = true
                 onSilenceStateChanged?.let { listener ->
+                    mainHandler.post { listener(true) }
+                }
+            }
+
+            if (!isKeepScreenOnSilent10Min && keepScreenOnSilenceDuration >= SILENCE_RELEASE_KEEP_SCREEN_ON_DELAY_MS) {
+                isKeepScreenOnSilent10Min = true
+                onKeepScreenOnSilenceStateChanged?.let { listener ->
                     mainHandler.post { listener(true) }
                 }
             }
@@ -134,6 +154,7 @@ class ProjectMGlRenderer(
         private const val SILENCE_BIN_THRESHOLD = 20
         private const val SILENCE_DELAY_MS = 4_000L
         private const val SILENCE_RELEASE_BRIGHTNESS_DELAY_MS = 5_000L
+        private const val SILENCE_RELEASE_KEEP_SCREEN_ON_DELAY_MS = 600_000L
         private const val TOUCH_TYPE_RANDOM = 0
         private val ZERO_FFT = IntArray(FFT_BIN_COUNT)
     }

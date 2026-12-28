@@ -143,6 +143,38 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                     )
                 }
 
+                ExpandableExpressiveCard(
+                    title = stringResource(R.string.milkdrop_visualizer_quality),
+                    subtitle = stringResource(R.string.milkdrop_visualizer_quality_desc),
+                    icon = Icons.Default.Tune,
+                    expanded = qualityExpanded,
+                    onExpandedChange = { qualityExpanded = it },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CardHeader(title = stringResource(R.string.milkdrop_render_resolution))
+                        ExpressiveSplitButton(
+                            items = ProjectMSettings.RenderResolution.entries,
+                            selectedItem = renderResolution,
+                            onItemSelection = { resolution ->
+                                renderResolution = resolution
+                                settings.setRenderResolution(resolution)
+                            },
+                            labelProvider = { resolution ->
+                                stringResource(
+                                    when (resolution) {
+                                        ProjectMSettings.RenderResolution.FULL -> R.string.milkdrop_resolution_full
+                                        ProjectMSettings.RenderResolution.HALF -> R.string.milkdrop_resolution_half
+                                        ProjectMSettings.RenderResolution.QUARTER -> R.string.milkdrop_resolution_quarter
+                                        ProjectMSettings.RenderResolution.ONE_EIGHTH -> R.string.milkdrop_resolution_one_eighth
+                                    }
+                                )
+                            },
+                            maxButtonsPerRow = 2,
+                        )
+                    }
+                }
+
                 FuckingSwitchCard(
                     title = stringResource(R.string.milkdrop_max_brightness),
                     subtitle = stringResource(R.string.milkdrop_max_brightness_desc),
@@ -490,38 +522,6 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                                 }
                             }
                         }
-                    }
-                }
-
-                ExpandableExpressiveCard(
-                    title = stringResource(R.string.milkdrop_visualizer_quality),
-                    subtitle = stringResource(R.string.milkdrop_visualizer_quality_desc),
-                    icon = Icons.Default.Tune,
-                    expanded = qualityExpanded,
-                    onExpandedChange = { qualityExpanded = it },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        CardHeader(title = stringResource(R.string.milkdrop_render_resolution))
-                        ExpressiveSplitButton(
-                            items = ProjectMSettings.RenderResolution.entries,
-                            selectedItem = renderResolution,
-                            onItemSelection = { resolution ->
-                                renderResolution = resolution
-                                settings.setRenderResolution(resolution)
-                            },
-                            labelProvider = { resolution ->
-                                stringResource(
-                                    when (resolution) {
-                                        ProjectMSettings.RenderResolution.FULL -> R.string.milkdrop_resolution_full
-                                        ProjectMSettings.RenderResolution.HALF -> R.string.milkdrop_resolution_half
-                                        ProjectMSettings.RenderResolution.QUARTER -> R.string.milkdrop_resolution_quarter
-                                        ProjectMSettings.RenderResolution.ONE_EIGHTH -> R.string.milkdrop_resolution_one_eighth
-                                    }
-                                )
-                            },
-                            maxButtonsPerRow = 2,
-                        )
                     }
                 }
 

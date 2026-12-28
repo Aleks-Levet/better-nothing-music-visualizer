@@ -51,6 +51,10 @@ class ProjectMVisualizerView @JvmOverloads constructor(
         renderer.onSilenceStateChanged = listener
     }
 
+    fun setOnKeepScreenOnSilenceStateChangedListener(listener: ((Boolean) -> Unit)?) {
+        renderer.onKeepScreenOnSilenceStateChanged = listener
+    }
+
     fun touchDown(pointerId: Int, x: Float, y: Float, pressure: Int) {
         queueEvent { renderer.touchDown(pointerId, x, y, pressure) }
     }
