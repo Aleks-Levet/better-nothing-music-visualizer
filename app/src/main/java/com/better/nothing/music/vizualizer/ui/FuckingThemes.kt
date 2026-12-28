@@ -268,7 +268,7 @@ fun BetterVizTheme(
         val headerFont = when {
             useGoogleSans -> googleSansFlexFamily
             useNType -> NTypeFontFamily
-            else -> NDot55FontFamily
+            else -> NDotFontFamily
         }
 
         val headlineFont = when {
@@ -457,10 +457,6 @@ val NTypeFontFamily = FontFamily(
 
 val NDotFontFamily = FontFamily(
     Font(resId = R.font.ndot57, weight = FontWeight.Normal)
-)
-
-val NDot55FontFamily = FontFamily(
-    Font(resId = R.font.ndot55, weight = FontWeight.Normal)
 )
 
 @Immutable
