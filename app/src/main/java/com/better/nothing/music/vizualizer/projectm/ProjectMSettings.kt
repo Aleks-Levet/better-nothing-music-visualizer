@@ -8,6 +8,7 @@ class ProjectMSettings(context: Context) {
         private const val KEY_HAS_SEEN_FLICKER_WARNING = "has_seen_flicker_warning"
         private const val KEY_HAS_SEEN_SWIPE_PRESET_HINT = "has_seen_swipe_preset_hint"
         private const val KEY_MAX_SCREEN_BRIGHTNESS = "max_screen_brightness"
+        private const val KEY_RELEASE_BRIGHTNESS_WHEN_SILENT = "release_brightness_when_silent"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         private const val KEY_AUTO_SWITCH_PRESETS = "auto_switch_presets"
         private const val KEY_AUTO_SWITCH_DURATION_SECONDS = "auto_switch_duration_seconds"
@@ -29,6 +30,13 @@ class ProjectMSettings(context: Context) {
 
     val maxScreenBrightness: Boolean
         get() = preferences.getBoolean(KEY_MAX_SCREEN_BRIGHTNESS, false)
+
+    val releaseBrightnessWhenSilent: Boolean
+        get() = preferences.getBoolean(KEY_RELEASE_BRIGHTNESS_WHEN_SILENT, false)
+
+    fun setReleaseBrightnessWhenSilent(enabled: Boolean) {
+        preferences.edit().putBoolean(KEY_RELEASE_BRIGHTNESS_WHEN_SILENT, enabled).apply()
+    }
 
     val keepScreenOn: Boolean
         get() = preferences.getBoolean(KEY_KEEP_SCREEN_ON, true)
