@@ -154,9 +154,6 @@ class ProjectMFullscreenActivity : ComponentActivity() {
                     onTap = {
                         toggleFullOsd()
                     },
-                    onDoubleTap = {
-                        finish()
-                    },
                     onSwipeLeft = {
                         switchPreset(1)
                     },
@@ -577,7 +574,6 @@ fun FullscreenVisualizerScreen(
     uiState: FullscreenUiState,
     onVisualizerCreated: (ProjectMVisualizerView) -> Unit,
     onTap: () -> Unit,
-    onDoubleTap: () -> Unit,
     onSwipeLeft: () -> Unit,
     onSwipeRight: () -> Unit,
     onSwipeUp: () -> Unit,
@@ -597,8 +593,7 @@ fun FullscreenVisualizerScreen(
             .fillMaxSize()
             .pointerInput(Unit) {
                 detectTapGestures(
-                    onTap = { onTap() },
-                    onDoubleTap = { onDoubleTap() }
+                    onTap = { onTap() }
                 )
             }
             .pointerInput(Unit) {
