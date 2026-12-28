@@ -652,6 +652,7 @@ private fun BroadcastCard(
     FuckingSwitchCard(
         title = stringResource(R.string.broadcast_switch),
         subtitle = stringResource(R.string.broadcast_card_description),
+        icon = Icons.Default.Wifi,
         checked = enabled,
         onCheckedChange = onEnabledChanged
     ) {
