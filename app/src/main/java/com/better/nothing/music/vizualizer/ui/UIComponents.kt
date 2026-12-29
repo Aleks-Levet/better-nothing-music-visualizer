@@ -797,12 +797,13 @@ fun FuckingSwitchCard(
         colors = CardDefaults.cardColors(containerColor = containerColor)
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp)
+            modifier = Modifier.fillMaxWidth()
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 72.dp)
+                    .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
@@ -813,12 +814,12 @@ fun FuckingSwitchCard(
                             iconBitmap != null -> Image(
                                 bitmap = iconBitmap,
                                 contentDescription = null,
-                                modifier = Modifier.size(28.dp)
+                                modifier = Modifier.size(24.dp)
                             )
                             iconPainter != null -> Image(
                                 painter = iconPainter,
                                 contentDescription = null,
-                                modifier = Modifier.size(28.dp)
+                                modifier = Modifier.size(24.dp)
                             )
                             icon != null -> Icon(
                                 imageVector = icon,
@@ -866,10 +867,10 @@ fun FuckingSwitchCard(
                         overflow = TextOverflow.Ellipsis
                     )
                     if (!subtitle.isNullOrEmpty()) {
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = subtitle,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -884,7 +885,14 @@ fun FuckingSwitchCard(
             }
 
             if (content != null) {
-                content()
+                Column(
+                    modifier = Modifier
+                        .clipToBounds()
+                        .padding(horizontal = 20.dp)
+                        .padding(bottom = 20.dp)
+                ) {
+                    content()
+                }
             }
         }
     }
@@ -970,12 +978,13 @@ fun FuckingHeaderSwitch(
         )
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 20.dp)
+            modifier = Modifier.fillMaxWidth()
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 72.dp)
+                    .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
@@ -996,12 +1005,12 @@ fun FuckingHeaderSwitch(
                                 iconBitmap != null -> Image(
                                     bitmap = iconBitmap,
                                     contentDescription = null,
-                                    modifier = Modifier.size(28.dp)
+                                    modifier = Modifier.size(24.dp)
                                 )
                                 iconPainter != null -> Image(
                                     painter = iconPainter,
                                     contentDescription = null,
-                                    modifier = Modifier.size(28.dp)
+                                    modifier = Modifier.size(24.dp)
                                 )
                                 icon != null -> Icon(
                                     imageVector = icon,
@@ -1026,7 +1035,7 @@ fun FuckingHeaderSwitch(
                         overflow = TextOverflow.Ellipsis
                     )
                     if (!subtitle.isNullOrEmpty()) {
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = subtitle,
                             style = MaterialTheme.typography.bodyMedium,
