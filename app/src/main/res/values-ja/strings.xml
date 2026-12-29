@@ -18,6 +18,8 @@
     <string name="speed_description">オーディオピークの後、Glyphがフェードアウトする時間を設定します。速くすることで高感度でシャープな見た目になります。</string>
     <string name="show_more_sliders">スライダーをさらに表示...</string>
     <string name="configure">設定…</string>
+    <string name="done" tools:ignore="MissingTranslation">完了</string>
+    <string name="overlay_bar_count" tools:ignore="MissingTranslation">バーの数</string>
     <string name="gamma_control">ガンマコントロール</string>
     <string name="gamma_description">ガンマ値を高くすると、よりパンチの効いた光り方になりますが、微妙な変化の表現力や全体的な明るさは低下します。低くすると明るくなりますが、パンチは弱まります。</string>
     <string name="light_gamma">ライトガンマ：</string>
@@ -26,6 +28,10 @@
     <string name="preset_description">説明</string>
     <!-- Settings Screen -->
     <string name="app_theme">アプリのテーマ</string>
+    <string name="about_permissions_title" tools:ignore="MissingTranslation">権限と特別なアプリアクセス</string>
+    <string name="about_permissions_summary" tools:ignore="MissingTranslation">BNMV uses the following access for its features. Optional access is used only when you enable the related feature.\n\n- Media Projection and microphone: Analyze system audio or microphone input in real time for the visualizer. The app does not record your screen. Audio is processed for visualization; if you enable network broadcast, visualization data is sent to connected BNMV devices on your local network.\n\n- Notification access: Read currently playing media details and artwork to provide album-art-based colors. It is not needed for a manually selected color.\n\n- Display over other apps and Usage Access: Show optional visualizer overlays and, if you configure the app blacklist, hide those overlays while selected apps are in use.\n\n- Camera: Control the camera flashlight for the optional flashlight visualizer; BNMV does not use this feature to take photos or videos.\n\n- Network and Bluetooth: Check for updates and configuration, use optional BNMV device synchronization, and identify audio routes for latency settings. Firebase Analytics is also included in the app.\n\n- Install packages: The in-app updater downloads an update after you request it and hands it to Android\'s package installer, which applies the system\'s installation flow.\n\n- Shizuku (optional): The Audio Setup option can change Android\'s PROJECT_MEDIA AppOp to suppress the Media Projection confirmation prompt. This is a device setting change performed only when you choose that option.\n\n- Foreground service and wake lock: Keep an active visualization or idle Glyph animation running while the screen is off, with an ongoing notification.\n\nOn supported rooted installations, the separate root-module setup grants privileged audio-routing access for direct system-audio capture.</string>
+    <string name="settings_subtitle_appearance" tools:ignore="MissingTranslation">見た目のカスタマイズ</string>
+    <string name="settings_subtitle_notification_buttons" tools:ignore="MissingTranslation">通知ボタンのカスタマイズ</string>
     <string name="theme_normal">デフォルト</string>
     <string name="theme_nothing_red">Nothingレッド</string>
     <!-- Haptics Screen -->
@@ -133,7 +139,9 @@
     <string name="navbarviz" tools:ignore="MissingTranslation">ナビゲーションバー</string>
     <string name="overlays">オーバーレイ</string>
     <string name="higher_quality_audio_analysis">高品質のオーディオ解析</string>
+    <string name="hq_audio" tools:ignore="MissingTranslation">HQ audio</string>
     <string name="hq_background_noise" tools:ignore="MissingTranslation">バックグラウンドノイズ（上級者向け）</string>
+    <string name="hq_punchiness" tools:ignore="MissingTranslation">パンチネス（上級者向け）</string>
     <string name="rounded_bars">ラウンドバー</string>
     <string name="style_bars">バー</string>
     <string name="style_rounded_bars">ラウンド</string>
@@ -217,10 +225,14 @@
     <string name="hdr_intensity">HDRの強さ</string>
     <!-- Settings Extra -->
     <string name="vizualizer_stats">ビジュアライザーの統計情報</string>
+    <string name="vizualizer_stats_subtitle" tools:ignore="MissingTranslation">BNMVをどれだけ使用したか確認する</string>
     <string name="tablet_width_title">タブレットのタブ幅</string>
     <!-- Notification Extra -->
     <string name="notification_channel_name">BNV通知</string>
     <string name="notification_title">Better Nothing Music Visualizer</string>
+    <string name="notification_swipe_away_1" tools:ignore="MissingTranslation"> (何でスワイプしたの😡)</string>
+    <string name="notification_swipe_away_2" tools:ignore="MissingTranslation"> (けさないで😭)</string>
+    <string name="notification_swipe_away_3" tools:ignore="MissingTranslation"> (通知を削除しないで🥺たのむから)</string>
     <string name="notification_action_glyphs">glyphs</string>
     <string name="notification_action_haptics">ハプティクス</string>
     <string name="notification_action_flash">フラッシュ</string>
@@ -248,6 +260,18 @@
     <string name="stats_import_success">統計情報は正常にインポートされました</string>
     <string name="stats_import_error">統計情報のインポートに失敗しました</string>
     <string name="stats_export_error">統計情報のエクスポートに失敗しました</string>
+    <string name="backup_restore_title" tools:ignore="MissingTranslation">バックアップ&amp; 復元</string>
+    <string name="backup_restore_subtitle" tools:ignore="MissingTranslation">アプリケーションの設定を保存または復元する</string>
+    <string name="backup_restore_description" tools:ignore="MissingTranslation">バックアップには、使用統計、すべてのアプリ設定、およびお気に入りミルクドロップ・プリセットが含まれています。</string>
+    <string name="backup_export_button" tools:ignore="MissingTranslation">バックアップをエクスポート</string>
+    <string name="backup_import_button" tools:ignore="MissingTranslation">バックアップのインポート</string>
+    <string name="backup_export_error" tools:ignore="MissingTranslation">バックアップのエクスポートに失敗しました</string>
+    <string name="backup_import_success" tools:ignore="MissingTranslation">バックアップのインポートに成功しました</string>
+    <string name="backup_import_error" tools:ignore="MissingTranslation">バックアップのインポートに失敗しました</string>
+    <string name="backup_creation_error" tools:ignore="MissingTranslation">バックアップを作成できませんでした</string>
+    <string name="backup_destination_error" tools:ignore="MissingTranslation">バックアップ先を開けませんでした</string>
+    <string name="backup_source_error" tools:ignore="MissingTranslation">バックアップファイルを開くことができません</string>
+    <string name="backup_unsupported_setting_value" tools:ignore="MissingTranslation">バックアップにサポートされていない値が含まれています</string>
     <!-- Glyphs Screen Extra -->
     <string name="visualizer_configuration">ビジュアライザーの設定</string>
     <string name="config_description">zones.config は、各周波数帯と Glyph LED のマッピングを設定するファイルです。GitHubから最新版に更新することで、新しいデバイスやプリセットにも対応できるようになります。</string>
@@ -374,4 +398,127 @@
     <string name="overlay_disclaimer_dismiss" tools:ignore="MissingTranslation">Got it</string>
     <string name="flashlight_disclaimer_title" tools:ignore="MissingTranslation">安全に関するお知らせ</string>
     <string name="flashlight_disclaimer_text" tools:ignore="MissingTranslation">絶対にフラッシュライトを直接見ないようにしてください。目に有害な影響を与える可能性があります。 フラッシュライトモードは、暗い部屋などで照射すること想定して設計されています。</string>
+    <!-- Recently discovered user-visible strings -->
+    <string name="local_network_permission_required" tools:ignore="MissingTranslation">ローカル ネットワークへのアクセス権が必要です</string>
+    <string name="screen_capture_prompt_failed" tools:ignore="MissingTranslation">画面共有の確認ダイアログの起動に失敗しました</string>
+    <string name="shizuku_permission_granted" tools:ignore="MissingTranslation">Shizukuの許可が与えられました！画面共有の確認ダイアログがスキップされるようになりました。</string>
+    <string name="shizuku_bypass_failed" tools:ignore="MissingTranslation">画面共有の確認ダイアログのスキップに失敗しました: %s</string>
+    <string name="screen_share_bypassed" tools:ignore="MissingTranslation">画面共有の確認ダイアログがスキップされました！</string>
+    <string name="shizuku_grant_permission_prompt" tools:ignore="MissingTranslation">ポップアップダイアログでShizukuを許可してください</string>
+    <string name="shizuku_not_running" tools:ignore="MissingTranslation">Shizukuが実行されていません。Shizukuを開始してください。</string>
+    <string name="shizuku_failed_open_app" tools:ignore="MissingTranslation">Shizukuを開けませんでした</string>
+    <string name="shizuku_opening_play_store" tools:ignore="MissingTranslation">ShizukuをPlayストア開く…</string>
+    <string name="shizuku_not_installed" tools:ignore="MissingTranslation">Shizukuがインストールされていません。Playストア開いています…</string>
+    <string name="shizuku_install_prompt" tools:ignore="MissingTranslation">PlayストアからShizukuをインストールしてください</string>
+    <string name="welcome_tour_title" tools:ignore="MissingTranslation">ウェルカムツアー</string>
+    <string name="welcome_tour_subtitle" tools:ignore="MissingTranslation">アプリのツアーをもう一度再生する</string>
+    <string name="welcome_tour_welcome" tools:ignore="MissingTranslation">BNMV へようこそ！</string>
+    <string name="welcome_tour_intro" tools:ignore="MissingTranslation">アプリを初めて使用する場合は、こちらをご覧ください。 あなたがオタクであるか、このアプリがどう動作するか既に知っている場合は、「スキップ、俺は何もしない」ボタンをおしてスキップしてください。</string>
+    <string name="welcome_tour_sliders_title" tools:ignore="MissingTranslation">ご注意！この先はスライダーがいっぱいです！</string>
+    <string name="welcome_tour_sliders_body" tools:ignore="MissingTranslation">There is a substantial number of sliders to customize your experience. Take your time exploring them!</string>
+    <string name="welcome_tour_media_projection_title" tools:ignore="MissingTranslation">このアプリケーションは「画面共有」の権限を使用します</string>
+    <string name="welcome_tour_media_projection_body" tools:ignore="MissingTranslation">再生している音楽をキャプチャするために、このアプリケーションはメディアプロジェクションオーディオソースを使用しています。\n \n メディアプロジェクションとは、Androidに標準搭載されている高品質のオーディオソースです。画面共有の確認ダイアログに不安を感じるかもしれませんが、BNMVが取得するのは音声データのみであり、画面の閲覧・録画・保存を行うことはできません。\n \nSpotifyやTikTokのような一部のアプリケーションは音楽のキャプチャをブロックします。BNMVはroot権限なしでは、この制限を回避できません。\n \nヒント: 一度Shizukuをセットアップすれば、「オーディオ設定」→「画面共有ダイアログをスキップ」から、画面共有の確認ダイアログを非表示にできます。Shizukuのセットアップjにroot権限は必要ありません。</string>
+    <string name="welcome_tour_media_projection_body_1" tools:ignore="MissingTranslation">To capture currently playing audio, this app can use the Media Projection audio source.\n\nMedia Projection is Android\'s proper, high-quality audio source. Its screen-share prompt can look scary, but BNMV only receives the audio stream: it does not see, record or save your screen.</string>
+    <string name="welcome_tour_media_projection_body_spotify" tools:ignore="MissingTranslation">Some apps, including Spotify and TikTok, may block audio capture. BNMV cannot bypass that restriction without root access.</string>
+    <string name="welcome_tour_media_projection_body_3" tools:ignore="MissingTranslation">Optional: after a one-time setup with Shizuku, use Audio Setup → Bypass Screen Share Popup to hide this prompt. Root is not needed for the Shizuku step.</string>
+    <string name="welcome_tour_discord_title" tools:ignore="MissingTranslation">Join our Community!</string>
+    <string name="welcome_tour_discord_body" tools:ignore="MissingTranslation">Connect with our community, get help, request features, report bugs, test future versions of BNMV, and chat with the developer of BNMV himself! \n\n Just join the discord server!</string>
+    <string name="welcome_tour_discord_button" tools:ignore="MissingTranslation">Join the Discord Server</string>
+    <string name="welcome_tour_translate_title" tools:ignore="MissingTranslation">Want to help translate the app?</string>
+    <string name="welcome_tour_translate_subtitle" tools:ignore="MissingTranslation">Join our Discord server to contribute translations!</string>
+    <string name="welcome_tour_getting_started_title" tools:ignore="MissingTranslation">この素晴らしいアプリケーションを使用する準備ができました？？</string>
+    <string name="welcome_tour_step_audio_title" tools:ignore="MissingTranslation">ソースの選択</string>
+    <string name="welcome_tour_step_audio_body" tools:ignore="MissingTranslation">オーディオソースを選択してください</string>
+    <string name="welcome_tour_step_allow_title" tools:ignore="MissingTranslation">権限を与える</string>
+    <string name="welcome_tour_step_allow_body" tools:ignore="MissingTranslation">Androidからの権限要求を許可してください</string>
+    <string name="welcome_tour_step_play_title" tools:ignore="MissingTranslation">自分好みにカスタマイズ</string>
+    <string name="welcome_tour_step_play_body" tools:ignore="MissingTranslation">スライダーと設定で遊ぼう！</string>
+    <string name="welcome_tour_backup_title" tools:ignore="MissingTranslation">BNMVのバックアップを復元</string>
+    <string name="welcome_tour_backup_body" tools:ignore="MissingTranslation">別の機種からのバックアップがあれば、今すぐインポートしてアプリケーションの設定、使用状況統計、ミルクドロップのお気に入りを復元することができます。</string>
+    <string name="welcome_tour_backup_prompt" tools:ignore="MissingTranslation">復元するBNMVのバックアップファイルを選択します。</string>
+    <string name="welcome_tour_skip" tools:ignore="MissingTranslation">スキップ、俺は何もしない</string>
+    <string name="finish" tools:ignore="MissingTranslation">完了</string>
+    <string name="full_screen_visualizer" tools:ignore="MissingTranslation">フルスクリーンビジュアライザー</string>
+    <string name="milkdrop_visualizer_subtitle" tools:ignore="MissingTranslation">ミルクドロップのプリセット(ベータ機能)</string>
+    <string name="milkdrop_visualizer_settings" tools:ignore="MissingTranslation">ミルクドロップビジュアライザーの設定</string>
+    <string name="milkdrop_max_brightness" tools:ignore="MissingTranslation">画面の明るさを最大にする</string>
+    <string name="milkdrop_max_brightness_desc" tools:ignore="MissingTranslation">フルスクリーンビジュアライザの表示中は、画面の明るさを最大にします。</string>
+    <string name="milkdrop_keep_screen_on" tools:ignore="MissingTranslation">画面をオンのままにする</string>
+    <string name="milkdrop_keep_screen_on_desc" tools:ignore="MissingTranslation">画面表示中に画面がスリープ状態になるのを防ぎます。</string>
+    <string name="milkdrop_auto_switch" tools:ignore="MissingTranslation">プリセットを自動切り替え</string>
+    <string name="milkdrop_auto_switch_desc" tools:ignore="MissingTranslation">自動切り換えの間隔</string>
+    <string name="milkdrop_filter_presets" tools:ignore="MissingTranslation">プリセットの絞り込み</string>
+    <string name="milkdrop_filter_presets_desc" tools:ignore="MissingTranslation">切り替え時に使用するプリセットを選択します。</string>
+    <string name="milkdrop_filter_favorites_only" tools:ignore="MissingTranslation">お気に入りのみ</string>
+    <string name="milkdrop_filter_bnmv_optimized" tools:ignore="MissingTranslation">BNMV</string>
+    <string name="milkdrop_filter_all_presets" tools:ignore="MissingTranslation">すべてのプリセット</string>
+    <string name="milkdrop_categories" tools:ignore="MissingTranslation">Preset categories</string>
+    <string name="milkdrop_categories_desc" tools:ignore="MissingTranslation">Choose which categories to include when using All Presets.</string>
+    <string name="milkdrop_visualizer_quality" tools:ignore="MissingTranslation">ビジュアライザの品質</string>
+    <string name="milkdrop_visualizer_quality_desc" tools:ignore="MissingTranslation">レンダリングの解像度を下げて負荷を軽減します。</string>
+    <string name="milkdrop_render_resolution" tools:ignore="MissingTranslation">レンダリングの解像度</string>
+    <string name="milkdrop_resolution_full" tools:ignore="MissingTranslation">フル</string>
+    <string name="milkdrop_resolution_half" tools:ignore="MissingTranslation">二分の一</string>
+    <string name="milkdrop_resolution_quarter" tools:ignore="MissingTranslation">四分の一</string>
+    <string name="milkdrop_resolution_one_eighth" tools:ignore="MissingTranslation">八分の一</string>
+    <string name="milkdrop_switch_interval" tools:ignore="MissingTranslation">切り替えの間隔</string>
+    <string name="milkdrop_seconds_format" tools:ignore="MissingTranslation">%d秒</string>
+    <string name="milkdrop_5_seconds" tools:ignore="MissingTranslation">5秒</string>
+    <string name="milkdrop_100_seconds" tools:ignore="MissingTranslation">100 秒</string>
+    <string name="milkdrop_downloading_presets" tools:ignore="MissingTranslation">ミルクドロップのプリセットダウンロード中…</string>
+    <string name="milkdrop_downloading_presets_progress" tools:ignore="MissingTranslation">ミルクドロップのプリセットパックをダウンロード中 (%d%%)…</string>
+    <string name="milkdrop_no_preset_favorite" tools:ignore="MissingTranslation">ミルクドロップのお気に入りプリセットがありません</string>
+    <string name="milkdrop_added_to_favorites" tools:ignore="MissingTranslation">お気に入りに追加</string>
+    <string name="milkdrop_removed_from_favorites" tools:ignore="MissingTranslation">お気に入りから削除</string>
+    <string name="milkdrop_favorite_status_format" tools:ignore="MissingTranslation">%1$s: %2$s</string>
+    <string name="milkdrop_favorite_presets_title" tools:ignore="MissingTranslation">Favorite Presets</string>
+    <string name="milkdrop_favorite_presets_subtitle" tools:ignore="MissingTranslation">View favorite presets and share JSON</string>
+    <string name="milkdrop_no_favorite_presets" tools:ignore="MissingTranslation">No favorite presets yet. Swipe up or star presets while viewing the visualizer to add favorites.</string>
+    <string name="milkdrop_share_json_button" tools:ignore="MissingTranslation">Share JSON</string>
+    <string name="milkdrop_swipe_preset_hint" tools:ignore="MissingTranslation">← 左にスワイプでプリセットを切り替え</string>
+    <string name="fullscreen_flicker_warning_title" tools:ignore="MissingTranslation">激しい点滅にご注意ください</string>
+    <string name="fullscreen_flicker_warning_message" tools:ignore="MissingTranslation">警告：フルスクリーンビジュアライザーでは、ストロボのように強い光が点滅し、画面の色も急激に変化します。光の刺激に敏感な方は、気分が悪くなったり、発作を起こしたりするおそれがあります。長時間画面を見つめないでください。</string>
+    <string name="fullscreen_flicker_warning_button_wait" tools:ignore="MissingTranslation">お読みください（%d）</string>
+    <string name="fullscreen_flicker_warning_button_dismiss" tools:ignore="MissingTranslation">わかりました</string>
+    <string name="fullscreen_flicker_warning_button_back" tools:ignore="MissingTranslation">Go Back</string>
+    <string name="color_solid" tools:ignore="MissingTranslation">単色</string>
+    <string name="color_gradient" tools:ignore="MissingTranslation">グラデーション</string>
+    <string name="color_album_art" tools:ignore="MissingTranslation">ジャケットの色</string>
+    <string name="album_art_listener_label" tools:ignore="MissingTranslation">ジャケット画像の色</string>
+    <string name="album_art_permission_title" tools:ignore="MissingTranslation">メディア通知へのアクセスを許可しますか？</string>
+    <string name="album_art_permission_message" tools:ignore="MissingTranslation">ジャケットの色は、現在再生中のメディアからアートワークを参照するため、通知にアクセスする必要があります。アートワークが利用できない場合、選択した単色が使用されます。</string>
+    <string name="album_art_permission_continue" tools:ignore="MissingTranslation">続ける</string>
+    <string name="album_art_fallback_color" tools:ignore="MissingTranslation">代わりに使用する色</string>
+    <string name="spin_to_the_beat" tools:ignore="MissingTranslation">ビートに合わせて回転</string>
+    <string name="gradient_smoothness" tools:ignore="MissingTranslation">グラデーションのなめらかさ</string>
+    <string name="preview" tools:ignore="MissingTranslation">プレビュー</string>
+    <string name="close" tools:ignore="MissingTranslation">閉じる</string>
+    <string name="create_gradient" tools:ignore="MissingTranslation">グラデーションの作成</string>
+    <string name="create_custom_gradient" tools:ignore="MissingTranslation">カスタムグラデーションを作成する</string>
+    <string name="color_stops_format" tools:ignore="MissingTranslation">グラデーションに使用する色(%d/5):</string>
+    <string name="add_color_stop" tools:ignore="MissingTranslation">グラデーションカラーの追加</string>
+    <string name="remove_color_stop" tools:ignore="MissingTranslation">グラデーションカラーの削除</string>
+    <string name="move_color_stop_left" tools:ignore="MissingTranslation">グラデーションカラーを左に移動</string>
+    <string name="move_color_stop_right" tools:ignore="MissingTranslation">色を右に移動</string>
+    <string name="milkdrop_sync_presets_udp" tools:ignore="MissingTranslation">Sync with connected devices</string>
+    <string name="milkdrop_sync_presets_udp_desc" tools:ignore="MissingTranslation">Synchronize Fullscreen Visualizer preset changes across devices connected to you</string>
+    <string name="pick_color_stop_format" tools:ignore="MissingTranslation">色#%dの色を選択:</string>
+    <string name="app_blacklist_summary_format" tools:ignore="MissingTranslation">%1$d アプリケーション (内%2$d ブラックリストに登録済み)</string>
+    <string name="osd_favorite" tools:ignore="MissingTranslation">FAVORITE</string>
+    <string name="osd_gestures_controls" tools:ignore="MissingTranslation">GESTURES &amp; CONTROLS</string>
+    <string name="osd_swipe_lr" tools:ignore="MissingTranslation">Swipe L / R</string>
+    <string name="osd_switch_preset" tools:ignore="MissingTranslation">Switch Preset</string>
+    <string name="osd_browse_presets_desc" tools:ignore="MissingTranslation">Browse next or previous visualizer preset</string>
+    <string name="osd_swipe_up" tools:ignore="MissingTranslation">Swipe Up</string>
+    <string name="osd_favorite_preset" tools:ignore="MissingTranslation">Favorite Preset</string>
+    <string name="osd_favorite_preset_desc" tools:ignore="MissingTranslation">Add or remove from favorite presets</string>
+    <string name="osd_swipe_down" tools:ignore="MissingTranslation">Swipe Down</string>
+    <string name="osd_exit_visualizer" tools:ignore="MissingTranslation">Exit Visualizer</string>
+    <string name="osd_return_main_screen" tools:ignore="MissingTranslation">Return to main app screen</string>
+    <string name="osd_double_tap" tools:ignore="MissingTranslation">Double Tap</string>
+    <string name="osd_also_exit" tools:ignore="MissingTranslation">Also exit</string>
+    <string name="osd_same_as_swipe_down" tools:ignore="MissingTranslation">Same as the swipe down gesture</string>
+    <string name="osd_shake" tools:ignore="MissingTranslation">Shake</string>
+    <string name="osd_randomize" tools:ignore="MissingTranslation">Randomize</string>
+    <string name="osd_jump_random_preset" tools:ignore="MissingTranslation">Jump to random preset</string>
 </resources>

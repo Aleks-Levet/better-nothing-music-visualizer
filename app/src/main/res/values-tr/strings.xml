@@ -10,80 +10,86 @@
     <string name="live_spectrum">Canlı Ses Spektrumu</string>
     <!-- Glyph Screen -->
     <string name="glyph_controls">Glyph Ayarları</string>
-    <string name="glyph_brightness">Glyph brightness:</string>
+    <string name="glyph_brightness">Glyph Parlaklığı:</string>
     <string name="threshold_label">Threshold:</string>
     <string name="speed_label">Speed:</string>
     <string name="disabled">disabled</string>
-    <string name="threshold_description">Sets a minimum audio level required to trigger the Glyphs. Higher values result in a cleaner look by ignoring background noise.</string>
-    <string name="speed_description">Controls how quickly the Glyphs fade out after an audio peak. Higher speed results in a more reactive and sharp visualization.</string>
-    <string name="show_more_sliders">Show more sliders…</string>
-    <string name="configure">Configure…</string>
+    <string name="threshold_description">Glyph\'leri aydınlatmak için gereken minimum ses seviyesi. Yüksek değerler arkaplan seslerini gözardı ederek daha temiz bir görünüm sağlar.</string>
+    <string name="speed_description">Ses seviyesinin zirvesinden sonra Glyph\'lerin ne kadar hızlı söneceğini kontrol eder. Yüksek değerler daha canlı ve keskin görselleştirmeler sunar.</string>
+    <string name="show_more_sliders">Daha fazla ayar…</string>
+    <string name="configure">Yapılandır…</string>
+    <string name="done" tools:ignore="MissingTranslation">Bitti</string>
+    <string name="overlay_bar_count" tools:ignore="MissingTranslation">Bar Sayısı</string>
     <string name="gamma_control">Gama seviyesi</string>
     <string name="gamma_description">Daha yüksek bir gama değeri, daha az ayrıntı fakat daha keskin vuruşlar sağlar. Daha düşük bir değer daha fazla parlaklık ve ayrıntı sağlarken pek keskin vuruşlar elde edemez..</string>
     <string name="light_gamma">Işık Gaması:</string>
     <string name="visualizer_presets">Görselleştirici Önayarları</string>
-    <string name="preset_name">Preset Name</string>
-    <string name="preset_description">Description</string>
+    <string name="preset_name">Önayar Ismi</string>
+    <string name="preset_description">Açıklama</string>
     <!-- Settings Screen -->
     <string name="app_theme">Uygulama Teması</string>
+    <string name="about_permissions_title" tools:ignore="MissingTranslation">Izinler ve özel erişim</string>
+    <string name="about_permissions_summary" tools:ignore="MissingTranslation">BNMV uses the following access for its features. Optional access is used only when you enable the related feature.\n\n- Media Projection and microphone: Analyze system audio or microphone input in real time for the visualizer. The app does not record your screen. Audio is processed for visualization; if you enable network broadcast, visualization data is sent to connected BNMV devices on your local network.\n\n- Notification access: Read currently playing media details and artwork to provide album-art-based colors. It is not needed for a manually selected color.\n\n- Display over other apps and Usage Access: Show optional visualizer overlays and, if you configure the app blacklist, hide those overlays while selected apps are in use.\n\n- Camera: Control the camera flashlight for the optional flashlight visualizer; BNMV does not use this feature to take photos or videos.\n\n- Network and Bluetooth: Check for updates and configuration, use optional BNMV device synchronization, and identify audio routes for latency settings. Firebase Analytics is also included in the app.\n\n- Install packages: The in-app updater downloads an update after you request it and hands it to Android\'s package installer, which applies the system\'s installation flow.\n\n- Shizuku (optional): The Audio Setup option can change Android\'s PROJECT_MEDIA AppOp to suppress the Media Projection confirmation prompt. This is a device setting change performed only when you choose that option.\n\n- Foreground service and wake lock: Keep an active visualization or idle Glyph animation running while the screen is off, with an ongoing notification.\n\nOn supported rooted installations, the separate root-module setup grants privileged audio-routing access for direct system-audio capture.</string>
+    <string name="settings_subtitle_appearance" tools:ignore="MissingTranslation">Görünüşü özelleştir</string>
+    <string name="settings_subtitle_notification_buttons" tools:ignore="MissingTranslation">Bildirim butonlarını özelleştir</string>
     <string name="theme_normal">Varsayılan</string>
     <string name="theme_nothing_red">Nothing Kırmızı</string>
     <!-- Haptics Screen -->
     <string name="haptics_header">Dokunsal kontroller</string>
     <string name="haptics_mode_label">Titreşim Motoru Modu</string>
-    <string name="haptics_mode_bass">Amplitude</string>
+    <string name="haptics_mode_bass">Genlik</string>
     <string name="haptics_mode_beat">Ritme Ayak Uydur!</string>
-    <string name="haptics_beat_detection_1desc">Vibrates on detected beats within the selected frequency range. Smoother but sometimes not as stable.</string>
-    <string name="haptics_frequency_label_b">Frequency range: %1$d - %2$d Hz</string>
-    <string name="haptics_amplitude_label1">Vibration strengh: %.1fx</string>
-    <string name="haptics_audio_gain_label">Audio Gain: %.1fx</string>
+    <string name="haptics_beat_detection_1desc">Seçilen frekans aralığında ritme göre titreşir. Daha akıcı fakat bazen akıcılığı kadar kararlı değil.</string>
+    <string name="haptics_frequency_label_b">Frekans aralığı: %1$d - %2$d Hz</string>
+    <string name="haptics_amplitude_label1">Titreşim gücü: %.1fx</string>
+    <string name="haptics_audio_gain_label">Ses Kazancı: %.1fx</string>
     <string name="haptics_gamma_label">Gama: %.1f</string>
     <string name="haptics_decay_label">Sönümlenme: %.2f</string>
     <string name="haptics_speed_label">Hız: %.1f</string>
     <string name="haptics_sensitivity_label">Hassasiyet: %.1f</string>
     <string name="haptics_decay_instant">Yumuşatma yok (Anlık)</string>
     <string name="haptics_decay_smooth">Yumuşatma aktif</string>
-    <string name="haptics_duration_label">Duration: %d ms</string>
-    <string name="h_beat_engine_mode_label">Style:</string>
-    <string name="beat_engine_smooth">Smooth Falloff</string>
-    <string name="beat_engine_short">Short Pulse</string>
+    <string name="haptics_duration_label">Süre: %d ms</string>
+    <string name="h_beat_engine_mode_label">Stil:</string>
+    <string name="beat_engine_smooth">Yumuşak Sönüm</string>
+    <string name="beat_engine_short">Kısa Darbe</string>
     <!-- Audio Processing -->
-    <string name="mic_mode">Microphone Mode</string>
-    <string name="microphone_mode_desc">Changes how the microphone captures audio.</string>
+    <string name="mic_mode">Mikrofon Modi</string>
+    <string name="microphone_mode_desc">Mikrofonun ses yakalama metodunu değiştirir.</string>
     <string name="mic_mode_mic">MIC</string>
-    <string name="mic_mode_mic_desc">The default mic mode for android</string>
-    <string name="mic_mode_voice_comm">Voice Comm</string>
-    <string name="mic_mode_voice_comm_desc">VOICE_COMMUNICATION: Usually has echo cancellation and noise suppression.</string>
-    <string name="mic_mode_voice_rec">Recognition</string>
-    <string name="mic_mode_voice_rec_desc">VOICE_RECOGNITION: Optimized for speech recognition. Usually high gain and minimal processing.</string>
-    <string name="mic_mode_voice_perf">Performance</string>
-    <string name="mic_mode_voice_perf_desc">VOICE_PERFORMANCE: Optimized for real-time voice applications. Lower latency than normal voice comms.</string>
-    <string name="mic_mode_unprocessed">Unprocessed</string>
-    <string name="mic_mode_unprocessed_desc">UNPROCESSED: Raw audio from the mic. Bad gain control, no noise suppression. Best for music visualization accuracy.</string>
-    <string name="mic_mode_camcorder">Camera</string>
-    <string name="mic_mode_camcorder_desc">CAMCORDER: Often has different tuning for directional audio.</string>
+    <string name="mic_mode_mic_desc">Android\'in standart mikrofon modu.</string>
+    <string name="mic_mode_voice_comm">Ses Komutları</string>
+    <string name="mic_mode_voice_comm_desc">VOICE_COMMUNICATUON: Genellikle yankı önleme ve gürültü azaltma\'ya sahiptir.</string>
+    <string name="mic_mode_voice_rec">Ses Tanıma</string>
+    <string name="mic_mode_voice_rec_desc">VOICE_RECOGNITION: Ses tanıma için optimize edilmiştir. Yüksek kazanç ve minimal derecede işleme.</string>
+    <string name="mic_mode_voice_perf">Performans</string>
+    <string name="mic_mode_voice_perf_desc">VOICE_PERFORMANCE: Gerçek zamanlı ses girdileri için optimize edilmiştir. Ses komutlarına göre daha düşük gecikmelidir.</string>
+    <string name="mic_mode_unprocessed">Ham</string>
+    <string name="mic_mode_unprocessed_desc">UNPROCESSED: Mikrofondan gelen ham ses. Kötü kazanç kontrolü ve sıfır gürültü azaltma. Müzik görselleştirme tutarlılığı için en iyisi.</string>
+    <string name="mic_mode_camcorder">Kamera</string>
+    <string name="mic_mode_camcorder_desc">CAMCORDER: Genellikle yönlü sesten farklı bir ayara sahiptir.</string>
     <!-- Flashlight Screen -->
     <string name="flashlight_header">Fener görselleştirici</string>
-    <string name="flashlight_mode_label">Flashlight Engine Mode</string>
-    <string name="flashlight_mode_amplitude">Amplitude</string>
-    <string name="flashlight_mode_beat">Beat Detection</string>
-    <string name="flashlight_better_intensity_label">Flash brightness: %1$d</string>
+    <string name="flashlight_mode_label">Flashlight Engine Modu</string>
+    <string name="flashlight_mode_amplitude">Genlik</string>
+    <string name="flashlight_mode_beat">Ritme Göre</string>
+    <string name="flashlight_better_intensity_label">El Feneri parlaklığı: %1$d</string>
     <string name="flashlight_frequency_label">Frekans: %1$d - %2$d Hz</string>
     <string name="flashlight_frequency_desc">Fenerin tepki vereceği Hz aralığı. Bas için düşük, trampet/vokal için yüksek.</string>
-    <string name="flashlight_threshold_label">Threshold: %.2f</string>
-    <string name="flashlight_threshold_desc">If your torch only has one level, this turns it on and off.</string>
-    <string name="flashlight_beat_sensitivity_label">Beat Sensitivity: %.1f</string>
-    <string name="flashlight_beat_sensitivity_desc">Higher values ignore weaker transients.</string>
-    <string name="flashlight_speed_label">Speed: %.0f ms</string>
+    <string name="flashlight_threshold_label">Eşik: %.2f</string>
+    <string name="flashlight_threshold_desc">Eğer el feneriniz tek seviyeli ise bu ayar onu sadece açıp kapatır.</string>
+    <string name="flashlight_beat_sensitivity_label">Ritim hassasiyeti: %.1f</string>
+    <string name="flashlight_beat_sensitivity_desc">Daha yüksek değerler zayıf vuruşları göz ardı eder.</string>
+    <string name="flashlight_speed_label">Hız: %.0f ms</string>
     <string name="flashlight_monitor_label">Fener Monitörü</string>
-    <string name="flashlight_duration_label">Duration: %d ms</string>
-    <string name="flashlight_duration_desc">Duration of the pulse in milliseconds.</string>
+    <string name="flashlight_duration_label">Süre: %d ms</string>
+    <string name="flashlight_duration_desc">Milisaniye türünden vuruşun süresi.</string>
     <string name="feature_flashlight_levels">Flashlight intensity levels</string>
     <string name="feature_supported_n">%d levels supported</string>
     <string name="feature_basic">Binary (On/Off only)</string>
     <string name="developer_mode">Spoof device…</string>
     <string name="spoof_device_description">Uygulamayı seçilen cihazda çalışıyormuş gibi davranmaya zorlar.</string>
-    <string name="spoof_locale_description">Changes the application\'s language for localization testing.</string>
+    <string name="spoof_locale_description">Lokalizasyon testleri için uygulamanın dilini değiştirir.</string>
     <string name="idle_breathing_title">Boşta (idle) Animasyonu</string>
     <string name="idle_breathing_tile_desc">Add and use the Idle Breathing Quick Settings tile to quickly start or stop the animation whenever BNMV is stopped. Tap here to add the tile.</string>
     <string name="start_visualizer">Başlat</string>
@@ -92,13 +98,13 @@
     <!-- About Screen -->
     <string name="about_title">Uygulama Hakkında ve Güncellemeler</string>
     <string name="github_repository">GitHub Sayfası</string>
-    <string name="version_info">Version %1$s (%2$d)</string>
+    <string name="version_info">Versiyon %1$s (%2$d)</string>
     <string name="zones_config_version">Yapılandırma Sürümü: %s</string>
     <string name="media_projection_info">MediaProjection yalnızca gerçek zamanlı görselleştiriciyi çalıştırmak için kullanılır. Ekranınız veya verileriniz gereksizce kaydedilmez.</string>
     <string name="credits">Emeği Geçenler</string>
     <string name="open_github_profile">GitHub profiline git</string>
     <string name="discord_server">Discord Sunucumuz</string>
-    <string name="discord_long_press_desc">Long press if you don\'t have Discord</string>
+    <string name="discord_long_press_desc">Discord\'unuz yoksa buraya uzun basın</string>
     <!-- Capture Source Labels -->
     <string name="capture_media_projection">Media Projection(varsayılan, en iyisi)</string>
     <string name="capture_root">Root audio\n(privileged, best)</string>
@@ -106,13 +112,13 @@
     <string name="capture_vizualizer">Android\'in Yerleşik Görselleştiricisi</string>
     <string name="update_available">Güncelleme mevcut: %s</string>
     <string name="update_now">Şimdi Güncelle</string>
-    <string name="welcome_to_version">Welcome to BNMV %1$s!</string>
-    <string name="click_to_see_changelog">Click me to see the changelog!</string>
-    <string name="see_changelog">SEE CHANGELOG</string>
-    <string name="changelog_title">Changelog</string>
-    <string name="read_changelog">Read the latest changes</string>
+    <string name="welcome_to_version">BNMV\'ye Hoşgeldiniz %1$s!</string>
+    <string name="click_to_see_changelog">Değişiklik Günlüğünü görmek için bana tıkla!</string>
+    <string name="see_changelog">GÜNLÜĞÜ GÖR</string>
+    <string name="changelog_title">Değişiklik Günlüğü</string>
+    <string name="read_changelog">En yeni değişiklikleri okuyun</string>
     <string name="idle_pattern">Boşta Deseni</string>
-    <string name="idle_pattern_static">Static</string>
+    <string name="idle_pattern_static">Statik</string>
     <string name="idle_pattern_pulse">Nabız</string>
     <string name="idle_pattern_wave">Dalga</string>
     <string name="idle_pattern_cylon">Cylon</string>
@@ -121,30 +127,32 @@
     <string name="idle_pattern_orbit">Yörünge</string>
     <string name="idle_pattern_rain">Yağmur</string>
     <string name="idle_pulse_brightness">Pulse Brightness: %d%%</string>
-    <string name="idle_background_brightness">Background Brightness: %d%%</string>
-    <string name="idle_animation_speed">Animation Speed: %.1fx</string>
+    <string name="idle_background_brightness">Arkaplan Parlaklığı: %d%%</string>
+    <string name="idle_animation_speed">Animasyon Hızı: %.1fx</string>
     <string name="cancel">İptal</string>
     <string name="back">Geri</string>
     <string name="frequency_range_label">Frekans Aralığı: %1$dHz - %2$dHz</string>
     <string name="clear">Temizle</string>
-    <string name="sync_ui_to_beat">Sync UI to the beat</string>
+    <string name="sync_ui_to_beat">Arayüzü ritme göre dans ettir</string>
     <string name="alternate_glyph_viz">Alternate Glyph Visualizer</string>
-    <string name="nav_overlay" tools:ignore="MissingTranslation">Nav bar</string>
-    <string name="navbarviz" tools:ignore="MissingTranslation">Nav bar</string>
+    <string name="nav_overlay" tools:ignore="MissingTranslation">Navigasyon Çubuğu </string>
+    <string name="navbarviz" tools:ignore="MissingTranslation">Navigasyon Çubuğu </string>
     <string name="overlays">Overlays</string>
-    <string name="higher_quality_audio_analysis">Higher quality audio analysis</string>
-    <string name="hq_background_noise" tools:ignore="MissingTranslation">Background noise (expert)</string>
-    <string name="rounded_bars">Rounded bars</string>
-    <string name="style_bars">Bars</string>
-    <string name="style_rounded_bars">Rounded</string>
-    <string name="style_glow">Glow</string>
-    <string name="visualizer_style">Style</string>
-    <string name="visualizer_opacity">Opacity</string>
-    <string name="lens_visualizer">Front Camera</string>
-    <string name="lens_radius">Lens Radius</string>
-    <string name="lens_bar_width">Bar Width</string>
-    <string name="lens_max_height">Max Bar Height</string>
-    <string name="lens_bar_count">Bar Count</string>
+    <string name="higher_quality_audio_analysis">Daha yüksek kaliteli ses analizi</string>
+    <string name="hq_audio" tools:ignore="MissingTranslation">HQ Ses</string>
+    <string name="hq_background_noise" tools:ignore="MissingTranslation">Arkaplan sesi (Uzman)</string>
+    <string name="hq_punchiness" tools:ignore="MissingTranslation">Vuruculuk (Uzman)</string>
+    <string name="rounded_bars">Yuvarlatılmış çubuklar</string>
+    <string name="style_bars">Çubuklar</string>
+    <string name="style_rounded_bars">Yuvarlatılmış</string>
+    <string name="style_glow">Işıl Işıl</string>
+    <string name="visualizer_style">Stil</string>
+    <string name="visualizer_opacity">Opaklık</string>
+    <string name="lens_visualizer">Ön Kamera</string>
+    <string name="lens_radius">Lens Yarıçapı</string>
+    <string name="lens_bar_width">Çubuk Genişliği </string>
+    <string name="lens_max_height">Maks. Çubuk Uzunluğu</string>
+    <string name="lens_bar_count">Çubuk Sayısı</string>
     <string name="overlay_width">Spektrum Genişliği</string>
     <string name="overlay_height">Spektrum Yüksekliği</string>
     <string name="overlay_height_bottom">Bottom Height</string>
@@ -157,10 +165,10 @@
     <string name="tab_haptics">Dokunsal</string>
     <string name="tab_flashlight">Fener</string>
     <string name="tab_settings">Ayarlar</string>
-    <string name="glyphs_disabled">Glyphs are disabled</string>
-    <string name="haptics_disabled">Haptics are disabled</string>
-    <string name="flashlight_disabled">Flashlight is disabled</string>
-    <string name="feature_disabled">This feature is disabled</string>
+    <string name="glyphs_disabled">Glyph\'ler devredışı</string>
+    <string name="haptics_disabled">Titreşim devredışı</string>
+    <string name="flashlight_disabled">El Feneri devredışı </string>
+    <string name="feature_disabled">Bu özellik devredışı bırakılmıştır</string>
     <string name="continue_label">Devam Et</string>
     <string name="audio_permission_required">Ses kaydı izni gereklidir</string>
     <string name="screen_capture_denied">Ekran yakalama izni reddedildi</string>
@@ -176,29 +184,29 @@
     <string name="license_agreement">Lisans Sözleşmesi</string>
     <string name="read_license">Yazılım lisansını oku</string>
     <string name="failed_load_license">Failed to load current license.</string>
-    <string name="retry">Retry</string>
+    <string name="retry">Tekrar dene</string>
     <!-- Audio Discovery -->
-    <string name="connect_to_device">Connect to Device</string>
-    <string name="no_devices_found">No devices found on your Wi-Fi.</string>
-    <string name="search_again">Search Again</string>
+    <string name="connect_to_device">Cihaza Bağlan</string>
+    <string name="no_devices_found">Wi-Fi ağınızda cihaz bulunamadı.</string>
+    <string name="search_again">Tekrar Cihaz Ara</string>
     <!-- MainViewModel Toasts & Status -->
-    <string name="download_failed_http">Download failed: HTTP %d</string>
-    <string name="download_error">Download error: %s</string>
-    <string name="installation_failed">Installation failed: %s</string>
+    <string name="download_failed_http">İndirme başarısız: HTTP %d</string>
+    <string name="download_error">İndirme hatası: %s</string>
+    <string name="installation_failed">Kurulum başarısız: %s</string>
     <string name="apk_verification_failed" tools:ignore="MissingTranslation">APK verification failed: invalid package or signature mismatch</string>
     <string name="license_load_error">Failed to load license: %d</string>
-    <string name="unknown_error">Unknown error</string>
-    <string name="update_checking">Checking for updates…</string>
-    <string name="update_downloading">Downloading: %d%%</string>
-    <string name="update_uptodate">Latest version installed</string>
-    <string name="update_error">Error: %s</string>
-    <string name="check_software_updates">Check for software updates</string>
+    <string name="unknown_error">Bilinmeyen bir hata oluştu</string>
+    <string name="update_checking">Güncelleme aranıyor…</string>
+    <string name="update_downloading">Indiriliyor: %d%%</string>
+    <string name="update_uptodate">Son sürüm kurulu</string>
+    <string name="update_error">Hata: %s</string>
+    <string name="check_software_updates">Yazılım güncellemesi var mı yok mu kontrol et</string>
     <!-- Tile Service -->
-    <string name="tile_running">Running</string>
-    <string name="tile_subtitle_default">Better Nothing Music Vizualiser</string>
+    <string name="tile_running">Çalışıyor</string>
+    <string name="tile_subtitle_default">Better Nothing Music Visualizer</string>
     <!-- Feature Monitors -->
-    <string name="haptic_monito">Haptic Monitor</string>
-    <string name="flashlight_level_stats">LEVEL: %1$d / %2$d</string>
+    <string name="haptic_monito">Titreşim Monitörü</string>
+    <string name="flashlight_level_stats">SEVİYE: %1$d / %2$d</string>
     <!-- Visuals Options -->
     <string name="top_edge_overlay">Top Edge Overlay</string>
     <string name="bottom_edge_overlay">Bottom Edge Overlay</string>
@@ -216,11 +224,15 @@
     <string name="emulate_hdr_description">Darkens the screen to make the visualizer be \"brighter than the screen\", just like what hdr usually does. Works best on OLED screens.</string>
     <string name="hdr_intensity">HDR Intensity</string>
     <!-- Settings Extra -->
-    <string name="vizualizer_stats">Vizualizer Stats</string>
+    <string name="vizualizer_stats">Visualizer Stats</string>
+    <string name="vizualizer_stats_subtitle" tools:ignore="MissingTranslation">See how much you\'ve used BNMV</string>
     <string name="tablet_width_title">Tablet Sekme Genişliği</string>
     <!-- Notification Extra -->
     <string name="notification_channel_name">BNMV Notification</string>
     <string name="notification_title">Better Nothing Music Visualizer</string>
+    <string name="notification_swipe_away_1" tools:ignore="MissingTranslation"> (Why did you swipe me away???)</string>
+    <string name="notification_swipe_away_2" tools:ignore="MissingTranslation"> (Don\'t clear me!!)</string>
+    <string name="notification_swipe_away_3" tools:ignore="MissingTranslation"> (No please keep me don\'t delete this notification 🥺)</string>
     <string name="notification_action_glyphs">glyphs</string>
     <string name="notification_action_haptics">haptics</string>
     <string name="notification_action_flash">flash</string>
@@ -248,6 +260,18 @@
     <string name="stats_import_success">Stats imported successfully</string>
     <string name="stats_import_error">Failed to import stats</string>
     <string name="stats_export_error">Failed to export stats</string>
+    <string name="backup_restore_title" tools:ignore="MissingTranslation">Backup &amp; Restore</string>
+    <string name="backup_restore_subtitle" tools:ignore="MissingTranslation">Save or restore your app setup</string>
+    <string name="backup_restore_description" tools:ignore="MissingTranslation">The backup contains usage statistics, all app settings, and favorited Milkdrop presets.</string>
+    <string name="backup_export_button" tools:ignore="MissingTranslation">Export Backup</string>
+    <string name="backup_import_button" tools:ignore="MissingTranslation">Import Backup</string>
+    <string name="backup_export_error" tools:ignore="MissingTranslation">Failed to export backup</string>
+    <string name="backup_import_success" tools:ignore="MissingTranslation">Backup imported successfully</string>
+    <string name="backup_import_error" tools:ignore="MissingTranslation">Failed to import backup</string>
+    <string name="backup_creation_error" tools:ignore="MissingTranslation">Unable to create backup</string>
+    <string name="backup_destination_error" tools:ignore="MissingTranslation">Unable to open backup destination</string>
+    <string name="backup_source_error" tools:ignore="MissingTranslation">Unable to open backup file</string>
+    <string name="backup_unsupported_setting_value" tools:ignore="MissingTranslation">Unsupported setting value in backup</string>
     <!-- Glyphs Screen Extra -->
     <string name="visualizer_configuration">Visualizer Configuration</string>
     <string name="config_description">The zones.config file defines how frequencies map to Glyph LEDs. Updating from GitHub ensures support for new devices and presets.</string>
@@ -262,8 +286,8 @@
     <string name="update_label">UPDATE</string>
     <!-- Audio Service -->
     <string name="audio_route_none">None</string>
-    <string name="output_selection">Vizualiser outputs :</string>
-    <string name="select_capture_source">Audio source :</string>
+    <string name="output_selection">Visualizer outputs</string>
+    <string name="select_capture_source">Audio source</string>
     <string name="broadcast_switch">Enable BNMV broadcast…</string>
     <string name="broadcast_card_description">Other devices that have BNMV installed will be able to connect to you for an even better experience!</string>
     <!-- Audio Help Guides -->
@@ -374,4 +398,127 @@
     <string name="overlay_disclaimer_dismiss" tools:ignore="MissingTranslation">Got it</string>
     <string name="flashlight_disclaimer_title" tools:ignore="MissingTranslation">Safety Notice</string>
     <string name="flashlight_disclaimer_text" tools:ignore="MissingTranslation">Never look directly into the flashlight, it can be very harmful for your eyes. Flashlight mode is designed to project light (e.g., in a dark room).</string>
+    <!-- Recently discovered user-visible strings -->
+    <string name="local_network_permission_required" tools:ignore="MissingTranslation">Local network permission is required</string>
+    <string name="screen_capture_prompt_failed" tools:ignore="MissingTranslation">Failed to launch screen capture prompt</string>
+    <string name="shizuku_permission_granted" tools:ignore="MissingTranslation">Shizuku permission granted! Screen share prompt bypassed successfully.</string>
+    <string name="shizuku_bypass_failed" tools:ignore="MissingTranslation">Failed to bypass: %s</string>
+    <string name="screen_share_bypassed" tools:ignore="MissingTranslation">Screen share prompt bypassed successfully!</string>
+    <string name="shizuku_grant_permission_prompt" tools:ignore="MissingTranslation">Please grant Shizuku permission in the popup dialog</string>
+    <string name="shizuku_not_running" tools:ignore="MissingTranslation">Shizuku service is not running. Please start Shizuku.</string>
+    <string name="shizuku_failed_open_app" tools:ignore="MissingTranslation">Failed to open Shizuku app</string>
+    <string name="shizuku_opening_play_store" tools:ignore="MissingTranslation">Opening Shizuku in Play Store…</string>
+    <string name="shizuku_not_installed" tools:ignore="MissingTranslation">Shizuku is not installed. Opening Play Store…</string>
+    <string name="shizuku_install_prompt" tools:ignore="MissingTranslation">Please install Shizuku from the Play Store</string>
+    <string name="welcome_tour_title" tools:ignore="MissingTranslation">Welcome Tour</string>
+    <string name="welcome_tour_subtitle" tools:ignore="MissingTranslation">Replay the app walkthrough and tour</string>
+    <string name="welcome_tour_welcome" tools:ignore="MissingTranslation">Welcome to BNMV!</string>
+    <string name="welcome_tour_intro" tools:ignore="MissingTranslation">Here\'s a quick welcome tour if it\'s your first time using the app. If you\'re a nerd or already know how it works, feel free to skip it using the \"Skip, i don\'t give a fuck\" button.</string>
+    <string name="welcome_tour_sliders_title" tools:ignore="MissingTranslation">Caution, lots of sliders ahead!</string>
+    <string name="welcome_tour_sliders_body" tools:ignore="MissingTranslation">There is a substantial number of sliders to customize your experience. Take your time exploring them!</string>
+    <string name="welcome_tour_media_projection_title" tools:ignore="MissingTranslation">This app uses a \"screen share\" permission</string>
+    <string name="welcome_tour_media_projection_body" tools:ignore="MissingTranslation">To capture currently playing audio, this app can use the Media Projection audio source. \n \nMedia Projection is Android\'s proper, high-quality audio source. Its screen-share prompt can look scary, but BNMV only receives the audio stream: it does not see, record or save your screen.\n\nSome apps, including Spotify and TikTok, may block audio capture. BNMV cannot bypass that restriction without root access.\n\nOptional: after a one-time setup with Shizuku, use Audio Setup → Bypass Screen Share Popup to hide this prompt. Root is not needed for the Shizuku step.</string>
+    <string name="welcome_tour_media_projection_body_1" tools:ignore="MissingTranslation">To capture currently playing audio, this app can use the Media Projection audio source.\n\nMedia Projection is Android\'s proper, high-quality audio source. Its screen-share prompt can look scary, but BNMV only receives the audio stream: it does not see, record or save your screen.</string>
+    <string name="welcome_tour_media_projection_body_spotify" tools:ignore="MissingTranslation">Some apps, including Spotify and TikTok, may block audio capture. BNMV cannot bypass that restriction without root access.</string>
+    <string name="welcome_tour_media_projection_body_3" tools:ignore="MissingTranslation">Optional: after a one-time setup with Shizuku, use Audio Setup → Bypass Screen Share Popup to hide this prompt. Root is not needed for the Shizuku step.</string>
+    <string name="welcome_tour_discord_title" tools:ignore="MissingTranslation">Join our Community!</string>
+    <string name="welcome_tour_discord_body" tools:ignore="MissingTranslation">Connect with our community, get help, request features, report bugs, test future versions of BNMV, and chat with the developer of BNMV himself! \n\n Just join the discord server!</string>
+    <string name="welcome_tour_discord_button" tools:ignore="MissingTranslation">Join the Discord Server</string>
+    <string name="welcome_tour_translate_title" tools:ignore="MissingTranslation">Want to help translate the app?</string>
+    <string name="welcome_tour_translate_subtitle" tools:ignore="MissingTranslation">Join our Discord server to contribute translations!</string>
+    <string name="welcome_tour_getting_started_title" tools:ignore="MissingTranslation">Ready to use this awesome app ??</string>
+    <string name="welcome_tour_step_audio_title" tools:ignore="MissingTranslation">Choose the source</string>
+    <string name="welcome_tour_step_audio_body" tools:ignore="MissingTranslation">Select the audio source you want</string>
+    <string name="welcome_tour_step_allow_title" tools:ignore="MissingTranslation">Grant the permissions</string>
+    <string name="welcome_tour_step_allow_body" tools:ignore="MissingTranslation">Accept Android\'s prompts</string>
+    <string name="welcome_tour_step_play_title" tools:ignore="MissingTranslation">Make it yours</string>
+    <string name="welcome_tour_step_play_body" tools:ignore="MissingTranslation">Play with the sliders and settings!</string>
+    <string name="welcome_tour_backup_title" tools:ignore="MissingTranslation">Restore your BNMV backup</string>
+    <string name="welcome_tour_backup_body" tools:ignore="MissingTranslation">If you have a backup from another install, import it now to restore your app settings, usage statistics, and Milkdrop favorites.</string>
+    <string name="welcome_tour_backup_prompt" tools:ignore="MissingTranslation">Choose an existing BNMV backup file to restore.</string>
+    <string name="welcome_tour_skip" tools:ignore="MissingTranslation">Skip, I don\'t give a fuck</string>
+    <string name="finish" tools:ignore="MissingTranslation">Finish</string>
+    <string name="full_screen_visualizer" tools:ignore="MissingTranslation">Full-screen visualizer</string>
+    <string name="milkdrop_visualizer_subtitle" tools:ignore="MissingTranslation">Milkdrop presets (BETA)</string>
+    <string name="milkdrop_visualizer_settings" tools:ignore="MissingTranslation">Milkdrop visualizer settings</string>
+    <string name="milkdrop_max_brightness" tools:ignore="MissingTranslation">Max screen brightness</string>
+    <string name="milkdrop_max_brightness_desc" tools:ignore="MissingTranslation">Use full brightness while the fullscreen visualizer is open.</string>
+    <string name="milkdrop_keep_screen_on" tools:ignore="MissingTranslation">Keep screen on</string>
+    <string name="milkdrop_keep_screen_on_desc" tools:ignore="MissingTranslation">Prevent the display from sleeping during visualization.</string>
+    <string name="milkdrop_auto_switch" tools:ignore="MissingTranslation">Auto-switch presets</string>
+    <string name="milkdrop_auto_switch_desc" tools:ignore="MissingTranslation">Time interval</string>
+    <string name="milkdrop_filter_presets" tools:ignore="MissingTranslation">Filter Presets</string>
+    <string name="milkdrop_filter_presets_desc" tools:ignore="MissingTranslation">Choose which presets are available when switching.</string>
+    <string name="milkdrop_filter_favorites_only" tools:ignore="MissingTranslation">Favorites Only</string>
+    <string name="milkdrop_filter_bnmv_optimized" tools:ignore="MissingTranslation">BNMV</string>
+    <string name="milkdrop_filter_all_presets" tools:ignore="MissingTranslation">All Presets</string>
+    <string name="milkdrop_categories" tools:ignore="MissingTranslation">Preset categories</string>
+    <string name="milkdrop_categories_desc" tools:ignore="MissingTranslation">Choose which categories to include when using All Presets.</string>
+    <string name="milkdrop_visualizer_quality" tools:ignore="MissingTranslation">Visualizer quality</string>
+    <string name="milkdrop_visualizer_quality_desc" tools:ignore="MissingTranslation">Lower the render resolution to reduce load.</string>
+    <string name="milkdrop_render_resolution" tools:ignore="MissingTranslation">Render resolution</string>
+    <string name="milkdrop_resolution_full" tools:ignore="MissingTranslation">Full</string>
+    <string name="milkdrop_resolution_half" tools:ignore="MissingTranslation">Half</string>
+    <string name="milkdrop_resolution_quarter" tools:ignore="MissingTranslation">Quarter</string>
+    <string name="milkdrop_resolution_one_eighth" tools:ignore="MissingTranslation">One-eighth</string>
+    <string name="milkdrop_switch_interval" tools:ignore="MissingTranslation">Switch interval</string>
+    <string name="milkdrop_seconds_format" tools:ignore="MissingTranslation">%d seconds</string>
+    <string name="milkdrop_5_seconds" tools:ignore="MissingTranslation">5 sec</string>
+    <string name="milkdrop_100_seconds" tools:ignore="MissingTranslation">100 sec</string>
+    <string name="milkdrop_downloading_presets" tools:ignore="MissingTranslation">Downloading Milkdrop preset pack…</string>
+    <string name="milkdrop_downloading_presets_progress" tools:ignore="MissingTranslation">Downloading Milkdrop preset pack (%d%%)…</string>
+    <string name="milkdrop_no_preset_favorite" tools:ignore="MissingTranslation">No Milkdrop preset to favorite</string>
+    <string name="milkdrop_added_to_favorites" tools:ignore="MissingTranslation">Added to favorites</string>
+    <string name="milkdrop_removed_from_favorites" tools:ignore="MissingTranslation">Removed from favorites</string>
+    <string name="milkdrop_favorite_status_format" tools:ignore="MissingTranslation">%1$s: %2$s</string>
+    <string name="milkdrop_favorite_presets_title" tools:ignore="MissingTranslation">Favorite Presets</string>
+    <string name="milkdrop_favorite_presets_subtitle" tools:ignore="MissingTranslation">View favorite presets and share JSON</string>
+    <string name="milkdrop_no_favorite_presets" tools:ignore="MissingTranslation">No favorite presets yet. Swipe up or star presets while viewing the visualizer to add favorites.</string>
+    <string name="milkdrop_share_json_button" tools:ignore="MissingTranslation">Share JSON</string>
+    <string name="milkdrop_swipe_preset_hint" tools:ignore="MissingTranslation">← Swipe left to change the preset</string>
+    <string name="fullscreen_flicker_warning_title" tools:ignore="MissingTranslation">Extreme Flicker Warning</string>
+    <string name="fullscreen_flicker_warning_message" tools:ignore="MissingTranslation">Warning: The full-screen visualizer features extreme flickering, strobe effects, and rapid color changes. This may cause discomfort or trigger seizures for photosensitive individuals. Avoid starting at it for too long.</string>
+    <string name="fullscreen_flicker_warning_button_wait" tools:ignore="MissingTranslation">Read before skipping (%d)</string>
+    <string name="fullscreen_flicker_warning_button_dismiss" tools:ignore="MissingTranslation">I Understood</string>
+    <string name="fullscreen_flicker_warning_button_back" tools:ignore="MissingTranslation">Go Back</string>
+    <string name="color_solid" tools:ignore="MissingTranslation">Solid</string>
+    <string name="color_gradient" tools:ignore="MissingTranslation">Gradient</string>
+    <string name="color_album_art" tools:ignore="MissingTranslation">Album art</string>
+    <string name="album_art_listener_label" tools:ignore="MissingTranslation">Album art colors</string>
+    <string name="album_art_permission_title" tools:ignore="MissingTranslation">Allow access to media notifications?</string>
+    <string name="album_art_permission_message" tools:ignore="MissingTranslation">Album art colors needs Notification access to read the artwork from the currently playing media. Your selected solid color is used when artwork is unavailable.</string>
+    <string name="album_art_permission_continue" tools:ignore="MissingTranslation">Continue</string>
+    <string name="album_art_fallback_color" tools:ignore="MissingTranslation">Fallback color</string>
+    <string name="spin_to_the_beat" tools:ignore="MissingTranslation">Spin to the Beat</string>
+    <string name="gradient_smoothness" tools:ignore="MissingTranslation">Gradient Smoothness</string>
+    <string name="preview" tools:ignore="MissingTranslation">Preview</string>
+    <string name="close" tools:ignore="MissingTranslation">Close</string>
+    <string name="create_gradient" tools:ignore="MissingTranslation">Create Gradient</string>
+    <string name="create_custom_gradient" tools:ignore="MissingTranslation">Create Custom Gradient</string>
+    <string name="color_stops_format" tools:ignore="MissingTranslation">Color Stops (%d/5):</string>
+    <string name="add_color_stop" tools:ignore="MissingTranslation">Add Color Stop</string>
+    <string name="remove_color_stop" tools:ignore="MissingTranslation">Remove Color Stop</string>
+    <string name="move_color_stop_left" tools:ignore="MissingTranslation">Move color stop left</string>
+    <string name="move_color_stop_right" tools:ignore="MissingTranslation">Move color stop right</string>
+    <string name="milkdrop_sync_presets_udp" tools:ignore="MissingTranslation">Sync with connected devices</string>
+    <string name="milkdrop_sync_presets_udp_desc" tools:ignore="MissingTranslation">Synchronize Fullscreen Visualizer preset changes across devices connected to you</string>
+    <string name="pick_color_stop_format" tools:ignore="MissingTranslation">Pick Color for Stop #%d:</string>
+    <string name="app_blacklist_summary_format" tools:ignore="MissingTranslation">%1$d apps (%2$d blacklisted)</string>
+    <string name="osd_favorite" tools:ignore="MissingTranslation">FAVORITE</string>
+    <string name="osd_gestures_controls" tools:ignore="MissingTranslation">GESTURES &amp; CONTROLS</string>
+    <string name="osd_swipe_lr" tools:ignore="MissingTranslation">Swipe L / R</string>
+    <string name="osd_switch_preset" tools:ignore="MissingTranslation">Switch Preset</string>
+    <string name="osd_browse_presets_desc" tools:ignore="MissingTranslation">Browse next or previous visualizer preset</string>
+    <string name="osd_swipe_up" tools:ignore="MissingTranslation">Swipe Up</string>
+    <string name="osd_favorite_preset" tools:ignore="MissingTranslation">Favorite Preset</string>
+    <string name="osd_favorite_preset_desc" tools:ignore="MissingTranslation">Add or remove from favorite presets</string>
+    <string name="osd_swipe_down" tools:ignore="MissingTranslation">Swipe Down</string>
+    <string name="osd_exit_visualizer" tools:ignore="MissingTranslation">Exit Visualizer</string>
+    <string name="osd_return_main_screen" tools:ignore="MissingTranslation">Return to main app screen</string>
+    <string name="osd_double_tap" tools:ignore="MissingTranslation">Double Tap</string>
+    <string name="osd_also_exit" tools:ignore="MissingTranslation">Also exit</string>
+    <string name="osd_same_as_swipe_down" tools:ignore="MissingTranslation">Same as the swipe down gesture</string>
+    <string name="osd_shake" tools:ignore="MissingTranslation">Shake</string>
+    <string name="osd_randomize" tools:ignore="MissingTranslation">Randomize</string>
+    <string name="osd_jump_random_preset" tools:ignore="MissingTranslation">Jump to random preset</string>
 </resources>

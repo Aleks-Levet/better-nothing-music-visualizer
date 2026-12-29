@@ -18,6 +18,8 @@
     <string name="speed_description">Beállítja, hogy milyen gyorsan halványulnak (majd kapcsolnak ki) a Glyph fények. Magasabb értékeken pontosabbak és élesebbek lesznek a fények.</string>
     <string name="show_more_sliders">Több csúszka...</string>
     <string name="configure">Testreszabás...</string>
+    <string name="done" tools:ignore="MissingTranslation">OK</string>
+    <string name="overlay_bar_count" tools:ignore="MissingTranslation">Sávok száma</string>
     <string name="gamma_control">Gamma beállítás</string>
     <string name="gamma_description">Magasabb Gamma értékek ütősebb kinézetet adnak, de általánosságban kisebb fényerővel és kevesebb pici részlettel. Alacsonyabb értékek világosabbak de kevésbé ütősek.</string>
     <string name="light_gamma">Fény Gamma:</string>
@@ -26,6 +28,10 @@
     <string name="preset_description">Leírás</string>
     <!-- Settings Screen -->
     <string name="app_theme">Alkalmazás neve és betűtípus</string>
+    <string name="about_permissions_title" tools:ignore="MissingTranslation">Engedélyek és speciális hozzáférés</string>
+    <string name="about_permissions_summary" tools:ignore="MissingTranslation">BNMV uses the following access for its features. Optional access is used only when you enable the related feature.\n\n- Media Projection and microphone: Analyze system audio or microphone input in real time for the visualizer. The app does not record your screen. Audio is processed for visualization; if you enable network broadcast, visualization data is sent to connected BNMV devices on your local network.\n\n- Notification access: Read currently playing media details and artwork to provide album-art-based colors. It is not needed for a manually selected color.\n\n- Display over other apps and Usage Access: Show optional visualizer overlays and, if you configure the app blacklist, hide those overlays while selected apps are in use.\n\n- Camera: Control the camera flashlight for the optional flashlight visualizer; BNMV does not use this feature to take photos or videos.\n\n- Network and Bluetooth: Check for updates and configuration, use optional BNMV device synchronization, and identify audio routes for latency settings. Firebase Analytics is also included in the app.\n\n- Install packages: The in-app updater downloads an update after you request it and hands it to Android\'s package installer, which applies the system\'s installation flow.\n\n- Shizuku (optional): The Audio Setup option can change Android\'s PROJECT_MEDIA AppOp to suppress the Media Projection confirmation prompt. This is a device setting change performed only when you choose that option.\n\n- Foreground service and wake lock: Keep an active visualization or idle Glyph animation running while the screen is off, with an ongoing notification.\n\nOn supported rooted installations, the separate root-module setup grants privileged audio-routing access for direct system-audio capture.</string>
+    <string name="settings_subtitle_appearance" tools:ignore="MissingTranslation">Kinézet testreszabása</string>
+    <string name="settings_subtitle_notification_buttons" tools:ignore="MissingTranslation">Értesítés gombjainak testreszabása</string>
     <string name="theme_normal">Eredeti</string>
     <string name="theme_nothing_red">Nothing-piros</string>
     <!-- Haptics Screen -->
@@ -133,7 +139,9 @@
     <string name="navbarviz" tools:ignore="MissingTranslation">Navigációs sáv</string>
     <string name="overlays">Átfesések</string>
     <string name="higher_quality_audio_analysis">Magasabb minőségű hangáttekintés</string>
+    <string name="hq_audio" tools:ignore="MissingTranslation">Magas Minőségű Hang</string>
     <string name="hq_background_noise" tools:ignore="MissingTranslation">Háttérzaj (szakértői)</string>
+    <string name="hq_punchiness" tools:ignore="MissingTranslation">Ütősség (szakértői)</string>
     <string name="rounded_bars">Kerek oszlopok</string>
     <string name="style_bars">Oszlopok</string>
     <string name="style_rounded_bars">Kerekített</string>
@@ -217,10 +225,14 @@
     <string name="hdr_intensity">HDR Intenzitás</string>
     <!-- Settings Extra -->
     <string name="vizualizer_stats">Kimutatási Statisztikák</string>
+    <string name="vizualizer_stats_subtitle" tools:ignore="MissingTranslation">Mennyit használtad az alkalmazást</string>
     <string name="tablet_width_title">Táblagép Lapfül szélesség</string>
     <!-- Notification Extra -->
     <string name="notification_channel_name">BNMV Értesítés</string>
     <string name="notification_title">Better Nothing Music Visualizer</string>
+    <string name="notification_swipe_away_1" tools:ignore="MissingTranslation"> (Miért húztál el???)</string>
+    <string name="notification_swipe_away_2" tools:ignore="MissingTranslation"> (Ne törölj!!)</string>
+    <string name="notification_swipe_away_3" tools:ignore="MissingTranslation"> (Neee kérlek tarts meg ne töröld ezt az értesítést 🥺</string>
     <string name="notification_action_glyphs">glyph</string>
     <string name="notification_action_haptics">rezgés</string>
     <string name="notification_action_flash">zseblámpa</string>
@@ -248,6 +260,18 @@
     <string name="stats_import_success">Sikeres statisztika feltöltés</string>
     <string name="stats_import_error">Sikertelen statisztika feltöltés</string>
     <string name="stats_export_error">Sikertelen statisztika exportálás</string>
+    <string name="backup_restore_title" tools:ignore="MissingTranslation">Mentés &amp; Visszaállítás</string>
+    <string name="backup_restore_subtitle" tools:ignore="MissingTranslation">Mentsd el vagy állítsd vissza a beállításokat</string>
+    <string name="backup_restore_description" tools:ignore="MissingTranslation">A mentésben megtalálod a felhasználási statisztikáid, az összes beállításod és a kedvenc Milkdrop-előbeállításaidat.</string>
+    <string name="backup_export_button" tools:ignore="MissingTranslation">Mentés Exportálása</string>
+    <string name="backup_import_button" tools:ignore="MissingTranslation">Mentés Importálása</string>
+    <string name="backup_export_error" tools:ignore="MissingTranslation">Sikertelen Exportálás</string>
+    <string name="backup_import_success" tools:ignore="MissingTranslation">Sikeres Importálás</string>
+    <string name="backup_import_error" tools:ignore="MissingTranslation">Sikertelen mentés-importálás</string>
+    <string name="backup_creation_error" tools:ignore="MissingTranslation">Mentés készítése sikertelen</string>
+    <string name="backup_destination_error" tools:ignore="MissingTranslation">Mentés helyének megnyitása sikertelen</string>
+    <string name="backup_source_error" tools:ignore="MissingTranslation">Mentést nem lehet megnyitni</string>
+    <string name="backup_unsupported_setting_value" tools:ignore="MissingTranslation">Nem elfogadott beállítás-érték a mentésben</string>
     <!-- Glyphs Screen Extra -->
     <string name="visualizer_configuration">Vizsualizáló Konfiguráció</string>
     <string name="config_description">A zones.config fájl alapján jelenítődnek meg a frekvenciák a Glyph LED-eken. a GitHub-ról való frissítés biztosítja az új eszközök működését és az új sablonok elérhetőségét.</string>
@@ -376,4 +400,127 @@ A képernyődet nem veszi fel, és energiahatékony. </string>
     <string name="overlay_disclaimer_dismiss" tools:ignore="MissingTranslation">OK</string>
     <string name="flashlight_disclaimer_title" tools:ignore="MissingTranslation">Biztonsági értesítő</string>
     <string name="flashlight_disclaimer_text" tools:ignore="MissingTranslation">SOHA SE NÉZZ EGYENESEN A LÁMPÁBA! KÁROSÍTJA A SZEMET! A zseblámpa mód a szoba, nem egymás szemének kivilágítására való.</string>
+    <!-- Recently discovered user-visible strings -->
+    <string name="local_network_permission_required" tools:ignore="MissingTranslation">Lokális hálózati hozzáférési engedély szükséges</string>
+    <string name="screen_capture_prompt_failed" tools:ignore="MissingTranslation">Nem sikerült felmutatni a képernyőtükrözés-ablakot</string>
+    <string name="shizuku_permission_granted" tools:ignore="MissingTranslation">Shizuku engedély megadva! Képernyőtükrözés kérelem sikeresen eltűntetve.</string>
+    <string name="shizuku_bypass_failed" tools:ignore="MissingTranslation">Sikertelen eltűntetés: %s</string>
+    <string name="screen_share_bypassed" tools:ignore="MissingTranslation">Képernyőtükrözés kérelem sikeresen átugorva!</string>
+    <string name="shizuku_grant_permission_prompt" tools:ignore="MissingTranslation">A felbukkanó ablakban engedélyezze a Shizuku kérelmét</string>
+    <string name="shizuku_not_running" tools:ignore="MissingTranslation">Shizuku nem fut. Kérlek indítsd el a Shizukut.</string>
+    <string name="shizuku_failed_open_app" tools:ignore="MissingTranslation">Nem lehet megnyitni a Shizukut</string>
+    <string name="shizuku_opening_play_store" tools:ignore="MissingTranslation">Shizuku megnyitása a Play Áruházban...</string>
+    <string name="shizuku_not_installed" tools:ignore="MissingTranslation">Shizuku nincs leöltve. Play Áruház megnyitása...</string>
+    <string name="shizuku_install_prompt" tools:ignore="MissingTranslation">Töltse le a Shizukut a Play Áruházból</string>
+    <string name="welcome_tour_title" tools:ignore="MissingTranslation">Zöldfülű Túra</string>
+    <string name="welcome_tour_subtitle" tools:ignore="MissingTranslation">Zöldfülű túra újrajátszása</string>
+    <string name="welcome_tour_welcome" tools:ignore="MissingTranslation">Üdvözöl a BNMV!</string>
+    <string name="welcome_tour_intro" tools:ignore="MissingTranslation">Ez egy gyors eligazítás amely megmutatja az alkalmazás alap funkcióit. Ha már gyakorlott vagy, átugorhatod az \"Átugrom, leszarom\" gombbal.</string>
+    <string name="welcome_tour_sliders_title" tools:ignore="MissingTranslation">Figyelem! Rengeteg csúszka!</string>
+    <string name="welcome_tour_sliders_body" tools:ignore="MissingTranslation">Nagy mennyiségű csúszka van amivel testreszabhatod az alkalmazás működését. Fedezd fel és kísérletezz!</string>
+    <string name="welcome_tour_media_projection_title" tools:ignore="MissingTranslation">Az alkalmazás egy \"képernyőtükrözés\" kérelmet használ</string>
+    <string name="welcome_tour_media_projection_body" tools:ignore="MissingTranslation">Ahhoz, hogy az alkalmazás megkaphassa a jelenleg játszó hanganyagot, lehet egy Képernyőtükrözés kérelmet használni. \n \nEz a legjobb módja a hangbemenetnek Androidon. Ijesztően nézhet ki, de az alkalmazás CSAK a Hanganyagot kapja meg: nem látja, veszi fel, közvetíti vagy menti el a képernyődet.\n\nNéhány alkalmazás, pl. Spotify vagy TikTok letiltja a hanganyag felvételét. Ez átugorható Root hozzáféréssel.\n\nOpcionális: egy egyszeri művelettel, Shizukuval eltávolítható a Képernyőtükrözés felbukkanó ablaka. Ehhez nem kell Root hozzáférés.</string>
+    <string name="welcome_tour_media_projection_body_1" tools:ignore="MissingTranslation">A jelenleg játszódó hanganyag megszerzéséhez az alkalmazás tudja a Képernyőtükrözés funkciót is alkalmazni.\n\nEz az Android által biztosított legjobb módja a hangbevitelnek. Lehet hogy ijesztő egy picit, de az alkalmazás CSAK a Hanganyagot kapja meg: nem látja, veszi fel vagy menti el a képernyődet.</string>
+    <string name="welcome_tour_media_projection_body_spotify" tools:ignore="MissingTranslation">Néhány alkalmazás, pl. Spotify vagy TikTok letiltja a hangfelvételt. Root hozzáférés nélkül ez sajnos nem egy megoldható probléma.</string>
+    <string name="welcome_tour_media_projection_body_3" tools:ignore="MissingTranslation">Opcionális: egy egyszeri művelettel, a Shizuku segítségével átugorhatod a Képernyőtükrözés felugró ablakot. Ehhez nem kell Root hozzáférés.</string>
+    <string name="welcome_tour_discord_title" tools:ignore="MissingTranslation">Csatlakozz a Közösségünkhöz!</string>
+    <string name="welcome_tour_discord_body" tools:ignore="MissingTranslation">Connect with our community, get help, request features, report bugs, test future versions of BNMV, and chat with the developer of BNMV himself! \n\n Just join the discord server!</string>
+    <string name="welcome_tour_discord_button" tools:ignore="MissingTranslation">Csatlakozás a Discord szerverhez</string>
+    <string name="welcome_tour_translate_title" tools:ignore="MissingTranslation">Szeretnél nyelvet fordítani?</string>
+    <string name="welcome_tour_translate_subtitle" tools:ignore="MissingTranslation">Csatlakozz a Discord szerverünkhöz ha te is akarsz segíteni a fordításban!</string>
+    <string name="welcome_tour_getting_started_title" tools:ignore="MissingTranslation">Készen állsz eme csodás alkalmazás használatához ??</string>
+    <string name="welcome_tour_step_audio_title" tools:ignore="MissingTranslation">Válaszd ki a bemenetet</string>
+    <string name="welcome_tour_step_audio_body" tools:ignore="MissingTranslation">Válaszd ki a kívánt bemenetet</string>
+    <string name="welcome_tour_step_allow_title" tools:ignore="MissingTranslation">Add meg az engedélyeket</string>
+    <string name="welcome_tour_step_allow_body" tools:ignore="MissingTranslation">Fogadd el az Android kérelmeit</string>
+    <string name="welcome_tour_step_play_title" tools:ignore="MissingTranslation">Tedd sajátoddá</string>
+    <string name="welcome_tour_step_play_body" tools:ignore="MissingTranslation">Játszadozz a beállításokkal!</string>
+    <string name="welcome_tour_backup_title" tools:ignore="MissingTranslation">BNMV mentés helyreállítása</string>
+    <string name="welcome_tour_backup_body" tools:ignore="MissingTranslation">Ha van egy mentésed, töltsd fel a beállításaid helyreállításához, statisztikáid és Milkdrop kedvenceid visszahozásához.</string>
+    <string name="welcome_tour_backup_prompt" tools:ignore="MissingTranslation">Válassz egy fájlt</string>
+    <string name="welcome_tour_skip" tools:ignore="MissingTranslation">Átugrom, leszarom</string>
+    <string name="finish" tools:ignore="MissingTranslation">Kész</string>
+    <string name="full_screen_visualizer" tools:ignore="MissingTranslation">Teljes képernyős kimutatás</string>
+    <string name="milkdrop_visualizer_subtitle" tools:ignore="MissingTranslation">Milkdrop előbeállítások (BETA)</string>
+    <string name="milkdrop_visualizer_settings" tools:ignore="MissingTranslation">Milkdrop kimutatás beállítások</string>
+    <string name="milkdrop_max_brightness" tools:ignore="MissingTranslation">Maximum képernyő vényerő</string>
+    <string name="milkdrop_max_brightness_desc" tools:ignore="MissingTranslation">Fényerő maximalizálása miközben a teljes képernyős kimutatás meg van nyitva.</string>
+    <string name="milkdrop_keep_screen_on" tools:ignore="MissingTranslation">Képernyő bekapcsolva hagyása</string>
+    <string name="milkdrop_keep_screen_on_desc" tools:ignore="MissingTranslation">Elkerüli a képernyő elalvását kimutatás közben.</string>
+    <string name="milkdrop_auto_switch" tools:ignore="MissingTranslation">Automatikus előbeállítás változtatás</string>
+    <string name="milkdrop_auto_switch_desc" tools:ignore="MissingTranslation">Idő intervallum</string>
+    <string name="milkdrop_filter_presets" tools:ignore="MissingTranslation">Előbeállítások Szűrése</string>
+    <string name="milkdrop_filter_presets_desc" tools:ignore="MissingTranslation">Válaszd ki hogy melyik előbeállításokra tud váltani.</string>
+    <string name="milkdrop_filter_favorites_only" tools:ignore="MissingTranslation">Csak Kedvencek</string>
+    <string name="milkdrop_filter_bnmv_optimized" tools:ignore="MissingTranslation">BNMV</string>
+    <string name="milkdrop_filter_all_presets" tools:ignore="MissingTranslation">Összes</string>
+    <string name="milkdrop_categories" tools:ignore="MissingTranslation">Előbeállítás kategóriái</string>
+    <string name="milkdrop_categories_desc" tools:ignore="MissingTranslation">Válaszd ki hogy melyik kategóriákat tartalmazza a Minden Előbeállítás opció.</string>
+    <string name="milkdrop_visualizer_quality" tools:ignore="MissingTranslation">Kimutatás Minősége</string>
+    <string name="milkdrop_visualizer_quality_desc" tools:ignore="MissingTranslation">A felbontás csökkentése az akadozások elkerülése érdekében.</string>
+    <string name="milkdrop_render_resolution" tools:ignore="MissingTranslation">Felbontás</string>
+    <string name="milkdrop_resolution_full" tools:ignore="MissingTranslation">Teljes</string>
+    <string name="milkdrop_resolution_half" tools:ignore="MissingTranslation">Fél</string>
+    <string name="milkdrop_resolution_quarter" tools:ignore="MissingTranslation">Negyed</string>
+    <string name="milkdrop_resolution_one_eighth" tools:ignore="MissingTranslation">Nyolcad</string>
+    <string name="milkdrop_switch_interval" tools:ignore="MissingTranslation">Váltás sebesség</string>
+    <string name="milkdrop_seconds_format" tools:ignore="MissingTranslation">%d másodperc</string>
+    <string name="milkdrop_5_seconds" tools:ignore="MissingTranslation">5 mp</string>
+    <string name="milkdrop_100_seconds" tools:ignore="MissingTranslation">100 mp</string>
+    <string name="milkdrop_downloading_presets" tools:ignore="MissingTranslation">Milkdrop előbeállításpakk letöltése...</string>
+    <string name="milkdrop_downloading_presets_progress" tools:ignore="MissingTranslation">Milkdrop előbeállításpakk letöltése (%d%%)...</string>
+    <string name="milkdrop_no_preset_favorite" tools:ignore="MissingTranslation">Nincs kedvencek közé rakható előbeállítás</string>
+    <string name="milkdrop_added_to_favorites" tools:ignore="MissingTranslation">Kedvencekhez adva</string>
+    <string name="milkdrop_removed_from_favorites" tools:ignore="MissingTranslation">Eltávolítva a kedvencektől</string>
+    <string name="milkdrop_favorite_status_format" tools:ignore="MissingTranslation">%1$s: %2$s</string>
+    <string name="milkdrop_favorite_presets_title" tools:ignore="MissingTranslation">Kedvenc Előbeállítások</string>
+    <string name="milkdrop_favorite_presets_subtitle" tools:ignore="MissingTranslation">Kedvencek megnézése és JSON megosztása</string>
+    <string name="milkdrop_no_favorite_presets" tools:ignore="MissingTranslation">Még nincsenek kedvenceid. Húzz fel vagy csillagozz be előbeállításokat miközben aktóvak a kedvencekhez adáshoz.</string>
+    <string name="milkdrop_share_json_button" tools:ignore="MissingTranslation">JSON megosztása</string>
+    <string name="milkdrop_swipe_preset_hint" tools:ignore="MissingTranslation">←Húzd balra az előbeállítás megváltoztatásához</string>
+    <string name="fullscreen_flicker_warning_title" tools:ignore="MissingTranslation">EPILEPSZIAVESZÉLY</string>
+    <string name="fullscreen_flicker_warning_message" tools:ignore="MissingTranslation">FIGYELEM: A teljes képernyős kimutatás rengeteg villanást tartalmaz, hirtelen szín és fényerőváltakozással jár. Néhány embernek ez kellemetlen vagy veszélyes következményeket okozhat. Sokáig ne nézd!</string>
+    <string name="fullscreen_flicker_warning_button_wait" tools:ignore="MissingTranslation">Olvad el mielőtt átugrod! (%d)</string>
+    <string name="fullscreen_flicker_warning_button_dismiss" tools:ignore="MissingTranslation">Elfogadás</string>
+    <string name="fullscreen_flicker_warning_button_back" tools:ignore="MissingTranslation">Vissza</string>
+    <string name="color_solid" tools:ignore="MissingTranslation">Szolid</string>
+    <string name="color_gradient" tools:ignore="MissingTranslation">Átmenet</string>
+    <string name="color_album_art" tools:ignore="MissingTranslation">Borítókép</string>
+    <string name="album_art_listener_label" tools:ignore="MissingTranslation">Borítókép színei</string>
+    <string name="album_art_permission_title" tools:ignore="MissingTranslation">Média értesítésekhez vaó hozzáférés megadása?</string>
+    <string name="album_art_permission_message" tools:ignore="MissingTranslation">Borítóképek színeinek felhasználásához hozzáférés kell a Média értesítésekhez. Ha ez nem elérhető, az általad választott Szolid szín kerül felhasználásra.</string>
+    <string name="album_art_permission_continue" tools:ignore="MissingTranslation">Tovább</string>
+    <string name="album_art_fallback_color" tools:ignore="MissingTranslation">\"nem elérhető\" szín</string>
+    <string name="spin_to_the_beat" tools:ignore="MissingTranslation">Ütemre való forgás</string>
+    <string name="gradient_smoothness" tools:ignore="MissingTranslation">Átmenet simasága</string>
+    <string name="preview" tools:ignore="MissingTranslation">Előnézet</string>
+    <string name="close" tools:ignore="MissingTranslation">Bezárás</string>
+    <string name="create_gradient" tools:ignore="MissingTranslation">Átmenet Létrehozása</string>
+    <string name="create_custom_gradient" tools:ignore="MissingTranslation">Saját Átmenet Létrehozása</string>
+    <string name="color_stops_format" tools:ignore="MissingTranslation">Színmegállók (%d/5):</string>
+    <string name="add_color_stop" tools:ignore="MissingTranslation">Színmegálló Hozzáadása</string>
+    <string name="remove_color_stop" tools:ignore="MissingTranslation">Színmegálló Eltávolítása</string>
+    <string name="move_color_stop_left" tools:ignore="MissingTranslation">Színmegálló BALRA</string>
+    <string name="move_color_stop_right" tools:ignore="MissingTranslation">Színmegálló JOBBRA</string>
+    <string name="milkdrop_sync_presets_udp" tools:ignore="MissingTranslation">Szinkronizálás a kapcsolódó eszközökkel</string>
+    <string name="milkdrop_sync_presets_udp_desc" tools:ignore="MissingTranslation">Teljes Képernyős kimutatás beállításainak szinkronizálása a hozzád kapcsolódott eszközökkel</string>
+    <string name="pick_color_stop_format" tools:ignore="MissingTranslation">Megálló színének kiválasztása #%d:</string>
+    <string name="app_blacklist_summary_format" tools:ignore="MissingTranslation">%1$d alkalmazás (%2$d feketelistán)</string>
+    <string name="osd_favorite" tools:ignore="MissingTranslation">KEDVENC</string>
+    <string name="osd_gestures_controls" tools:ignore="MissingTranslation">MOZDULATOK &amp; IRÁNYÍTÁSOK</string>
+    <string name="osd_swipe_lr" tools:ignore="MissingTranslation">Jobbra / Balra húzás</string>
+    <string name="osd_switch_preset" tools:ignore="MissingTranslation">Előbeállítás Váltása</string>
+    <string name="osd_browse_presets_desc" tools:ignore="MissingTranslation">Előző / Következő előbeállítás</string>
+    <string name="osd_swipe_up" tools:ignore="MissingTranslation">Felhúzás</string>
+    <string name="osd_favorite_preset" tools:ignore="MissingTranslation">Kedvenc Előbeállítás</string>
+    <string name="osd_favorite_preset_desc" tools:ignore="MissingTranslation">Hozzáadás / elvonás a kedvencektől</string>
+    <string name="osd_swipe_down" tools:ignore="MissingTranslation">Lehúzás</string>
+    <string name="osd_exit_visualizer" tools:ignore="MissingTranslation">Kilépés a kivetítésből</string>
+    <string name="osd_return_main_screen" tools:ignore="MissingTranslation">Vissza az alkalmazás főképernyőjére</string>
+    <string name="osd_double_tap" tools:ignore="MissingTranslation">Két tapintás</string>
+    <string name="osd_also_exit" tools:ignore="MissingTranslation">Kilépés</string>
+    <string name="osd_same_as_swipe_down" tools:ignore="MissingTranslation">Ugyan az mint a Lehúzás</string>
+    <string name="osd_shake" tools:ignore="MissingTranslation">Rázás</string>
+    <string name="osd_randomize" tools:ignore="MissingTranslation">Randomizálás</string>
+    <string name="osd_jump_random_preset" tools:ignore="MissingTranslation">Véletlenszerű előbeállításra ugrás</string>
 </resources>
