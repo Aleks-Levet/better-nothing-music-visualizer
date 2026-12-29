@@ -774,6 +774,7 @@ fun FuckingSwitchCard(
                     isCardPressed = false
                 }
             }
+            .clip(RoundedCornerShape(24.dp))
             .clickable(
                 interactionSource = interactionSource,
                 indication = androidx.compose.foundation.LocalIndication.current,
@@ -876,11 +877,172 @@ fun FuckingSwitchCard(
 }
 
 @Composable
+fun FuckingHeaderSwitch(
+    title: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    icon: ImageVector? = null,
+    iconPainter: Painter? = null,
+    iconBitmap: ImageBitmap? = null,
+    iconContent: (@Composable () -> Unit)? = null,
+    enabled: Boolean = true,
+    containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+    content: (@Composable ColumnScope.() -> Unit)? = null
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isHovered by interactionSource.collectIsHoveredAsState()
+    val view = LocalView.current
+    var isCardPressed by remember { mutableStateOf(false) }
+
+    val isPureBlack = MaterialTheme.colorScheme.background == Color.Black
+    val targetElevation = if (isPureBlack) 0.dp else if (isHovered) 18.dp else 4.dp
+    val animatedElevation by animateDpAsState(
+        targetValue = targetElevation,
+        animationSpec = tween(300),
+        label = "fuckingHeaderSwitchElevation"
+    )
+
+    val iconSurfaceElevation by animateDpAsState(
+        targetValue = if (isHovered && enabled) 8.dp else 0.dp,
+        animationSpec = tween(300),
+        label = "fuckingHeaderSwitchIconSurfaceElevation"
+    )
+
+    val animatedAlpha by animateFloatAsState(
+        targetValue = if (enabled) 1f else 0.5f,
+        animationSpec = tween(300),
+        label = "fuckingHeaderSwitchAlpha"
+    )
+
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .graphicsLayer { alpha = animatedAlpha }
+            .hoverable(interactionSource)
+            .pointerInput(enabled) {
+                if (!enabled) return@pointerInput
+                awaitEachGesture {
+                    awaitFirstDown(requireUnconsumed = false)
+                    isCardPressed = true
+                    waitForUpOrCancellation()
+                    isCardPressed = false
+                }
+            }
+            .clip(RoundedCornerShape(24.dp))
+            .clickable(
+                interactionSource = interactionSource,
+                indication = androidx.compose.foundation.LocalIndication.current,
+                enabled = enabled,
+                onClick = {
+                    view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                    onCheckedChange(!checked)
+                }
+            ),
+        shape = RoundedCornerShape(24.dp),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = animatedElevation,
+            pressedElevation = animatedElevation,
+            focusedElevation = animatedElevation,
+            hoveredElevation = animatedElevation,
+            draggedElevation = animatedElevation,
+            disabledElevation = 0.dp
+        ),
+        colors = CardDefaults.cardColors(
+            containerColor = containerColor,
+            contentColor = contentColor
+        )
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 20.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                if (icon != null || iconPainter != null || iconBitmap != null || iconContent != null) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = contentColor.copy(alpha = 0.12f),
+                        contentColor = contentColor,
+                        shadowElevation = iconSurfaceElevation,
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier.fillMaxSize()
+                        ) {
+                            when {
+                                iconContent != null -> iconContent()
+                                iconBitmap != null -> Image(
+                                    bitmap = iconBitmap,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(28.dp)
+                                )
+                                iconPainter != null -> Image(
+                                    painter = iconPainter,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(28.dp)
+                                )
+                                icon != null -> Icon(
+                                    imageVector = icon,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = contentColor,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (!subtitle.isNullOrEmpty()) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = contentColor.copy(alpha = 0.8f)
+                        )
+                    }
+                }
+
+                ExpressiveSwitch(
+                    checked = checked,
+                    onCheckedChange = onCheckedChange,
+                    enabled = enabled,
+                    externalIsPressed = isCardPressed
+                )
+            }
+
+            if (content != null) {
+                content()
+            }
+        }
+    }
+}
+
+@Composable
 fun LinkCard(
     title: String,
-    icon: ImageVector,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    icon: ImageVector? = null,
+    painter: Painter? = null,
     subtitle: String? = null,
     isGlowing: Boolean = false,
     glowColor: Color = Color(0xFF9146FF),
@@ -1027,11 +1189,19 @@ fun LinkCard(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier.fillMaxSize()
                     ) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            modifier = Modifier.size(24.dp)
-                        )
+                        if (icon != null) {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        } else if (painter != null) {
+                            Icon(
+                                painter = painter,
+                                contentDescription = null,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
                     }
                 }
 
@@ -1075,6 +1245,66 @@ fun LinkCard(
         }
     }
 }
+
+@Composable
+fun LinkCard(
+    title: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    isGlowing: Boolean = false,
+    glowColor: Color = Color(0xFF9146FF),
+    trailingContent: @Composable (RowScope.() -> Unit)? = null,
+    showIndicator: Boolean = trailingContent == null,
+    onLongClick: (() -> Unit)? = null,
+    uiAmplitude: Float = 1.0f,
+    containerColor: Color? = null,
+) = LinkCard(
+    title = title,
+    onClick = onClick,
+    modifier = modifier,
+    icon = icon,
+    painter = null,
+    subtitle = subtitle,
+    isGlowing = isGlowing,
+    glowColor = glowColor,
+    trailingContent = trailingContent,
+    showIndicator = showIndicator,
+    onLongClick = onLongClick,
+    uiAmplitude = uiAmplitude,
+    containerColor = containerColor
+)
+
+@Composable
+fun LinkCard(
+    title: String,
+    painter: Painter,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    isGlowing: Boolean = false,
+    glowColor: Color = Color(0xFF9146FF),
+    trailingContent: @Composable (RowScope.() -> Unit)? = null,
+    showIndicator: Boolean = trailingContent == null,
+    onLongClick: (() -> Unit)? = null,
+    uiAmplitude: Float = 1.0f,
+    containerColor: Color? = null,
+) = LinkCard(
+    title = title,
+    onClick = onClick,
+    modifier = modifier,
+    icon = null,
+    painter = painter,
+    subtitle = subtitle,
+    isGlowing = isGlowing,
+    glowColor = glowColor,
+    trailingContent = trailingContent,
+    showIndicator = showIndicator,
+    onLongClick = onLongClick,
+    uiAmplitude = uiAmplitude,
+    containerColor = containerColor
+)
 
 @Composable
 fun ExpandableExpressiveCard(

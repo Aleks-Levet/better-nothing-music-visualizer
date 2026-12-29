@@ -69,34 +69,37 @@ internal fun IdleBreathingSettingsScreen(
                 )
             }
 
-            ExpressiveCard(
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = tileTitle,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.weight(1f)
-                    )
-                    ExpressiveSwitch(
-                        checked = idleBreathingEnabled,
-                        onCheckedChange = { viewModel.setIdleBreathingEnabled(it) }
-                    )
-                }
-            }
+            FuckingHeaderSwitch(
+                title = tileTitle,
+                checked = idleBreathingEnabled,
+                onCheckedChange = { viewModel.setIdleBreathingEnabled(it) }
+            )
 
             Text(
                 text = stringResource(R.string.idle_breathing_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                 modifier = Modifier.padding(horizontal = 4.dp)
+            )
+
+            Text(
+                text = stringResource(R.string.idle_breathing_tile_desc),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp)
+                    .clickable(enabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        val statusBarManager = context.getSystemService(StatusBarManager::class.java)
+                        if (statusBarManager != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            statusBarManager.requestAddTileService(
+                                ComponentName(context, IdleBreathingTileService::class.java),
+                                tileTitle,
+                                Icon.createWithResource(context, R.drawable.ic_qs_tile_idle),
+                                ContextCompat.getMainExecutor(context)
+                            ) { }
+                        }
+                    }
             )
 
             ExpressiveCard(
@@ -178,24 +181,7 @@ internal fun IdleBreathingSettingsScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    Text(
-                        text = stringResource(R.string.idle_breathing_tile_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(enabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                val statusBarManager = context.getSystemService(StatusBarManager::class.java)
-                                if (statusBarManager != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                    statusBarManager.requestAddTileService(
-                                        ComponentName(context, IdleBreathingTileService::class.java),
-                                        tileTitle,
-                                        Icon.createWithResource(context, R.drawable.ic_qs_tile_idle),
-                                        ContextCompat.getMainExecutor(context)
-                                    ) { }
-                                }
-                            }
-                    )
+
                 }
             }
 
