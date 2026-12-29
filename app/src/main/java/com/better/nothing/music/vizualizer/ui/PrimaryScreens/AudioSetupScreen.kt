@@ -654,12 +654,15 @@ private fun BroadcastCard(
         subtitle = stringResource(R.string.broadcast_card_description),
         icon = Icons.Default.Wifi,
         checked = enabled,
-        onCheckedChange = onEnabledChanged
-    ) {
-        AnimatedVisibility(visible = enabled && isRunning) {
-            BroadcastClientDetails(connectedClients)
+        onCheckedChange = onEnabledChanged,
+        content = if (enabled && isRunning) {
+            {
+                BroadcastClientDetails(connectedClients)
+            }
+        } else {
+            null
         }
-    }
+    )
 }
 
 @Composable
