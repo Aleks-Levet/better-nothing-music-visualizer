@@ -127,11 +127,14 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Row(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    IconButton(onClick = onBack) {
+                    IconButton(
+                        onClick = onBack,
+                        modifier = Modifier.padding(start = (-12).dp),
+                    ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.back),
@@ -139,7 +142,7 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                     }
                     ScreenTitle(
                         text = stringResource(R.string.milkdrop_visualizer_settings),
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.padding(bottom = 0.dp),
                     )
                 }
 
