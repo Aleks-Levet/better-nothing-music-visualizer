@@ -76,8 +76,7 @@ internal fun IdleBreathingSettingsScreen(
             FuckingHeaderSwitch(
                 title = tileTitle,
                 checked = idleBreathingEnabled,
-                onCheckedChange = { viewModel.setIdleBreathingEnabled(it) },
-                iconPainter = painterResource(R.drawable.ic_qs_tile_idle)
+                onCheckedChange = { viewModel.setIdleBreathingEnabled(it) }
             )
 
             Text(
