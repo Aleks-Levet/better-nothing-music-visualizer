@@ -272,11 +272,11 @@ fun AudioScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(padding)
-            .screenTopInset()
             .padding(horizontal = LocalAppSpacing.current.edge)
             .verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        Spacer(modifier = Modifier.screenTopInset())
         ScreenTitle(
             text = if (isTitleToggled) shortTitle else fullTitle,
             onClick = {

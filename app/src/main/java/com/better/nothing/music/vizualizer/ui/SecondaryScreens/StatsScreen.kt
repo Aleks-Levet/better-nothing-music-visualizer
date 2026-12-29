@@ -97,11 +97,11 @@ internal fun StatsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .secondaryScreenTopInset()
                 .padding(horizontal = 20.dp)
                 .verticalScroll(scrollState),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            Spacer(modifier = Modifier.secondaryScreenTopInset())
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(4.dp)

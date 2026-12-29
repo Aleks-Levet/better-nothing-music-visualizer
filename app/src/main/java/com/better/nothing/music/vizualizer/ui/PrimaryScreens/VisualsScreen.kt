@@ -122,11 +122,11 @@ fun VisualsScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(padding)
-            .screenTopInset()
             .padding(horizontal = LocalAppSpacing.current.edge)
             .verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        Spacer(modifier = Modifier.screenTopInset())
         ScreenTitle(text = stringResource(R.string.tab_visuals))
 
         LinkCard(

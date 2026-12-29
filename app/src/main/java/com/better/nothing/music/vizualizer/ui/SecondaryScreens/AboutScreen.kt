@@ -49,11 +49,11 @@ internal fun AboutScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .secondaryScreenTopInset()
                 .padding(horizontal = 20.dp)
                 .verticalScroll(scrollState),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
+            Spacer(modifier = Modifier.secondaryScreenTopInset())
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(4.dp)

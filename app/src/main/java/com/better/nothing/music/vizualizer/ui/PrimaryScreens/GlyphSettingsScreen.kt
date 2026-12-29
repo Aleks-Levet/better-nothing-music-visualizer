@@ -294,11 +294,11 @@ internal fun GlyphsScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(padding)
-            .screenTopInset()
             .padding(horizontal = LocalAppSpacing.current.edge)
             .verticalScroll(mainScrollState),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        Spacer(modifier = Modifier.screenTopInset())
         ScreenTitle(
             text = stringResource(R.string.glyph_controls),
             onClick = {

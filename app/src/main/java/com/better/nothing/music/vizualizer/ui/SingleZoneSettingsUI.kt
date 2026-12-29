@@ -104,11 +104,11 @@ fun <M> ActuatorSettingsLayout(
         modifier = Modifier
             .fillMaxSize()
             .padding(padding)
-            .screenTopInset()
             .padding(horizontal = LocalAppSpacing.current.edge)
             .verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        Spacer(modifier = Modifier.screenTopInset())
         ScreenTitle(
             text = title,
             onClick = onTitleClick,
