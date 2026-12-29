@@ -342,7 +342,12 @@ private fun SecondaryDestinationFrame(
             modifier = Modifier
                 .widthIn(max = 560.dp)
                 .fillMaxWidth(0.94f)
-                .fillMaxHeight(0.94f),
+                .fillMaxHeight(0.94f)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = {}
+                ),
             shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.background,
             shadowElevation = 24.dp,
