@@ -19,7 +19,7 @@
     <string name="show_more_sliders">Daha fazla ayar…</string>
     <string name="configure">Yapılandır…</string>
     <string name="done" tools:ignore="MissingTranslation">Bitti</string>
-    <string name="overlay_bar_count" tools:ignore="MissingTranslation">Bar Sayısı</string>
+
     <string name="gamma_control">Gama seviyesi</string>
     <string name="gamma_description">Daha yüksek bir gama değeri, daha az ayrıntı fakat daha keskin vuruşlar sağlar. Daha düşük bir değer daha fazla parlaklık ve ayrıntı sağlarken pek keskin vuruşlar elde edemez..</string>
     <string name="light_gamma">Işık Gaması:</string>
@@ -475,7 +475,7 @@
     <string name="milkdrop_favorite_presets_subtitle" tools:ignore="MissingTranslation">View favorite presets and share JSON</string>
     <string name="milkdrop_no_favorite_presets" tools:ignore="MissingTranslation">No favorite presets yet. Swipe up or star presets while viewing the visualizer to add favorites.</string>
     <string name="milkdrop_share_json_button" tools:ignore="MissingTranslation">Share JSON</string>
-    <string name="milkdrop_swipe_preset_hint" tools:ignore="MissingTranslation">← Swipe left to change the preset</string>
+
     <string name="fullscreen_flicker_warning_title" tools:ignore="MissingTranslation">Extreme Flicker Warning</string>
     <string name="fullscreen_flicker_warning_message" tools:ignore="MissingTranslation">Warning: The full-screen visualizer features extreme flickering, strobe effects, and rapid color changes. This may cause discomfort or trigger seizures for photosensitive individuals. Avoid starting at it for too long.</string>
     <string name="fullscreen_flicker_warning_button_wait" tools:ignore="MissingTranslation">Read before skipping (%d)</string>

@@ -19,7 +19,7 @@
     <string name="show_more_sliders">スライダーをさらに表示...</string>
     <string name="configure">設定…</string>
     <string name="done" tools:ignore="MissingTranslation">完了</string>
-    <string name="overlay_bar_count" tools:ignore="MissingTranslation">バーの数</string>
+
     <string name="gamma_control">ガンマコントロール</string>
     <string name="gamma_description">ガンマ値を高くすると、よりパンチの効いた光り方になりますが、微妙な変化の表現力や全体的な明るさは低下します。低くすると明るくなりますが、パンチは弱まります。</string>
     <string name="light_gamma">ライトガンマ：</string>
@@ -475,7 +475,7 @@
     <string name="milkdrop_favorite_presets_subtitle" tools:ignore="MissingTranslation">View favorite presets and share JSON</string>
     <string name="milkdrop_no_favorite_presets" tools:ignore="MissingTranslation">No favorite presets yet. Swipe up or star presets while viewing the visualizer to add favorites.</string>
     <string name="milkdrop_share_json_button" tools:ignore="MissingTranslation">Share JSON</string>
-    <string name="milkdrop_swipe_preset_hint" tools:ignore="MissingTranslation">← 左にスワイプでプリセットを切り替え</string>
+
     <string name="fullscreen_flicker_warning_title" tools:ignore="MissingTranslation">激しい点滅にご注意ください</string>
     <string name="fullscreen_flicker_warning_message" tools:ignore="MissingTranslation">警告：フルスクリーンビジュアライザーでは、ストロボのように強い光が点滅し、画面の色も急激に変化します。光の刺激に敏感な方は、気分が悪くなったり、発作を起こしたりするおそれがあります。長時間画面を見つめないでください。</string>
     <string name="fullscreen_flicker_warning_button_wait" tools:ignore="MissingTranslation">お読みください（%d）</string>

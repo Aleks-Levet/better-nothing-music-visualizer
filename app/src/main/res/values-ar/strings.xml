@@ -19,7 +19,7 @@
     <string name="show_more_sliders">إظهار المزيد من التحكمات…</string>
     <string name="configure">ضبط...</string>
     <string name="done" tools:ignore="MissingTranslation">تم</string>
-    <string name="overlay_bar_count" tools:ignore="MissingTranslation">عدد الأشرطة</string>
+
     <string name="gamma_control">التحكم في جاما</string>
     <string name="gamma_description">القيمة الأعلى لجاما تمنح مظهرًا أكثر حدة، لكن بتفاصيل أقل دقة وسطوع إجمالي أقل. أما القيمة الأدنى فهي أكثر سطوعًا وأقل حدة.</string>
     <string name="light_gamma">جاما الإضاءة:</string>

@@ -19,7 +19,7 @@
     <string name="show_more_sliders">Több csúszka...</string>
     <string name="configure">Testreszabás...</string>
     <string name="done" tools:ignore="MissingTranslation">OK</string>
-    <string name="overlay_bar_count" tools:ignore="MissingTranslation">Sávok száma</string>
+
     <string name="gamma_control">Gamma beállítás</string>
     <string name="gamma_description">Magasabb Gamma értékek ütősebb kinézetet adnak, de általánosságban kisebb fényerővel és kevesebb pici részlettel. Alacsonyabb értékek világosabbak de kevésbé ütősek.</string>
     <string name="light_gamma">Fény Gamma:</string>
@@ -477,7 +477,7 @@ A képernyődet nem veszi fel, és energiahatékony. </string>
     <string name="milkdrop_favorite_presets_subtitle" tools:ignore="MissingTranslation">Kedvencek megnézése és JSON megosztása</string>
     <string name="milkdrop_no_favorite_presets" tools:ignore="MissingTranslation">Még nincsenek kedvenceid. Húzz fel vagy csillagozz be előbeállításokat miközben aktóvak a kedvencekhez adáshoz.</string>
     <string name="milkdrop_share_json_button" tools:ignore="MissingTranslation">JSON megosztása</string>
-    <string name="milkdrop_swipe_preset_hint" tools:ignore="MissingTranslation">←Húzd balra az előbeállítás megváltoztatásához</string>
+
     <string name="fullscreen_flicker_warning_title" tools:ignore="MissingTranslation">EPILEPSZIAVESZÉLY</string>
     <string name="fullscreen_flicker_warning_message" tools:ignore="MissingTranslation">FIGYELEM: A teljes képernyős kimutatás rengeteg villanást tartalmaz, hirtelen szín és fényerőváltakozással jár. Néhány embernek ez kellemetlen vagy veszélyes következményeket okozhat. Sokáig ne nézd!</string>
     <string name="fullscreen_flicker_warning_button_wait" tools:ignore="MissingTranslation">Olvad el mielőtt átugrod! (%d)</string>

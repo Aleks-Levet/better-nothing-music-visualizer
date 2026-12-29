@@ -19,7 +19,7 @@
     <string name="show_more_sliders">Afficher plus de réglages…</string>
     <string name="configure">Configurer…</string>
     <string name="done" tools:ignore="MissingTranslation">C\'est bon</string>
-    <string name="overlay_bar_count" tools:ignore="MissingTranslation">Nombre de barres</string>
+
     <string name="gamma_control">Gamma</string>
     <string name="gamma_description">Un gamma élevé accentue le contraste pour un rendu plus percutant, au détriment des détails subtils et de la luminosité globale. Un gamma faible est plus lumineux mais moins contrasté.</string>
     <string name="light_gamma">Gamma :</string>
