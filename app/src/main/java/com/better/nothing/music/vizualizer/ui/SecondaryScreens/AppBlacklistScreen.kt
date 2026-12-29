@@ -205,7 +205,7 @@ internal fun AppBlacklistScreen(
                 ) {
                     IconButton(
                         onClick = onBack,
-                        modifier = Modifier.padding(start = (-12).dp)
+                        modifier = Modifier.offset(x = (-12).dp)
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
