@@ -309,7 +309,7 @@ internal fun SettingsScreen(
             LinkCard(
                 title = stringResource(R.string.idle_breathing_title),
                 subtitle = stringResource(R.string.idle_breathing_desc),
-                icon = Icons.Default.LightbulbCircle,
+                painter = painterResource(R.drawable.ic_qs_tile_idle),
                 onClick = onOpenIdleBreathingSettings,
                 showIndicator = true,
                 trailingContent = {

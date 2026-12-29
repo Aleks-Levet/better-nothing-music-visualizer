@@ -519,7 +519,7 @@ public class IdleBreathingService extends Service {
 
     private synchronized IconCompat getSafeNotificationIcon() {
         if (mNotificationIcon == null) {
-            Drawable drawable = getDrawable(R.drawable.ic_notif_monochrome);
+            Drawable drawable = getDrawable(R.drawable.ic_qs_tile_idle);
             if (drawable == null) {
                 throw new IllegalStateException("Notification icon drawable is missing");
             }
