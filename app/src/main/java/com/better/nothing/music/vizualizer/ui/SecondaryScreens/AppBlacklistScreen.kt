@@ -13,6 +13,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -313,6 +314,7 @@ internal fun AppBlacklistScreen(
                                 title = app.appName,
                                 subtitle = app.packageName,
                                 checked = isSelected,
+                                hasIconContainer = false,
                                 onCheckedChange = { checked ->
                                     selectedPackages = if (checked) {
                                         selectedPackages + app.packageName
@@ -326,14 +328,15 @@ internal fun AppBlacklistScreen(
                                             bitmap = iconBitmap.asImageBitmap(),
                                             contentDescription = null,
                                             modifier = Modifier
-                                                .size(32.dp)
+                                                .size(40.dp)
                                                 .clip(CircleShape)
                                         )
                                     } else {
                                         Box(
                                             modifier = Modifier
                                                 .fillMaxSize()
-                                                .clip(CircleShape),
+                                                .clip(CircleShape)
+                                                .background(MaterialTheme.colorScheme.primaryContainer),
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Text(

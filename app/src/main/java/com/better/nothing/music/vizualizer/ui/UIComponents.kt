@@ -733,6 +733,7 @@ fun FuckingSwitchCard(
     iconContent: (@Composable () -> Unit)? = null,
     enabled: Boolean = true,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    hasIconContainer: Boolean = true,
     content: (@Composable ColumnScope.() -> Unit)? = null
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -806,35 +807,48 @@ fun FuckingSwitchCard(
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 if (icon != null || iconPainter != null || iconBitmap != null || iconContent != null) {
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        shadowElevation = iconSurfaceElevation,
-                        modifier = Modifier.size(40.dp)
-                    ) {
+                    val iconContentComposable: @Composable () -> Unit = {
+                        when {
+                            iconContent != null -> iconContent()
+                            iconBitmap != null -> Image(
+                                bitmap = iconBitmap,
+                                contentDescription = null,
+                                modifier = Modifier.size(28.dp)
+                            )
+                            iconPainter != null -> Image(
+                                painter = iconPainter,
+                                contentDescription = null,
+                                modifier = Modifier.size(28.dp)
+                            )
+                            icon != null -> Icon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                    }
+
+                    if (hasIconContainer) {
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            shadowElevation = iconSurfaceElevation,
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.fillMaxSize()
+                            ) {
+                                iconContentComposable()
+                            }
+                        }
+                    } else {
                         Box(
                             contentAlignment = Alignment.Center,
-                            modifier = Modifier.fillMaxSize()
+                            modifier = Modifier.size(40.dp)
                         ) {
-                            when {
-                                iconContent != null -> iconContent()
-                                iconBitmap != null -> Image(
-                                    bitmap = iconBitmap,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(28.dp)
-                                )
-                                iconPainter != null -> Image(
-                                    painter = iconPainter,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(28.dp)
-                                )
-                                icon != null -> Icon(
-                                    imageVector = icon,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(24.dp)
-                                )
-                            }
+                            iconContentComposable()
                         }
                     }
                 }
