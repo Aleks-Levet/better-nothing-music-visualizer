@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -379,45 +380,46 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                         if (favoritePresets.isEmpty()) {
                             BodyText(stringResource(R.string.milkdrop_no_favorite_presets))
                         } else {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.End,
-                            ) {
-                                FilledTonalButton(
-                                    onClick = {
-                                        try {
-                                            val jsonObject = JSONObject().apply {
-                                                put("favorite_milkdrop_presets", JSONArray(presetManager.getFavoritePresetPathsForExport()))
-                                                put("presets", JSONArray().apply {
-                                                    favoritePresets.forEach { file ->
-                                                        put(JSONObject().apply {
-                                                            put("name", file.name)
-                                                            put("category", presetManager.getCategoryForPreset(file))
-                                                            put("path", presetManager.presetsDir.canonicalFile.toPath().relativize(file.canonicalFile.toPath()).toString())
-                                                        })
-                                                    }
-                                                })
+                            CardHeader(
+                                title = "Favorites List (${favoritePresets.size})",
+                                trailingContent = {
+                                    FilledTonalButton(
+                                        onClick = {
+                                            try {
+                                                val jsonObject = JSONObject().apply {
+                                                    put("favorite_milkdrop_presets", JSONArray(presetManager.getFavoritePresetPathsForExport()))
+                                                    put("presets", JSONArray().apply {
+                                                        favoritePresets.forEach { file ->
+                                                            put(JSONObject().apply {
+                                                                put("name", file.name)
+                                                                put("category", presetManager.getCategoryForPreset(file))
+                                                                put("path", presetManager.presetsDir.canonicalFile.toPath().relativize(file.canonicalFile.toPath()).toString())
+                                                            })
+                                                        }
+                                                    })
+                                                }
+                                                val jsonString = jsonObject.toString(2)
+                                                val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                                    type = "application/json"
+                                                    putExtra(Intent.EXTRA_SUBJECT, "BNMV Favorite MilkDrop Presets")
+                                                    putExtra(Intent.EXTRA_TEXT, jsonString)
+                                                }
+                                                context.startActivity(Intent.createChooser(sendIntent, "Share Favorite Presets JSON"))
+                                            } catch (e: Exception) {
+                                                android.widget.Toast.makeText(context, "Failed to share JSON", android.widget.Toast.LENGTH_SHORT).show()
                                             }
-                                            val jsonString = jsonObject.toString(2)
-                                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                                                type = "application/json"
-                                                putExtra(Intent.EXTRA_SUBJECT, "BNMV Favorite MilkDrop Presets")
-                                                putExtra(Intent.EXTRA_TEXT, jsonString)
-                                            }
-                                            context.startActivity(Intent.createChooser(sendIntent, "Share Favorite Presets JSON"))
-                                        } catch (e: Exception) {
-                                            android.widget.Toast.makeText(context, "Failed to share JSON", android.widget.Toast.LENGTH_SHORT).show()
-                                        }
+                                        },
+                                        colors = ButtonDefaults.filledTonalButtonColors(
+                                            containerColor = MaterialTheme.colorScheme.secondary,
+                                            contentColor = MaterialTheme.colorScheme.onSecondary
+                                        )
+                                    ) {
+                                        Icon(Icons.Default.Share, contentDescription = null)
+                                        Spacer(Modifier.width(8.dp))
+                                        Text(stringResource(R.string.milkdrop_share_json_button))
                                     }
-                                ) {
-                                    Icon(Icons.Default.Share, contentDescription = null)
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(stringResource(R.string.milkdrop_share_json_button))
                                 }
-                            }
-
-                            Spacer(Modifier.height(4.dp))
-                            CardHeader(title = "Favorites List (${favoritePresets.size})")
+                            )
 
                             @OptIn(ExperimentalMaterial3Api::class)
                             val carouselState = rememberCarouselState(itemCount = { favoritePresets.size })

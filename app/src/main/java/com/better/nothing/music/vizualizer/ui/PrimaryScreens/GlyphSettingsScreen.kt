@@ -540,7 +540,7 @@ internal fun GlyphsScreen(
             initialValue = 360f,
             targetValue = 0f,
             animationSpec = infiniteRepeatable(
-                animation = tween(1200, easing = LinearEasing),
+                animation = tween(700, easing = LinearEasing),
                 repeatMode = RepeatMode.Restart
             ),
             label = "syncRotation"
