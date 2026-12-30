@@ -1,9 +1,10 @@
-name: Update zones.config version
+name: Update zones.config version and translations
 
 on:
   push:
     paths:
       - 'zones.config'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -50,17 +51,68 @@ jobs:
           AFTER=$(sha256sum zones.config)
 
           if [ "$BEFORE" = "$AFTER" ]; then
-            echo "No changes made"
-            exit 0
+            echo "No changes made to version"
+          else
+            echo "Updated zones.config version to $VERSION"
           fi
 
-          echo "Updated zones.config version to $VERSION"
+      - name: Generate translation XML files
+        run: |
+          python3 -c "
+          import json, os, re, xml.sax.saxutils as saxutils
+
+          config_path = 'zones.config'
+          output_dirs = [
+              'ZonesDotConfig-translations/values',
+              'ZonesDotConfig-translations'
+          ]
+
+          for d in output_dirs:
+              os.makedirs(d, exist_ok=True)
+
+          with open(config_path, 'r', encoding='utf-8') as f:
+              data = json.load(f)
+
+          xml_lines = ['<?xml version=\"1.0\" encoding=\"utf-8\"?>', '<resources>']
+
+          for key, val in data.items():
+              if isinstance(val, dict) and ('preset_name' in val or 'zones' in val or 'phone_model' in val):
+                  preset_name = val.get('preset_name')
+                  description = val.get('description')
+                  if not preset_name and not description:
+                      continue
+                  
+                  sanitized_key = re.sub(r'[^a-zA-Z0-9_]', '_', key)
+                  
+                  def escape_xml(s):
+                      s = saxutils.escape(s)
+                      s = s.replace(\"'\", \"\\\\'\")
+                      return s
+
+                  if preset_name:
+                      xml_lines.append(f'    <string name=\"preset_{sanitized_key}_name\">{escape_xml(preset_name)}</string>')
+                  if description:
+                      xml_lines.append(f'    <string name=\"preset_{sanitized_key}_description\">{escape_xml(description)}</string>')
+
+          xml_lines.append('</resources>')
+          xml_content = '\n'.join(xml_lines) + '\n'
+
+          for d in output_dirs:
+              with open(os.path.join(d, 'strings.xml'), 'w', encoding='utf-8') as f:
+                  f.write(xml_content)
+
+          print('Generated translation XML successfully.')
+          "
 
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add zones.config
-          git commit -m "Auto-update zones.config version [skip-version]"
+          git add zones.config ZonesDotConfig-translations
+          if git diff --staged --quiet; then
+            echo "No changes to commit"
+            exit 0
+          fi
+          git commit -m "Auto-update zones.config version and translations"
           git push

@@ -1451,6 +1451,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun checkRemoteConfigVersion() {
         if (selectedDevice.value == DeviceProfile.DEVICE_UNKNOWN || !_glyphsEnabled.value) return
         viewModelScope.launch(Dispatchers.IO) {
+            val translationsUpdated = com.better.nothing.music.vizualizer.util.ZonesTranslationManager.updateTranslations(ctx)
+            if (translationsUpdated) {
+                refreshPresetsInternal()
+            }
             var connection: HttpURLConnection? = null
             try {
                 Log.d("MainViewModel", "Checking remote config version...")
@@ -1575,6 +1579,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 val file = File(ctx.filesDir, "zones.config")
                 file.writeText(content)
                 Log.d("MainViewModel", "zones.config updated and saved to ${file.absolutePath}")
+
+                // Update translations from GitHub
+                com.better.nothing.music.vizualizer.util.ZonesTranslationManager.updateTranslations(ctx)
 
                 // Refresh presets (file IO)
                 refreshPresetsInternal()
@@ -3024,6 +3031,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         reloadSettingsFromPreferences(initialLoad = true)
+        viewModelScope.launch(Dispatchers.IO) {
+            val updated = com.better.nothing.music.vizualizer.util.ZonesTranslationManager.updateTranslations(ctx)
+            if (updated) {
+                refreshPresetsInternal()
+            }
+        }
     }
 
     private fun reloadSettingsFromPreferences(initialLoad: Boolean = false) {

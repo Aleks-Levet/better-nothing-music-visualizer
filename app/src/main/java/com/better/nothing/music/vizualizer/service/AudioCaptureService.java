@@ -1013,7 +1013,7 @@ public class AudioCaptureService extends Service {
             if (keys.isEmpty()) {
                 keys = getAllPresetKeys(root);
             }
-            return buildPresetInfos(root, keys);
+            return buildPresetInfos(c, root, keys);
         } catch (Exception e) {
             Log.e(TAG, "Failed to load preset infos", e);
             return Collections.emptyList();
@@ -3194,7 +3194,13 @@ public class AudioCaptureService extends Service {
         JSONObject root = loadZonesConfigRoot(this); JSONObject p = root.optJSONObject(presetKey); if (p == null) throw new JSONException("Preset not found"); JSONArray za = p.optJSONArray("zones"); if (za == null || za.length() == 0) throw new JSONException("No zones");
         double da = p.has("decay-alpha") ? p.optDouble("decay-alpha", 0.8) : root.optDouble("decay-alpha", 0.8);
         da *= mGlyphDecaySpeed;
-        AudioProcessor.ZoneSpec[] zs = parseZoneSpecs(za); return buildVisualizerConfig(presetKey, p.optString("preset_name", presetKey), p.optString("description", presetKey), da, zs);
+        AudioProcessor.ZoneSpec[] zs = parseZoneSpecs(za);
+        Map<String, String> translations = com.better.nothing.music.vizualizer.util.ZonesTranslationManager.getTranslationsMap(this);
+        String defaultName = p.optString("preset_name", presetKey);
+        String defaultDesc = p.optString("description", presetKey);
+        String name = com.better.nothing.music.vizualizer.util.ZonesTranslationManager.getTranslatedPresetName(presetKey, defaultName, translations);
+        String desc = com.better.nothing.music.vizualizer.util.ZonesTranslationManager.getTranslatedPresetDescription(presetKey, defaultDesc, translations);
+        return buildVisualizerConfig(presetKey, name, desc, da, zs);
     }
 
     private AudioProcessor.VisualizerConfig buildVisualizerConfig(String pk, String name, String d, double da, AudioProcessor.ZoneSpec[] zs) {
@@ -3248,7 +3254,21 @@ public class AudioCaptureService extends Service {
     }
     private static String readFully(InputStream is) throws IOException { ByteArrayOutputStream os = new ByteArrayOutputStream(); byte[] buf = new byte[4096]; int r; while ((r = is.read(buf)) != -1) os.write(buf, 0, r); return os.toString("UTF-8"); }
     private static List<String> getAllPresetKeys(JSONObject root) { ArrayList<String> res = new ArrayList<>(); JSONArray names = root.names(); if (names != null) for (int i = 0; i < names.length(); i++) res.add(names.optString(i, "")); Collections.sort(res); return res; }
-    private static List<PresetInfo> buildPresetInfos(JSONObject root, List<String> keys) { ArrayList<PresetInfo> res = new ArrayList<>(); for (String k : keys) { JSONObject p = root.optJSONObject(k); if (p != null) res.add(new PresetInfo(k, p.optString("preset_name", k), p.optString("description", k))); } return res; }
+    private static List<PresetInfo> buildPresetInfos(Context c, JSONObject root, List<String> keys) {
+        Map<String, String> translations = com.better.nothing.music.vizualizer.util.ZonesTranslationManager.getTranslationsMap(c);
+        ArrayList<PresetInfo> res = new ArrayList<>();
+        for (String k : keys) {
+            JSONObject p = root.optJSONObject(k);
+            if (p != null) {
+                String defaultName = p.optString("preset_name", k);
+                String defaultDesc = p.optString("description", k);
+                String name = com.better.nothing.music.vizualizer.util.ZonesTranslationManager.getTranslatedPresetName(k, defaultName, translations);
+                String desc = com.better.nothing.music.vizualizer.util.ZonesTranslationManager.getTranslatedPresetDescription(k, defaultDesc, translations);
+                res.add(new PresetInfo(k, name, desc));
+            }
+        }
+        return res;
+    }
     private static List<String> getPresetKeysForPhoneModel(JSONObject root, String pm) { ArrayList<String> res = new ArrayList<>(); if ("UNKNOWN".equals(pm)) return res; JSONArray names = root.names(); if (names != null) for (int i = 0; i < names.length(); i++) { String k = names.optString(i, ""); JSONObject p = root.optJSONObject(k); if (p != null && pm.equalsIgnoreCase(p.optString("phone_model", ""))) res.add(k); } Collections.sort(res); return res; }
     private static float parseOptionalPercent(JSONArray arr, int idx) { if (idx >= arr.length()) return Float.NaN; Object r = arr.opt(idx); if (r == null || r == JSONObject.NULL) return Float.NaN; try { float v; if (r instanceof Number n) v = n.floatValue(); else { String t = String.valueOf(r).trim(); if (t.endsWith("%")) t = t.substring(0, t.length() - 1).trim(); v = Float.parseFloat(t); } if (v >= 0f && v <= 1f) v *= 100f; return v; } catch (Exception ignored) { return Float.NaN; } }
     private AudioRouteInfo mCurrentAudioRoute = null;
