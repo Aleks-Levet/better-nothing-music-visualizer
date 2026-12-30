@@ -246,8 +246,6 @@ public class AudioCaptureService extends Service {
         boolean wasRunning = sIsRunning;
         sIsRunning = running;
         sIsRunningFlow.setValue(running);
-        requestWidgetRefresh(this);
-        requestTileRefresh(this);
         if (running) {
             IdleBreathingService.requestStop(this);
             acquireStreamingLocks();
@@ -260,6 +258,9 @@ public class AudioCaptureService extends Service {
         if (running) {
             prefs.edit().putString(PREF_KEY_LAST_CAPTURE_SOURCE, mCaptureSource.name()).apply();
         }
+
+        requestWidgetRefresh(this);
+        requestTileRefresh(this);
 
         if (mWorkerHandler != null) {
             if (running && !wasRunning) {

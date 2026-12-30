@@ -172,6 +172,7 @@ public class IdleBreathingService extends Service {
 
     public static void requestStop(Context context) {
         if (sActive) {
+            sActive = false;
             Intent stopIntent = new Intent(context, IdleBreathingService.class).setAction(ACTION_STOP);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(stopIntent);

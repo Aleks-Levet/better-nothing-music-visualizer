@@ -24,6 +24,7 @@ public class VisualizerTileService extends TileService {
         } else {
             refresh(true); // Immediate UI feedback
             IdleBreathingService.requestStop((android.content.Context) this);
+            AudioCaptureService.requestTileRefresh(this);
             unlockAndRun(() -> {
                 Intent i = new Intent(this, TrampolineActivity.class);
                 i.putExtra(AudioCaptureService.EXTRA_START_SOURCE, "viz_started_qs_tile");
