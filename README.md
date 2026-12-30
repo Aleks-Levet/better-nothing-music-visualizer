@@ -1,6 +1,6 @@
 <img src="/Docs/Banners/Banner4.png" alt="Better Nothing Music Visualizer"/>
 
-### An (android) app that not only brings better music visualization on the Glyph interface/matrix of Nothing Phones, but also lets you feel your music through the haptic motor ***AND*** use the flashlight of your phone as a music visualizer!
+### An (Android) app that not only brings better music visualization on the Glyph interface/matrix of Nothing Phones, but also lets you feel your music through the haptic motor ***AND*** use the flashlight of your phone as a music visualizer!
 
 # **Here's the fucking download button, use it!**
 > (if you don't want to read the rest of the readme)
@@ -10,7 +10,7 @@
   src="https://img.shields.io/github/downloads/Aleks-Levet/better-nothing-music-visualizer/total?style=for-the-badge&logo=github&label=Devices%20made%20better:&color=ff0000&labelColor=000000"
   style="height:40px;">
 
-This android app grabs the live audio stream from your device using sources such as **Media Projection**, your **microphone**, the classic *Android Visualizer audio stream (not recommended)*, or another device running the same app, and processes it directly into the glyphs, the haptic motor, or your flashlight. This means you can visualize music from **Spotify, YouTube Music**, and basically any other app! It can even work on games, and also you can use the microphone to visualize music that others play, especially at a party!
+This Android app grabs the live audio stream from your device using sources such as **Media Projection**, your **microphone**, the classic *Android Visualizer audio stream (not recommended)*, or another device running the same app, and processes it directly into the glyphs, the haptic motor, or your flashlight. This means you can visualize music from **Spotify, YouTube Music**, and basically any other app! It can even work on games, and also you can use the microphone to visualize music that others play, especially at a party!
 
    
 ## 💬 Join Our Discord Server
@@ -31,39 +31,39 @@ The PC version of BNMV is a companion audio streamer for Windows and Linux. It c
 - [**Linux PC setup and usage guide**](Linux2BNMV/README.md)
 
 <details>
-<summary><h1><b>Glyph Visualisation</b></h1>  <h2>(Click here to see more if you have a nothing phone)</h2></summary>
+<summary><h1><b>Glyph Visualisation</b></h1>  <h2>(Click here to see more if you have a Nothing Phone)</h2></summary>
   
 ## <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Smilies/Thinking%20Face.png" alt="Thinking Face" width="25" height="25" /> Why does this exist?
-For a lot of people (including me), the *stock Glyph Music Visualiastion provided by Nothing* feels random.  
+For a lot of people (including me), the *stock Glyph Music Visualisation provided by Nothing* feels random.  
 Even if it technically isn’t, the visual response to music just isn’t very obvious. On top of that, the feature isn’t really using the full potential of the Glyph Interface. So that’s why I made my own music visualizer.
 
 ## <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/2696_fe0f/512.gif" alt="⚖" width="32" height="32"> Stock vs Better Music Visualizer
 | Feature | Nothing Stock | **Better Music Visualizer** |
 | :--- | :--- | :--- |
 | **Light levels** | ~2-bit depth (3 light levels) | **12-bit depth (4096 light levels)** |
-| **Frame Rate** | 20 FPS *(limited by the android vizualiser api)*| **60 FPS** |
-| **Precision** | Feels random, it's hard to acually see how it's synced | **Uses FFT analysis to precisely determine the intensity of each light** |
+| **Frame Rate** | 20 FPS *(limited by the Android visualizer API)*| **60 FPS** |
+| **Precision** | Feels random, it's hard to actually see how it's synced | **Uses FFT analysis to precisely determine the intensity of each light** |
 | **Zones** | Standard, full physical glyphs are used | **Each glyph segment and sub-zone is used and controlled independently** |
 | **Visualisation method** | Real-time only | **Realtime with down to 20ms latency, or pre-processed audio files** |
 
 **Currently these Nothing Phone models are supported:**
-- Nothing phone (1)
-- Nothing phone (2)
-- Nothing phone (2a)
-- Nothing phone (2a plus)
-- Nothing phone (3a)
-- Nothing phone (3a pro)
-- Nothing phone (3) 
+- Nothing Phone (1)
+- Nothing Phone (2)
+- Nothing Phone (2a)
+- Nothing Phone (2a) Plus
+- Nothing Phone (3a)
+- Nothing Phone (3a) Pro
+- Nothing Phone (3) 
 - Nothing Phone (4a)
 - Nothing Phone (4b)
-- Nothing Phone (4a pro)
-  Basically everything except *3a lite*, because nothing didn't provide an sdk for it. 
+- Nothing Phone (4a) Pro
+  Basically everything except *(3a) Lite*, because Nothing didn't provide an SDK for it. 
 
-**Keep in mind that every android phone is compatible with the haptic, on-screen and flashlight visualizations.**
+**Keep in mind that every Android phone is compatible with the haptic, on-screen and flashlight visualizations.**
 
 ## How it works (technically)
   
-- **Deterministic**: BNMV is fully **deterministic**. Unlike the stock implementation *(or the copycat ai slop third party apps that copy our thing)* that can feel semi-random, our visualizer uses direct mathematical analysis of the audio stream to ensure every light corresponds exactly to a frequency range. This means that *if you keep the same settings*, **the same song will result in the same light pattern.**
+- **Deterministic**: BNMV is fully **deterministic**. Unlike the stock implementation *(or the copycat AI slop third party apps that copy our thing)* that can feel semi-random, our visualizer uses direct mathematical analysis of the audio stream to ensure every light corresponds exactly to a frequency range. This means that *if you keep the same settings*, **the same song will result in the same light pattern.**
 - A high quality audio stream is captured through the source you select
 - **FFT (Fast Fourier Transform)** is used to analyze frequencies in a **20 ms window** for each **16.666 ms frame** (60 FPS), making the visualization more accurate
 - For the Glyph Visualization:
@@ -74,14 +74,14 @@ Even if it technically isn’t, the visual response to music just isn’t very o
 - Then it's ready to be displayed on the glyphs!
 - For the haptic and the flashlight "visualisation":
   - Either the amplitude of the bass frequency is used to determine the brightness of the flashlight or the amplitude of the vibration motor
-  - Or the derivative of the amplitude of the bass frequancies is used to detect beats, which trigger a pre-processed pattern on either the haptic motor or the flashlight.
+  - Or the derivative of the amplitude of the bass frequencies is used to detect beats, which trigger a pre-processed pattern on either the haptic motor or the flashlight.
 
 ## 🛠️ Presets (for glyph visualization)
 The visualizer's behavior, from frequency ranges to animation smoothing, is entirely controlled by the `zones.config` file. Whether you want to tweak existing presets or add support for a new phone model, you can find everything you need in our configuration guide.
 ### 📖 [**Detailed zones.config Documentation**](Docs/ZONES_CONFIG.md)
 
-## 📖 How to use the python script? (old way to sync music to the Glyphs of Nothing Phones)
-We made a detailed wiki page which explains the installation, usage, configuration files in detail and a troubleshooting section. You can also find out how to make new presets(not yet tho). [Just click here to see how to use **musicViz.py** as a python script](https://github.com/Aleks-Levet/better-nothing-music-visualizer/wiki/). You know what's cool? You can convert an unlimited number of files in bulk without any trouble!
+## 📖 How to use the Python script? (old way to sync music to the Glyphs of Nothing Phones)
+We made a detailed wiki page which explains the installation, usage, configuration files in detail and a troubleshooting section. You can also find out how to make new presets (not yet tho). [Just click here to see how to use **musicViz.py** as a Python script](https://github.com/Aleks-Levet/better-nothing-music-visualizer/wiki/). You know what's cool? You can convert an unlimited number of files in bulk without any trouble!
 
 </details>
 
@@ -131,8 +131,8 @@ Uhh some screenshots are from future releases of the app that my testers already
 
 ## <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Hand%20gestures/Handshake.png" alt="Handshake" width="25" height="25" /> Join our community
 You want to talk or discuss? *Bugs, feature requests?* 
-- [**Feel free to jump in and join us in the official discord thread in the Nothing server!**](https://discord.com/channels/930878214237200394/1434923843239280743)
-- Or join our discord server! *(Click below)*
+- [**Feel free to jump in and join us in the official Discord thread in the Nothing server!**](https://discord.com/channels/930878214237200394/1434923843239280743)
+- Or join our Discord server! *(Click below)*
 
 [![Discord Server](https://discord.com/api/guilds/1509496060094054531/widget.png?style=banner3)](https://discord.gg/h7DYNttc8K)
 
@@ -216,7 +216,7 @@ https://www.virustotal.com/gui/url/c92c1ff82b56eb60bfd1e159592d09f949f0ea2d195e0
     </td>
     <td>
       <strong>Made the first version of the app</strong><br/>
-      Implemented the real-time music streaming and began the first versions of the android app before leaving the team.
+      Implemented the real-time music streaming and began the first versions of the Android app before leaving the team.
     </td>
   </tr>
       <tr>
