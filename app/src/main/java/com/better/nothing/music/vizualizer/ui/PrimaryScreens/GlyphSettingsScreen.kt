@@ -537,8 +537,8 @@ internal fun GlyphsScreen(
 
         val infiniteTransition = rememberInfiniteTransition(label = "configSpin")
         val syncRotation by infiniteTransition.animateFloat(
-            initialValue = 0f,
-            targetValue = 360f,
+            initialValue = 360f,
+            targetValue = 0f,
             animationSpec = infiniteRepeatable(
                 animation = tween(1200, easing = LinearEasing),
                 repeatMode = RepeatMode.Restart
