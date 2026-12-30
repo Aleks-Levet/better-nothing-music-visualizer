@@ -114,19 +114,23 @@ object ZonesTranslationManager {
         val candidates = mutableListOf<String>()
 
         if (script.isNotEmpty()) {
-            candidates.add("$baseUrl/values-b+$lang+$script/strings.xml")
+            candidates.add("$baseUrl/values-b+$lang+$script/preset_strings.xml")
         }
         if (country.isNotEmpty()) {
-            candidates.add("$baseUrl/values-$lang-r$country/strings.xml")
-            candidates.add("$baseUrl/values-$lang-$country/strings.xml")
-            candidates.add("$baseUrl/$lang-$country/strings.xml")
-            candidates.add("$baseUrl/strings-$lang-$country.xml")
+            candidates.add("$baseUrl/values-$lang-r$country/preset_strings.xml")
+            candidates.add("$baseUrl/values-$lang-$country/preset_strings.xml")
+            candidates.add("$baseUrl/$lang-$country/preset_strings.xml")
+            candidates.add("$baseUrl/preset_strings-$lang-$country.xml")
             candidates.add("$baseUrl/$lang-$country.xml")
         }
+        candidates.add("$baseUrl/values-$lang/preset_strings.xml")
+        candidates.add("$baseUrl/$lang/preset_strings.xml")
+        candidates.add("$baseUrl/preset_strings-$lang.xml")
+        candidates.add("$baseUrl/$lang.xml")
+
+        // Fallbacks
         candidates.add("$baseUrl/values-$lang/strings.xml")
         candidates.add("$baseUrl/$lang/strings.xml")
-        candidates.add("$baseUrl/strings-$lang.xml")
-        candidates.add("$baseUrl/$lang.xml")
 
         return candidates.distinct()
     }

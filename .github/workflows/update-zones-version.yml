@@ -98,10 +98,10 @@ jobs:
           xml_content = '\n'.join(xml_lines) + '\n'
 
           for d in output_dirs:
-              with open(os.path.join(d, 'strings.xml'), 'w', encoding='utf-8') as f:
+              with open(os.path.join(d, 'preset_strings.xml'), 'w', encoding='utf-8') as f:
                   f.write(xml_content)
 
-          print('Generated translation XML successfully.')
+          print('Generated preset_strings.xml successfully.')
           "
 
       - name: Commit and push

@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Audio Screen -->
+<resources xmlns:ns0="http://schemas.android.com/tools">
     <string name="audio_warning_vizualizer">تنويه: يستخدم هذا المصدر بث الصوت المرئي القياسي الخاص بنظام Android. جودته منخفضة وقد يؤدي إلى نتائج غير مرضية.</string>
     <string name="auto_memorize_device">حفظ الجهاز تلقائيًا</string>
     <string name="saving_latency_for">جارٍ حفظ زمن التأخير لـ: %s</string>
     <string name="internal_speaker">مكبر الصوت الداخلي</string>
     <string name="manual_mode_global_latency">الوضع اليدوي (زمن استجابة عام)</string>
     <string name="latency_compensation">تعويض زمن التأخير</string>
-
-    <!-- Glyph Screen -->
     <string name="glyph_controls">عناصر تحكم Glyph</string>
     <string name="glyph_brightness">سطوع Glyph:</string>
     <string name="threshold_label">الحد:</string>
@@ -18,23 +15,17 @@
     <string name="speed_description">يتحكم في سرعة تلاشي Glyph بعد ذروة الصوت. السرعة الأعلى تؤدي إلى تصوير مرئي تفاعلي وحاد.</string>
     <string name="show_more_sliders">إظهار المزيد من التحكمات…</string>
     <string name="configure">ضبط...</string>
-    <string name="done" tools:ignore="MissingTranslation">تم</string>
-
-
+    <string name="done" ns0:ignore="MissingTranslation">تم</string>
     <string name="gamma_description">القيمة الأعلى لجاما تمنح مظهرًا أكثر حدة، لكن بتفاصيل أقل دقة وسطوع إجمالي أقل. أما القيمة الأدنى فهي أكثر سطوعًا وأقل حدة.</string>
     <string name="light_gamma">جاما الإضاءة:</string>
     <string name="visualizer_presets">الإعدادات المسبقة للمصور المرئي</string>
-
     <string name="preset_description">الوصف</string>
-    <!-- Settings Screen -->
     <string name="app_theme">مظهر التطبيق</string>
-    <string name="about_permissions_title" tools:ignore="MissingTranslation">الأذونات والوصول الخاص</string>
-    <string name="about_permissions_summary" tools:ignore="MissingTranslation">BNMV uses the following access for its features. Optional access is used only when you enable the related feature.\n\n- Media Projection and microphone: Analyze system audio or microphone input in real time for the visualizer. The app does not record your screen. Audio is processed for visualization; if you enable network broadcast, visualization data is sent to connected BNMV devices on your local network.\n\n- Notification access: Read currently playing media details and artwork to provide album-art-based colors. It is not needed for a manually selected color.\n\n- Display over other apps and Usage Access: Show optional visualizer overlays and, if you configure the app blacklist, hide those overlays while selected apps are in use.\n\n- Camera: Control the camera flashlight for the optional flashlight visualizer; BNMV does not use this feature to take photos or videos.\n\n- Network and Bluetooth: Check for updates and configuration, use optional BNMV device synchronization, and identify audio routes for latency settings. Firebase Analytics is also included in the app.\n\n- Install packages: The in-app updater downloads an update after you request it and hands it to Android\'s package installer, which applies the system\'s installation flow.\n\n- Shizuku (optional): The Audio Setup option can change Android\'s PROJECT_MEDIA AppOp to suppress the Media Projection confirmation prompt. This is a device setting change performed only when you choose that option.\n\n- Foreground service and wake lock: Keep an active visualization or idle Glyph animation running while the screen is off, with an ongoing notification.\n\nOn supported rooted installations, the separate root-module setup grants privileged audio-routing access for direct system-audio capture.</string>
-    <string name="settings_subtitle_appearance" tools:ignore="MissingTranslation">تخصيص المظهر</string>
-    <string name="settings_subtitle_notification_buttons" tools:ignore="MissingTranslation">تخصيص أزرار الإشعار</string>
+    <string name="about_permissions_title" ns0:ignore="MissingTranslation">الأذونات والوصول الخاص</string>
+    <string name="about_permissions_summary" ns0:ignore="MissingTranslation">BNMV uses the following access for its features. Optional access is used only when you enable the related feature.\n\n- Media Projection and microphone: Analyze system audio or microphone input in real time for the visualizer. The app does not record your screen. Audio is processed for visualization; if you enable network broadcast, visualization data is sent to connected BNMV devices on your local network.\n\n- Notification access: Read currently playing media details and artwork to provide album-art-based colors. It is not needed for a manually selected color.\n\n- Display over other apps and Usage Access: Show optional visualizer overlays and, if you configure the app blacklist, hide those overlays while selected apps are in use.\n\n- Camera: Control the camera flashlight for the optional flashlight visualizer; BNMV does not use this feature to take photos or videos.\n\n- Network and Bluetooth: Check for updates and configuration, use optional BNMV device synchronization, and identify audio routes for latency settings. Firebase Analytics is also included in the app.\n\n- Install packages: The in-app updater downloads an update after you request it and hands it to Android\'s package installer, which applies the system\'s installation flow.\n\n- Shizuku (optional): The Audio Setup option can change Android\'s PROJECT_MEDIA AppOp to suppress the Media Projection confirmation prompt. This is a device setting change performed only when you choose that option.\n\n- Foreground service and wake lock: Keep an active visualization or idle Glyph animation running while the screen is off, with an ongoing notification.\n\nOn supported rooted installations, the separate root-module setup grants privileged audio-routing access for direct system-audio capture.</string>
+    <string name="settings_subtitle_appearance" ns0:ignore="MissingTranslation">تخصيص المظهر</string>
+    <string name="settings_subtitle_notification_buttons" ns0:ignore="MissingTranslation">تخصيص أزرار الإشعار</string>
     <string name="theme_normal">الافتراضي</string>
-
-    <!-- Haptics Screen -->
     <string name="haptics_header">عناصر تحكم الاهتزاز</string>
     <string name="haptics_mode_label">وضع محرك الاهتزاز</string>
     <string name="haptics_mode_bass">ارتفاع الصوت</string>
@@ -44,18 +35,13 @@
     <string name="haptics_amplitude_label1">شدة الاهتزاز: %.1fx</string>
     <string name="haptics_audio_gain_label">كسب الصوت: %.1fx</string>
     <string name="haptics_gamma_label">جاما: %.1f</string>
-
     <string name="haptics_speed_label">السرعة: %.1f</string>
     <string name="haptics_sensitivity_label">الحساسية: %.1f</string>
-
-
     <string name="haptics_duration_label">المدة: %d ms</string>
     <string name="h_beat_engine_mode_label">المظهر:</string>
     <string name="beat_engine_smooth">تلاشي سلس</string>
     <string name="beat_engine_short">نبض قصير</string>
-    <!-- Audio Processing -->
     <string name="mic_mode">وضع الميكروفون</string>
-
     <string name="mic_mode_mic">مايكروفون</string>
     <string name="mic_mode_mic_desc">وضع الميكروفون الافتراضي لـAndroid</string>
     <string name="mic_mode_voice_comm">التواصل الصوتي</string>
@@ -68,7 +54,6 @@
     <string name="mic_mode_unprocessed_desc">UNPROCESSED: الصوت الغير معالج من المايكروفون مباشرةً. تحكم سيء لارتفاع الصوت وبدون إلغاء ضجيج. أفضل اختيار للتصوير المرئي الدقيق للموسيقى.</string>
     <string name="mic_mode_camcorder">الكاميرا</string>
     <string name="mic_mode_camcorder_desc">CAMCORDER: يتضمن ضبطًا مختلفًا للصوت الموجه.</string>
-    <!-- Flashlight Screen -->
     <string name="flashlight_header">مصور الكشاف المرئي</string>
     <string name="flashlight_mode_label">وضع محرك الكشاف</string>
     <string name="flashlight_mode_amplitude">شدة الصوت</string>
@@ -80,32 +65,21 @@
     <string name="flashlight_threshold_desc">إذا كان مصباحك اليدوي يحتوي على مستوى واحد فقط، فإن هذا يشغّله ويطفئه.</string>
     <string name="flashlight_beat_sensitivity_label">حساسية الإيقاع: %.1f</string>
     <string name="flashlight_beat_sensitivity_desc">القيم الأعلى تتجاهل الإشارات الانتقالية الأضعف.</string>
-
     <string name="flashlight_monitor_label">مراقبة الكشاف</string>
-
     <string name="flashlight_duration_desc">مدة النبض بالمللي ثانية.</string>
-
-
-
     <string name="developer_mode">محاكاة الجهاز...</string>
     <string name="spoof_device_description">يجبر التطبيق على التصرف كما لو كان يعمل على الجهاز المحدد.</string>
-
     <string name="idle_breathing_title">التنفّس عند الخمول</string>
     <string name="idle_breathing_tile_desc">أضف واستخدم مربع الإعداد السريع لبدء وإيقاف النمط المتحرك بشكل أسرع عندما يتوقف BNMV. اضغط هنا لإضافة مربع الإعداد السريع.</string>
     <string name="start_visualizer">بدء</string>
     <string name="stop_visualizer">إيقاف</string>
     <string name="glyph_no_config">لم يتم تحميل أي إعداد. يُرجى التحقق من التحديثات في الإعدادات لتنزيل أحدث الإعدادات المسبقة للمصور المرئي.</string>
-    <!-- About Screen -->
     <string name="about_title">معلومات التطبيق والتحديثات</string>
     <string name="github_repository">مستودع GitHub</string>
     <string name="version_info">الإصدار: %1$s (%2$d)</string>
-
-
     <string name="credits">شكر وتقدير</string>
-
     <string name="discord_server">مجتمع Discord</string>
     <string name="discord_long_press_desc">اضغط مطولاً إذا لا تملك Discord</string>
-    <!-- Capture Source Labels -->
     <string name="capture_media_projection">MediaProjection\n(الافتراضي، الأفضل)</string>
     <string name="capture_root">الصوت عن طريق مستخدم الجذر\n(يتطلب صلاحية كبيرة، الأفضل)</string>
     <string name="capture_microphone">الميكروفون</string>
@@ -126,23 +100,18 @@
     <string name="idle_pattern_heartbeat">نبضة قلب</string>
     <string name="idle_pattern_orbit">مدار</string>
     <string name="idle_pattern_rain">مطر</string>
-    <string name="idle_pulse_brightness">سطوع النبض: %d%%</string>
+    <string name="idle_pulse_brightness">Glyph Brightness: %d%%</string>
     <string name="idle_background_brightness">سطوع الخلفية: %d%%</string>
     <string name="idle_animation_speed">سرعة الحركة: %.1fx</string>
-
     <string name="back">رجوع</string>
-
     <string name="clear">مسح</string>
     <string name="sync_ui_to_beat">مزامنة الواجهة مع الإيقاع</string>
     <string name="alternate_glyph_viz">مصور Glyph بديل</string>
-
-    <string name="navbarviz" tools:ignore="MissingTranslation">شريط التنقل</string>
+    <string name="navbarviz" ns0:ignore="MissingTranslation">شريط التنقل</string>
     <string name="overlays">التراكبات</string>
-
-    <string name="hq_audio" tools:ignore="MissingTranslation">صوت عالي الجودة</string>
-    <string name="hq_background_noise" tools:ignore="MissingTranslation">ضوضاء الخلفية (خبير)</string>
-    <string name="hq_punchiness" tools:ignore="MissingTranslation">Punchiness (expert)</string>
-
+    <string name="hq_audio" ns0:ignore="MissingTranslation">صوت عالي الجودة</string>
+    <string name="hq_background_noise" ns0:ignore="MissingTranslation">ضوضاء الخلفية (خبير)</string>
+    <string name="hq_punchiness" ns0:ignore="MissingTranslation">Punchiness (expert)</string>
     <string name="style_bars">أشرطة</string>
     <string name="style_rounded_bars">مستديرة</string>
     <string name="style_glow">توهج</string>
@@ -154,12 +123,7 @@
     <string name="lens_max_height">أقصى ارتفاع للشريط</string>
     <string name="lens_bar_count">عدد الأشرطة</string>
     <string name="overlay_width">عرض التراكب</string>
-
-
-
-
     <string name="vertical_position">الموضع الرأسي</string>
-    <!-- Auth (don't hack pls) -->
     <string name="tab_glyphs">Glyph</string>
     <string name="tab_visuals">المرئيات</string>
     <string name="tab_haptics">الاهتزاز</string>
@@ -169,9 +133,7 @@
     <string name="haptics_disabled">الاهتزاز مطفأ</string>
     <string name="flashlight_disabled">الكشاف مطفأ</string>
     <string name="feature_disabled">هذه الميزة مطفأة</string>
-
     <string name="audio_permission_required">إذن تسجيل الصوت مطلوب</string>
-
     <string name="overlay_permission_denied">تم رفض إذن التراكب</string>
     <string name="config_update_success">تم تحديث zones.config بنجاح</string>
     <string name="config_import_success">تم استيراد zones.config بنجاح</string>
@@ -179,21 +141,18 @@
     <string name="config_download_error">فشل التنزيل: %d</string>
     <string name="config_error_updating">خطأ في التحديث: %s</string>
     <string name="config_error_importing">خطأ في الاستيراد: %s</string>
-    <!-- License Screen -->
     <string name="license_title">الترخيص</string>
     <string name="license_agreement">اتفاقية الترخيص</string>
     <string name="read_license">قراءة ترخيص البرنامج</string>
     <string name="failed_load_license">فشل تحميل الترخيص الحالي.</string>
     <string name="retry">أعد المحاولة</string>
-    <!-- Audio Discovery -->
     <string name="connect_to_device">الاتصال بجهاز</string>
     <string name="no_devices_found">لم يتم العثور على أية أجهزة على شبكة Wi-Fi.</string>
     <string name="search_again">ابحث مجددًا</string>
-    <!-- MainViewModel Toasts & Status -->
     <string name="download_failed_http">فشل التنزيل: HTTP %d</string>
     <string name="download_error">خطأ أثناء التنزيل: %s</string>
     <string name="installation_failed">فشل التثبيت: %s</string>
-    <string name="apk_verification_failed" tools:ignore="MissingTranslation">فشل التحقق من APK: حزمة غير صالحة أو توقيع غير مطابق</string>
+    <string name="apk_verification_failed" ns0:ignore="MissingTranslation">فشل التحقق من APK: حزمة غير صالحة أو توقيع غير مطابق</string>
     <string name="license_load_error">فشل تحميل الترخيص: %d</string>
     <string name="unknown_error">خطأ غير معروف</string>
     <string name="update_checking">جارٍ التحقق من التحديثات…</string>
@@ -201,13 +160,10 @@
     <string name="update_uptodate">لديك بالفعل أحدث إصدار</string>
     <string name="update_error">خطأ: %s</string>
     <string name="check_software_updates">التحقق من وجود تحديثات</string>
-    <!-- Tile Service -->
     <string name="tile_running">قيد التشغيل</string>
     <string name="tile_subtitle_default">مصور موسيقى Nothing المحسّن</string>
-    <!-- Feature Monitors -->
     <string name="haptic_monito">مراقب الاهتزاز</string>
     <string name="flashlight_level_stats">المستوى: %1$d / %2$d</string>
-    <!-- Visuals Options -->
     <string name="top_edge_overlay">تراكب الحافة العلوية</string>
     <string name="bottom_edge_overlay">تراكب الحافة السفلية</string>
     <string name="edge_visualizer">حواف الشاشة</string>
@@ -215,24 +171,23 @@
     <string name="top_edge_segment">خط الحافة العلوية</string>
     <string name="bottom_edge_segment">خط الحافة السفلية</string>
     <string name="screen_corner_radius">نصف قطر زاوية الشاشة</string>
-
-
     <string name="x_position">الموقع الأفقي</string>
     <string name="y_position">الموقع الرأسي</string>
     <string name="bar_height">ارتفاع الشريط</string>
     <string name="emulate_hdr_title">محاكاة HDR (OLED)</string>
     <string name="emulate_hdr_description">يعتم الشاشة لجعل المصور المرئي أكثر سطوعًا من الشاشة (تمامًا كما يفعل HDR عادةً). يعمل بشكل أفضل على شاشات OLED.</string>
     <string name="hdr_intensity">شدة HDR</string>
-    <!-- Settings Extra -->
     <string name="vizualizer_stats">إحصائيات المصور المرئي</string>
-    <string name="vizualizer_stats_subtitle" tools:ignore="MissingTranslation">انظر إلى استخدامك لـBNMV</string>
+    <string name="vizualizer_stats_subtitle" ns0:ignore="MissingTranslation">انظر إلى استخدامك لـBNMV</string>
     <string name="tablet_width_title">عرض علامة التبويب على الجهاز اللوحي</string>
-    <!-- Notification Extra -->
-
+    <string name="notification_channel_audio_capture_name" ns0:ignore="MissingTranslation">Music Visualizer Service</string>
+    <string name="notification_channel_audio_capture_desc" ns0:ignore="MissingTranslation">Foreground service notification for active music visualization</string>
+    <string name="notification_channel_idle_breathing_name" ns0:ignore="MissingTranslation">Idle Breathing Service</string>
+    <string name="notification_channel_idle_breathing_desc" ns0:ignore="MissingTranslation">Foreground service notification for active idle breathing animations</string>
     <string name="notification_title">مصور موسيقى Nothing المحسّن</string>
-    <string name="notification_swipe_away_1" tools:ignore="MissingTranslation"> (لم محوتني؟؟؟)</string>
-    <string name="notification_swipe_away_2" tools:ignore="MissingTranslation"> (لا تمحني!!)</string>
-    <string name="notification_swipe_away_3" tools:ignore="MissingTranslation"> (لا من فضلك أبقني لا تمح هذا الإشعار 🥺)</string>
+    <string name="notification_swipe_away_1" ns0:ignore="MissingTranslation"> (لم محوتني؟؟؟)</string>
+    <string name="notification_swipe_away_2" ns0:ignore="MissingTranslation"> (لا تمحني!!)</string>
+    <string name="notification_swipe_away_3" ns0:ignore="MissingTranslation"> (لا من فضلك أبقني لا تمح هذا الإشعار 🥺)</string>
     <string name="notification_action_glyphs">Glyphs</string>
     <string name="notification_action_haptics">الاهتزاز</string>
     <string name="notification_action_flash">الكشاف</string>
@@ -240,12 +195,9 @@
     <string name="notification_action_previous">السابق</string>
     <string name="notification_action_next">التالي</string>
     <string name="idle_breathing_action_stop">إيقاف</string>
-    <!-- Device Names -->
     <string name="device_unknown">جهاز غير معروف</string>
-    <!-- Stats Screen -->
     <string name="usage_stats">إحصائيات الاستخدام</string>
     <string name="total_visualization_time">إجمالي وقت التصوير المرئي</string>
-
     <string name="active_music">الموسيقى النشطة</string>
     <string name="idle_pulse">الخمول</string>
     <string name="feature_breakdown">تفاصيل المزايا</string>
@@ -255,24 +207,19 @@
     <string name="broadcasting_stat">جارٍ البث</string>
     <string name="overlay_stat">التراكبات</string>
     <string name="total_active_use">إجمالي الاستخدام النشط</string>
-
-
-
-
-
-    <string name="backup_restore_title" tools:ignore="MissingTranslation">النسخ الاحتياطي والاستعادة</string>
-    <string name="backup_restore_subtitle" tools:ignore="MissingTranslation">حفظ أو استعادة إعدادات التطبيق الخاصة بك</string>
-    <string name="backup_restore_description" tools:ignore="MissingTranslation">The backup contains usage statistics, all app settings, and favorited Milkdrop presets.</string>
-    <string name="backup_export_button" tools:ignore="MissingTranslation">تصدير النسخة الاحتياطية</string>
-    <string name="backup_import_button" tools:ignore="MissingTranslation">استيراد النسخة الاحتياطية</string>
-    <string name="backup_export_error" tools:ignore="MissingTranslation">فشل تصدير النسخة الاحتياطية</string>
-    <string name="backup_import_success" tools:ignore="MissingTranslation">تم استيراد النسخة الاحتياطية بنجاح</string>
-    <string name="backup_import_error" tools:ignore="MissingTranslation">فشل استيراد النسخة الاحتياطية</string>
-    <string name="backup_creation_error" tools:ignore="MissingTranslation">تعذر إنشاء نسخة احتياطية</string>
-    <string name="backup_destination_error" tools:ignore="MissingTranslation">تعذر فتح وجهة النسخة الاحتياطية</string>
-    <string name="backup_source_error" tools:ignore="MissingTranslation">تعذر فتح ملف النسخة الاحتياطية</string>
-    <string name="backup_unsupported_setting_value" tools:ignore="MissingTranslation">قيمة إعداد غير مدعومة في النسخة الاحتياطية</string>
-    <!-- Glyphs Screen Extra -->
+    <string name="backup_restore_title" ns0:ignore="MissingTranslation">النسخ الاحتياطي والاستعادة</string>
+    <string name="backup_restore_subtitle" ns0:ignore="MissingTranslation">حفظ أو استعادة إعدادات التطبيق الخاصة بك</string>
+    <string name="backup_restore_description" ns0:ignore="MissingTranslation">The backup contains usage statistics, all app settings, and favorited Milkdrop presets.</string>
+    <string name="backup_export_button" ns0:ignore="MissingTranslation">تصدير النسخة الاحتياطية</string>
+    <string name="backup_import_button" ns0:ignore="MissingTranslation">استيراد النسخة الاحتياطية</string>
+    <string name="backup_export_success" ns0:ignore="MissingTranslation">Backup exported successfully</string>
+    <string name="backup_export_error" ns0:ignore="MissingTranslation">فشل تصدير النسخة الاحتياطية</string>
+    <string name="backup_import_success" ns0:ignore="MissingTranslation">تم استيراد النسخة الاحتياطية بنجاح</string>
+    <string name="backup_import_error" ns0:ignore="MissingTranslation">فشل استيراد النسخة الاحتياطية</string>
+    <string name="backup_creation_error" ns0:ignore="MissingTranslation">تعذر إنشاء نسخة احتياطية</string>
+    <string name="backup_destination_error" ns0:ignore="MissingTranslation">تعذر فتح وجهة النسخة الاحتياطية</string>
+    <string name="backup_source_error" ns0:ignore="MissingTranslation">تعذر فتح ملف النسخة الاحتياطية</string>
+    <string name="backup_unsupported_setting_value" ns0:ignore="MissingTranslation">قيمة إعداد غير مدعومة في النسخة الاحتياطية</string>
     <string name="visualizer_configuration">تكوين المصور المرئي</string>
     <string name="config_description">يحدد ملف zones.config كيفية ربط الترددات المختلفة بمصابيح LED الخاصة بـGlyph. التحديث من GitHub يضمن دعم الأجهزة والإعدادات المسبقة الجديدة.</string>
     <string name="up_to_date">أحدث إصدار</string>
@@ -280,17 +227,14 @@
     <string name="local_config">محلي</string>
     <string name="show_gamma_info">عرض معلومات غاما</string>
     <string name="check_github">زيارة GitHub</string>
-    <!-- About Screen Extra -->
     <string name="view_source_contributions">عرض المصدر والمساهمات</string>
     <string name="software_update">تحديث البرنامج</string>
     <string name="update_label">تحديث</string>
-    <!-- Audio Service -->
     <string name="audio_route_none">لا شيء</string>
     <string name="output_selection">مخارج المصور المرئي:</string>
     <string name="select_capture_source">مصدر الصوت :</string>
     <string name="broadcast_switch">تمكين بث BNMV…</string>
     <string name="broadcast_card_description">الأجهزة الأخرى التي تم تثبيت BNMV عليها ستكون قادرة على الاتصال بجهازك للحصول على تجربة أفضل</string>
-    <!-- Audio Help Guides -->
     <string name="help_source_intro">اختر مكان التقاط الصوت للتصوير المرئي:</string>
     <string name="help_source_internal_title">عرض الوسائط</string>
     <string name="help_source_internal_desc">يلتقط الصوت عالي الجودة مباشرة من تطبيقاتك. نافذة \"مشاركة الشاشة\" هو ما يحتاج إليه Android للسماح بالتقاط الصوت بواسطة BNMV. يمكن تجاوزها باستخدام Shizuku (لا يتطلب مستخدم الجذر). لا يسجل شاشتك ويحافظ على البطارية. </string>
@@ -306,8 +250,6 @@
     <string name="help_output_haptics_desc">يشعرك بالموسيقى عن طريق محرك الاهتزاز.</string>
     <string name="help_output_flash_desc">ينبض ضوء الكشاف مع الإيقاع.</string>
     <string name="help_output_overlays_desc">يفعل المرئيات والتراكبات على الشاشة.</string>
-
-
     <string name="help_sync_title">الاتصال بجهاز آخر:</string>
     <string name="help_sync_step1">١. فعل \"السماح للأجهزة الأخرى بالاتصال بك\" على الجهاز المشغل للموسيقى (المصدر).</string>
     <string name="help_sync_step2">٢. على هذا الجهاز، اختر \"جهاز أو تطبيق آخر…\" كمصدر الصوت ثم اختر الجهاز المصدر من القائمة.</string>
@@ -315,21 +257,15 @@
     <string name="select_language">اختر اللغة</string>
     <string name="widget_m3_description">الأداة المصغرة للتصوير المرئي بتصميم Material 3 (نهار/ليل)</string>
     <string name="idle_breathing_desc">تنبض Glyphs بشكل طفيف عندما يكون المصور المرئي مفعلًا لكن لا يوجد صوت مشغل.</string>
-    <!-- Widget -->
     <string name="widget_start_bnmv">START BNMV</string>
     <string name="widget_stop_bnmv">STOP BNMV</string>
-    <!-- First Time Help -->
-
-
-    <!-- Easter Eggs -->
     <string name="toast_no_output">جميع أجهزة الإخراج معطلة، لذا BNMV will do NOTHING 😆</string>
     <string name="toast_audio_title_tap">لماذا تضغط هنا؟ It does NOTHING 😆</string>
     <string name="easter_egg_glyph_popup_body">صنع التصميم المبدئي لأيقونة التطبيق بواسطة مطور أشهر تطبيق تم صنعه بواسطة مجتمع Nothing، NoVolume. إنه حقًا تطبيق رائع وحتمًا عليك إلقاء نظرة عليه على متجر Play.\n\nهذا ما قاله:</string>
     <string name="easter_egg_glyph_popup_quote">\"أعتقد أن أيقونة التطبيق هذه تليق بالتطبيق أكثر وحتمًا سيتم تثبيت التطبيق من قبل مستخدمين كثر\".</string>
-    <string name="easter_egg_ijs_popup_body" tools:ignore="MissingTranslation">هذه صورة أحد المساهمين الممتازين الذي اختار أن يتم ذكره في التطبيق. هو الذي اشترى اسم النطاق لموقعنا الإلكتروني وصنع العديد من الإعدادات المسبقة لـPhone (2) وPhone (3)!</string>
+    <string name="easter_egg_ijs_popup_body" ns0:ignore="MissingTranslation">هذه صورة أحد المساهمين الممتازين الذي اختار أن يتم ذكره في التطبيق. هو الذي اشترى اسم النطاق لموقعنا الإلكتروني وصنع العديد من الإعدادات المسبقة لـPhone (2) وPhone (3)!</string>
     <string name="ok">OK</string>
     <string name="i_dont_give_a_fuck">أنا لا أبالي</string>
-    <!-- Visualizer Color & Accessibility -->
     <string name="visualizer_color">لون المصور المرئي</string>
     <string name="broadcast_clients">عملاء البث</string>
     <string name="connected_count">%d متصل</string>
@@ -346,179 +282,163 @@
     <string name="label_source">المصدر</string>
     <string name="label_output">المخرج</string>
     <string name="help_show">عرض المساعدة</string>
-    <!-- Google Sans Flex Tuning -->
     <string name="gsans_weight_font_settings">الوزن</string>
     <string name="gsans_width_font_settings">العرض</string>
     <string name="gsans_slant_font_settings">الإمالة</string>
-
-
     <string name="gsans_rounding_font_settings">التقريب</string>
-    <!-- Additional UI Labels -->
     <string name="glow_blur">ضبابية التوهج</string>
-    <string name="glow_smooth_curve" tools:ignore="MissingTranslation">منحنى ناعم</string>
-    <string name="needs_more_processing" tools:ignore="MissingTranslation">بحاجة إلى المزيد من المعالجة</string>
+    <string name="glow_smooth_curve" ns0:ignore="MissingTranslation">منحنى ناعم</string>
+    <string name="needs_more_processing" ns0:ignore="MissingTranslation">بحاجة إلى المزيد من المعالجة</string>
     <string name="easter_egg_image">صورة بيضة عيد الفصح</string>
     <string name="config_version_format">الإصدار: %s</string>
     <string name="latest_version_format">الأحدث: %s</string>
     <string name="reset_font_settings">إعادة ضبط إعدادات الخط</string>
     <string name="latency_format"> (زمن الاستجابة: %dms)</string>
-    <!-- Precise Slider Input Dialog -->
-    <string name="set_precise_value" tools:ignore="MissingTranslation">تعيين قيمة دقيقة</string>
-    <string name="current_value_format" tools:ignore="MissingTranslation">الحالي: %s</string>
-    <string name="current_range_format" tools:ignore="MissingTranslation">الحالي: %1$s – %2$s</string>
-    <string name="dialog_set" tools:ignore="MissingTranslation">تعيين</string>
-    <string name="dialog_cancel" tools:ignore="MissingTranslation">إلغاء</string>
-    <string name="error_invalid_number" tools:ignore="MissingTranslation">يرجى إدخال رقم صالح</string>
-    <string name="error_value_out_of_range" tools:ignore="MissingTranslation">يجب أن تكون القيمة بين %1$s و %2$s</string>
-    <string name="error_min_greater_than_max" tools:ignore="MissingTranslation">يجب أن يكون الحد الأدنى أقل من أو يساوي الحد الأقصى</string>
-    <string name="label_min_value" tools:ignore="MissingTranslation">القيمة الدنيا</string>
-    <string name="label_max_value" tools:ignore="MissingTranslation">القيمة القصوى</string>
-    <!-- Notification Settings -->
-    <string name="notification_settings" tools:ignore="MissingTranslation">إعدادات الإشعارات</string>
-    <string name="notification_button_1" tools:ignore="MissingTranslation">إجراء الزر ١</string>
-    <string name="notification_button_2" tools:ignore="MissingTranslation">إجراء الزر ٢</string>
-    <string name="notification_button_3" tools:ignore="MissingTranslation">إجراء الزر ٣</string>
-    <string name="notification_action_overlay" tools:ignore="MissingTranslation">التراكب</string>
-
-
-    <string name="notification_action_broadcast" tools:ignore="MissingTranslation">بث</string>
-    <string name="bypass_screen_share_popup" tools:ignore="MissingTranslation">تجاوز النافذة المنبثقة لمشاركة الشاشة (Shizuku)</string>
-    <!-- App Blacklist -->
-    <string name="app_blacklist_title" tools:ignore="MissingTranslation">القائمة السوداء للتطبيقات</string>
-    <string name="app_blacklist_subtitle" tools:ignore="MissingTranslation">تعطيل التراكب عندما تكون التطبيقات المحددة نشطة</string>
-    <string name="app_blacklist_search_hint" tools:ignore="MissingTranslation">البحث عن التطبيقات…</string>
-    <string name="app_blacklist_empty" tools:ignore="MissingTranslation">لم يتم العثور على تطبيقات</string>
-    <string name="app_blacklist_usage_permission_title" tools:ignore="MissingTranslation">إذن الوصول إلى إحصائيات الاستخدام مطلوب</string>
-    <string name="app_blacklist_usage_permission_desc" tools:ignore="MissingTranslation">لإخفاء التراكبات تلقائيًا عندما تكون التطبيقات المدرجة في القائمة السوداء نشطة، يجب على BNMV الحصول على إذن الوصول إلى إحصائيات الاستخدام.</string>
-    <string name="app_blacklist_grant_permission" tools:ignore="MissingTranslation">منح الإذن</string>
-    <string name="clear_all" tools:ignore="MissingTranslation">مسح الكل</string>
-
-    <string name="overlay_disclaimer_title" tools:ignore="MissingTranslation">ملحوظة أمنية بشأن التراكبات</string>
-    <string name="overlay_disclaimer_message" tools:ignore="MissingTranslation">لأسباب أمنية، قد لا تعمل التراكبات بشكل سليم مع بعض التطبيقات (مثل التطبيقات المصرفية). أضف هذه التطبيقات إلى القائمة السوداء لتعطيل التراكبات تلقائيًا عندما تكون تلك التطبيقات نشطة.</string>
-
-    <string name="flashlight_disclaimer_title" tools:ignore="MissingTranslation">إشهار سلامة</string>
-    <string name="flashlight_disclaimer_text" tools:ignore="MissingTranslation">لا تنظر مباشرة إلى الكشاف حيث أنه يمكن أن يكون ضارًا جدًا لعينيك. وضع الكشاف مصمم لإسقاط الضوء (على سبيل المثال في غرفة مظلمة).</string>
-    <!-- Recently discovered user-visible strings -->
-    <string name="local_network_permission_required" tools:ignore="MissingTranslation">إذن الشبكة المحلية مطلوب</string>
-    <string name="screen_capture_prompt_failed" tools:ignore="MissingTranslation">فشل عرض طلب التقاط الشاشة</string>
-    <string name="shizuku_permission_granted" tools:ignore="MissingTranslation">تم منح إذن Shizuku! تم تجاوز طلب مشاركة الشاشة بنجاح.</string>
-    <string name="shizuku_bypass_failed" tools:ignore="MissingTranslation">فشل التجاوز: %s</string>
-    <string name="screen_share_bypassed" tools:ignore="MissingTranslation">تم تجاوز طلب مشاركة الشاشة بنجاح!</string>
-    <string name="shizuku_grant_permission_prompt" tools:ignore="MissingTranslation">يرجى منح إذن Shizuku في النافذة المنبثقة</string>
-    <string name="shizuku_not_running" tools:ignore="MissingTranslation">Shizuku لا يعمل. الرجاء تشغيل Shizuku.</string>
-    <string name="shizuku_failed_open_app" tools:ignore="MissingTranslation">فشل فتح تطبيق Shizuku</string>
-    <string name="shizuku_opening_play_store" tools:ignore="MissingTranslation">فتح Shizuku في متجر Play…</string>
-    <string name="shizuku_not_installed" tools:ignore="MissingTranslation">Shizuku غير مثبت. جارٍ الفتح في متجر Play…</string>
-    <string name="shizuku_install_prompt" tools:ignore="MissingTranslation">يرجى تثبيت Shizuku من متجر Play</string>
-    <string name="welcome_tour_title" tools:ignore="MissingTranslation">الجولة الترحيبية</string>
-    <string name="welcome_tour_subtitle" tools:ignore="MissingTranslation">إعادة تشغيل الجولة الترحيبية</string>
-    <string name="welcome_tour_welcome" tools:ignore="MissingTranslation">مرحبا بك في BNMV!</string>
-    <string name="welcome_tour_intro" tools:ignore="MissingTranslation">إليك جولة ترحيب سريعة إذا كانت هذه هي المرة الأولى لاستخدامك للتطبيق. إذا كنت خبيرًا أو تعلم بالفعل كيفية استخدامه، يمكنك التخطي باستخدام زر \"لا أهتم، تخطى\".</string>
-    <string name="welcome_tour_sliders_title" tools:ignore="MissingTranslation">تحذير، أمامك العديد من المتحكمات!</string>
-    <string name="welcome_tour_sliders_body" tools:ignore="MissingTranslation">هناك العديد من المتحكمات لتخصيص تجربتك. خذ وقتك لاستكشافهم كلهم!</string>
-    <string name="welcome_tour_media_projection_title" tools:ignore="MissingTranslation">يستخدم هذا التطبيق إذن \"مشاركة الشاشة\"</string>
-    <string name="welcome_tour_media_projection_body" tools:ignore="MissingTranslation">To capture currently playing audio, this app can use the Media Projection audio source. \n \nMedia Projection is Android\'s proper, high-quality audio source. Its screen-share prompt can look scary, but BNMV only receives the audio stream: it does not see, record or save your screen.\n\nSome apps, including Spotify and TikTok, may block audio capture. BNMV cannot bypass that restriction without root access.\n\nOptional: after a one-time setup with Shizuku, use Audio Setup → Bypass Screen Share Popup to hide this prompt. Root is not needed for the Shizuku step.</string>
-    <string name="welcome_tour_media_projection_body_1" tools:ignore="MissingTranslation">To capture currently playing audio, this app can use the Media Projection audio source.\n\nMedia Projection is Android\'s proper, high-quality audio source. Its screen-share prompt can look scary, but BNMV only receives the audio stream: it does not see, record or save your screen.</string>
-    <string name="welcome_tour_media_projection_body_spotify" tools:ignore="MissingTranslation">قد تمنع بعض التطبيقات، بما في ذلك Spotify و TikTok، التقاط الصوت. لا يستطيع BNMV تجاوز هذا المنع دون إذن الوصول إلى الجذر.</string>
-    <string name="welcome_tour_media_projection_body_3" tools:ignore="MissingTranslation">اختياري: بعد الإعداد لمرة واحدة لـShizuku، اذهب إلى إعداد الصوت ← تجاوز النافذة المنبثقة لمشاركة الشاشة لإخفاء هذه النافذة المنبثقة. لا يتطلب Shizuku الوصول إلى الجذر.</string>
-    <string name="welcome_tour_discord_title" tools:ignore="MissingTranslation">انضم إلى مجتمعنا!</string>
-    <string name="welcome_tour_discord_body" tools:ignore="MissingTranslation">تواصل مع مجتمعنا، احصل على المساعدة، اطلب المميزات، أبلغ عن الأخطاء، اختبر الإصدارات القادمة من BNMV، و دردش مع مطور BNMV نفسه \n\nفقط انضم إلى مجتمعنا على Discord!</string>
-    <string name="welcome_tour_discord_button" tools:ignore="MissingTranslation">انضم إلى مجتمعنا على Discord</string>
-    <string name="welcome_tour_translate_title" tools:ignore="MissingTranslation">أتود المساهمة بترجمة التطبيق؟</string>
-    <string name="welcome_tour_translate_subtitle" tools:ignore="MissingTranslation">انضم إلى مجتمعنا على Discord للمساهمة بترجمة التطبيق!</string>
-    <string name="welcome_tour_getting_started_title" tools:ignore="MissingTranslation">مستعد لاستخدام هذا التطبيق الرائع؟؟</string>
-    <string name="welcome_tour_step_audio_title" tools:ignore="MissingTranslation">اختر المصدر</string>
-    <string name="welcome_tour_step_audio_body" tools:ignore="MissingTranslation">اختر مصدر الصوت الذي تريده</string>
-    <string name="welcome_tour_step_allow_title" tools:ignore="MissingTranslation">امنح الأذونات</string>
-    <string name="welcome_tour_step_allow_body" tools:ignore="MissingTranslation">وافق على ما يطلبه Android منك</string>
-    <string name="welcome_tour_step_play_title" tools:ignore="MissingTranslation">اجعله خاصًا بك</string>
-    <string name="welcome_tour_step_play_body" tools:ignore="MissingTranslation">استمتع بتغيير الإعدادات لتناسب ذوقك!</string>
-
-
-    <string name="welcome_tour_backup_prompt" tools:ignore="MissingTranslation">Choose an existing BNMV backup file to restore.</string>
-    <string name="welcome_tour_skip" tools:ignore="MissingTranslation">لا أهتم، تخطى</string>
-    <string name="finish" tools:ignore="MissingTranslation">إنهاء</string>
-    <string name="full_screen_visualizer" tools:ignore="MissingTranslation">Full-screen visualizer</string>
-    <string name="milkdrop_visualizer_subtitle" tools:ignore="MissingTranslation">Milkdrop presets (BETA)</string>
-    <string name="milkdrop_visualizer_settings" tools:ignore="MissingTranslation">Milkdrop visualizer settings</string>
-    <string name="milkdrop_max_brightness" tools:ignore="MissingTranslation">Max screen brightness</string>
-    <string name="milkdrop_max_brightness_desc" tools:ignore="MissingTranslation">Use full brightness while the fullscreen visualizer is open.</string>
-    <string name="milkdrop_keep_screen_on" tools:ignore="MissingTranslation">Keep screen on</string>
-    <string name="milkdrop_keep_screen_on_desc" tools:ignore="MissingTranslation">Prevent the display from sleeping during visualization.</string>
-    <string name="milkdrop_auto_switch" tools:ignore="MissingTranslation">Auto-switch presets</string>
-    <string name="milkdrop_auto_switch_desc" tools:ignore="MissingTranslation">Time interval</string>
-    <string name="milkdrop_filter_presets" tools:ignore="MissingTranslation">Filter Presets</string>
-    <string name="milkdrop_filter_presets_desc" tools:ignore="MissingTranslation">Choose which presets are available when switching.</string>
-    <string name="milkdrop_filter_favorites_only" tools:ignore="MissingTranslation">Favorites Only</string>
-    <string name="milkdrop_filter_bnmv_optimized" tools:ignore="MissingTranslation">BNMV</string>
-    <string name="milkdrop_filter_all_presets" tools:ignore="MissingTranslation">All Presets</string>
-    <string name="milkdrop_categories" tools:ignore="MissingTranslation">Preset categories</string>
-    <string name="milkdrop_categories_desc" tools:ignore="MissingTranslation">Choose which categories to include when using All Presets.</string>
-    <string name="milkdrop_visualizer_quality" tools:ignore="MissingTranslation">Visualizer quality</string>
-    <string name="milkdrop_visualizer_quality_desc" tools:ignore="MissingTranslation">Lower the render resolution to reduce load.</string>
-    <string name="milkdrop_render_resolution" tools:ignore="MissingTranslation">Render resolution</string>
-    <string name="milkdrop_resolution_full" tools:ignore="MissingTranslation">Full</string>
-    <string name="milkdrop_resolution_half" tools:ignore="MissingTranslation">Half</string>
-    <string name="milkdrop_resolution_quarter" tools:ignore="MissingTranslation">Quarter</string>
-    <string name="milkdrop_resolution_one_eighth" tools:ignore="MissingTranslation">One-eighth</string>
-    <string name="milkdrop_switch_interval" tools:ignore="MissingTranslation">Switch interval</string>
-    <string name="milkdrop_seconds_format" tools:ignore="MissingTranslation">%d seconds</string>
-    <string name="milkdrop_5_seconds" tools:ignore="MissingTranslation">5 sec</string>
-    <string name="milkdrop_100_seconds" tools:ignore="MissingTranslation">100 sec</string>
-    <string name="milkdrop_downloading_presets" tools:ignore="MissingTranslation">Downloading Milkdrop preset pack…</string>
-    <string name="milkdrop_downloading_presets_progress" tools:ignore="MissingTranslation">Downloading Milkdrop preset pack (%d%%)…</string>
-    <string name="milkdrop_no_preset_favorite" tools:ignore="MissingTranslation">No Milkdrop preset to favorite</string>
-
-
-
-    <string name="milkdrop_favorite_presets_title" tools:ignore="MissingTranslation">Favorite Presets</string>
-    <string name="milkdrop_favorite_presets_subtitle" tools:ignore="MissingTranslation">View favorite presets and share JSON</string>
-    <string name="milkdrop_no_favorite_presets" tools:ignore="MissingTranslation">No favorite presets yet. Swipe up or star presets while viewing the visualizer to add favorites.</string>
-    <string name="milkdrop_share_json_button" tools:ignore="MissingTranslation">Share JSON</string>
-
-    <string name="fullscreen_flicker_warning_title" tools:ignore="MissingTranslation">Extreme Flicker Warning</string>
-    <string name="fullscreen_flicker_warning_message" tools:ignore="MissingTranslation">Warning: The full-screen visualizer features extreme flickering, strobe effects, and rapid color changes. This may cause discomfort or trigger seizures for photosensitive individuals. Avoid starting at it for too long.</string>
-    <string name="fullscreen_flicker_warning_button_wait" tools:ignore="MissingTranslation">Read before skipping (%d)</string>
-    <string name="fullscreen_flicker_warning_button_dismiss" tools:ignore="MissingTranslation">I Understood</string>
-    <string name="fullscreen_flicker_warning_button_back" tools:ignore="MissingTranslation">Go Back</string>
-    <string name="color_solid" tools:ignore="MissingTranslation">Solid</string>
-    <string name="color_gradient" tools:ignore="MissingTranslation">Gradient</string>
-    <string name="color_album_art" tools:ignore="MissingTranslation">Album art</string>
-    <string name="album_art_listener_label" tools:ignore="MissingTranslation">Album art colors</string>
-    <string name="album_art_permission_title" tools:ignore="MissingTranslation">Allow access to media notifications?</string>
-    <string name="album_art_permission_message" tools:ignore="MissingTranslation">Album art colors needs Notification access to read the artwork from the currently playing media. Your selected solid color is used when artwork is unavailable.</string>
-    <string name="album_art_permission_continue" tools:ignore="MissingTranslation">Continue</string>
-    <string name="album_art_fallback_color" tools:ignore="MissingTranslation">Fallback color</string>
-    <string name="spin_to_the_beat" tools:ignore="MissingTranslation">Spin to the Beat</string>
-    <string name="gradient_smoothness" tools:ignore="MissingTranslation">Gradient Smoothness</string>
-    <string name="preview" tools:ignore="MissingTranslation">Preview</string>
-    <string name="close" tools:ignore="MissingTranslation">Close</string>
-    <string name="create_gradient" tools:ignore="MissingTranslation">Create Gradient</string>
-    <string name="create_custom_gradient" tools:ignore="MissingTranslation">Create Custom Gradient</string>
-    <string name="color_stops_format" tools:ignore="MissingTranslation">Color Stops (%d/5):</string>
-    <string name="add_color_stop" tools:ignore="MissingTranslation">Add Color Stop</string>
-    <string name="remove_color_stop" tools:ignore="MissingTranslation">Remove Color Stop</string>
-    <string name="move_color_stop_left" tools:ignore="MissingTranslation">Move color stop left</string>
-    <string name="move_color_stop_right" tools:ignore="MissingTranslation">Move color stop right</string>
-    <string name="milkdrop_sync_presets_udp" tools:ignore="MissingTranslation">Sync with connected devices</string>
-    <string name="milkdrop_sync_presets_udp_desc" tools:ignore="MissingTranslation">Synchronize Fullscreen Visualizer preset changes across devices connected to you</string>
-    <string name="pick_color_stop_format" tools:ignore="MissingTranslation">Pick Color for Stop #%d:</string>
-    <string name="app_blacklist_summary_format" tools:ignore="MissingTranslation">%1$d apps (%2$d blacklisted)</string>
-    <string name="osd_favorite" tools:ignore="MissingTranslation">FAVORITE</string>
-    <string name="osd_gestures_controls" tools:ignore="MissingTranslation">GESTURES &amp; CONTROLS</string>
-    <string name="osd_swipe_lr" tools:ignore="MissingTranslation">Swipe L / R</string>
-    <string name="osd_switch_preset" tools:ignore="MissingTranslation">Switch Preset</string>
-    <string name="osd_browse_presets_desc" tools:ignore="MissingTranslation">Browse next or previous visualizer preset</string>
-    <string name="osd_swipe_up" tools:ignore="MissingTranslation">Swipe Up</string>
-    <string name="osd_favorite_preset" tools:ignore="MissingTranslation">Favorite Preset</string>
-    <string name="osd_favorite_preset_desc" tools:ignore="MissingTranslation">Add or remove from favorite presets</string>
-    <string name="osd_swipe_down" tools:ignore="MissingTranslation">Swipe Down</string>
-    <string name="osd_exit_visualizer" tools:ignore="MissingTranslation">Exit Visualizer</string>
-    <string name="osd_return_main_screen" tools:ignore="MissingTranslation">Return to main app screen</string>
-    <string name="osd_double_tap" tools:ignore="MissingTranslation">Double Tap</string>
-    <string name="osd_also_exit" tools:ignore="MissingTranslation">Also exit</string>
-    <string name="osd_same_as_swipe_down" tools:ignore="MissingTranslation">Same as the swipe down gesture</string>
-    <string name="osd_shake" tools:ignore="MissingTranslation">Shake</string>
-    <string name="osd_randomize" tools:ignore="MissingTranslation">Randomize</string>
-    <string name="osd_jump_random_preset" tools:ignore="MissingTranslation">Jump to random preset</string>
+    <string name="set_precise_value" ns0:ignore="MissingTranslation">تعيين قيمة دقيقة</string>
+    <string name="current_value_format" ns0:ignore="MissingTranslation">الحالي: %s</string>
+    <string name="current_range_format" ns0:ignore="MissingTranslation">الحالي: %1$s – %2$s</string>
+    <string name="dialog_set" ns0:ignore="MissingTranslation">تعيين</string>
+    <string name="dialog_cancel" ns0:ignore="MissingTranslation">إلغاء</string>
+    <string name="error_invalid_number" ns0:ignore="MissingTranslation">يرجى إدخال رقم صالح</string>
+    <string name="error_value_out_of_range" ns0:ignore="MissingTranslation">يجب أن تكون القيمة بين %1$s و %2$s</string>
+    <string name="error_min_greater_than_max" ns0:ignore="MissingTranslation">يجب أن يكون الحد الأدنى أقل من أو يساوي الحد الأقصى</string>
+    <string name="label_min_value" ns0:ignore="MissingTranslation">القيمة الدنيا</string>
+    <string name="label_max_value" ns0:ignore="MissingTranslation">القيمة القصوى</string>
+    <string name="notification_settings" ns0:ignore="MissingTranslation">إعدادات الإشعارات</string>
+    <string name="notification_button_1" ns0:ignore="MissingTranslation">إجراء الزر ١</string>
+    <string name="notification_button_2" ns0:ignore="MissingTranslation">إجراء الزر ٢</string>
+    <string name="notification_button_3" ns0:ignore="MissingTranslation">إجراء الزر ٣</string>
+    <string name="notification_action_overlay" ns0:ignore="MissingTranslation">التراكب</string>
+    <string name="notification_action_broadcast" ns0:ignore="MissingTranslation">بث</string>
+    <string name="bypass_screen_share_popup" ns0:ignore="MissingTranslation">تجاوز النافذة المنبثقة لمشاركة الشاشة (Shizuku)</string>
+    <string name="app_blacklist_title" ns0:ignore="MissingTranslation">القائمة السوداء للتطبيقات</string>
+    <string name="app_blacklist_subtitle" ns0:ignore="MissingTranslation">تعطيل التراكب عندما تكون التطبيقات المحددة نشطة</string>
+    <string name="app_blacklist_search_hint" ns0:ignore="MissingTranslation">البحث عن التطبيقات…</string>
+    <string name="app_blacklist_empty" ns0:ignore="MissingTranslation">لم يتم العثور على تطبيقات</string>
+    <string name="app_blacklist_usage_permission_title" ns0:ignore="MissingTranslation">إذن الوصول إلى إحصائيات الاستخدام مطلوب</string>
+    <string name="app_blacklist_usage_permission_desc" ns0:ignore="MissingTranslation">لإخفاء التراكبات تلقائيًا عندما تكون التطبيقات المدرجة في القائمة السوداء نشطة، يجب على BNMV الحصول على إذن الوصول إلى إحصائيات الاستخدام.</string>
+    <string name="app_blacklist_grant_permission" ns0:ignore="MissingTranslation">منح الإذن</string>
+    <string name="clear_all" ns0:ignore="MissingTranslation">مسح الكل</string>
+    <string name="overlay_disclaimer_title" ns0:ignore="MissingTranslation">ملحوظة أمنية بشأن التراكبات</string>
+    <string name="overlay_disclaimer_message" ns0:ignore="MissingTranslation">لأسباب أمنية، قد لا تعمل التراكبات بشكل سليم مع بعض التطبيقات (مثل التطبيقات المصرفية). أضف هذه التطبيقات إلى القائمة السوداء لتعطيل التراكبات تلقائيًا عندما تكون تلك التطبيقات نشطة.</string>
+    <string name="flashlight_disclaimer_title" ns0:ignore="MissingTranslation">إشهار سلامة</string>
+    <string name="flashlight_disclaimer_text" ns0:ignore="MissingTranslation">لا تنظر مباشرة إلى الكشاف حيث أنه يمكن أن يكون ضارًا جدًا لعينيك. وضع الكشاف مصمم لإسقاط الضوء (على سبيل المثال في غرفة مظلمة).</string>
+    <string name="local_network_permission_required" ns0:ignore="MissingTranslation">إذن الشبكة المحلية مطلوب</string>
+    <string name="screen_capture_prompt_failed" ns0:ignore="MissingTranslation">فشل عرض طلب التقاط الشاشة</string>
+    <string name="shizuku_permission_granted" ns0:ignore="MissingTranslation">تم منح إذن Shizuku! تم تجاوز طلب مشاركة الشاشة بنجاح.</string>
+    <string name="shizuku_bypass_failed" ns0:ignore="MissingTranslation">فشل التجاوز: %s</string>
+    <string name="screen_share_bypassed" ns0:ignore="MissingTranslation">تم تجاوز طلب مشاركة الشاشة بنجاح!</string>
+    <string name="shizuku_grant_permission_prompt" ns0:ignore="MissingTranslation">يرجى منح إذن Shizuku في النافذة المنبثقة</string>
+    <string name="shizuku_not_running" ns0:ignore="MissingTranslation">Shizuku لا يعمل. الرجاء تشغيل Shizuku.</string>
+    <string name="shizuku_failed_open_app" ns0:ignore="MissingTranslation">فشل فتح تطبيق Shizuku</string>
+    <string name="shizuku_opening_play_store" ns0:ignore="MissingTranslation">فتح Shizuku في متجر Play…</string>
+    <string name="shizuku_not_installed" ns0:ignore="MissingTranslation">Shizuku غير مثبت. جارٍ الفتح في متجر Play…</string>
+    <string name="shizuku_install_prompt" ns0:ignore="MissingTranslation">يرجى تثبيت Shizuku من متجر Play</string>
+    <string name="welcome_tour_title" ns0:ignore="MissingTranslation">الجولة الترحيبية</string>
+    <string name="welcome_tour_subtitle" ns0:ignore="MissingTranslation">إعادة تشغيل الجولة الترحيبية</string>
+    <string name="welcome_tour_welcome" ns0:ignore="MissingTranslation">مرحبا بك في BNMV!</string>
+    <string name="welcome_tour_intro" ns0:ignore="MissingTranslation">إليك جولة ترحيب سريعة إذا كانت هذه هي المرة الأولى لاستخدامك للتطبيق. إذا كنت خبيرًا أو تعلم بالفعل كيفية استخدامه، يمكنك التخطي باستخدام زر \"لا أهتم، تخطى\".</string>
+    <string name="welcome_tour_sliders_title" ns0:ignore="MissingTranslation">تحذير، أمامك العديد من المتحكمات!</string>
+    <string name="welcome_tour_sliders_body" ns0:ignore="MissingTranslation">هناك العديد من المتحكمات لتخصيص تجربتك. خذ وقتك لاستكشافهم كلهم!</string>
+    <string name="welcome_tour_media_projection_title" ns0:ignore="MissingTranslation">يستخدم هذا التطبيق إذن \"مشاركة الشاشة\"</string>
+    <string name="welcome_tour_media_projection_body" ns0:ignore="MissingTranslation">To capture currently playing audio, this app can use the Media Projection audio source. \n \nMedia Projection is Android\'s proper, high-quality audio source. Its screen-share prompt can look scary, but BNMV only receives the audio stream: it does not see, record or save your screen.\n\nSome apps, including Spotify and TikTok, may block audio capture. BNMV cannot bypass that restriction without root access.\n\nOptional: after a one-time setup with Shizuku, use Audio Setup → Bypass Screen Share Popup to hide this prompt. Root is not needed for the Shizuku step.</string>
+    <string name="welcome_tour_media_projection_body_1" ns0:ignore="MissingTranslation">To capture currently playing audio, this app can use the Media Projection audio source.\n\nMedia Projection is Android\'s proper, high-quality audio source. Its screen-share prompt can look scary, but BNMV only receives the audio stream: it does not see, record or save your screen.</string>
+    <string name="welcome_tour_media_projection_body_spotify" ns0:ignore="MissingTranslation">قد تمنع بعض التطبيقات، بما في ذلك Spotify و TikTok، التقاط الصوت. لا يستطيع BNMV تجاوز هذا المنع دون إذن الوصول إلى الجذر.</string>
+    <string name="welcome_tour_media_projection_body_3" ns0:ignore="MissingTranslation">اختياري: بعد الإعداد لمرة واحدة لـShizuku، اذهب إلى إعداد الصوت ← تجاوز النافذة المنبثقة لمشاركة الشاشة لإخفاء هذه النافذة المنبثقة. لا يتطلب Shizuku الوصول إلى الجذر.</string>
+    <string name="welcome_tour_discord_title" ns0:ignore="MissingTranslation">انضم إلى مجتمعنا!</string>
+    <string name="welcome_tour_discord_body" ns0:ignore="MissingTranslation">تواصل مع مجتمعنا، احصل على المساعدة، اطلب المميزات، أبلغ عن الأخطاء، اختبر الإصدارات القادمة من BNMV، و دردش مع مطور BNMV نفسه \n\nفقط انضم إلى مجتمعنا على Discord!</string>
+    <string name="welcome_tour_discord_button" ns0:ignore="MissingTranslation">انضم إلى مجتمعنا على Discord</string>
+    <string name="welcome_tour_translate_title" ns0:ignore="MissingTranslation">أتود المساهمة بترجمة التطبيق؟</string>
+    <string name="welcome_tour_translate_subtitle" ns0:ignore="MissingTranslation">انضم إلى مجتمعنا على Discord للمساهمة بترجمة التطبيق!</string>
+    <string name="welcome_tour_getting_started_title" ns0:ignore="MissingTranslation">مستعد لاستخدام هذا التطبيق الرائع؟؟</string>
+    <string name="welcome_tour_step_audio_title" ns0:ignore="MissingTranslation">اختر المصدر</string>
+    <string name="welcome_tour_step_audio_body" ns0:ignore="MissingTranslation">اختر مصدر الصوت الذي تريده</string>
+    <string name="welcome_tour_step_allow_title" ns0:ignore="MissingTranslation">امنح الأذونات</string>
+    <string name="welcome_tour_step_allow_body" ns0:ignore="MissingTranslation">وافق على ما يطلبه Android منك</string>
+    <string name="welcome_tour_step_play_title" ns0:ignore="MissingTranslation">اجعله خاصًا بك</string>
+    <string name="welcome_tour_step_play_body" ns0:ignore="MissingTranslation">استمتع بتغيير الإعدادات لتناسب ذوقك!</string>
+    <string name="welcome_tour_backup_prompt" ns0:ignore="MissingTranslation">Choose an existing BNMV backup file to restore.</string>
+    <string name="welcome_tour_skip" ns0:ignore="MissingTranslation">لا أهتم، تخطى</string>
+    <string name="finish" ns0:ignore="MissingTranslation">إنهاء</string>
+    <string name="full_screen_visualizer" ns0:ignore="MissingTranslation">Full-screen visualizer</string>
+    <string name="milkdrop_visualizer_subtitle" ns0:ignore="MissingTranslation">Milkdrop presets (BETA)</string>
+    <string name="milkdrop_visualizer_settings" ns0:ignore="MissingTranslation">Milkdrop visualizer settings</string>
+    <string name="milkdrop_max_brightness" ns0:ignore="MissingTranslation">Max screen brightness</string>
+    <string name="milkdrop_max_brightness_desc" ns0:ignore="MissingTranslation">Use full brightness while the fullscreen visualizer is open.</string>
+    <string name="milkdrop_release_when_silent" ns0:ignore="MissingTranslation">Release when silent</string>
+    <string name="milkdrop_release_when_silent_desc" ns0:ignore="MissingTranslation">Stops forcing max brightness when there is silence for more than 5 seconds</string>
+    <string name="milkdrop_keep_screen_on" ns0:ignore="MissingTranslation">Keep screen on</string>
+    <string name="milkdrop_keep_screen_on_desc" ns0:ignore="MissingTranslation">Prevent the display from sleeping during visualization. Releases keep-screen-on after 10 minutes of silence.</string>
+    <string name="milkdrop_auto_switch" ns0:ignore="MissingTranslation">Auto-switch presets</string>
+    <string name="milkdrop_auto_switch_desc" ns0:ignore="MissingTranslation">Time interval</string>
+    <string name="milkdrop_filter_presets" ns0:ignore="MissingTranslation">Filter Presets</string>
+    <string name="milkdrop_filter_presets_desc" ns0:ignore="MissingTranslation">Choose which presets are available when switching.</string>
+    <string name="milkdrop_filter_favorites_only" ns0:ignore="MissingTranslation">Favorites Only</string>
+    <string name="milkdrop_filter_bnmv_optimized" ns0:ignore="MissingTranslation">BNMV</string>
+    <string name="milkdrop_filter_all_presets" ns0:ignore="MissingTranslation">All Presets</string>
+    <string name="milkdrop_categories" ns0:ignore="MissingTranslation">Preset categories</string>
+    <string name="milkdrop_categories_desc" ns0:ignore="MissingTranslation">Choose which categories to include when using All Presets.</string>
+    <string name="milkdrop_visualizer_quality" ns0:ignore="MissingTranslation">Visualizer quality</string>
+    <string name="milkdrop_visualizer_quality_desc" ns0:ignore="MissingTranslation">Lower the render resolution to reduce load.</string>
+    <string name="milkdrop_render_resolution" ns0:ignore="MissingTranslation">Render resolution</string>
+    <string name="milkdrop_resolution_full" ns0:ignore="MissingTranslation">Full</string>
+    <string name="milkdrop_resolution_half" ns0:ignore="MissingTranslation">Half</string>
+    <string name="milkdrop_resolution_quarter" ns0:ignore="MissingTranslation">Quarter</string>
+    <string name="milkdrop_resolution_one_eighth" ns0:ignore="MissingTranslation">One-eighth</string>
+    <string name="milkdrop_switch_interval" ns0:ignore="MissingTranslation">Switch interval</string>
+    <string name="milkdrop_seconds_format" ns0:ignore="MissingTranslation">%d seconds</string>
+    <string name="milkdrop_5_seconds" ns0:ignore="MissingTranslation">5 sec</string>
+    <string name="milkdrop_100_seconds" ns0:ignore="MissingTranslation">100 sec</string>
+    <string name="milkdrop_downloading_presets" ns0:ignore="MissingTranslation">Downloading Milkdrop preset pack…</string>
+    <string name="milkdrop_downloading_presets_progress" ns0:ignore="MissingTranslation">Downloading Milkdrop preset pack (%d%%)…</string>
+    <string name="milkdrop_no_preset_favorite" ns0:ignore="MissingTranslation">No Milkdrop preset to favorite</string>
+    <string name="milkdrop_favorite_presets_title" ns0:ignore="MissingTranslation">Favorite Presets</string>
+    <string name="milkdrop_favorite_presets_subtitle" ns0:ignore="MissingTranslation">View favorite presets and share JSON</string>
+    <string name="milkdrop_no_favorite_presets" ns0:ignore="MissingTranslation">No favorite presets yet. Swipe up or star presets while viewing the visualizer to add favorites.</string>
+    <string name="milkdrop_share_json_button" ns0:ignore="MissingTranslation">Share JSON</string>
+    <string name="fullscreen_flicker_warning_title" ns0:ignore="MissingTranslation">Extreme Flicker Warning</string>
+    <string name="fullscreen_flicker_warning_message" ns0:ignore="MissingTranslation">Warning: The full-screen visualizer features extreme flickering, strobe effects, and rapid color changes. This may cause discomfort or trigger seizures for photosensitive individuals. Avoid starting at it for too long.</string>
+    <string name="fullscreen_flicker_warning_button_wait" ns0:ignore="MissingTranslation">Read before skipping (%d)</string>
+    <string name="fullscreen_flicker_warning_button_dismiss" ns0:ignore="MissingTranslation">I Understood</string>
+    <string name="fullscreen_flicker_warning_button_back" ns0:ignore="MissingTranslation">Go Back</string>
+    <string name="color_solid" ns0:ignore="MissingTranslation">Solid</string>
+    <string name="color_gradient" ns0:ignore="MissingTranslation">Gradient</string>
+    <string name="color_album_art" ns0:ignore="MissingTranslation">Album art</string>
+    <string name="album_art_listener_label" ns0:ignore="MissingTranslation">Album art colors</string>
+    <string name="album_art_permission_title" ns0:ignore="MissingTranslation">Allow access to media notifications?</string>
+    <string name="album_art_permission_message" ns0:ignore="MissingTranslation">Album art colors needs Notification access to read the artwork from the currently playing media. Your selected solid color is used when artwork is unavailable.</string>
+    <string name="album_art_permission_continue" ns0:ignore="MissingTranslation">Continue</string>
+    <string name="album_art_fallback_color" ns0:ignore="MissingTranslation">Fallback color</string>
+    <string name="spin_to_the_beat" ns0:ignore="MissingTranslation">Spin to the Beat</string>
+    <string name="gradient_smoothness" ns0:ignore="MissingTranslation">Gradient Smoothness</string>
+    <string name="preview" ns0:ignore="MissingTranslation">Preview</string>
+    <string name="close" ns0:ignore="MissingTranslation">Close</string>
+    <string name="create_gradient" ns0:ignore="MissingTranslation">Create Gradient</string>
+    <string name="create_custom_gradient" ns0:ignore="MissingTranslation">Create Custom Gradient</string>
+    <string name="color_stops_format" ns0:ignore="MissingTranslation">Color Stops (%d/5):</string>
+    <string name="add_color_stop" ns0:ignore="MissingTranslation">Add Color Stop</string>
+    <string name="remove_color_stop" ns0:ignore="MissingTranslation">Remove Color Stop</string>
+    <string name="move_color_stop_left" ns0:ignore="MissingTranslation">Move color stop left</string>
+    <string name="move_color_stop_right" ns0:ignore="MissingTranslation">Move color stop right</string>
+    <string name="milkdrop_sync_presets_udp" ns0:ignore="MissingTranslation">Sync with connected devices</string>
+    <string name="milkdrop_sync_presets_udp_desc" ns0:ignore="MissingTranslation">Synchronize Fullscreen Visualizer preset changes across devices connected to you</string>
+    <string name="pick_color_stop_format" ns0:ignore="MissingTranslation">Pick Color for Stop #%d:</string>
+    <string name="app_blacklist_summary_format" ns0:ignore="MissingTranslation">%1$d apps (%2$d blacklisted)</string>
+    <string name="osd_favorite" ns0:ignore="MissingTranslation">FAVORITE</string>
+    <string name="osd_gestures_controls" ns0:ignore="MissingTranslation">GESTURES &amp; CONTROLS</string>
+    <string name="osd_swipe_lr" ns0:ignore="MissingTranslation">Swipe L / R</string>
+    <string name="osd_switch_preset" ns0:ignore="MissingTranslation">Switch Preset</string>
+    <string name="osd_browse_presets_desc" ns0:ignore="MissingTranslation">Browse next or previous visualizer preset</string>
+    <string name="osd_swipe_up" ns0:ignore="MissingTranslation">Swipe Up</string>
+    <string name="osd_favorite_preset" ns0:ignore="MissingTranslation">Favorite Preset</string>
+    <string name="osd_favorite_preset_desc" ns0:ignore="MissingTranslation">Add or remove from favorite presets</string>
+    <string name="osd_swipe_down" ns0:ignore="MissingTranslation">Swipe Down</string>
+    <string name="osd_exit_visualizer" ns0:ignore="MissingTranslation">Exit Visualizer</string>
+    <string name="osd_return_main_screen" ns0:ignore="MissingTranslation">Return to main app screen</string>
+    <string name="osd_double_tap" ns0:ignore="MissingTranslation">Double Tap</string>
+    <string name="osd_also_exit" ns0:ignore="MissingTranslation">Also exit</string>
+    <string name="osd_same_as_swipe_down" ns0:ignore="MissingTranslation">Same as the swipe down gesture</string>
+    <string name="osd_shake" ns0:ignore="MissingTranslation">Shake</string>
+    <string name="osd_randomize" ns0:ignore="MissingTranslation">Randomize</string>
+    <string name="osd_jump_random_preset" ns0:ignore="MissingTranslation">Jump to random preset</string>
 </resources>
