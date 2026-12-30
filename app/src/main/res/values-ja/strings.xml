@@ -7,7 +7,7 @@
     <string name="internal_speaker">内蔵スピーカー</string>
     <string name="manual_mode_global_latency">マニュアルモード（グローバルレイテンシ）</string>
     <string name="latency_compensation">レイテンシ補正</string>
-    <string name="live_spectrum">ライブ・オーディオ・スペクトラム</string>
+
     <!-- Glyph Screen -->
     <string name="glyph_controls">Glyphコントロール</string>
     <string name="glyph_brightness">Glyph の明るさ:</string>
@@ -20,11 +20,11 @@
     <string name="configure">設定…</string>
     <string name="done" tools:ignore="MissingTranslation">完了</string>
 
-    <string name="gamma_control">ガンマコントロール</string>
+
     <string name="gamma_description">ガンマ値を高くすると、よりパンチの効いた光り方になりますが、微妙な変化の表現力や全体的な明るさは低下します。低くすると明るくなりますが、パンチは弱まります。</string>
     <string name="light_gamma">ライトガンマ：</string>
     <string name="visualizer_presets">ビジュアライザー・プリセット</string>
-    <string name="preset_name">プリセットの名前</string>
+
     <string name="preset_description">説明</string>
     <!-- Settings Screen -->
     <string name="app_theme">アプリのテーマ</string>
@@ -33,7 +33,7 @@
     <string name="settings_subtitle_appearance" tools:ignore="MissingTranslation">見た目のカスタマイズ</string>
     <string name="settings_subtitle_notification_buttons" tools:ignore="MissingTranslation">通知ボタンのカスタマイズ</string>
     <string name="theme_normal">デフォルト</string>
-    <string name="theme_nothing_red">Nothingレッド</string>
+
     <!-- Haptics Screen -->
     <string name="haptics_header">ハプティクスコントロール</string>
     <string name="haptics_mode_label">ハプティクスエンジン・モード</string>
@@ -44,18 +44,18 @@
     <string name="haptics_amplitude_label1">振動強度: %.1fx</string>
     <string name="haptics_audio_gain_label">音量ゲイン: %.1fx</string>
     <string name="haptics_gamma_label">ガンマ： %.1f</string>
-    <string name="haptics_decay_label">減衰： %.2f</string>
+
     <string name="haptics_speed_label">速度： %.1f</string>
     <string name="haptics_sensitivity_label">感度： %.1f</string>
-    <string name="haptics_decay_instant">スムージングなし（即時）</string>
-    <string name="haptics_decay_smooth">スムージング有効</string>
+
+
     <string name="haptics_duration_label">持続時間: %d ms</string>
     <string name="h_beat_engine_mode_label">スタイル:</string>
     <string name="beat_engine_smooth">スムーズフォールアウト</string>
     <string name="beat_engine_short">ショートパルス</string>
     <!-- Audio Processing -->
     <string name="mic_mode">マイクのキャプチャ方法</string>
-    <string name="microphone_mode_desc">マイクの音声キャプチャ方法を変更します。</string>
+
     <string name="mic_mode_mic">マイク</string>
     <string name="mic_mode_mic_desc">Android の既定のマイク</string>
     <string name="mic_mode_voice_comm">音声通話</string>
@@ -80,16 +80,16 @@
     <string name="flashlight_threshold_desc">明るさレベルが1つだけの場合は、オンとオフだけになります。</string>
     <string name="flashlight_beat_sensitivity_label">ビート感度: %.1f</string>
     <string name="flashlight_beat_sensitivity_desc">値を大きくすると、弱いトランジエントが無視されます。</string>
-    <string name="flashlight_speed_label">スピード: %.0f ms</string>
+
     <string name="flashlight_monitor_label">フラッシュライトモニター</string>
-    <string name="flashlight_duration_label">持続時間: %d ms</string>
+
     <string name="flashlight_duration_desc">ミリ秒単位のパルスの持続時間</string>
-    <string name="feature_flashlight_levels">フラッシュライトの輝度レベル</string>
-    <string name="feature_supported_n">%d 段階の調整に対応しています</string>
-    <string name="feature_basic">バイナリ(オン/オフのみ)</string>
+
+
+
     <string name="developer_mode">開発者モード…</string>
     <string name="spoof_device_description">選択したデバイス上で動作しているかのようにアプリを強制的に動作させます。</string>
-    <string name="spoof_locale_description">ローカライズテスト用に言語を変更します。</string>
+
     <string name="idle_breathing_title">Idle Breathing</string>
     <string name="idle_breathing_tile_desc">BNMVが停止しているときであってもアニメーションをすばやく開始・停止したいときは、Idle Breathing Quick Settingsタイルを追加してください。 タイルを追加するには、ここをタップしてください。</string>
     <string name="start_visualizer">開始</string>
@@ -99,10 +99,10 @@
     <string name="about_title">アプリ情報とアップデート</string>
     <string name="github_repository">GitHubリポジトリ</string>
     <string name="version_info">バージョン %1$s (%2$d)</string>
-    <string name="zones_config_version">設定バージョン： %s</string>
-    <string name="media_projection_info">MediaProjectionはリアルタイム・ビジュアライザーの動作にのみ使用されます。不要な録音やデータの保存は行われません。</string>
+
+
     <string name="credits">クレジット</string>
-    <string name="open_github_profile">GitHubプロフィールを開く</string>
+
     <string name="discord_server">Discordサーバー</string>
     <string name="discord_long_press_desc">Discordを使用していない場合、長押ししてください</string>
     <!-- Capture Source Labels -->
@@ -129,20 +129,20 @@
     <string name="idle_pulse_brightness">パルスの明るさ: %d%%</string>
     <string name="idle_background_brightness">バックグラウンドの明るさ: %d%%</string>
     <string name="idle_animation_speed">アニメーションスピード: %.1fx</string>
-    <string name="cancel">キャンセル</string>
+
     <string name="back">戻る</string>
-    <string name="frequency_range_label">周波数：%1$dHz - %2$dHz</string>
+
     <string name="clear">クリア</string>
     <string name="sync_ui_to_beat">UIをビートと同期</string>
     <string name="alternate_glyph_viz">グリフビジュアライザーの代替</string>
-    <string name="nav_overlay" tools:ignore="MissingTranslation">ナビゲーションバー</string>
+
     <string name="navbarviz" tools:ignore="MissingTranslation">ナビゲーションバー</string>
     <string name="overlays">オーバーレイ</string>
-    <string name="higher_quality_audio_analysis">高品質のオーディオ解析</string>
+
     <string name="hq_audio" tools:ignore="MissingTranslation">HQ audio</string>
     <string name="hq_background_noise" tools:ignore="MissingTranslation">バックグラウンドノイズ（上級者向け）</string>
     <string name="hq_punchiness" tools:ignore="MissingTranslation">パンチネス（上級者向け）</string>
-    <string name="rounded_bars">ラウンドバー</string>
+
     <string name="style_bars">バー</string>
     <string name="style_rounded_bars">ラウンド</string>
     <string name="style_glow">グロウ</string>
@@ -154,10 +154,10 @@
     <string name="lens_max_height">バーの最大の高さ</string>
     <string name="lens_bar_count">バーの数</string>
     <string name="overlay_width">オーバーレイの幅</string>
-    <string name="overlay_height">オーバーレイの高さ</string>
-    <string name="overlay_height_bottom">下部の長さ</string>
-    <string name="overlay_top_segment">上部セグメント</string>
-    <string name="overlay_bottom_segment">下部セグメント</string>
+
+
+
+
     <string name="vertical_position">垂直方向の位置</string>
     <!-- Auth (don't hack pls) -->
     <string name="tab_glyphs">Glyph</string>
@@ -169,9 +169,9 @@
     <string name="haptics_disabled">ハプティクスは無効です</string>
     <string name="flashlight_disabled">懐中電灯は無効です</string>
     <string name="feature_disabled">この機能は無効です</string>
-    <string name="continue_label">続行</string>
+
     <string name="audio_permission_required">録音の権限が必要です</string>
-    <string name="screen_capture_denied">画面キャプチャの権限が拒否されました</string>
+
     <string name="overlay_permission_denied">オーバーレイの権限が拒否されました</string>
     <string name="config_update_success">zones.configを正常にアップデートしました</string>
     <string name="config_import_success">zones.configを正常にインポートしました</string>
@@ -215,8 +215,8 @@
     <string name="top_edge_segment">上端セグメント</string>
     <string name="bottom_edge_segment">下端セグメント</string>
     <string name="screen_corner_radius">スクリーンコーナーの半径</string>
-    <string name="horizontal_bar_count">水平バーの数</string>
-    <string name="vertical_bar_count">垂直バーの数</string>
+
+
     <string name="x_position">x座標</string>
     <string name="y_position">y座標</string>
     <string name="bar_height">バーの高さ</string>
@@ -228,7 +228,7 @@
     <string name="vizualizer_stats_subtitle" tools:ignore="MissingTranslation">BNMVをどれだけ使用したか確認する</string>
     <string name="tablet_width_title">タブレットのタブ幅</string>
     <!-- Notification Extra -->
-    <string name="notification_channel_name">BNV通知</string>
+
     <string name="notification_title">Better Nothing Music Visualizer</string>
     <string name="notification_swipe_away_1" tools:ignore="MissingTranslation"> (何でスワイプしたの😡)</string>
     <string name="notification_swipe_away_2" tools:ignore="MissingTranslation"> (けさないで😭)</string>
@@ -245,7 +245,7 @@
     <!-- Stats Screen -->
     <string name="usage_stats">使用状況統計</string>
     <string name="total_visualization_time">ビジュアライザー総使用時間</string>
-    <string name="engagement">エンゲージメント総数</string>
+
     <string name="active_music">アクティブミュージック</string>
     <string name="idle_pulse">待機中</string>
     <string name="feature_breakdown">機能の詳細</string>
@@ -255,11 +255,11 @@
     <string name="broadcasting_stat">ブロードキャスト中</string>
     <string name="overlay_stat">オーバーレイ</string>
     <string name="total_active_use">アクティブ使用の合計</string>
-    <string name="export_stats">統計情報をエクスポート</string>
-    <string name="import_stats">統計情報をインポート</string>
-    <string name="stats_import_success">統計情報は正常にインポートされました</string>
-    <string name="stats_import_error">統計情報のインポートに失敗しました</string>
-    <string name="stats_export_error">統計情報のエクスポートに失敗しました</string>
+
+
+
+
+
     <string name="backup_restore_title" tools:ignore="MissingTranslation">バックアップ&amp; 復元</string>
     <string name="backup_restore_subtitle" tools:ignore="MissingTranslation">アプリケーションの設定を保存または復元する</string>
     <string name="backup_restore_description" tools:ignore="MissingTranslation">バックアップには、使用統計、すべてのアプリ設定、およびお気に入りミルクドロップ・プリセットが含まれています。</string>
@@ -306,8 +306,8 @@
     <string name="help_output_haptics_desc">振動モーターを通して音楽を感じることができます。</string>
     <string name="help_output_flash_desc">カメラのフラッシュライトを拍に合わせてに点滅させます。</string>
     <string name="help_output_overlays_desc">オンスクリーンビジュアライザーのオーバーレイを有効にします。</string>
-    <string name="help_output_broadcast_title">「他デバイス空の接続を許可」</string>
-    <string name="help_output_broadcast_desc">ネットワーク上の他デバイスに音声データをストリーミングします。</string>
+
+
     <string name="help_sync_title">別デバイスに接続中:</string>
     <string name="help_sync_step1">1. 音楽再生中のデバイスで、「他デバイスからの接続を許可」をオンにします。</string>
     <string name="help_sync_step2">2. このデバイス(受信先)で、オーディオソースとして「別のデバイスまたはアプリ…」を選択し、送信元デバイスを選択します。</string>
@@ -319,8 +319,8 @@
     <string name="widget_start_bnmv">START BNMV</string>
     <string name="widget_stop_bnmv">STOP BNMV</string>
     <!-- First Time Help -->
-    <string name="first_time_help_title">Quick Tip</string>
-    <string name="first_time_help_mssg">ヘルプが必要なときは [info] ボタンをタッチしてください！ さらにヘルプが必要な場合は、タブの設定に参加できるDiscordサーバーに問い合わせてください！</string>
+
+
     <!-- Easter Eggs -->
     <string name="toast_no_output">すべての出力が無効になっているため、BNMVはなにも(Nothing)しません😆</string>
     <string name="toast_audio_title_tap">なぜここをクリックしたの? それはなにも(Nothing)しません! 😆</string>
@@ -350,8 +350,8 @@
     <string name="gsans_weight_font_settings">重み</string>
     <string name="gsans_width_font_settings">幅</string>
     <string name="gsans_slant_font_settings">傾き</string>
-    <string name="gsans_opsz_font_settings">光学サイズ</string>
-    <string name="gsans_grade_font_settings">グレード</string>
+
+
     <string name="gsans_rounding_font_settings">ラウンド</string>
     <!-- Additional UI Labels -->
     <string name="glow_blur">ぼかし</string>
@@ -379,8 +379,8 @@
     <string name="notification_button_2" tools:ignore="MissingTranslation">ボタン2のアクション</string>
     <string name="notification_button_3" tools:ignore="MissingTranslation">ボタン3のアクション</string>
     <string name="notification_action_overlay" tools:ignore="MissingTranslation">オーバーレイ</string>
-    <string name="notification_action_edge" tools:ignore="MissingTranslation">ナビゲーションバー</string>
-    <string name="notification_action_lens" tools:ignore="MissingTranslation">レンズ</string>
+
+
     <string name="notification_action_broadcast" tools:ignore="MissingTranslation">ブロードキャスト</string>
     <string name="bypass_screen_share_popup" tools:ignore="MissingTranslation">画面共有の確認ダイアログをスキップ(Shizukuが必要)</string>
     <!-- App Blacklist -->
@@ -392,10 +392,10 @@
     <string name="app_blacklist_usage_permission_desc" tools:ignore="MissingTranslation">ブラックリストに登録されたアプリケーションが使用されている場合に、オーバーレイが非表示になるようにするには、BNMVにアプリの使用状況データへのアクセス権限が必要です。</string>
     <string name="app_blacklist_grant_permission" tools:ignore="MissingTranslation">権限を与える</string>
     <string name="clear_all" tools:ignore="MissingTranslation">すべてをクリア</string>
-    <string name="confirm" tools:ignore="MissingTranslation">確認</string>
+
     <string name="overlay_disclaimer_title" tools:ignore="MissingTranslation">オーバーレイに関するセキュリティ通知</string>
     <string name="overlay_disclaimer_message" tools:ignore="MissingTranslation">セキュリティ上の理由から、オーバーレイは銀行系などの特定のアプリケーションで正しく動作しない可能性があります。 アプリケーションのブラックリスト機能を使用すると、そのような場合にオーバーレイを自動的に無効化することができます。</string>
-    <string name="overlay_disclaimer_dismiss" tools:ignore="MissingTranslation">Got it</string>
+
     <string name="flashlight_disclaimer_title" tools:ignore="MissingTranslation">安全に関するお知らせ</string>
     <string name="flashlight_disclaimer_text" tools:ignore="MissingTranslation">絶対にフラッシュライトを直接見ないようにしてください。目に有害な影響を与える可能性があります。 フラッシュライトモードは、暗い部屋などで照射すること想定して設計されています。</string>
     <!-- Recently discovered user-visible strings -->
@@ -433,8 +433,8 @@
     <string name="welcome_tour_step_allow_body" tools:ignore="MissingTranslation">Androidからの権限要求を許可してください</string>
     <string name="welcome_tour_step_play_title" tools:ignore="MissingTranslation">自分好みにカスタマイズ</string>
     <string name="welcome_tour_step_play_body" tools:ignore="MissingTranslation">スライダーと設定で遊ぼう！</string>
-    <string name="welcome_tour_backup_title" tools:ignore="MissingTranslation">BNMVのバックアップを復元</string>
-    <string name="welcome_tour_backup_body" tools:ignore="MissingTranslation">別の機種からのバックアップがあれば、今すぐインポートしてアプリケーションの設定、使用状況統計、ミルクドロップのお気に入りを復元することができます。</string>
+
+
     <string name="welcome_tour_backup_prompt" tools:ignore="MissingTranslation">復元するBNMVのバックアップファイルを選択します。</string>
     <string name="welcome_tour_skip" tools:ignore="MissingTranslation">スキップ、俺は何もしない</string>
     <string name="finish" tools:ignore="MissingTranslation">完了</string>
@@ -468,9 +468,9 @@
     <string name="milkdrop_downloading_presets" tools:ignore="MissingTranslation">ミルクドロップのプリセットダウンロード中…</string>
     <string name="milkdrop_downloading_presets_progress" tools:ignore="MissingTranslation">ミルクドロップのプリセットパックをダウンロード中 (%d%%)…</string>
     <string name="milkdrop_no_preset_favorite" tools:ignore="MissingTranslation">ミルクドロップのお気に入りプリセットがありません</string>
-    <string name="milkdrop_added_to_favorites" tools:ignore="MissingTranslation">お気に入りに追加</string>
-    <string name="milkdrop_removed_from_favorites" tools:ignore="MissingTranslation">お気に入りから削除</string>
-    <string name="milkdrop_favorite_status_format" tools:ignore="MissingTranslation">%1$s: %2$s</string>
+
+
+
     <string name="milkdrop_favorite_presets_title" tools:ignore="MissingTranslation">Favorite Presets</string>
     <string name="milkdrop_favorite_presets_subtitle" tools:ignore="MissingTranslation">View favorite presets and share JSON</string>
     <string name="milkdrop_no_favorite_presets" tools:ignore="MissingTranslation">No favorite presets yet. Swipe up or star presets while viewing the visualizer to add favorites.</string>

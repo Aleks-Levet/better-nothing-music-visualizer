@@ -7,7 +7,7 @@
     <string name="internal_speaker">Altavoz interno</string>
     <string name="manual_mode_global_latency">Modo manual (Latencia global)</string>
     <string name="latency_compensation">Compensación de latencia</string>
-    <string name="live_spectrum">Espectro de audio en vivo</string>
+
     <!-- Glyph Screen -->
     <string name="glyph_controls">Controles Glyph</string>
     <string name="glyph_brightness">Glyph brightness:</string>
@@ -20,11 +20,11 @@
     <string name="configure">Configure…</string>
     <string name="done" tools:ignore="MissingTranslation">Done</string>
 
-    <string name="gamma_control">Control de gamma</string>
+
     <string name="gamma_description">Un valor de gamma más alto da un aspecto más impactante, pero con detalles menos sutiles y menor brillo general. Uno más bajo es más brillante pero menos impactante.</string>
     <string name="light_gamma">Gamma de luz:</string>
     <string name="visualizer_presets">Ajustes preestablecidos del visualizador</string>
-    <string name="preset_name">Preset Name</string>
+
     <string name="preset_description">Description</string>
     <!-- Settings Screen -->
     <string name="app_theme">Tema de la aplicación</string>
@@ -33,7 +33,7 @@
     <string name="settings_subtitle_appearance" tools:ignore="MissingTranslation">Customize the appearance</string>
     <string name="settings_subtitle_notification_buttons" tools:ignore="MissingTranslation">Customize notification buttons</string>
     <string name="theme_normal">Predeterminado</string>
-    <string name="theme_nothing_red">Rojo Nothing</string>
+
     <!-- Haptics Screen -->
     <string name="haptics_header">Controles hápticos</string>
     <string name="haptics_mode_label">Modo del motor háptico</string>
@@ -44,18 +44,18 @@
     <string name="haptics_amplitude_label1">Vibration strengh: %.1fx</string>
     <string name="haptics_audio_gain_label">Audio Gain: %.1fx</string>
     <string name="haptics_gamma_label">Gamma: %.1f</string>
-    <string name="haptics_decay_label">Decaimiento: %.2f</string>
+
     <string name="haptics_speed_label">Velocidad: %.1f</string>
     <string name="haptics_sensitivity_label">Sensibilidad: %.1f</string>
-    <string name="haptics_decay_instant">Sin suavizado (Instantáneo)</string>
-    <string name="haptics_decay_smooth">Suavizado activo</string>
+
+
     <string name="haptics_duration_label">Duration: %d ms</string>
     <string name="h_beat_engine_mode_label">Style:</string>
     <string name="beat_engine_smooth">Smooth Falloff</string>
     <string name="beat_engine_short">Short Pulse</string>
     <!-- Audio Processing -->
     <string name="mic_mode">Microphone Mode</string>
-    <string name="microphone_mode_desc">Changes how the microphone captures audio.</string>
+
     <string name="mic_mode_mic">MIC</string>
     <string name="mic_mode_mic_desc">The default mic mode for android</string>
     <string name="mic_mode_voice_comm">Voice Comm</string>
@@ -80,16 +80,16 @@
     <string name="flashlight_threshold_desc">If your torch only has one level, this turns it on and off.</string>
     <string name="flashlight_beat_sensitivity_label">Beat Sensitivity: %.1f</string>
     <string name="flashlight_beat_sensitivity_desc">Higher values ignore weaker transients.</string>
-    <string name="flashlight_speed_label">Speed: %.0f ms</string>
+
     <string name="flashlight_monitor_label">Monitor de linterna</string>
-    <string name="flashlight_duration_label">Duration: %d ms</string>
+
     <string name="flashlight_duration_desc">Duration of the pulse in milliseconds.</string>
-    <string name="feature_flashlight_levels">Flashlight intensity levels</string>
-    <string name="feature_supported_n">%d levels supported</string>
-    <string name="feature_basic">Binary (On/Off only)</string>
+
+
+
     <string name="developer_mode">Spoof device…</string>
     <string name="spoof_device_description">Fuerza a la aplicación a comportarse como si se estuviera ejecutando en el dispositivo seleccionado.</string>
-    <string name="spoof_locale_description">Changes the application\'s language for localization testing.</string>
+
     <string name="idle_breathing_title">Respiración en reposo</string>
     <string name="idle_breathing_tile_desc">Add and use the Idle Breathing Quick Settings tile to quickly start or stop the animation whenever BNMV is stopped. Tap here to add the tile.</string>
     <string name="start_visualizer">Iniciar</string>
@@ -99,10 +99,10 @@
     <string name="about_title">Información de la aplicación y actualizaciones</string>
     <string name="github_repository">Repositorio de GitHub</string>
     <string name="version_info">Version %1$s (%2$d)</string>
-    <string name="zones_config_version">Versión de configuración: %s</string>
-    <string name="media_projection_info">MediaProjection se utiliza únicamente para alimentar el visualizador en tiempo real. No se realiza ninguna grabación o almacenamiento de datos innecesario.</string>
+
+
     <string name="credits">Créditos</string>
-    <string name="open_github_profile">Abrir perfil de GitHub</string>
+
     <string name="discord_server">Servidor de Discord</string>
     <string name="discord_long_press_desc">Long press if you don\'t have Discord</string>
     <!-- Capture Source Labels -->
@@ -129,20 +129,20 @@
     <string name="idle_pulse_brightness">Pulse Brightness: %d%%</string>
     <string name="idle_background_brightness">Background Brightness: %d%%</string>
     <string name="idle_animation_speed">Animation Speed: %.1fx</string>
-    <string name="cancel">Cancelar</string>
+
     <string name="back">Atrás</string>
-    <string name="frequency_range_label">Rango de frecuencia: %1$dHz - %2$dHz</string>
+
     <string name="clear">Borrar</string>
     <string name="sync_ui_to_beat">Sync UI to the beat</string>
     <string name="alternate_glyph_viz">Alternate Glyph Visualizer</string>
-    <string name="nav_overlay" tools:ignore="MissingTranslation">Nav bar</string>
+
     <string name="navbarviz" tools:ignore="MissingTranslation">Nav bar</string>
     <string name="overlays">Overlays</string>
-    <string name="higher_quality_audio_analysis">Higher quality audio analysis</string>
+
     <string name="hq_audio" tools:ignore="MissingTranslation">HQ audio</string>
     <string name="hq_background_noise" tools:ignore="MissingTranslation">Background noise (expert)</string>
     <string name="hq_punchiness" tools:ignore="MissingTranslation">Punchiness (expert)</string>
-    <string name="rounded_bars">Rounded bars</string>
+
     <string name="style_bars">Bars</string>
     <string name="style_rounded_bars">Rounded</string>
     <string name="style_glow">Glow</string>
@@ -154,10 +154,10 @@
     <string name="lens_max_height">Max Bar Height</string>
     <string name="lens_bar_count">Bar Count</string>
     <string name="overlay_width">Ancho de superposición</string>
-    <string name="overlay_height">Alto de superposición</string>
-    <string name="overlay_height_bottom">Bottom Height</string>
-    <string name="overlay_top_segment">Top Segment</string>
-    <string name="overlay_bottom_segment">Bottom Segment</string>
+
+
+
+
     <string name="vertical_position">Posición vertical</string>
     <!-- Auth (don't hack pls) -->
     <string name="tab_glyphs">Glyphs</string>
@@ -169,9 +169,9 @@
     <string name="haptics_disabled">Haptics are disabled</string>
     <string name="flashlight_disabled">Flashlight is disabled</string>
     <string name="feature_disabled">This feature is disabled</string>
-    <string name="continue_label">Continuar</string>
+
     <string name="audio_permission_required">Se requiere permiso de grabación de audio</string>
-    <string name="screen_capture_denied">Permiso de captura de pantalla denegado</string>
+
     <string name="overlay_permission_denied">Permiso de superposición denegado</string>
     <string name="config_update_success">Zonas actualizadas con éxito</string>
     <string name="config_import_success">Zonas importadas con éxito</string>
@@ -215,8 +215,8 @@
     <string name="top_edge_segment">Top Edge Segment</string>
     <string name="bottom_edge_segment">Bottom Edge Segment</string>
     <string name="screen_corner_radius">Screen Corner Radius</string>
-    <string name="horizontal_bar_count">Horizontal Bar Count</string>
-    <string name="vertical_bar_count">Vertical Bar Count</string>
+
+
     <string name="x_position">X Position</string>
     <string name="y_position">Y Position</string>
     <string name="bar_height">Bar Height</string>
@@ -228,7 +228,7 @@
     <string name="vizualizer_stats_subtitle" tools:ignore="MissingTranslation">See how much you\'ve used BNMV</string>
     <string name="tablet_width_title">Tablet Tab Width</string>
     <!-- Notification Extra -->
-    <string name="notification_channel_name">BNMV Notification</string>
+
     <string name="notification_title">Better Nothing Music Visualizer</string>
     <string name="notification_swipe_away_1" tools:ignore="MissingTranslation"> (Why did you swipe me away???)</string>
     <string name="notification_swipe_away_2" tools:ignore="MissingTranslation"> (Don\'t clear me!!)</string>
@@ -245,7 +245,7 @@
     <!-- Stats Screen -->
     <string name="usage_stats">Usage Stats</string>
     <string name="total_visualization_time">Total Visualization Time</string>
-    <string name="engagement">Engagement</string>
+
     <string name="active_music">Active Music</string>
     <string name="idle_pulse">Idle</string>
     <string name="feature_breakdown">Feature Breakdown</string>
@@ -255,11 +255,11 @@
     <string name="broadcasting_stat">Broadcasting</string>
     <string name="overlay_stat">Overlays</string>
     <string name="total_active_use">Total Active Use</string>
-    <string name="export_stats">Export Stats</string>
-    <string name="import_stats">Import Stats</string>
-    <string name="stats_import_success">Stats imported successfully</string>
-    <string name="stats_import_error">Failed to import stats</string>
-    <string name="stats_export_error">Failed to export stats</string>
+
+
+
+
+
     <string name="backup_restore_title" tools:ignore="MissingTranslation">Backup &amp; Restore</string>
     <string name="backup_restore_subtitle" tools:ignore="MissingTranslation">Save or restore your app setup</string>
     <string name="backup_restore_description" tools:ignore="MissingTranslation">The backup contains usage statistics, all app settings, and favorited Milkdrop presets.</string>
@@ -306,8 +306,8 @@
     <string name="help_output_haptics_desc">Lets you feel the music through the haptic vibration motor.</string>
     <string name="help_output_flash_desc">Pulses the camera flashlight to the beat.</string>
     <string name="help_output_overlays_desc">Enables on-screen visualizers and overlays.</string>
-    <string name="help_output_broadcast_title">\"Let other devices connect to you\"</string>
-    <string name="help_output_broadcast_desc">Streams audio data to other devices on your network.</string>
+
+
     <string name="help_sync_title">Connecting to another device:</string>
     <string name="help_sync_step1">1. Enable \'Let other devices connect to you\' on the device playing music (Source).</string>
     <string name="help_sync_step2">2. On this device, select \'Another device or app…\' as the Audio Source and pick the source device from the list.</string>
@@ -319,8 +319,8 @@
     <string name="widget_start_bnmv">START BNMV</string>
     <string name="widget_stop_bnmv">STOP BNMV</string>
     <!-- First Time Help -->
-    <string name="first_time_help_title">Quick Tip</string>
-    <string name="first_time_help_mssg">Click on the [info] buttons whenever you need help! And if you need more help, ask in the discord server that you can join in the settings tab!</string>
+
+
     <!-- Easter Eggs -->
     <string name="toast_no_output">All outputs are disabled, so BNMV will do NOTHING 😆</string>
     <string name="toast_audio_title_tap">Why are you clicking here? It does NOTHING! 😆</string>
@@ -350,8 +350,8 @@
     <string name="gsans_weight_font_settings">Weight</string>
     <string name="gsans_width_font_settings">Width</string>
     <string name="gsans_slant_font_settings">Slant</string>
-    <string name="gsans_opsz_font_settings">Optical Size</string>
-    <string name="gsans_grade_font_settings">Grade</string>
+
+
     <string name="gsans_rounding_font_settings">Rounding</string>
     <!-- Additional UI Labels -->
     <string name="glow_blur">Glow blur</string>
@@ -379,8 +379,8 @@
     <string name="notification_button_2" tools:ignore="MissingTranslation">Button 2 action</string>
     <string name="notification_button_3" tools:ignore="MissingTranslation">Button 3 action</string>
     <string name="notification_action_overlay" tools:ignore="MissingTranslation">Overlay</string>
-    <string name="notification_action_edge" tools:ignore="MissingTranslation">Nav bar</string>
-    <string name="notification_action_lens" tools:ignore="MissingTranslation">Lens</string>
+
+
     <string name="notification_action_broadcast" tools:ignore="MissingTranslation">Broadcast</string>
     <string name="bypass_screen_share_popup" tools:ignore="MissingTranslation">Bypass Screen Share Popup (Shizuku)</string>
     <!-- App Blacklist -->
@@ -392,10 +392,10 @@
     <string name="app_blacklist_usage_permission_desc" tools:ignore="MissingTranslation">To automatically hide overlays when blacklisted apps are in use, BNMV requires Usage Access permission.</string>
     <string name="app_blacklist_grant_permission" tools:ignore="MissingTranslation">Grant Permission</string>
     <string name="clear_all" tools:ignore="MissingTranslation">Clear all</string>
-    <string name="confirm" tools:ignore="MissingTranslation">Confirm</string>
+
     <string name="overlay_disclaimer_title" tools:ignore="MissingTranslation">Overlay Security Notice</string>
     <string name="overlay_disclaimer_message" tools:ignore="MissingTranslation">For security reasons, overlays may not work properly with certain applications (such as banking apps). Use the App Blacklist feature to automatically disable overlays when those apps are in the foreground.</string>
-    <string name="overlay_disclaimer_dismiss" tools:ignore="MissingTranslation">Got it</string>
+
     <string name="flashlight_disclaimer_title" tools:ignore="MissingTranslation">Safety Notice</string>
     <string name="flashlight_disclaimer_text" tools:ignore="MissingTranslation">Never look directly into the flashlight, it can be very harmful for your eyes. Flashlight mode is designed to project light (e.g., in a dark room).</string>
     <!-- Recently discovered user-visible strings -->
@@ -433,8 +433,8 @@
     <string name="welcome_tour_step_allow_body" tools:ignore="MissingTranslation">Accept Android\'s prompts</string>
     <string name="welcome_tour_step_play_title" tools:ignore="MissingTranslation">Make it yours</string>
     <string name="welcome_tour_step_play_body" tools:ignore="MissingTranslation">Play with the sliders and settings!</string>
-    <string name="welcome_tour_backup_title" tools:ignore="MissingTranslation">Restore your BNMV backup</string>
-    <string name="welcome_tour_backup_body" tools:ignore="MissingTranslation">If you have a backup from another install, import it now to restore your app settings, usage statistics, and Milkdrop favorites.</string>
+
+
     <string name="welcome_tour_backup_prompt" tools:ignore="MissingTranslation">Choose an existing BNMV backup file to restore.</string>
     <string name="welcome_tour_skip" tools:ignore="MissingTranslation">Skip, I don\'t give a fuck</string>
     <string name="finish" tools:ignore="MissingTranslation">Finish</string>
@@ -468,9 +468,9 @@
     <string name="milkdrop_downloading_presets" tools:ignore="MissingTranslation">Downloading Milkdrop preset pack…</string>
     <string name="milkdrop_downloading_presets_progress" tools:ignore="MissingTranslation">Downloading Milkdrop preset pack (%d%%)…</string>
     <string name="milkdrop_no_preset_favorite" tools:ignore="MissingTranslation">No Milkdrop preset to favorite</string>
-    <string name="milkdrop_added_to_favorites" tools:ignore="MissingTranslation">Added to favorites</string>
-    <string name="milkdrop_removed_from_favorites" tools:ignore="MissingTranslation">Removed from favorites</string>
-    <string name="milkdrop_favorite_status_format" tools:ignore="MissingTranslation">%1$s: %2$s</string>
+
+
+
     <string name="milkdrop_favorite_presets_title" tools:ignore="MissingTranslation">Favorite Presets</string>
     <string name="milkdrop_favorite_presets_subtitle" tools:ignore="MissingTranslation">View favorite presets and share JSON</string>
     <string name="milkdrop_no_favorite_presets" tools:ignore="MissingTranslation">No favorite presets yet. Swipe up or star presets while viewing the visualizer to add favorites.</string>

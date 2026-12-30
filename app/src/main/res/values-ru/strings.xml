@@ -7,7 +7,7 @@
     <string name="internal_speaker">Встроенный динамик</string>
     <string name="manual_mode_global_latency">Ручной режим (общая задержка)</string>
     <string name="latency_compensation">Компенсация задержки</string>
-    <string name="live_spectrum">Аудиоспектр в реальном времени</string>
+
     <!-- Glyph Screen -->
     <string name="glyph_controls">Управление глифами</string>
     <string name="glyph_brightness">Яркость глифов:</string>
@@ -20,11 +20,11 @@
     <string name="configure">Настроить...</string>
     <string name="done" tools:ignore="MissingTranslation">Done</string>
 
-    <string name="gamma_control">Настройка гаммы</string>
+
     <string name="gamma_description">Высокая гамма дает более контрастную и выразительную картинку за счет мелких деталей и общей яркости. Низкая — делает подсветку ярче, но мягче.</string>
     <string name="light_gamma">Гамма:</string>
     <string name="visualizer_presets">Пресеты визуализатора</string>
-    <string name="preset_name">Название пресета</string>
+
     <string name="preset_description">Описание</string>
     <!-- Settings Screen -->
     <string name="app_theme">Тема оформления и шрифт</string>
@@ -33,7 +33,7 @@
     <string name="settings_subtitle_appearance" tools:ignore="MissingTranslation">Customize the appearance</string>
     <string name="settings_subtitle_notification_buttons" tools:ignore="MissingTranslation">Customize notification buttons</string>
     <string name="theme_normal">По умолчанию</string>
-    <string name="theme_nothing_red">Nothing Red</string>
+
     <!-- Haptics Screen -->
     <string name="haptics_header">Управление вибрацией</string>
     <string name="haptics_mode_label">Режим виброотклика</string>
@@ -44,18 +44,18 @@
     <string name="haptics_amplitude_label1">Сила вибрации: %.1fx</string>
     <string name="haptics_audio_gain_label">Усиление звука: %.1fx</string>
     <string name="haptics_gamma_label">Гамма: %.1f</string>
-    <string name="haptics_decay_label">Спад: %.2f</string>
+
     <string name="haptics_speed_label">Скорость: %.1f</string>
     <string name="haptics_sensitivity_label">Чувствительность: %.1f</string>
-    <string name="haptics_decay_instant">Без сглаживания (мгновенно)</string>
-    <string name="haptics_decay_smooth">Сглаживание активно</string>
+
+
     <string name="haptics_duration_label">Длительность: %d мс</string>
     <string name="h_beat_engine_mode_label">Стиль:</string>
     <string name="beat_engine_smooth">Плавный спад</string>
     <string name="beat_engine_short">Короткий импульс</string>
     <!-- Audio Processing -->
     <string name="mic_mode">Режим микрофона</string>
-    <string name="microphone_mode_desc">Изменяет способ захвата звука микрофоном.</string>
+
     <string name="mic_mode_mic">MIC</string>
     <string name="mic_mode_mic_desc">Режим микрофона по умолчанию</string>
     <string name="mic_mode_voice_comm">Голосовая связь</string>
@@ -80,16 +80,16 @@
     <string name="flashlight_threshold_desc">Если вспышка поддерживает только один уровень яркости, этот параметр переключает её вкл/выкл.</string>
     <string name="flashlight_beat_sensitivity_label">Чувствительность к биту: %.1f</string>
     <string name="flashlight_beat_sensitivity_desc">При высоких значениях слабые пики громкости игнорируются.</string>
-    <string name="flashlight_speed_label">Скорость: %.0f мс</string>
+
     <string name="flashlight_monitor_label">Монитор вспышки</string>
-    <string name="flashlight_duration_label">Длительность: %d мс</string>
+
     <string name="flashlight_duration_desc">Длительность светового импульса в миллисекундах.</string>
-    <string name="feature_flashlight_levels">Уровни яркости вспышки</string>
-    <string name="feature_supported_n">Поддерживается уровней: %d</string>
-    <string name="feature_basic">Двоичный (только Вкл/Выкл)</string>
+
+
+
     <string name="developer_mode">Подменить устройство...</string>
     <string name="spoof_device_description">Заставляет приложение работать так, будто оно запущено на выбранном устройстве.</string>
-    <string name="spoof_locale_description">Изменяет язык приложения для проверки локализации.</string>
+
     <string name="idle_breathing_title">Анимация в покое</string>
     <string name="idle_breathing_tile_desc">Добавьте плитку \"Плавное дыхание\" в быстрых настройках, чтобы быстро запускать или останавливать анимацию, когда BNMV в режиме покоя. Нажмите здесь, чтобы добавить плитку.</string>
     <string name="start_visualizer">Старт</string>
@@ -99,10 +99,10 @@
     <string name="about_title">О приложении и обновления</string>
     <string name="github_repository">Репозиторий GitHub</string>
     <string name="version_info">Версия %1$s (%2$d)</string>
-    <string name="zones_config_version">Версия конфига: %s</string>
-    <string name="media_projection_info">Служба захвата экрана (MediaProjection) используется исключительно для работы визуализатора в реальном времени. Приложение ничего не записывает и не сохраняет.</string>
+
+
     <string name="credits">Авторы и благодарности</string>
-    <string name="open_github_profile">Открыть профиль на GitHub</string>
+
     <string name="discord_server">Помурчать в Discord</string>
     <string name="discord_long_press_desc">Зажмите, если у вас нет Discord</string>
     <!-- Capture Source Labels -->
@@ -129,20 +129,20 @@
     <string name="idle_pulse_brightness">Яркость импульса: %d%%</string>
     <string name="idle_background_brightness">Фоновая яркость: %d%%</string>
     <string name="idle_animation_speed">Скорость анимации: %.1fx</string>
-    <string name="cancel">Отмена</string>
+
     <string name="back">Назад</string>
-    <string name="frequency_range_label">Диапазон частот: %1$d Гц - %2$d Гц</string>
+
     <string name="clear">Очистить</string>
     <string name="sync_ui_to_beat">Синхронизация интерфейса</string>
     <string name="alternate_glyph_viz">Альтернативный визуализатор глифов</string>
-    <string name="nav_overlay" tools:ignore="MissingTranslation">Панель навигации</string>
+
     <string name="navbarviz" tools:ignore="MissingTranslation">Панель навигации</string>
     <string name="overlays">Оверлей</string>
-    <string name="higher_quality_audio_analysis">Лучше качество визуала</string>
+
     <string name="hq_audio" tools:ignore="MissingTranslation">HQ audio</string>
     <string name="hq_background_noise" tools:ignore="MissingTranslation">Фоновый шум (эксперт)</string>
     <string name="hq_punchiness" tools:ignore="MissingTranslation">Punchiness (expert)</string>
-    <string name="rounded_bars">Закругленные полосы</string>
+
     <string name="style_bars">Полосы</string>
     <string name="style_rounded_bars">Закругленные</string>
     <string name="style_glow">Свечение</string>
@@ -154,10 +154,10 @@
     <string name="lens_max_height">Макс. высота полос</string>
     <string name="lens_bar_count">Количество полос</string>
     <string name="overlay_width">Ширина оверлея</string>
-    <string name="overlay_height">Высота оверлея</string>
-    <string name="overlay_height_bottom">Высота снизу</string>
-    <string name="overlay_top_segment">Верхний сегмент</string>
-    <string name="overlay_bottom_segment">Нижний сегмент</string>
+
+
+
+
     <string name="vertical_position">Положение по вертикали</string>
     <!-- Auth (don't hack pls) -->
     <string name="tab_glyphs">Глифы</string>
@@ -169,9 +169,9 @@
     <string name="haptics_disabled">Вибрация отключена</string>
     <string name="flashlight_disabled">Вспышка отключена</string>
     <string name="feature_disabled">Эта функция отключена</string>
-    <string name="continue_label">Продолжить</string>
+
     <string name="audio_permission_required">Требуется разрешение на запись аудио</string>
-    <string name="screen_capture_denied">Отказано в разрешении на захват экрана</string>
+
     <string name="overlay_permission_denied">Отказано в разрешении на отображение поверх других окон</string>
     <string name="config_update_success">Файл zones.config успешно обновлен</string>
     <string name="config_import_success">Файл zones.config успешно импортирован</string>
@@ -215,8 +215,8 @@
     <string name="top_edge_segment">Верхний сегмент</string>
     <string name="bottom_edge_segment">Нижний сегмент</string>
     <string name="screen_corner_radius">Радиус скругления углов</string>
-    <string name="horizontal_bar_count">Число горизонтальных полос</string>
-    <string name="vertical_bar_count">Число вертикальных полос</string>
+
+
     <string name="x_position">Позиция по X</string>
     <string name="y_position">Позиция по Y</string>
     <string name="bar_height">Высота полос</string>
@@ -228,7 +228,7 @@
     <string name="vizualizer_stats_subtitle" tools:ignore="MissingTranslation">See how much you\'ve used BNMV</string>
     <string name="tablet_width_title">Ширина вкладки для планшетов</string>
     <!-- Notification Extra -->
-    <string name="notification_channel_name">Уведомление BNMV</string>
+
     <string name="notification_title">Better Nothing Music Visualizer</string>
     <string name="notification_swipe_away_1" tools:ignore="MissingTranslation"> (Why did you swipe me away???)</string>
     <string name="notification_swipe_away_2" tools:ignore="MissingTranslation"> (Don\'t clear me!!)</string>
@@ -245,7 +245,7 @@
     <!-- Stats Screen -->
     <string name="usage_stats">Статистика использования</string>
     <string name="total_visualization_time">Общее время визуализации</string>
-    <string name="engagement">Вовлеченность</string>
+
     <string name="active_music">Музыка активна</string>
     <string name="idle_pulse">Режим покоя</string>
     <string name="feature_breakdown">Использование функций</string>
@@ -255,11 +255,11 @@
     <string name="broadcasting_stat">Трансляция</string>
     <string name="overlay_stat">Оверлеи</string>
     <string name="total_active_use">Всего активного времени</string>
-    <string name="export_stats">Экспортировать статистику</string>
-    <string name="import_stats">Импортировать статистику</string>
-    <string name="stats_import_success">Статистика успешно импортирована</string>
-    <string name="stats_import_error">Не удалось импортировать статистику</string>
-    <string name="stats_export_error">Не удалось экспортировать статистику</string>
+
+
+
+
+
     <string name="backup_restore_title" tools:ignore="MissingTranslation">Backup &amp; Restore</string>
     <string name="backup_restore_subtitle" tools:ignore="MissingTranslation">Save or restore your app setup</string>
     <string name="backup_restore_description" tools:ignore="MissingTranslation">The backup contains usage statistics, all app settings, and favorited Milkdrop presets.</string>
@@ -306,8 +306,8 @@
     <string name="help_output_haptics_desc">Позволяет почувствовать ритм через тактильный вибромотор.</string>
     <string name="help_output_flash_desc">Вспышка камеры мигает в такт музыке.</string>
     <string name="help_output_overlays_desc">Включает экранные визуализации и оверлеи.</string>
-    <string name="help_output_broadcast_title">\"Разрешить подключение устройств\"</string>
-    <string name="help_output_broadcast_desc">Транслирует аудиопоток на другие устройства в вашей локальной сети.</string>
+
+
     <string name="help_sync_title">Подключение к другому устройству:</string>
     <string name="help_sync_step1">1. Включите \"Разрешить подключение устройств\" на устройстве, воспроизводящем музыку (источник).</string>
     <string name="help_sync_step2">2. На этом устройстве выберите \"Другое устройство или приложение...\" в качестве источника аудио и выберите устройство-источник из списка.</string>
@@ -319,8 +319,8 @@
     <string name="widget_start_bnmv">START BNMV</string>
     <string name="widget_stop_bnmv">STOP BNMV</string>
     <!-- First Time Help -->
-    <string name="first_time_help_title">Quick Tip</string>
-    <string name="first_time_help_mssg">Нажимайте на кнопки [info], если что-то непонятно! А если понадобится больше помощи, задайте вопрос на нашем Discord-сервере: ссылку на него можно найти в настройках!</string>
+
+
     <!-- Easter Eggs -->
     <string name="toast_no_output">Все выводы отключены, поэтому BNMV ничего не делает 😆</string>
     <string name="toast_audio_title_tap">Зачем ты сюда жмешь? Это ничего не делает! 😆</string>
@@ -350,8 +350,8 @@
     <string name="gsans_weight_font_settings">Толщина</string>
     <string name="gsans_width_font_settings">Ширина</string>
     <string name="gsans_slant_font_settings">Наклон</string>
-    <string name="gsans_opsz_font_settings">Оптический размер</string>
-    <string name="gsans_grade_font_settings">Плотность</string>
+
+
     <string name="gsans_rounding_font_settings">Скругление</string>
     <!-- Additional UI Labels -->
     <string name="glow_blur">Размытие</string>
@@ -379,8 +379,8 @@
     <string name="notification_button_2" tools:ignore="MissingTranslation">Действие 2 кнопки</string>
     <string name="notification_button_3" tools:ignore="MissingTranslation">Действие 3 кнопки</string>
     <string name="notification_action_overlay" tools:ignore="MissingTranslation">Оверлей</string>
-    <string name="notification_action_edge" tools:ignore="MissingTranslation">Нав. панель</string>
-    <string name="notification_action_lens" tools:ignore="MissingTranslation">Камера</string>
+
+
     <string name="notification_action_broadcast" tools:ignore="MissingTranslation">Трансляция</string>
     <string name="bypass_screen_share_popup" tools:ignore="MissingTranslation">Убрать запрос на трансляцию экрана (Shizuku)</string>
     <!-- App Blacklist -->
@@ -392,10 +392,10 @@
     <string name="app_blacklist_usage_permission_desc" tools:ignore="MissingTranslation">Для автоматического сокрытия оверлея в приложениях из чёрного списка BNMV требуется доступ к данным об использовании приложений.</string>
     <string name="app_blacklist_grant_permission" tools:ignore="MissingTranslation">Предоставить разрешение</string>
     <string name="clear_all" tools:ignore="MissingTranslation">Очистить все</string>
-    <string name="confirm" tools:ignore="MissingTranslation">Подтвердить</string>
+
     <string name="overlay_disclaimer_title" tools:ignore="MissingTranslation">Ограничения работы оверлеев</string>
     <string name="overlay_disclaimer_message" tools:ignore="MissingTranslation">По соображениям безопасности оверлеи могут работать некорректно с определёнными приложениями (к примеру, приложениями банков). Используйте чёрный список для автоматического отключения оверлеев, пока вы находитесь в них.</string>
-    <string name="overlay_disclaimer_dismiss" tools:ignore="MissingTranslation">Хорошо</string>
+
     <string name="flashlight_disclaimer_title" tools:ignore="MissingTranslation">Предупреждение</string>
     <string name="flashlight_disclaimer_text" tools:ignore="MissingTranslation">Никогда не смотрите прямо на вспышку: это может быть очень вредно для глаз. Режим вспышки предназначен для освещения пространства (например, в тёмной комнате).</string>
     <!-- Recently discovered user-visible strings -->
@@ -433,8 +433,8 @@
     <string name="welcome_tour_step_allow_body" tools:ignore="MissingTranslation">Accept Android\'s prompts</string>
     <string name="welcome_tour_step_play_title" tools:ignore="MissingTranslation">Make it yours</string>
     <string name="welcome_tour_step_play_body" tools:ignore="MissingTranslation">Play with the sliders and settings!</string>
-    <string name="welcome_tour_backup_title" tools:ignore="MissingTranslation">Restore your BNMV backup</string>
-    <string name="welcome_tour_backup_body" tools:ignore="MissingTranslation">If you have a backup from another install, import it now to restore your app settings, usage statistics, and Milkdrop favorites.</string>
+
+
     <string name="welcome_tour_backup_prompt" tools:ignore="MissingTranslation">Choose an existing BNMV backup file to restore.</string>
     <string name="welcome_tour_skip" tools:ignore="MissingTranslation">Skip, I don\'t give a fuck</string>
     <string name="finish" tools:ignore="MissingTranslation">Finish</string>
@@ -468,9 +468,9 @@
     <string name="milkdrop_downloading_presets" tools:ignore="MissingTranslation">Downloading Milkdrop preset pack…</string>
     <string name="milkdrop_downloading_presets_progress" tools:ignore="MissingTranslation">Downloading Milkdrop preset pack (%d%%)…</string>
     <string name="milkdrop_no_preset_favorite" tools:ignore="MissingTranslation">No Milkdrop preset to favorite</string>
-    <string name="milkdrop_added_to_favorites" tools:ignore="MissingTranslation">Added to favorites</string>
-    <string name="milkdrop_removed_from_favorites" tools:ignore="MissingTranslation">Removed from favorites</string>
-    <string name="milkdrop_favorite_status_format" tools:ignore="MissingTranslation">%1$s: %2$s</string>
+
+
+
     <string name="milkdrop_favorite_presets_title" tools:ignore="MissingTranslation">Favorite Presets</string>
     <string name="milkdrop_favorite_presets_subtitle" tools:ignore="MissingTranslation">View favorite presets and share JSON</string>
     <string name="milkdrop_no_favorite_presets" tools:ignore="MissingTranslation">No favorite presets yet. Swipe up or star presets while viewing the visualizer to add favorites.</string>

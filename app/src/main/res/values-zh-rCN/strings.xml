@@ -8,7 +8,7 @@
     <string name="internal_speaker">内置扬声器</string>
     <string name="manual_mode_global_latency">所有设备共用延迟设置</string>
     <string name="latency_compensation">延迟补偿</string>
-    <string name="live_spectrum">实时音频频谱</string>
+
 
     <!-- Glyph Screen -->
     <string name="glyph_controls">Glyph 控制</string>
@@ -20,17 +20,17 @@
     <string name="speed_description">声音变小后，灯光会逐渐变暗。数值越高，灯光变暗越快。</string>
     <string name="show_more_sliders">更多灯效设置</string>
     <string name="configure">配置…</string>
-    <string name="gamma_control">亮度曲线</string>
+
     <string name="gamma_description">亮度曲线决定灯光如何随声音强弱变化。数值越高，较弱的声音对应的灯光越暗，强音更突出。数值越低，较弱的声音也能带来更明显的灯光变化。</string>
     <string name="light_gamma">亮度曲线（伽马）：</string>
     <string name="visualizer_presets">Glyph 灯效预设</string>
-    <string name="preset_name">预设名称</string>
+
     <string name="preset_description">说明</string>
 
     <!-- Settings Screen -->
     <string name="app_theme">应用主题和字体</string>
     <string name="theme_normal">默认</string>
-    <string name="theme_nothing_red">Nothing 红</string>
+
 
     <!-- Haptics Screen -->
     <string name="haptics_header">振动设置</string>
@@ -43,12 +43,12 @@
     <string name="haptics_amplitude_label1">振动强度：%.1f 倍</string>
     <string name="haptics_audio_gain_label">音频放大倍数：%.1fx</string>
     <string name="haptics_gamma_label">振动强度曲线：%.1f</string>
-    <string name="haptics_decay_label">衰减： %.2f</string>
+
     <string name="haptics_speed_label">减弱速度：%.1f</string>
     <string name="haptics_sensitivity_label">节拍灵敏度：%.1f</string>
 
-    <string name="haptics_decay_instant">无平滑（即时）</string>
-    <string name="haptics_decay_smooth">平滑处理</string>
+
+
     <string name="haptics_duration_label">单次持续时间：%d 毫秒</string>
     <string name="h_beat_engine_mode_label">样式：</string>
     <string name="beat_engine_smooth">逐渐减弱</string>
@@ -56,7 +56,7 @@
 
     <!-- Audio Processing -->
     <string name="mic_mode">麦克风模式</string>
-    <string name="microphone_mode_desc">调整麦克风采集音频的方式。</string>
+
     <string name="mic_mode_mic">默认</string>
     <string name="mic_mode_mic_desc">Android 的默认麦克风模式。</string>
     <string name="mic_mode_voice_comm">语音通话</string>
@@ -82,17 +82,17 @@
     <string name="flashlight_threshold_desc">调高后，需要更强的声音才能点亮手电筒。只有一档亮度的手电筒会直接开启或关闭。</string>
     <string name="flashlight_beat_sensitivity_label">节拍灵敏度：%.1f</string>
     <string name="flashlight_beat_sensitivity_desc">数值越高，较弱的节拍也越容易触发闪光。</string>
-    <string name="flashlight_speed_label">速度：%.0f 毫秒</string>
+
     <string name="flashlight_monitor_label">实时闪光强度</string>
-    <string name="flashlight_duration_label">持续时间：%d 毫秒</string>
+
     <string name="flashlight_duration_desc">每次闪烁的持续时间，以毫秒为单位。</string>
 
-    <string name="feature_flashlight_levels">手电筒亮度档位</string>
-    <string name="feature_supported_n">支持 %d 档亮度</string>
-    <string name="feature_basic">只能开关</string>
+
+
+
     <string name="developer_mode">模拟设备…</string>
     <string name="spoof_device_description">让应用模拟在所选机型上运行。</string>
-    <string name="spoof_locale_description">选择 BNMV 的显示语言，也可跟随系统。</string>
+
     <string name="idle_breathing_title">无声灯效</string>
     <string name="idle_breathing_tile_desc">BNMV 未运行时，也能通过快捷设置开启或关闭灯效。点按此处添加「无声灯效」磁贴。</string>
     <string name="start_visualizer">开始</string>
@@ -105,10 +105,10 @@
 
     <string name="github_repository">GitHub 仓库</string>
     <string name="version_info">版本 %1$s（%2$d）</string>
-    <string name="zones_config_version">配置版本： %s</string>
-    <string name="media_projection_info">BNMV 仅使用媒体投影获取实时可视化所需的音频，不会进行不必要的录制或数据存储。</string>
+
+
     <string name="credits">鸣谢</string>
-    <string name="open_github_profile">打开 GitHub 个人资料</string>
+
     <string name="discord_server">Discord 服务器</string>
     <string name="discord_long_press_desc">未安装 Discord 时可长按</string>
 
@@ -137,16 +137,16 @@
     <string name="idle_pulse_brightness">灯效最高亮度：%d%%</string>
     <string name="idle_background_brightness">背景亮度：%d%%</string>
     <string name="idle_animation_speed">动画速度：%.1f 倍</string>
-    <string name="cancel">取消</string>
+
     <string name="back">返回</string>
-    <string name="frequency_range_label">频率范围：%1$dHz - %2$dHz</string>
+
     <string name="clear">清除</string>
     <string name="sync_ui_to_beat">界面随节拍变化</string>
     <string name="alternate_glyph_viz">突出声音变化</string>
-    <string name="nav_overlay">导航栏灯效</string>
+
     <string name="overlays">屏幕灯效</string>
-    <string name="higher_quality_audio_analysis">高质量音频分析</string>
-    <string name="rounded_bars">圆角频谱条</string>
+
+
     <string name="style_bars">直角频谱条</string>
     <string name="style_rounded_bars">圆角频谱条</string>
     <string name="style_glow">发光</string>
@@ -160,11 +160,11 @@
     <string name="lens_bar_count">频谱条数量</string>
 
     <string name="overlay_width">灯效宽度</string>
-    <string name="overlay_height">灯效高度</string>
-    <string name="overlay_height_bottom">底部高度</string>
 
-    <string name="overlay_top_segment">顶部区段</string>
-    <string name="overlay_bottom_segment">底部区段</string>
+
+
+
+
     <string name="vertical_position">垂直位置</string>
 
     <string name="tab_glyphs">Glyph</string>
@@ -178,9 +178,9 @@
     <string name="flashlight_disabled">手电筒已禁用</string>
     <string name="feature_disabled">此功能已禁用</string>
 
-    <string name="continue_label">继续</string>
+
     <string name="audio_permission_required">需要录音权限</string>
-    <string name="screen_capture_denied">屏幕采集权限被拒绝</string>
+
     <string name="overlay_permission_denied">请允许 BNMV 显示在其他应用上层，才能使用屏幕灯效。</string>
 
     <string name="config_update_success">zones.config 更新成功</string>
@@ -231,8 +231,8 @@
     <string name="top_edge_segment">顶部边缘区段</string>
     <string name="bottom_edge_segment">底部边缘区段</string>
     <string name="screen_corner_radius">屏幕圆角半径</string>
-    <string name="horizontal_bar_count">水平频谱条数量</string>
-    <string name="vertical_bar_count">垂直频谱条数量</string>
+
+
 
     <string name="x_position">横向位置</string>
     <string name="y_position">纵向位置</string>
@@ -247,7 +247,7 @@
     <string name="tablet_width_title">平板标签页宽度</string>
 
     <!-- Notification Extra -->
-    <string name="notification_channel_name">BNMV 通知</string>
+
     <string name="notification_title">Better Nothing 音乐可视化器</string>
     <string name="notification_action_glyphs">Glyph 灯光</string>
     <string name="notification_action_haptics">振动反馈</string>
@@ -263,7 +263,7 @@
     <!-- Stats Screen -->
     <string name="usage_stats">使用统计</string>
     <string name="total_visualization_time">BNMV 运行总时长</string>
-    <string name="engagement">使用情况</string>
+
 
     <string name="active_music">有声音时</string>
     <string name="idle_pulse">无声音时</string>
@@ -274,11 +274,11 @@
     <string name="broadcasting_stat">广播</string>
     <string name="overlay_stat">屏幕灯效</string>
     <string name="total_active_use">累计使用时长</string>
-    <string name="export_stats">导出统计</string>
-    <string name="import_stats">导入统计</string>
-    <string name="stats_import_success">统计已导入</string>
-    <string name="stats_import_error">无法导入统计</string>
-    <string name="stats_export_error">无法导出统计</string>
+
+
+
+
+
 
     <!-- Glyphs Screen Extra -->
     <string name="visualizer_configuration">Glyph 灯效配置</string>
@@ -317,8 +317,8 @@
     <string name="help_output_haptics_desc">让手机随声音振动，用手也能感受音乐。</string>
     <string name="help_output_flash_desc">让摄像头闪光灯随节拍闪烁。</string>
     <string name="help_output_overlays_desc">在屏幕上显示随声音变化的灯效。灯效也能显示在其他应用上方。</string>
-    <string name="help_output_broadcast_title">「允许其他设备连接」</string>
-    <string name="help_output_broadcast_desc">将音频数据传输到同一网络中的其他设备。</string>
+
+
     <string name="help_sync_title">连接到另一台设备：</string>
     <string name="help_sync_step1">1. 在播放音乐的设备（音源）上启用「允许其他设备连接」。</string>
     <string name="help_sync_step2">2. 在本设备上选择「其他设备或应用…」作为音源，再从列表中选择正在播放音乐的设备。</string>
@@ -333,8 +333,8 @@
     <string name="widget_stop_bnmv">停止 BNMV</string>
 
     <!-- First Time Help -->
-    <string name="first_time_help_title">小提示</string>
-    <string name="first_time_help_mssg">需要帮助时，点按信息按钮。你也可以从「设置」加入 Discord 服务器寻求帮助！</string>
+
+
 
     <!-- Easter Eggs -->
     <string name="toast_no_output">所有输出都已关闭，BNMV 什么也不会做 😆</string>
@@ -366,8 +366,8 @@
     <string name="gsans_weight_font_settings">字重</string>
     <string name="gsans_width_font_settings">字宽</string>
     <string name="gsans_slant_font_settings">倾斜度</string>
-    <string name="gsans_opsz_font_settings">光学尺寸</string>
-    <string name="gsans_grade_font_settings">笔画粗细</string>
+
+
     <string name="gsans_rounding_font_settings">圆润度</string>
 
     <!-- Additional UI Labels -->
@@ -396,8 +396,8 @@
     <string name="notification_button_2">按钮 2 操作</string>
     <string name="notification_button_3">按钮 3 操作</string>
     <string name="notification_action_overlay">屏幕灯效</string>
-    <string name="notification_action_edge">导航栏灯效</string>
-    <string name="notification_action_lens">前摄灯效</string>
+
+
     <string name="notification_action_broadcast">广播</string>
     <string name="bypass_screen_share_popup">跳过屏幕共享弹窗（Shizuku）</string>
 </resources>
