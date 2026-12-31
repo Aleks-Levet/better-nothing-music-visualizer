@@ -392,11 +392,20 @@ public class AudioCaptureService extends Service {
     public static boolean hasUsageStatsPermission(Context context) {
         try {
             AppOpsManager appOps = (AppOpsManager) context.getSystemService(Context.APP_OPS_SERVICE);
-            int mode = appOps.unsafeCheckOpNoThrow(
-                    AppOpsManager.OPSTR_GET_USAGE_STATS,
-                    android.os.Process.myUid(),
-                    context.getPackageName()
-            );
+            int mode;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                mode = appOps.unsafeCheckOpNoThrow(
+                        AppOpsManager.OPSTR_GET_USAGE_STATS,
+                        android.os.Process.myUid(),
+                        context.getPackageName()
+                );
+            } else {
+                mode = appOps.checkOpNoThrow(
+                        AppOpsManager.OPSTR_GET_USAGE_STATS,
+                        android.os.Process.myUid(),
+                        context.getPackageName()
+                );
+            }
             return mode == AppOpsManager.MODE_ALLOWED;
         } catch (Exception e) {
             return false;
@@ -854,7 +863,7 @@ public class AudioCaptureService extends Service {
 
     public float[] getCurrentLightState() {
         if (mSelectedDevice == DeviceProfile.DEVICE_NP3ALITE) {
-            return new float[] { sFlashlightMotorIntensityFlow.getValue() };
+            return new float[] { sPhone3aLiteMotorIntensityFlow.getValue() };
         }
         if (mGlyphRenderer != null) return mGlyphRenderer.getCurrentLightState();
         return new float[0];
@@ -2392,7 +2401,11 @@ public class AudioCaptureService extends Service {
             mLastSendMs = now;
 
             if (mSelectedDevice == DeviceProfile.DEVICE_NP3ALITE) {
-                if (mMaxBrightness > 0 && sGlyphsEnabledFlow.getValue() && mPhone3aLiteEngine != null && fftraw != null) {
+                boolean glyphsEnabled = sGlyphsEnabledFlow.getValue();
+                boolean flashlightEnabled = mFlashlightEnabled;
+                boolean shouldOutput = (glyphsEnabled || flashlightEnabled) && mMaxBrightness > 0;
+
+                if (shouldOutput && mPhone3aLiteEngine != null && fftraw != null) {
                     float fRawPeak = 0f;
                     if (mPhone3aLiteRange != null) {
                         for (int i = mPhone3aLiteRange.logBinLo; i <= mPhone3aLiteRange.logBinHi; i++) {
@@ -2403,6 +2416,7 @@ public class AudioCaptureService extends Service {
                     int levels = mPhone3aLiteEngine.getTorchIntensityLevels();
                     float intensity = (levels > 1) ? (float) mPhone3aLiteEngine.getCurrentLevel() / levels : (mPhone3aLiteEngine.getCurrentLevel() > 0 ? 1f : 0f);
                     sPhone3aLiteMotorIntensityFlow.setValue(intensity);
+                    sFlashlightMotorIntensityFlow.setValue(intensity);
                     sFlashlightBeatFlow.setValue(mPhone3aLiteMode == TorchMode.BEAT_DETECTION && mPhone3aLiteEngine.isBeatTriggeredThisFrame());
                     int val = Math.round(intensity * mMaxBrightness);
                     if (mOneGlyphController != null) {
@@ -2410,6 +2424,8 @@ public class AudioCaptureService extends Service {
                     }
                 } else {
                     sPhone3aLiteMotorIntensityFlow.setValue(0f);
+                    sFlashlightMotorIntensityFlow.setValue(0f);
+                    sFlashlightBeatFlow.setValue(false);
                     if (mOneGlyphController != null) {
                         mOneGlyphController.sendFrame(0);
                     }
@@ -2518,13 +2534,13 @@ public class AudioCaptureService extends Service {
                     sHapticBeatFlow.setValue(false);
                 }
 
-                if (mCapturing && mFlashlightEnabled && mFlashlightEngine != null) {
+                if (mCapturing && mFlashlightEnabled && mFlashlightEngine != null && mSelectedDevice != DeviceProfile.DEVICE_NP3ALITE) {
                     mFlashlightEngine.performFlashlightFeedback(fRawPeak, latestDueFrame.config, mLatestRawFFT, mFlashlightRange != null ? mFlashlightRange.logBinLo : 0, mFlashlightRange != null ? mFlashlightRange.logBinHi : 0);
                     int levels = mFlashlightEngine.getTorchIntensityLevels();
                     float intensity = (levels > 1) ? (float) mFlashlightEngine.getCurrentLevel() / levels : (mFlashlightEngine.getCurrentLevel() > 0 ? 1f : 0f);
                     sFlashlightMotorIntensityFlow.setValue(intensity);
                     sFlashlightBeatFlow.setValue(mFlashlightMode == TorchMode.BEAT_DETECTION && mFlashlightEngine.isBeatTriggeredThisFrame());
-                } else {
+                } else if (mSelectedDevice != DeviceProfile.DEVICE_NP3ALITE) {
                     sFlashlightMotorIntensityFlow.setValue(0f);
                     sFlashlightBeatFlow.setValue(false);
                 }
