@@ -1,5 +1,43 @@
 # Changelog
 
+
+## V5.0 [2026-12-31]
+
+- **Visualizers**
+  - Added a full-screen ProjectM/MilkDrop visualiser!!! 
+  - Added gradient support for the overlays
+  - Added a way for the color of the overlays to match the album art *(read the end)*
+
+- **Backup and restore**
+  - You can now back up and restore all app settings, including favorites MilkDrop presets.
+  - Why did i make a category for just one change? Anyway, join the discord server and tell me if you read this changelog!!!
+
+- **Audio and networking**
+  - Added a punchiness control for high-quality audio processing.  <--- very nice! Bring this slider up for a better experience!
+  - Improved multi-device synchronization and reliability between devices.
+  - Expanded root-mode support and added more documentation.
+  - HQ audio analisys is now on by default. (Cuz it's better duh)
+
+- **General**
+  - Added a **welcome tour.** (please enjoy it) <<<----------HELL YEAH
+  - Enhanced tablet support
+  - Updated the color palette, icons, and navigation animations.
+  - Reworked some screens
+  - ***General UI improvments and polish*** --->  *took a lot of time :)*
+  - Disabling idle breathing now closes the Glyph session so the phone clock can return.
+  - Moved the idle breathing settings to a separate screen and reworked them a bit.
+  - Glyph visualiser presets are now translatable! You just have to wait for my translators to do their magic
+
+- **Privacy and permissions**
+  - Added an in-app explanation of permission and special-access purposes, including optional Shizuku and root-mode behavior.
+  - In-app updates now use Android's standard user-confirmed package installer to try to not trigger the fuck out of play protect.
+
+- **PC versions**
+  - Updated the ascii art in the terminal UI for a nicer experience
+  - Someone tried to make a GUI for the Linux version
+  - Fixed some connection issues
+
+
 ## V4.3 [2026-12-06]
 
 - **Glyphs**
