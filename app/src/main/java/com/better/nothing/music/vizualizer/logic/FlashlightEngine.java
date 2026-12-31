@@ -343,33 +343,33 @@ public final class FlashlightEngine {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     try {
                         cameraManager.turnOnTorchWithStrengthLevel(cameraId, Math.max(1, level));
-                    } catch (IllegalArgumentException e) {
+                    } catch (Throwable e) {
                         Log.e(TAG, "Failed to set torch strength, falling back to binary", e);
                         hasTorchStrength = false;
                         maxTorchStrength = 1;
-                        cameraManager.setTorchMode(cameraId, true);
+                        try {
+                            cameraManager.setTorchMode(cameraId, true);
+                        } catch (Throwable t2) {
+                            torchActive = false;
+                            return;
+                        }
                     }
                 } else cameraManager.setTorchMode(cameraId, true);
             } else cameraManager.setTorchMode(cameraId, true);
             torchActive = true;
             lastLevel = level;
             lastSubmitMs = now;
-        } catch (CameraAccessException | SecurityException e) {
-            torchActive = false;
         } catch (Throwable t) {
-            try {
-                cameraManager.setTorchMode(cameraId, true);
-                torchActive = true;
-            } catch (Exception ignored) {
-            }
+            torchActive = false;
         }
     }
 
     private void stopFlashlightInternal() {
         if (!torchActive) { lastLevel = 0; smoothedIntensity = 0f; prevTarget = 0f; return; }
         if (!virtualOnly && spoofIntensityLevels == null) {
-            try { if (cameraId != null) cameraManager.setTorchMode(cameraId, false); }
-            catch (CameraAccessException | IllegalArgumentException | SecurityException e) {}
+            try {
+                if (cameraId != null) cameraManager.setTorchMode(cameraId, false);
+            } catch (Throwable ignored) {}
         }
         torchActive = false;
         lastLevel = 0;

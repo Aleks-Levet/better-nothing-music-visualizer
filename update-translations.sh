@@ -25,7 +25,7 @@ for locale in ar fr hi hu it ja ru sk es-ES tr; do
     fi
 done
 
-# Copy main app UI translations
+# Copy main app UI translations (strings.xml)
 for locale in ar fr hi hu it ja ru sk tr; do
     mkdir -p "$res_dir/values-$locale"
     mv -f -- "$tmp_dir/$locale/strings.xml" "$res_dir/values-$locale/strings.xml"
@@ -39,23 +39,17 @@ if [ -f "$res_dir/values-es-rES/strings.xml" ]; then
     rmdir "$res_dir/values-es-rES" 2>/dev/null || true
 fi
 
-# Copy zones.config preset translations
+# Copy zones.config preset translations (preset_strings.xml)
 for locale in ar fr hi hu it ja ru sk tr; do
     if [ -f "$tmp_dir/$locale/preset_strings.xml" ]; then
         mkdir -p "$zones_dir/values-$locale"
-        mkdir -p "$zones_dir/$locale"
         cp -f -- "$tmp_dir/$locale/preset_strings.xml" "$zones_dir/values-$locale/preset_strings.xml"
-        cp -f -- "$tmp_dir/$locale/preset_strings.xml" "$zones_dir/$locale/preset_strings.xml"
     fi
 done
 
 if [ -f "$tmp_dir/es-ES/preset_strings.xml" ]; then
     mkdir -p "$zones_dir/values-es"
-    mkdir -p "$zones_dir/es"
-    mkdir -p "$zones_dir/es-ES"
     cp -f -- "$tmp_dir/es-ES/preset_strings.xml" "$zones_dir/values-es/preset_strings.xml"
-    cp -f -- "$tmp_dir/es-ES/preset_strings.xml" "$zones_dir/es/preset_strings.xml"
-    cp -f -- "$tmp_dir/es-ES/preset_strings.xml" "$zones_dir/es-ES/preset_strings.xml"
 fi
 
 printf 'Successfully updated app strings and zones.config preset translations!\n'

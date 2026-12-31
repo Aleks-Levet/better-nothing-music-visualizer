@@ -62,13 +62,8 @@ jobs:
           import json, os, re, xml.sax.saxutils as saxutils
 
           config_path = 'zones.config'
-          output_dirs = [
-              'ZonesDotConfig-translations/values',
-              'ZonesDotConfig-translations'
-          ]
-
-          for d in output_dirs:
-              os.makedirs(d, exist_ok=True)
+          output_dir = 'ZonesDotConfig-translations/values'
+          os.makedirs(output_dir, exist_ok=True)
 
           with open(config_path, 'r', encoding='utf-8') as f:
               data = json.load(f)
@@ -97,9 +92,8 @@ jobs:
           xml_lines.append('</resources>')
           xml_content = '\n'.join(xml_lines) + '\n'
 
-          for d in output_dirs:
-              with open(os.path.join(d, 'preset_strings.xml'), 'w', encoding='utf-8') as f:
-                  f.write(xml_content)
+          with open(os.path.join(output_dir, 'preset_strings.xml'), 'w', encoding='utf-8') as f:
+              f.write(xml_content)
 
           print('Generated preset_strings.xml successfully.')
           "

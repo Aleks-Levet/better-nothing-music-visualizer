@@ -119,18 +119,8 @@ object ZonesTranslationManager {
         if (country.isNotEmpty()) {
             candidates.add("$baseUrl/values-$lang-r$country/preset_strings.xml")
             candidates.add("$baseUrl/values-$lang-$country/preset_strings.xml")
-            candidates.add("$baseUrl/$lang-$country/preset_strings.xml")
-            candidates.add("$baseUrl/preset_strings-$lang-$country.xml")
-            candidates.add("$baseUrl/$lang-$country.xml")
         }
         candidates.add("$baseUrl/values-$lang/preset_strings.xml")
-        candidates.add("$baseUrl/$lang/preset_strings.xml")
-        candidates.add("$baseUrl/preset_strings-$lang.xml")
-        candidates.add("$baseUrl/$lang.xml")
-
-        // Fallbacks
-        candidates.add("$baseUrl/values-$lang/strings.xml")
-        candidates.add("$baseUrl/$lang/strings.xml")
 
         return candidates.distinct()
     }
