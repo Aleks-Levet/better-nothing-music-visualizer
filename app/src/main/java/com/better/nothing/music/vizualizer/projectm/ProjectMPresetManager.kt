@@ -142,7 +142,7 @@ class ProjectMPresetManager(private val context: Context) {
         return if (topDir.isNotBlank() && !topDir.endsWith(".milk", ignoreCase = true)) topDir else "Other"
     }
 
-    // 只翻译界面上的分类名称，筛选、文件路径和 JSON 仍使用原始分类名。
+    // Localize category labels for display only. Keep original names for filtering, file paths, and JSON exports.
     fun getCategoryLabel(category: String): String {
         if (category == "Other") return context.getString(R.string.milkdrop_category_other)
         val label = categoryLabels[category] ?: return category
