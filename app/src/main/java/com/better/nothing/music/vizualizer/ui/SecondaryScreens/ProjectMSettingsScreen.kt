@@ -215,8 +215,8 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                 )
 
                 FuckingSwitchCard(
-                    title = "Shake to switch presets",
-                    subtitle = "Switch to a random preset when shaking the device.",
+                    title = stringResource(R.string.milkdrop_shake_to_switch),
+                    subtitle = stringResource(R.string.milkdrop_shake_to_switch_desc),
                     icon = Icons.Default.Shuffle,
                     checked = shakeToSwitchPresets,
                     onCheckedChange = {
@@ -341,7 +341,7 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         Text(
-                                            text = category,
+                                            text = presetManager.getCategoryLabel(category),
                                             style = MaterialTheme.typography.bodyLarge,
                                             fontWeight = FontWeight.Medium,
                                             color = MaterialTheme.colorScheme.onSurface,
@@ -381,7 +381,7 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                             BodyText(stringResource(R.string.milkdrop_no_favorite_presets))
                         } else {
                             CardHeader(
-                                title = "Favorites List (${favoritePresets.size})",
+                                title = stringResource(R.string.milkdrop_favorites_count, favoritePresets.size),
                                 trailingContent = {
                                     FilledTonalButton(
                                         onClick = {
@@ -401,12 +401,12 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                                                 val jsonString = jsonObject.toString(2)
                                                 val sendIntent = Intent(Intent.ACTION_SEND).apply {
                                                     type = "application/json"
-                                                    putExtra(Intent.EXTRA_SUBJECT, "BNMV Favorite MilkDrop Presets")
+                                                    putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.milkdrop_share_subject))
                                                     putExtra(Intent.EXTRA_TEXT, jsonString)
                                                 }
-                                                context.startActivity(Intent.createChooser(sendIntent, "Share Favorite Presets JSON"))
+                                                context.startActivity(Intent.createChooser(sendIntent, context.getString(R.string.milkdrop_share_title)))
                                             } catch (e: Exception) {
-                                                android.widget.Toast.makeText(context, "Failed to share JSON", android.widget.Toast.LENGTH_SHORT).show()
+                                                android.widget.Toast.makeText(context, R.string.milkdrop_share_failed, android.widget.Toast.LENGTH_SHORT).show()
                                             }
                                         },
                                         colors = ButtonDefaults.filledTonalButtonColors(
@@ -500,7 +500,7 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                                                         overflow = TextOverflow.Ellipsis,
                                                     )
                                                     Text(
-                                                        text = category,
+                                                        text = presetManager.getCategoryLabel(category),
                                                         style = MaterialTheme.typography.labelSmall,
                                                         color = Color.White.copy(alpha = 0.8f),
                                                         maxLines = 1,
@@ -517,7 +517,7 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                                                 ) {
                                                     Icon(
                                                         imageVector = Icons.Default.Delete,
-                                                        contentDescription = "Remove from favorites",
+                                                        contentDescription = stringResource(R.string.milkdrop_remove_favorite),
                                                         tint = Color.White.copy(alpha = 0.9f),
                                                         modifier = Modifier.size(18.dp),
                                                     )

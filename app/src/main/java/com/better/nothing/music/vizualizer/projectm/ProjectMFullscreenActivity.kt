@@ -381,7 +381,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
 
         _uiState.value = _uiState.value.copy(
             pillTitle = title,
-            pillCategory = category,
+            pillCategory = presetManager.getCategoryLabel(category),
             pillIsFavorite = isFav,
             showPill = true,
             showFullOsd = false
@@ -408,7 +408,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
             showPill = false,
             showFullOsd = true,
             fullOsdTitle = title,
-            fullOsdCategory = category,
+            fullOsdCategory = presetManager.getCategoryLabel(category),
             fullOsdIsFavorite = isFav,
             isShakeEnabled = isShakeEnabled
         )

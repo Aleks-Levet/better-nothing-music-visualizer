@@ -8,9 +8,9 @@
     <string name="internal_speaker">Internal Speaker</string>
     <string name="manual_mode_global_latency">Manual mode (Global latency)</string>
     <string name="latency_compensation">Latency Compensation</string>
-    <string name="audio_adjustments" translatable="false">Audio adjustments</string>
-    <string name="received_data" translatable="false">Received data</string>
-    <string name="audio_sensitivity" translatable="false">Sensitivity</string>
+    <string name="audio_adjustments" ns0:ignore="MissingTranslation">Audio adjustments</string>
+    <string name="received_data" ns0:ignore="MissingTranslation">Received data</string>
+    <string name="audio_sensitivity" ns0:ignore="MissingTranslation">Sensitivity</string>
     <string name="glyph_controls">Glyph controls</string>
     <string name="glyph_brightness">Glyph brightness:</string>
     <string name="threshold_label">Threshold:</string>
@@ -79,8 +79,8 @@
     <string name="flashlight_monitor_label">Flashlight Monitor</string>
     <string name="flashlight_duration_desc">Duration of the pulse in milliseconds.</string>
     <string name="developer_mode">Spoof device…</string>
-    <string name="spoof_flashlight_levels" translatable="false">Spoof Flashlight levels...</string>
-    <string name="spoof_flashlight_default" translatable="false">Default</string>
+    <string name="spoof_flashlight_levels" ns0:ignore="MissingTranslation">Spoof Flashlight levels...</string>
+    <string name="spoof_flashlight_default" ns0:ignore="MissingTranslation">Default</string>
     <string name="spoof_device_description">Forces the app to behave as if it\'s running on the selected device.</string>
     <string name="idle_breathing_title">Idle Breathing</string>
     <string name="idle_breathing_tile_desc">Add and use the Idle Breathing Quick Settings tile to quickly start or stop the animation whenever BNMV is stopped. Tap here to add the tile.</string>
@@ -288,8 +288,8 @@
     <string name="widget_stop_bnmv">STOP BNMV</string>
     <string name="toast_no_output">All outputs are disabled, so BNMV will do NOTHING 😆</string>
     <string name="toast_audio_title_tap">Why are you clicking here? It does NOTHING! 😆</string>
-    <string name="toast_haptics_title_tap" translatable="false">Haptics go brrrr</string>
-    <string name="easter_egg_glyph_popup_title" translatable="false">Glyphs go brrr</string>
+    <string name="toast_haptics_title_tap" ns0:ignore="MissingTranslation">Haptics go brrrr</string>
+    <string name="easter_egg_glyph_popup_title" ns0:ignore="MissingTranslation">Glyphs go brrr</string>
     <string name="easter_egg_glyph_popup_body">This app icon concept was made by the developer of the biggest app that was made by the Nothing Community, NoVolume. It\'s an amazing app and you definitely need to check it out on the play store.\n\nThis is what he said:</string>
     <string name="easter_egg_glyph_popup_quote">\"I think that this app icon would suit the app much more and more people would install the app.\"</string>
     <string name="easter_egg_ijs_popup_title" translatable="false">IJS</string>
@@ -399,6 +399,8 @@
     <string name="milkdrop_release_when_silent_desc" ns0:ignore="MissingTranslation">Stops forcing max brightness when there is silence for more than 5 seconds</string>
     <string name="milkdrop_keep_screen_on" ns0:ignore="MissingTranslation">Keep screen on</string>
     <string name="milkdrop_keep_screen_on_desc" ns0:ignore="MissingTranslation">Prevent the display from sleeping during visualization. Releases keep-screen-on after 10 minutes of silence.</string>
+    <string name="milkdrop_shake_to_switch" ns0:ignore="MissingTranslation">Shake to switch presets</string>
+    <string name="milkdrop_shake_to_switch_desc" ns0:ignore="MissingTranslation">Switch to a random preset when shaking the device.</string>
     <string name="milkdrop_auto_switch" ns0:ignore="MissingTranslation">Auto-switch presets</string>
     <string name="milkdrop_auto_switch_desc" ns0:ignore="MissingTranslation">Time interval</string>
     <string name="milkdrop_filter_presets" ns0:ignore="MissingTranslation">Filter Presets</string>
@@ -408,6 +410,17 @@
     <string name="milkdrop_filter_all_presets" ns0:ignore="MissingTranslation">All Presets</string>
     <string name="milkdrop_categories" ns0:ignore="MissingTranslation">Preset categories</string>
     <string name="milkdrop_categories_desc" ns0:ignore="MissingTranslation">Choose which categories to include when using All Presets.</string>
+    <string name="milkdrop_category_dancer" ns0:ignore="MissingTranslation">Dancer</string>
+    <string name="milkdrop_category_drawing" ns0:ignore="MissingTranslation">Drawing</string>
+    <string name="milkdrop_category_fractal" ns0:ignore="MissingTranslation">Fractal</string>
+    <string name="milkdrop_category_geometric" ns0:ignore="MissingTranslation">Geometric</string>
+    <string name="milkdrop_category_hypnotic" ns0:ignore="MissingTranslation">Hypnotic</string>
+    <string name="milkdrop_category_particles" ns0:ignore="MissingTranslation">Particles</string>
+    <string name="milkdrop_category_reaction" ns0:ignore="MissingTranslation">Reaction</string>
+    <string name="milkdrop_category_sparkle" ns0:ignore="MissingTranslation">Sparkle</string>
+    <string name="milkdrop_category_supernova" ns0:ignore="MissingTranslation">Supernova</string>
+    <string name="milkdrop_category_waveform" ns0:ignore="MissingTranslation">Waveform</string>
+    <string name="milkdrop_category_other" ns0:ignore="MissingTranslation">Other</string>
     <string name="milkdrop_visualizer_quality" ns0:ignore="MissingTranslation">Visualizer quality</string>
     <string name="milkdrop_visualizer_quality_desc" ns0:ignore="MissingTranslation">Lower the render resolution to reduce load.</string>
     <string name="milkdrop_render_resolution" ns0:ignore="MissingTranslation">Render resolution</string>
@@ -426,6 +439,11 @@
     <string name="milkdrop_favorite_presets_subtitle" ns0:ignore="MissingTranslation">View favorite presets and share JSON</string>
     <string name="milkdrop_no_favorite_presets" ns0:ignore="MissingTranslation">No favorite presets yet. Swipe up or star presets while viewing the visualizer to add favorites.</string>
     <string name="milkdrop_share_json_button" ns0:ignore="MissingTranslation">Share JSON</string>
+    <string name="milkdrop_favorites_count" ns0:ignore="MissingTranslation">Favorites List (%d)</string>
+    <string name="milkdrop_share_subject" ns0:ignore="MissingTranslation">BNMV Favorite MilkDrop Presets</string>
+    <string name="milkdrop_share_title" ns0:ignore="MissingTranslation">Share Favorite Presets JSON</string>
+    <string name="milkdrop_share_failed" ns0:ignore="MissingTranslation">Failed to share JSON</string>
+    <string name="milkdrop_remove_favorite" ns0:ignore="MissingTranslation">Remove from favorites</string>
     <string name="fullscreen_flicker_warning_title" ns0:ignore="MissingTranslation">Extreme Flicker Warning</string>
     <string name="fullscreen_flicker_warning_message" ns0:ignore="MissingTranslation">Warning: The full-screen visualizer features extreme flickering, strobe effects, and rapid color changes. This may cause discomfort or trigger seizures for photosensitive individuals. Avoid starting at it for too long.</string>
     <string name="fullscreen_flicker_warning_button_wait" ns0:ignore="MissingTranslation">Read before skipping (%d)</string>

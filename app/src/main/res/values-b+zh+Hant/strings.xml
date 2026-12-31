@@ -2,26 +2,30 @@
 <resources>
 
     <!-- Audio Screen -->
-    <string name="audio_warning_vizualizer">此音源由 Android 提供，音訊品質較低，視覺化效果可能不理想。</string>
+    <string name="audio_warning_vizualizer">Android 內建音源的音質較低，燈效可能不夠細緻。</string>
     <string name="auto_memorize_device">依裝置儲存延遲設定</string>
-    <string name="saving_latency_for">延遲設定將儲存至：%s</string>
+    <string name="saving_latency_for">目前裝置：%s</string>
     <string name="internal_speaker">內建揚聲器</string>
     <string name="manual_mode_global_latency">所有裝置共用延遲設定</string>
     <string name="latency_compensation">延遲補償</string>
+    <string name="audio_adjustments">音訊設定</string>
+    <string name="received_data">接收到的頻譜</string>
+    <string name="audio_sensitivity">整體靈敏度</string>
 
 
     <!-- Glyph Screen -->
-    <string name="glyph_controls">Glyph 控制</string>
+    <string name="glyph_controls">Glyph 燈效設定</string>
     <string name="glyph_brightness">Glyph 亮度：</string>
     <string name="threshold_label">亮燈門檻：</string>
     <string name="speed_label">燈光變暗速度：</string>
     <string name="disabled">已停用</string>
-    <string name="threshold_description">調高後，燈光只會對較強的聲音產生反應，可減少背景雜訊造成的閃動。</string>
-    <string name="speed_description">聲音變小後，燈光會逐漸變暗。數值越高，燈光變暗越快。</string>
+    <string name="threshold_description">聲音達到一定強度才會亮燈。調高門檻可以減少背景雜訊引起的閃爍。</string>
+    <string name="speed_description">數值越高，聲音變小時燈光就暗得越快。</string>
     <string name="show_more_sliders">更多燈效設定</string>
-    <string name="configure">設定…</string>
+    <string name="configure">更多設定</string>
+    <string name="done">完成</string>
 
-    <string name="gamma_description">亮度曲線決定燈光如何隨聲音強弱變化。數值越高，較小的聲音對應的燈光越暗，較大的聲音更突出。數值越低，較小的聲音也能帶來更明顯的燈光變化。</string>
+    <string name="gamma_description">調高後，燈光整體變暗，明暗對比更強。調低後，燈光更亮，微弱的聲音也能點亮燈光。</string>
     <string name="light_gamma">亮度曲線（伽馬）：</string>
     <string name="visualizer_presets">Glyph 燈效預設</string>
 
@@ -29,30 +33,34 @@
 
     <!-- Settings Screen -->
     <string name="app_theme">應用程式主題和字型</string>
+    <string name="about_permissions_title">權限使用說明</string>
+    <string name="about_permissions_summary">BNMV 會使用以下權限和系統功能。只有在你開啟相關功能後，BNMV 才會使用選用權限。\n\n- 螢幕分享（Media Projection）和麥克風：即時分析裝置播放的音訊或麥克風收錄的聲音，產生視覺化效果。BNMV 不會錄製螢幕畫面。開啟「同步到其他裝置」後，BNMV 會將視覺化資料傳送給區域網路內已連線的 BNMV 裝置。\n\n- 通知存取權：讀取正在播放的媒體資訊和封面，以便從封面擷取顏色。手動選色不需要此權限。\n\n- 顯示在其他應用程式上層和使用情況存取權：前者用於顯示螢幕燈效。設定「應用程式黑名單」後，後者用於判斷你是否正在使用名單中的應用程式，以便自動隱藏燈效。\n\n- 相機：控制閃光燈，讓它隨音樂閃爍。BNMV 不會用它拍照或錄影。\n\n- 網路和藍牙：檢查應用程式和設定檔更新、同步多台 BNMV 裝置，並依音訊輸出裝置套用對應的延遲設定。應用程式也整合了 Firebase Analytics。\n\n- 安裝應用程式：你選擇更新後，BNMV 會下載安裝檔，交由 Android 系統安裝程式處理。\n\n- Shizuku（選用）：只有在你主動選擇「跳過螢幕分享彈出視窗」後，BNMV 才會透過 Shizuku 變更 Android 的 PROJECT_MEDIA（AppOps）設定，讓系統不再顯示螢幕分享確認視窗。\n\n- 前景服務和喚醒鎖定：讓音樂視覺化或無聲燈效在螢幕關閉後繼續執行，並顯示常駐通知。\n\n在已取得 Root 權限且受支援的裝置上，另外安裝的 Root 模組會授予音訊路由特權，以便直接擷取系統音訊。</string>
+    <string name="settings_subtitle_appearance">自訂應用程式外觀</string>
+    <string name="settings_subtitle_notification_buttons">自訂通知按鈕的功能</string>
     <string name="theme_normal">預設</string>
 
 
     <!-- Haptics Screen -->
     <string name="haptics_header">震動設定</string>
     <string name="haptics_mode_label">震動觸發方式</string>
-    <string name="haptics_mode_bass">隨聲音強弱</string>
+    <string name="haptics_mode_bass">隨音量變化</string>
     <string name="haptics_mode_beat">跟隨節拍</string>
-    <string name="haptics_beat_detection_1desc">偵測到所選頻率範圍內的節拍時就會震動。震動變化較平順，但有時可能漏掉節拍。</string>
-    <string name="haptics_frequency_label_b">頻率範圍：%1$d – %2$d Hz</string>
+    <string name="haptics_beat_detection_1desc">手機會跟著所選頻段內的節拍震動。震動較平順，但偶爾會漏掉節拍。</string>
+    <string name="haptics_frequency_label_b">頻率範圍: %1$d – %2$d Hz</string>
 
-    <string name="haptics_amplitude_label1">振動強度：%.1f 倍</string>
-    <string name="haptics_audio_gain_label">音訊放大倍數：%.1fx</string>
-    <string name="haptics_gamma_label">震動強度曲線：%.1f</string>
+    <string name="haptics_amplitude_label1">震動強度: %.1f 倍</string>
+    <string name="haptics_audio_gain_label">音訊增益: %.1f 倍</string>
+    <string name="haptics_gamma_label">震動強度曲線: %.1f</string>
 
-    <string name="haptics_speed_label">減弱速度：%.1f</string>
-    <string name="haptics_sensitivity_label">節拍靈敏度：%.1f</string>
+    <string name="haptics_speed_label">減弱速度: %.1f</string>
+    <string name="haptics_sensitivity_label">節拍靈敏度: %.1f</string>
 
 
 
-    <string name="haptics_duration_label">單次持續時間：%d 毫秒</string>
-    <string name="h_beat_engine_mode_label">樣式：</string>
+    <string name="haptics_duration_label">持續時間: %d 毫秒</string>
+    <string name="h_beat_engine_mode_label">節拍反應方式</string>
     <string name="beat_engine_smooth">逐漸減弱</string>
-    <string name="beat_engine_short">短促反應</string>
+    <string name="beat_engine_short">短脈衝</string>
 
     <!-- Audio Processing -->
     <string name="mic_mode">麥克風模式</string>
@@ -60,44 +68,46 @@
     <string name="mic_mode_mic">預設</string>
     <string name="mic_mode_mic_desc">Android 的預設麥克風模式。</string>
     <string name="mic_mode_voice_comm">語音通話</string>
-    <string name="mic_mode_voice_comm_desc">VOICE_COMMUNICATION：通常會啟用回音消除與降噪。</string>
+    <string name="mic_mode_voice_comm_desc">VOICE_COMMUNICATION：通常會消除回音並降低背景雜訊。</string>
     <string name="mic_mode_voice_rec">語音辨識</string>
-    <string name="mic_mode_voice_rec_desc">VOICE_RECOGNITION：針對語音辨識最佳化。通常增益較高，處理較少。</string>
+    <string name="mic_mode_voice_rec_desc">VOICE_RECOGNITION：適合辨識語音。通常會放大聲音，較少做其他處理。</string>
     <string name="mic_mode_voice_perf">即時語音</string>
-    <string name="mic_mode_voice_perf_desc">VOICE_PERFORMANCE：針對即時語音應用程式最佳化，比普通語音通話模式的延遲更低。</string>
+    <string name="mic_mode_voice_perf_desc">VOICE_PERFORMANCE：適合即時語音，延遲比語音通話模式更低。</string>
     <string name="mic_mode_unprocessed">未經處理</string>
-    <string name="mic_mode_unprocessed_desc">UNPROCESSED：擷取麥克風原始音訊。增益控制較弱，無降噪，最適合需要精確反應的音樂視覺化。</string>
-    <string name="mic_mode_camcorder">錄影</string>
-    <string name="mic_mode_camcorder_desc">CAMCORDER：通常會針對指向性收音調整。</string>
+    <string name="mic_mode_unprocessed_desc">UNPROCESSED：直接收錄麥克風的原始聲音，不降噪，自動調整音量的能力有限。適合讓燈效準確跟隨音樂變化。</string>
+    <string name="mic_mode_camcorder">錄影收音</string>
+    <string name="mic_mode_camcorder_desc">CAMCORDER：通常會加強特定方向的收音效果。</string>
 
     <!-- Flashlight Screen -->
-    <string name="flashlight_header">手電筒視覺化器</string>
-    <string name="flashlight_mode_label">手電筒觸發方式</string>
-    <string name="flashlight_mode_amplitude">隨聲音強弱</string>
+    <string name="flashlight_header">手電筒燈效</string>
+    <string name="flashlight_mode_label">亮燈方式</string>
+    <string name="flashlight_mode_amplitude">隨音量變化</string>
     <string name="flashlight_mode_beat">跟隨節拍</string>
-    <string name="flashlight_better_intensity_label">手電筒亮度：%1$d</string>
-    <string name="flashlight_frequency_label">頻率： %1$d - %2$d Hz</string>
-    <string name="flashlight_frequency_desc">手電筒只會對所選頻率範圍內的聲音產生反應。低音可選較低頻段，小鼓或人聲可選較高頻段。</string>
-    <string name="flashlight_threshold_label">亮燈門檻：%.2f</string>
-    <string name="flashlight_threshold_desc">調高後，需要更強的聲音才能點亮手電筒。只有單一亮度的手電筒會直接開啟或關閉。</string>
-    <string name="flashlight_beat_sensitivity_label">節拍靈敏度：%.1f</string>
-    <string name="flashlight_beat_sensitivity_desc">數值越高，較弱的節拍也越容易觸發閃光。</string>
+    <string name="flashlight_better_intensity_label">燈光亮度: %1$d</string>
+    <string name="flashlight_frequency_label">頻率範圍: %1$d – %2$d Hz</string>
+    <string name="flashlight_frequency_desc">想讓手電筒跟著低音閃爍，就選較低的頻段。想跟著小鼓或人聲閃爍，就選較高的頻段。</string>
+    <string name="flashlight_threshold_label">亮燈門檻: %.2f</string>
+    <string name="flashlight_threshold_desc">調高後，需要更大的聲音才能點亮手電筒。如果只有一段亮度，聲音低於門檻時燈就會熄滅。</string>
+    <string name="flashlight_beat_sensitivity_label">節拍靈敏度: %.1f</string>
+    <string name="flashlight_beat_sensitivity_desc">調高後，較弱的節拍也能觸發閃光。</string>
 
-    <string name="flashlight_monitor_label">即時閃光強度</string>
+    <string name="flashlight_monitor_label">即時亮度</string>
 
     <string name="flashlight_duration_desc">每次閃爍的持續時間，以毫秒為單位。</string>
 
 
 
 
-    <string name="developer_mode">模擬裝置…</string>
-    <string name="spoof_device_description">讓應用程式模擬在所選機型上執行。</string>
+    <string name="developer_mode">模擬機型</string>
+    <string name="spoof_flashlight_levels">模擬手電筒亮度段數</string>
+    <string name="spoof_flashlight_default">預設</string>
+    <string name="spoof_device_description">讓 BNMV 依所選機型執行。</string>
 
     <string name="idle_breathing_title">無聲燈效</string>
-    <string name="idle_breathing_tile_desc">BNMV 未執行時，也能透過快速設定開啟或關閉燈效。輕觸此處新增「無聲燈效」圖塊。</string>
+    <string name="idle_breathing_tile_desc">輕觸這裡，將「無聲燈效」加入快速設定。即使 BNMV 已停止，也能從那裡開關燈效。</string>
     <string name="start_visualizer">開始</string>
     <string name="stop_visualizer">停止</string>
-    <string name="glyph_no_config">尚未載入 Glyph 燈效設定檔。請到設定檢查更新，下載最新的燈效預設。</string>
+    <string name="glyph_no_config">尚未載入燈效預設。請在下方的「Glyph 燈效設定檔」中下載或匯入設定檔。</string>
 
     <!-- About Screen -->
     <string name="about_title">應用程式資訊與更新</string>
@@ -110,14 +120,14 @@
     <string name="credits">致謝</string>
 
     <string name="discord_server">Discord 伺服器</string>
-    <string name="discord_long_press_desc">未安裝 Discord 時可長按</string>
+    <string name="discord_long_press_desc">長按可關閉醒目提示</string>
 
     <!-- Capture Source Labels -->
     <string name="capture_media_projection">應用程式音訊\n（建議）</string>
     <string name="capture_root">Root 音訊\n（需要特權，效果最佳）</string>
     <string name="capture_microphone">麥克風</string>
     <string name="capture_vizualizer">Android 基本音源</string>
-    <string name="update_available">有可用更新： %s</string>
+    <string name="update_available">有可用更新：%s</string>
     <string name="update_now">立即更新</string>
     <string name="welcome_to_version">歡迎使用 BNMV %1$s！</string>
     <string name="click_to_see_changelog">輕觸檢視更新日誌！</string>
@@ -142,9 +152,13 @@
 
     <string name="clear">清除</string>
     <string name="sync_ui_to_beat">介面隨節拍變化</string>
-    <string name="alternate_glyph_viz">突顯聲音變化</string>
+    <string name="alternate_glyph_viz">突顯音量變化</string>
+    <string name="navbarviz">導覽列燈效</string>
 
     <string name="overlays">螢幕燈效</string>
+    <string name="hq_audio">高精度音訊分析</string>
+    <string name="hq_background_noise">中高頻靈敏度（進階）</string>
+    <string name="hq_punchiness">低音觸發門檻（進階）</string>
 
 
     <string name="style_bars">方角頻譜條</string>
@@ -153,7 +167,7 @@
     <string name="visualizer_style">樣式</string>
     <string name="visualizer_opacity">不透明度</string>
 
-    <string name="lens_visualizer">前置相機周圍燈效</string>
+    <string name="lens_visualizer">前置鏡頭燈效</string>
     <string name="lens_radius">鏡頭半徑</string>
     <string name="lens_bar_width">頻譜條寬度</string>
     <string name="lens_max_height">頻譜條最大高度</string>
@@ -173,15 +187,15 @@
     <string name="tab_flashlight">手電筒</string>
     <string name="tab_settings">設定</string>
 
-    <string name="glyphs_disabled">Glyph 燈光已停用</string>
+    <string name="glyphs_disabled">Glyph 燈效已關閉</string>
     <string name="haptics_disabled">震動回饋已關閉</string>
-    <string name="flashlight_disabled">手電筒已停用</string>
-    <string name="feature_disabled">此功能已停用</string>
+    <string name="flashlight_disabled">手電筒已關閉</string>
+    <string name="feature_disabled">此功能已關閉</string>
 
 
     <string name="audio_permission_required">需要錄音權限</string>
 
-    <string name="overlay_permission_denied">請允許 BNMV 顯示在其他應用程式上層，才能使用螢幕燈效。</string>
+    <string name="overlay_permission_denied">如要使用螢幕燈效，請允許 BNMV 顯示在其他應用程式上層。</string>
 
     <string name="config_update_success">zones.config 更新成功</string>
     <string name="config_import_success">zones.config 匯入成功</string>
@@ -217,7 +231,7 @@
 
     <!-- Tile Service -->
     <string name="tile_running">正在執行</string>
-    <string name="tile_subtitle_default">Better Nothing 音樂視覺化器</string>
+    <string name="tile_subtitle_default">Better Nothing Music Visualizer</string>
 
     <!-- Feature Monitors -->
     <string name="haptic_monito">即時震動強度</string>
@@ -228,8 +242,8 @@
     <string name="bottom_edge_overlay">螢幕底部燈效</string>
     <string name="edge_visualizer">螢幕邊緣</string>
     <string name="edge_bar_height">邊緣頻譜條高度</string>
-    <string name="top_edge_segment">頂部邊緣區段</string>
-    <string name="bottom_edge_segment">底部邊緣區段</string>
+    <string name="top_edge_segment">螢幕上緣</string>
+    <string name="bottom_edge_segment">螢幕下緣</string>
     <string name="screen_corner_radius">螢幕圓角半徑</string>
 
 
@@ -239,22 +253,30 @@
     <string name="bar_height">頻譜條高度</string>
 
     <string name="emulate_hdr_title">模擬 HDR（OLED）</string>
-    <string name="emulate_hdr_description">調暗螢幕，讓視覺化效果相對於螢幕背景更亮，從而模擬 HDR 效果。在 OLED 螢幕上效果最佳。</string>
+    <string name="emulate_hdr_description">調暗背景，讓燈效看起來更亮。在 OLED 螢幕上效果最佳。</string>
     <string name="hdr_intensity">HDR 強度</string>
 
     <!-- Settings Extra -->
     <string name="vizualizer_stats">使用統計</string>
+    <string name="vizualizer_stats_subtitle">查看 BNMV 各項功能的使用時間</string>
     <string name="tablet_width_title">平板分頁寬度</string>
+    <string name="notification_channel_audio_capture_name">音樂視覺化服務</string>
+    <string name="notification_channel_audio_capture_desc">音樂視覺化執行時顯示的前景服務通知</string>
+    <string name="notification_channel_idle_breathing_name">無聲燈效服務</string>
+    <string name="notification_channel_idle_breathing_desc">無聲燈效執行時顯示的前景服務通知</string>
 
     <!-- Notification Extra -->
 
-    <string name="notification_title">Better Nothing 音樂視覺化器</string>
+    <string name="notification_title">Better Nothing Music Visualizer</string>
+    <string name="notification_swipe_away_1">（怎麼把我滑掉了？！）</string>
+    <string name="notification_swipe_away_2">（別把我清掉呀！）</string>
+    <string name="notification_swipe_away_3">（拜託，留著這則通知吧 🥺）</string>
     <string name="notification_action_glyphs">Glyph 燈光</string>
     <string name="notification_action_haptics">震動回饋</string>
     <string name="notification_action_flash">手電筒</string>
     <string name="notification_action_stop">停止 BNMV</string>
-    <string name="notification_action_previous">上一個燈效</string>
-    <string name="notification_action_next">下一個燈效</string>
+    <string name="notification_action_previous">上一個</string>
+    <string name="notification_action_next">下一個</string>
     <string name="idle_breathing_action_stop">停止</string>
 
     <!-- Device Names -->
@@ -265,15 +287,29 @@
     <string name="total_visualization_time">BNMV 執行總時間</string>
 
 
-    <string name="active_music">有聲音時</string>
-    <string name="idle_pulse">無聲音時</string>
+    <string name="active_music">偵測到聲音</string>
+    <string name="idle_pulse">未偵測到聲音</string>
     <string name="feature_breakdown">各功能使用情況</string>
     <string name="glyph_interface">Glyph 燈帶／矩陣</string>
     <string name="haptic_feedback">震動回饋</string>
-    <string name="flashlight_sync_stat">手電筒同步</string>
-    <string name="broadcasting_stat">廣播</string>
+    <string name="flashlight_sync_stat">手電筒燈效</string>
+    <string name="broadcasting_stat">網路廣播</string>
     <string name="overlay_stat">螢幕燈效</string>
     <string name="total_active_use">累計使用時間</string>
+
+    <string name="backup_restore_title">備份與還原</string>
+    <string name="backup_restore_subtitle">儲存或還原 BNMV 設定與資料</string>
+    <string name="backup_restore_description">備份包含使用統計、所有應用程式設定，以及你收藏的 MilkDrop 預設。</string>
+    <string name="backup_export_button">匯出備份</string>
+    <string name="backup_import_button">匯入備份</string>
+    <string name="backup_export_success">已匯出備份</string>
+    <string name="backup_export_error">匯出備份失敗</string>
+    <string name="backup_import_success">已匯入備份</string>
+    <string name="backup_import_error">匯入備份失敗</string>
+    <string name="backup_creation_error">無法建立備份</string>
+    <string name="backup_destination_error">無法開啟選取的備份位置</string>
+    <string name="backup_source_error">無法開啟備份檔案</string>
+    <string name="backup_unsupported_setting_value">備份中含有不支援的設定值</string>
 
 
 
@@ -282,7 +318,7 @@
 
     <!-- Glyphs Screen Extra -->
     <string name="visualizer_configuration">Glyph 燈效設定檔</string>
-    <string name="config_description">zones.config 決定不同頻率的聲音會點亮哪些 Glyph 燈。更新設定檔即可支援新機型與燈效預設。</string>
+    <string name="config_description">zones.config 決定不同頻段的聲音會點亮哪些 Glyph 燈。更新設定檔即可取得新預設並支援新機型。</string>
     <string name="up_to_date">已是最新</string>
     <string name="update_available_label">有可用更新</string>
     <string name="local_config">匯入設定檔</string>
@@ -296,37 +332,38 @@
 
     <!-- Audio Service -->
     <string name="audio_route_none">無</string>
-    <string name="output_selection">2. 選擇要開啟的效果</string>
-    <string name="select_capture_source">1. 選擇音源</string>
-    <string name="broadcast_card_description">安裝了 BNMV 的其他裝置可以連線到此裝置，同步播放視覺化效果。</string>
+    <string name="output_selection">選擇效果</string>
+    <string name="select_capture_source">選擇音源</string>
+    <string name="broadcast_switch">同步到其他裝置</string>
+    <string name="broadcast_card_description">讓同一區域網路內的裝置同步燈光和震動。</string>
 
     <!-- Audio Help Guides -->
-    <string name="help_source_intro">選擇用於視覺化的音源：</string>
+    <string name="help_source_intro">選擇 BNMV 的聲音來源。</string>
     <string name="help_source_internal_title">應用程式音訊（媒體投影）</string>
-    <string name="help_source_internal_desc">從應用程式擷取高品質音訊。Android 會顯示「螢幕分享」提示，授權後 BNMV 就能擷取聲音。這個方式不會錄製畫面，耗電也較低。</string>
+    <string name="help_source_internal_desc">直接擷取其他應用程式播放的高品質音訊，耗電量較低。Android 會要求你確認螢幕分享，但 BNMV 不會錄製螢幕畫面。你可以用 Shizuku 跳過確認視窗，無需 Root 權限。</string>
     <string name="help_source_mic_title">麥克風</string>
     <string name="help_source_mic_desc">透過麥克風擷取周遭的聲音，適合聚會等現場播放音樂的場合。</string>
     <string name="help_source_network_title">其他裝置或應用程式…</string>
-    <string name="help_source_network_desc">接收另一台裝置透過本應用程式廣播的音訊資料。</string>
+    <string name="help_source_network_desc">接收其他裝置或應用程式傳來的頻譜資料，讓燈效跟著對方的音樂變化。</string>
     <string name="help_source_viz_title">Android 基本音源</string>
     <string name="help_source_viz_desc">使用 Android 提供的基本音源。音訊品質較低，無需授予螢幕分享權限。</string>
     <string name="help_source_privacy">音訊資料不會儲存在裝置上。</string>
 
     <string name="help_output_intro">選擇 BNMV 如何回應聲音：</string>
-    <string name="help_output_glyphs_desc">透過 Glyph 燈條或矩陣的 LED 顯示音訊效果。</string>
-    <string name="help_output_haptics_desc">讓手機隨聲音震動，用手也能感受音樂。</string>
+    <string name="help_output_glyphs_desc">讓 Glyph 燈帶或點陣螢幕隨音樂亮起。</string>
+    <string name="help_output_haptics_desc">手機隨音樂震動，讓你感受節拍。</string>
     <string name="help_output_flash_desc">讓相機閃光燈隨節拍閃爍。</string>
     <string name="help_output_overlays_desc">在螢幕上顯示隨聲音變化的燈效。燈效也能顯示在其他應用程式上方。</string>
 
 
     <string name="help_sync_title">連線到另一台裝置：</string>
-    <string name="help_sync_step1">1. 在播放音樂的裝置（音源）上啟用「允許其他裝置連線」。</string>
-    <string name="help_sync_step2">2. 在這台裝置上選擇「其他裝置或應用程式…」作為音源，再從清單中選擇正在播放音樂的裝置。</string>
+    <string name="help_sync_step1">1. 在播放音樂的裝置上開啟「同步到其他裝置」。</string>
+    <string name="help_sync_step2">2. 在這台裝置的「選擇音源」中點選「其他裝置或應用程式…」，再選擇播放音樂的裝置。</string>
 
     <string name="system_language">跟隨系統</string>
     <string name="select_language">選擇語言</string>
-    <string name="widget_m3_description">Material 3 視覺化器小工具（支援淺色與深色模式）</string>
-    <string name="idle_breathing_desc">BNMV 執行時，若未偵測到聲音，Glyph 燈光會依所選模式亮起。</string>
+    <string name="widget_m3_description">Material 3 音樂視覺化小工具（支援淺色與深色模式）</string>
+    <string name="idle_breathing_desc">BNMV 偵測不到聲音時，Glyph 燈會依你選的模式亮起。</string>
 
     <!-- Widget -->
     <string name="widget_start_bnmv">啟動 BNMV</string>
@@ -337,30 +374,33 @@
 
 
     <!-- Easter Eggs -->
-    <string name="toast_no_output">所有輸出都已關閉，BNMV 什麼也不會做 😆</string>
-    <string name="toast_audio_title_tap">為什麼點這裡？這裡什麼也不會發生 😆</string>
-    <string name="easter_egg_glyph_popup_body">這個應用程式圖示的設計概念來自 Nothing 社群最受歡迎的應用程式 NoVolume 的開發者。它是一款很棒的應用程式，歡迎到 Google Play 商店看看。\n\n他是這麼說的：</string>
+    <string name="toast_no_output">你還沒開啟任何效果，BNMV 只好先休息了 😆</string>
+    <string name="toast_audio_title_tap">再怎麼點這裡也沒用啦 😆</string>
+    <string name="toast_haptics_title_tap">嗡嗡嗡，震起來了！</string>
+    <string name="easter_egg_glyph_popup_title">Glyph 閃起來了！</string>
+    <string name="easter_egg_glyph_popup_body">這個圖示是 NoVolume 的開發者設計的。NoVolume 是 Nothing 社群最受歡迎的應用程式之一，值得到 Google Play 商店看看！\n\n他是這麼說的：</string>
     <string name="easter_egg_glyph_popup_quote">「我覺得這個圖示更適合這款應用程式，也會讓更多人願意安裝它。」</string>
+    <string name="easter_egg_ijs_popup_body">這張圖是專案貢獻者 IJS 希望我放進應用程式裡的。他幫我們的網站買了網域名稱，還為 Phone (3) 和 Phone (2) 做了許多出色的燈效預設！</string>
     <string name="ok">確定</string>
     <string name="i_dont_give_a_fuck">我才不管</string>
 
     <!-- Visualizer Color & Accessibility -->
-    <string name="visualizer_color">視覺化顏色</string>
-    <string name="broadcast_clients">接收裝置</string>
+    <string name="visualizer_color">燈效顏色</string>
+    <string name="broadcast_clients">已連線的裝置</string>
     <string name="connected_count">已連線 %d 台裝置</string>
     <string name="waiting_for_devices">正在等待裝置連線…</string>
     <string name="made_by_aleks">Aleks Levet 用心製作！</string>
     <string name="credits_extended">這個專案歷經數年，由多位貢獻者共同打造。完整名單請見 GitHub 專案頁面！</string>
-    <string name="content_desc_internal_source">內部音源</string>
+    <string name="content_desc_internal_source">應用程式音訊</string>
     <string name="content_desc_mic_source">麥克風音源</string>
     <string name="content_desc_visualizer_source">Android 基本音源</string>
     <string name="content_desc_toggle_haptics">開啟或關閉震動回饋</string>
-    <string name="content_desc_toggle_glyphs">開關 Glyph 燈光</string>
-    <string name="content_desc_toggle_torch">開關手電筒</string>
+    <string name="content_desc_toggle_glyphs">開啟或關閉 Glyph 燈光</string>
+    <string name="content_desc_toggle_torch">開啟或關閉手電筒</string>
     <string name="content_desc_start_stop">啟動或停止 BNMV</string>
     <string name="label_source">音源</string>
     <string name="label_output">輸出</string>
-    <string name="help_show">顯示幫助</string>
+    <string name="help_show">顯示說明</string>
 
     <!-- Google Sans Flex Tuning -->
     <string name="gsans_weight_font_settings">字重</string>
@@ -371,7 +411,9 @@
     <string name="gsans_rounding_font_settings">圓潤度</string>
 
     <!-- Additional UI Labels -->
-    <string name="glow_blur">發光模糊度</string>
+    <string name="glow_blur">光暈模糊程度</string>
+    <string name="glow_smooth_curve">平滑曲線</string>
+    <string name="needs_more_processing">開啟後會增加裝置負擔</string>
     <string name="easter_egg_image">彩蛋圖片</string>
     <string name="config_version_format">版本：%s</string>
     <string name="latest_version_format">最新版本：%s</string>
@@ -379,14 +421,14 @@
     <string name="latency_format">\u0020（延遲：%d 毫秒）</string>
 
     <!-- Precise Slider Input Dialog -->
-    <string name="set_precise_value">設定精確數值</string>
+    <string name="set_precise_value">輸入精確數值</string>
     <string name="current_value_format">目前值：%s</string>
     <string name="current_range_format">目前範圍：%1$s – %2$s</string>
     <string name="dialog_set">設定</string>
     <string name="dialog_cancel">取消</string>
     <string name="error_invalid_number">請輸入有效的數字</string>
     <string name="error_value_out_of_range">數值必須介於 %1$s 和 %2$s 之間</string>
-    <string name="error_min_greater_than_max">最小值必須小於或等於最大值</string>
+    <string name="error_min_greater_than_max">最小值不能大於最大值</string>
     <string name="label_min_value">最小值</string>
     <string name="label_max_value">最大值</string>
 
@@ -398,6 +440,162 @@
     <string name="notification_action_overlay">螢幕燈效</string>
 
 
-    <string name="notification_action_broadcast">廣播</string>
+    <string name="notification_action_broadcast">裝置同步</string>
     <string name="bypass_screen_share_popup">跳過螢幕分享彈出視窗（Shizuku）</string>
+
+    <string name="app_blacklist_title">應用程式黑名單</string>
+    <string name="app_blacklist_subtitle">使用這些應用程式時，自動隱藏螢幕燈效。</string>
+    <string name="app_blacklist_search_hint">搜尋應用程式…</string>
+    <string name="app_blacklist_empty">找不到應用程式</string>
+    <string name="app_blacklist_usage_permission_title">需要「使用情況存取權」</string>
+    <string name="app_blacklist_usage_permission_desc">授權後，BNMV 就能辨識你正在使用的應用程式，並在開啟黑名單中的應用程式時隱藏燈效。</string>
+    <string name="app_blacklist_grant_permission">前往設定</string>
+    <string name="clear_all">全部取消選取</string>
+
+    <string name="overlay_disclaimer_title">螢幕燈效安全提醒</string>
+    <string name="overlay_disclaimer_message">部分應用程式（例如銀行 App）基於安全考量，可能不允許顯示螢幕燈效。將它們加入「應用程式黑名單」，BNMV 就會在你使用這些應用程式時自動隱藏燈效。</string>
+    <string name="flashlight_disclaimer_title">手電筒使用安全提醒</string>
+    <string name="flashlight_disclaimer_text">切勿直視手電筒的強光，以免傷害眼睛。建議在較暗的房間裡，將燈光投射到牆上。</string>
+
+    <string name="local_network_permission_required">請允許 BNMV 存取區域網路</string>
+    <string name="screen_capture_prompt_failed">無法開啟螢幕分享確認視窗</string>
+    <string name="shizuku_permission_granted">已取得 Shizuku 授權，之後會跳過螢幕分享確認視窗。</string>
+    <string name="shizuku_bypass_failed">無法跳過螢幕分享確認視窗：%s</string>
+    <string name="screen_share_bypassed">已設為跳過螢幕分享確認視窗</string>
+    <string name="shizuku_grant_permission_prompt">請在彈出視窗中允許 BNMV 使用 Shizuku</string>
+    <string name="shizuku_not_running">Shizuku 服務尚未執行，請先啟動 Shizuku。</string>
+    <string name="shizuku_failed_open_app">無法開啟 Shizuku</string>
+    <string name="shizuku_opening_play_store">正在 Google Play 商店開啟 Shizuku 頁面…</string>
+    <string name="shizuku_not_installed">尚未安裝 Shizuku，正在開啟 Google Play 商店…</string>
+    <string name="shizuku_install_prompt">請從 Google Play 商店安裝 Shizuku</string>
+
+    <string name="welcome_tour_title">新手導覽</string>
+    <string name="welcome_tour_subtitle">重新查看入門指南</string>
+    <string name="welcome_tour_welcome">歡迎使用 BNMV！</string>
+    <string name="welcome_tour_intro">第一次用 BNMV 嗎？跟著導覽快速上手吧！如果你已經會用了，或想自己摸索，點選「跳過，我自己來」就好。</string>
+    <string name="welcome_tour_sliders_title">接下來會看到很多滑桿！</string>
+    <string name="welcome_tour_sliders_body">拖曳滑桿就能調整效果。不用一次調完，慢慢試試哪種最合你心意。</string>
+    <string name="welcome_tour_media_projection_title">為什麼要允許「螢幕分享」？</string>
+    <string name="welcome_tour_media_projection_body">選擇「應用程式音訊」後，BNMV 會透過 Android 的媒體投影功能（Media Projection）擷取其他應用程式播放的高品質音訊。\n\n系統會詢問是否分享螢幕。BNMV 只會接收聲音，看不到你的螢幕，也不會錄製或儲存螢幕畫面。\n\nSpotify、TikTok 等應用程式可能會禁止擷取音訊。若沒有 Root 權限，BNMV 無法繞過這項限制。\n\n不想每次都確認嗎？設定好 Shizuku 後，在首頁選擇「應用程式音訊」，再點選「跳過螢幕分享彈出視窗（Shizuku）」。只需設定一次，無需 Root 權限。</string>
+    <string name="welcome_tour_media_projection_body_1">選擇「應用程式音訊」後，BNMV 會透過 Android 的媒體投影功能（Media Projection）擷取其他應用程式播放的高品質音訊。\n\n系統會詢問是否分享螢幕。BNMV 只會接收聲音，看不到你的螢幕，也不會錄製或儲存螢幕畫面。</string>
+    <string name="welcome_tour_media_projection_body_spotify">Spotify、TikTok 等應用程式可能會禁止擷取音訊。若沒有 Root 權限，BNMV 無法繞過這項限制。</string>
+    <string name="welcome_tour_media_projection_body_3">不想每次都確認嗎？設定好 Shizuku 後，在首頁選擇「應用程式音訊」，再點選「跳過螢幕分享彈出視窗（Shizuku）」。只需設定一次，無需 Root 權限。</string>
+    <string name="welcome_tour_discord_title">加入我們的社群！</string>
+    <string name="welcome_tour_discord_body">來 Discord 和大家聊聊吧！你可以在這裡提問、建議新功能、回報問題，或搶先試用新版 BNMV。\n\n開發者本人也在喔！</string>
+    <string name="welcome_tour_discord_button">加入 Discord 伺服器</string>
+    <string name="welcome_tour_translate_title">想幫忙翻譯 BNMV 嗎？</string>
+    <string name="welcome_tour_translate_subtitle">加入我們的 Discord 伺服器，一起參與翻譯！</string>
+    <string name="welcome_tour_getting_started_title">準備好了嗎？來試試 BNMV 吧！</string>
+    <string name="welcome_tour_step_audio_title">選擇音源</string>
+    <string name="welcome_tour_step_audio_body">可以用手機播放的音樂，也可以用麥克風收音。</string>
+    <string name="welcome_tour_step_allow_title">授予所需權限</string>
+    <string name="welcome_tour_step_allow_body">依照系統提示授予相關權限。</string>
+    <string name="welcome_tour_step_play_title">調出喜歡的效果</string>
+    <string name="welcome_tour_step_play_body">拖曳滑桿，試試不同的設定！</string>
+    <string name="welcome_tour_backup_prompt">選取現有的 BNMV 備份檔案以還原資料。</string>
+    <string name="welcome_tour_skip">跳過，我自己來</string>
+    <string name="finish">完成</string>
+
+    <string name="full_screen_visualizer">全螢幕音樂視覺化</string>
+    <string name="milkdrop_visualizer_subtitle">MilkDrop 預設（測試版）</string>
+    <string name="milkdrop_visualizer_settings">MilkDrop 全螢幕設定</string>
+    <string name="milkdrop_max_brightness">全螢幕時調到最亮</string>
+    <string name="milkdrop_max_brightness_desc">離開全螢幕後恢復系統亮度。</string>
+    <string name="milkdrop_release_when_silent">無聲時取消最高亮度</string>
+    <string name="milkdrop_release_when_silent_desc">連續 5 秒沒有聲音，螢幕就會恢復系統亮度。有聲音後再調到最亮。</string>
+    <string name="milkdrop_keep_screen_on">保持螢幕常亮</string>
+    <string name="milkdrop_keep_screen_on_desc">連續 10 分鐘沒有聲音，就會取消常亮，依系統設定自動關閉螢幕。</string>
+    <string name="milkdrop_shake_to_switch">搖一搖切換預設</string>
+    <string name="milkdrop_shake_to_switch_desc">隨機切換到另一個 MilkDrop 預設。</string>
+    <string name="milkdrop_auto_switch">自動切換預設</string>
+    <string name="milkdrop_auto_switch_desc">選擇每隔多久切換一次預設。</string>
+    <string name="milkdrop_filter_presets">篩選預設</string>
+    <string name="milkdrop_filter_presets_desc">選擇要輪流顯示的預設。</string>
+    <string name="milkdrop_filter_favorites_only">我的收藏</string>
+    <string name="milkdrop_filter_bnmv_optimized">BNMV 精選</string>
+    <string name="milkdrop_filter_all_presets">全部預設</string>
+    <string name="milkdrop_categories">預設類別</string>
+    <string name="milkdrop_categories_desc">選擇要顯示的預設類別。</string>
+    <string name="milkdrop_category_dancer">舞者</string>
+    <string name="milkdrop_category_drawing">繪畫</string>
+    <string name="milkdrop_category_fractal">碎形</string>
+    <string name="milkdrop_category_geometric">幾何圖形</string>
+    <string name="milkdrop_category_hypnotic">迷幻</string>
+    <string name="milkdrop_category_particles">粒子</string>
+    <string name="milkdrop_category_reaction">律動</string>
+    <string name="milkdrop_category_sparkle">閃光</string>
+    <string name="milkdrop_category_supernova">超新星</string>
+    <string name="milkdrop_category_waveform">波形</string>
+    <string name="milkdrop_category_other">其他</string>
+    <string name="milkdrop_visualizer_quality">畫質</string>
+    <string name="milkdrop_visualizer_quality_desc">如果畫面不流暢，可以試著降低解析度。</string>
+    <string name="milkdrop_render_resolution">畫面解析度</string>
+    <string name="milkdrop_resolution_full">原始解析度</string>
+    <string name="milkdrop_resolution_half">1/2</string>
+    <string name="milkdrop_resolution_quarter">1/4</string>
+    <string name="milkdrop_resolution_one_eighth">1/8</string>
+    <string name="milkdrop_switch_interval">切換間隔</string>
+    <string name="milkdrop_seconds_format">%d 秒</string>
+    <string name="milkdrop_5_seconds">5 秒</string>
+    <string name="milkdrop_100_seconds">100 秒</string>
+    <string name="milkdrop_downloading_presets">正在下載 MilkDrop 預設包…</string>
+    <string name="milkdrop_downloading_presets_progress">正在下載 MilkDrop 預設包（%d%%）…</string>
+    <string name="milkdrop_no_preset_favorite">目前沒有可收藏的 MilkDrop 預設</string>
+    <string name="milkdrop_favorite_presets_title">收藏的預設</string>
+    <string name="milkdrop_favorite_presets_subtitle">查看或分享收藏清單（JSON 格式）</string>
+    <string name="milkdrop_no_favorite_presets">還沒有收藏。在全螢幕模式下向上滑動，即可收藏目前的預設。</string>
+    <string name="milkdrop_share_json_button">分享清單</string>
+    <string name="milkdrop_favorites_count">收藏清單（%d）</string>
+    <string name="milkdrop_share_subject">我在 BNMV 收藏的 MilkDrop 預設</string>
+    <string name="milkdrop_share_title">分享收藏清單（JSON）</string>
+    <string name="milkdrop_share_failed">無法分享收藏清單</string>
+    <string name="milkdrop_remove_favorite">取消收藏</string>
+
+    <string name="fullscreen_flicker_warning_title">強烈閃爍警告</string>
+    <string name="fullscreen_flicker_warning_message">全螢幕音樂畫面會出現強烈閃爍、頻閃和快速的色彩變化，可能引起不適或誘發光敏性癲癇發作。請避免長時間盯著螢幕。</string>
+    <string name="fullscreen_flicker_warning_button_wait">請先閱讀（%d 秒）</string>
+    <string name="fullscreen_flicker_warning_button_dismiss">我已瞭解</string>
+    <string name="fullscreen_flicker_warning_button_back">返回</string>
+
+    <string name="color_solid">純色</string>
+    <string name="color_gradient">漸層</string>
+    <string name="color_album_art">專輯封面</string>
+    <string name="album_art_listener_label">專輯封面取色</string>
+    <string name="album_art_permission_title">允許讀取媒體通知嗎？</string>
+    <string name="album_art_permission_message">請允許 BNMV 讀取通知，以便從目前播放的專輯封面取色。如果沒有封面，會使用你選定的純色。</string>
+    <string name="album_art_permission_continue">繼續</string>
+    <string name="album_art_fallback_color">無封面時的顏色</string>
+    <string name="spin_to_the_beat">隨節拍旋轉</string>
+    <string name="gradient_smoothness">漸層平滑度</string>
+    <string name="preview">預覽</string>
+    <string name="close">關閉</string>
+    <string name="create_gradient">建立漸層</string>
+    <string name="create_custom_gradient">自訂漸層</string>
+    <string name="color_stops_format">漸層顏色（%d/5）</string>
+    <string name="add_color_stop">新增顏色</string>
+    <string name="remove_color_stop">移除顏色</string>
+    <string name="move_color_stop_left">將顏色往左移</string>
+    <string name="move_color_stop_right">將顏色往右移</string>
+    <string name="milkdrop_sync_presets_udp">同步切換預設</string>
+    <string name="milkdrop_sync_presets_udp_desc">切換預設時，已連線的裝置也會一起切換。</string>
+    <string name="pick_color_stop_format">選擇第 %d 個顏色</string>
+    <string name="app_blacklist_summary_format">顯示 %1$d 個應用程式，黑名單共 %2$d 個</string>
+
+    <string name="osd_favorite">已收藏</string>
+    <string name="osd_gestures_controls">手勢與操作</string>
+    <string name="osd_swipe_lr">左右滑動</string>
+    <string name="osd_switch_preset">切換預設</string>
+    <string name="osd_browse_presets_desc">向左滑查看下一個，向右滑查看上一個</string>
+    <string name="osd_swipe_up">向上滑</string>
+    <string name="osd_favorite_preset">收藏預設</string>
+    <string name="osd_favorite_preset_desc">再次向上滑可取消收藏</string>
+    <string name="osd_swipe_down">向下滑</string>
+    <string name="osd_exit_visualizer">離開全螢幕</string>
+    <string name="osd_return_main_screen">返回 BNMV 主畫面</string>
+    <string name="osd_double_tap">輕點兩下</string>
+    <string name="osd_also_exit">離開全螢幕</string>
+    <string name="osd_same_as_swipe_down">與向下滑的操作相同</string>
+    <string name="osd_shake">搖一搖</string>
+    <string name="osd_randomize">隨機切換</string>
+    <string name="osd_jump_random_preset">隨機選擇另一個預設</string>
 </resources>
