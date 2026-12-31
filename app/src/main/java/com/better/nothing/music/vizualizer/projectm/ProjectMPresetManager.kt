@@ -2,6 +2,7 @@ package com.better.nothing.music.vizualizer.projectm
 
 import android.content.Context
 import android.util.Log
+import com.better.nothing.music.vizualizer.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -139,6 +140,13 @@ class ProjectMPresetManager(private val context: Context) {
         }
         val topDir = relativePath.substringBefore(File.separatorChar).substringBefore('/')
         return if (topDir.isNotBlank() && !topDir.endsWith(".milk", ignoreCase = true)) topDir else "Other"
+    }
+
+    // 只翻译界面上的分类名称，筛选、文件路径和 JSON 仍使用原始分类名。
+    fun getCategoryLabel(category: String): String {
+        if (category == "Other") return context.getString(R.string.milkdrop_category_other)
+        val label = categoryLabels[category] ?: return category
+        return context.getString(label)
     }
 
     fun getAllCategories(): List<String> {
@@ -305,18 +313,19 @@ class ProjectMPresetManager(private val context: Context) {
         private const val TAG = "ProjectMPresetManager"
         private const val FAVORITES_KEY = "favorite_presets"
         private val EXCLUDED_PRESET_CATEGORIES = setOf("sparkle", "supernova")
-        val OFFICIAL_CATEGORIES = listOf(
-            "Dancer",
-            "Drawing",
-            "Fractal",
-            "Geometric",
-            "Hypnotic",
-            "Particles",
-            "Reaction",
-            "Sparkle",
-            "Supernova",
-            "Waveform",
+        private val categoryLabels = mapOf(
+            "Dancer" to R.string.milkdrop_category_dancer,
+            "Drawing" to R.string.milkdrop_category_drawing,
+            "Fractal" to R.string.milkdrop_category_fractal,
+            "Geometric" to R.string.milkdrop_category_geometric,
+            "Hypnotic" to R.string.milkdrop_category_hypnotic,
+            "Particles" to R.string.milkdrop_category_particles,
+            "Reaction" to R.string.milkdrop_category_reaction,
+            "Sparkle" to R.string.milkdrop_category_sparkle,
+            "Supernova" to R.string.milkdrop_category_supernova,
+            "Waveform" to R.string.milkdrop_category_waveform,
         )
+        val OFFICIAL_CATEGORIES = categoryLabels.keys.toList()
         private val BNMV_OPTIMIZED_PRESET_PATHS = setOf(
             "Dancer/Aurora/$$$ Royal - Mashup (259).milk",
             "Dancer/Aurora/271 nz+ m1 w2 i love life so much i can't stand it.milk",
