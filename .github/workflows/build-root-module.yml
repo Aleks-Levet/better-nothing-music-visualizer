@@ -10,9 +10,9 @@ on:
         required: true
         type: string
       apk_asset_name:
-        description: "Exact APK asset filename (leave default if named BNMV.apk)"
+        description: "Exact APK asset filename (leave default if named BNMV-no-play-protect.apk)"
         required: false
-        default: "BNMV.apk"
+        default: "BNMV-no-play-protect.apk"
         type: string
 
 permissions:
@@ -29,6 +29,7 @@ jobs:
         id: meta
         env:
           GH_TOKEN: ${{ github.token }}
+          INPUT_APK_NAME: ${{ inputs.apk_asset_name }}
         run: |
           if [ "${{ github.event_name }}" = "release" ]; then
             TAG="${{ github.event.release.tag_name }}"
@@ -37,10 +38,15 @@ jobs:
           fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
-          # Find the first .apk asset on the release
-          APK_NAME="$(gh release view "$TAG" --json assets --jq '.assets[] | select(.name | endswith(".apk")) | .name' | head -n 1)"
+          TARGET_APK="${INPUT_APK_NAME:-BNMV-no-play-protect.apk}"
+
+          # Find matching .apk asset on the release
+          APK_NAME="$(gh release view "$TAG" --json assets --jq ".assets[] | select(.name == \"$TARGET_APK\") | .name" | head -n 1)"
           if [ -z "$APK_NAME" ]; then
-            echo "ERROR: No .apk asset found on release ${TAG}"
+            APK_NAME="$(gh release view "$TAG" --json assets --jq '.assets[] | select(.name | endswith("no-play-protect.apk")) | .name' | head -n 1)"
+          fi
+          if [ -z "$APK_NAME" ]; then
+            echo "ERROR: No matching APK asset (${TARGET_APK}) found on release ${TAG}"
             exit 1
           fi
           echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
