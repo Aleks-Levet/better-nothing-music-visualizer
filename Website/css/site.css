@@ -331,54 +331,21 @@
   font-size: 16px;
 }
 
-.bn-carousel-track {
+.bn-screenshot-strip {
   display: flex;
   gap: clamp(12px, 2vw, 24px);
   overflow-x: auto;
-  padding: 4px max(4px, calc((100% - 1100px) / 2)) 20px;
-  scroll-padding-inline: max(4px, calc((100% - 1100px) / 2));
-  scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
-  scrollbar-color: #6B6765 transparent;
-  overscroll-behavior-inline: contain;
-  /* Let the browser route vertical swipes to the page and horizontal swipes here. */
-  touch-action: auto;
-  -webkit-overflow-scrolling: touch;
+  padding: 4px 0 20px;
 }
 
-.bn-carousel-track:focus-visible { outline: 2px solid #FA2828; outline-offset: 4px; }
-.bn-carousel-track::-webkit-scrollbar { height: 8px; }
-.bn-carousel-track::-webkit-scrollbar-thumb { background: #6B6765; border-radius: 99px; }
-.bn-carousel-status { min-width: 100%; margin: 0; padding: 48px 0; color: #B5B1AE; text-align: center; }
-
-.bn-carousel-slide {
+.bn-screenshot-strip img {
+  display: block;
   flex: 0 0 min(78vw, 310px);
-  margin: 0;
-  overflow: hidden;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-  border: 1px solid #3A3836;
+  width: min(78vw, 310px);
+  height: auto;
   border-radius: clamp(18px, 3vw, 28px);
-  background: #101010;
   box-shadow: 0 16px 40px rgba(0, 0, 0, .35);
 }
-
-.bn-carousel-slide img { display: block; width: 100%; height: auto; aspect-ratio: auto; }
-.bn-carousel-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 8px; }
-.bn-carousel-position { color: #B5B1AE; font-size: 15px; font-variant-numeric: tabular-nums; }
-.bn-carousel-controls { display: flex; gap: 8px; }
-.bn-carousel-button { width: 48px; height: 48px; border: 1px solid #6B6765; border-radius: 50%; background: transparent; color: #FFF; cursor: pointer; }
-.bn-carousel-button:hover:not(:disabled) { background: #FFF; color: #000; }
-.bn-carousel-button:disabled { opacity: .4; cursor: wait; }
-.bn-carousel-button svg { width: 20px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; vertical-align: middle; }
-.bn-carousel-dots { display: flex; gap: 7px; align-items: center; min-height: 30px; margin-top: 14px; overflow-x: auto; }
-.bn-carousel-dot { width: 8px; height: 8px; flex: none; padding: 0; border: 0; border-radius: 50%; background: #4A4745; cursor: pointer; }
-.bn-carousel-dot[aria-current='true'] { width: 24px; border-radius: 99px; background: #FFF; }
-.bn-carousel-dot:focus-visible, .bn-carousel-button:focus-visible { outline: 2px solid #FA2828; outline-offset: 3px; }
-
-@media (min-width: 700px) { .bn-carousel-slide { flex-basis: min(42vw, 310px); } }
-@media (min-width: 1040px) { .bn-carousel-slide { flex-basis: min(28vw, 310px); } }
-@media (max-width: 520px) { .bn-carousel-footer { flex-direction: column; align-items: flex-start; gap: 8px; } }
 
 #install h2 {
   font-variation-settings: 'opsz' 72, 'wdth' 84, 'wght' 760, 'GRAD' 5, 'ROND' 12;

@@ -1679,6 +1679,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private val _isIdleBreathingOnlyModeActive = MutableStateFlow(IdleBreathingService.isActive())
+    val isIdleBreathingOnlyModeActive = _isIdleBreathingOnlyModeActive.asStateFlow()
+
+    fun stopIdleBreathingOnlyMode() {
+        IdleBreathingService.requestStop(ctx)
+        _isIdleBreathingOnlyModeActive.value = false
+    }
+
 
     fun saveStatsLocally() {
         val prefs = ctx.getSharedPreferences("viz_prefs", Context.MODE_PRIVATE)
@@ -3321,6 +3329,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             viewModelScope.launch {
                 delay(1500)
                 while (true) {
+                    _isIdleBreathingOnlyModeActive.value = IdleBreathingService.isActive()
                     MainActivity.serviceStatic?.let { s ->
                         if ((hasFlashlight || _spoofFlashlightLevels.value != null)
                             && _flashlightEnabled.value

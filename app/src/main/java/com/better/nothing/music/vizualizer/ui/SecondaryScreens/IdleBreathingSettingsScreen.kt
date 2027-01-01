@@ -41,6 +41,7 @@ internal fun IdleBreathingSettingsScreen(
     val idleBrightness by viewModel.idleBrightness.collectAsStateWithLifecycle()
     val idleBackgroundBrightness by viewModel.idleBackgroundBrightness.collectAsStateWithLifecycle()
     val idleAnimationSpeed by viewModel.idleAnimationSpeed.collectAsStateWithLifecycle()
+    val isIdleBreathingOnlyModeActive by viewModel.isIdleBreathingOnlyModeActive.collectAsStateWithLifecycle()
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -71,6 +72,52 @@ internal fun IdleBreathingSettingsScreen(
                     text = tileTitle,
                     modifier = Modifier.padding(bottom = 0.dp)
                 )
+            }
+
+            if (isIdleBreathingOnlyModeActive) {
+                ExpressiveCard(
+                    modifier = Modifier.fillMaxWidth(),
+                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_qs_tile_idle),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(24.dp)
+                            )
+                            Text(
+                                text = stringResource(R.string.idle_breathing_only_mode_active),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                        Button(
+                            onClick = { viewModel.stopIdleBreathingOnlyMode() },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.error,
+                                contentColor = MaterialTheme.colorScheme.onError
+                            ),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.idle_breathing_action_stop),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
             }
 
             FuckingHeaderSwitch(
