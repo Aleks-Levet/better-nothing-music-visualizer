@@ -107,6 +107,17 @@ internal fun GlyphsScreen(
     val remoteVersion by viewModel.remoteConfigVersion.collectAsStateWithLifecycle()
 
     var showEasterEggPopup by remember { mutableStateOf(false) }
+    var configErrorMessage by remember { mutableStateOf<String?>(null) }
+
+    if (configErrorMessage != null) {
+        BnmvAlertDialog(
+            onDismissRequest = { configErrorMessage = null },
+            title = stringResource(R.string.visualizer_configuration),
+            bodyText = configErrorMessage,
+            onConfirm = { configErrorMessage = null },
+            onDismiss = { configErrorMessage = null }
+        )
+    }
 
     if (showEasterEggPopup) {
         BnmvAlertDialog(
@@ -525,7 +536,7 @@ internal fun GlyphsScreen(
                     viewModel.resetConfigUpdateStatus()
                 }
                 is com.better.nothing.music.vizualizer.ui.MainViewModel.ConfigUpdateStatus.Error -> {
-                    Toast.makeText(context, status.message, Toast.LENGTH_LONG).show()
+                    configErrorMessage = status.message
                     viewModel.resetConfigUpdateStatus()
                 }
                 else -> {}
