@@ -591,18 +591,6 @@ class ProjectMFullscreenActivity : ComponentActivity() {
                 toggleFullOsd()
                 true
             }
-            KeyEvent.KEYCODE_MEDIA_NEXT,
-            KeyEvent.KEYCODE_PAGE_DOWN,
-            KeyEvent.KEYCODE_CHANNEL_DOWN -> {
-                switchPreset(1)
-                true
-            }
-            KeyEvent.KEYCODE_MEDIA_PREVIOUS,
-            KeyEvent.KEYCODE_PAGE_UP,
-            KeyEvent.KEYCODE_CHANNEL_UP -> {
-                switchPreset(-1)
-                true
-            }
             else -> super.onKeyDown(keyCode, event)
         }
     }
@@ -618,13 +606,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
             KeyEvent.KEYCODE_ENTER,
             KeyEvent.KEYCODE_NUMPAD_ENTER,
             KeyEvent.KEYCODE_SPACE,
-            KeyEvent.KEYCODE_BUTTON_A,
-            KeyEvent.KEYCODE_MEDIA_NEXT,
-            KeyEvent.KEYCODE_PAGE_DOWN,
-            KeyEvent.KEYCODE_CHANNEL_DOWN,
-            KeyEvent.KEYCODE_MEDIA_PREVIOUS,
-            KeyEvent.KEYCODE_PAGE_UP,
-            KeyEvent.KEYCODE_CHANNEL_UP -> true
+            KeyEvent.KEYCODE_BUTTON_A -> true
             else -> super.onKeyUp(keyCode, event)
         }
     }
