@@ -189,6 +189,16 @@ fun WelcomeTourScreen(
                                     color = MaterialTheme.colorScheme.onBackground
                                 )
 
+                                Spacer(modifier = Modifier.height(8.dp))
+
+                                Text(
+                                    text = stringResource(R.string.welcome_tour_welcome_subtitle),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Medium,
+                                    textAlign = TextAlign.Center,
+                                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
+                                )
+
                                 Spacer(modifier = Modifier.height(16.dp))
 
                                 Text(

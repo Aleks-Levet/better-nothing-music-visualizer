@@ -367,6 +367,7 @@
     <string name="welcome_tour_title" ns0:ignore="MissingTranslation">Welcome Tour</string>
     <string name="welcome_tour_subtitle" ns0:ignore="MissingTranslation">Replay the app walkthrough and tour</string>
     <string name="welcome_tour_welcome" ns0:ignore="MissingTranslation">Welcome to BNMV!</string>
+    <string name="welcome_tour_welcome_subtitle" ns0:ignore="MissingTranslation">One of the best music visualizers out there</string>
     <string name="welcome_tour_intro" ns0:ignore="MissingTranslation">Here\'s a quick welcome tour if it\'s your first time using the app. If you\'re a nerd or already know how it works, feel free to skip it using the \"Skip, i don\'t give a fuck\" button.</string>
     <string name="welcome_tour_sliders_title" ns0:ignore="MissingTranslation">Caution, lots of sliders ahead!</string>
     <string name="welcome_tour_sliders_body" ns0:ignore="MissingTranslation">There is a substantial number of sliders to customize your experience. Take your time exploring them!</string>
