@@ -171,8 +171,7 @@ public class IdleBreathingService extends Service {
     }
 
     public static void requestStop(Context context) {
-        if (sActive) {
-            sActive = false;
+        if (sActive || sViewModelActive) {
             Intent stopIntent = new Intent(context, IdleBreathingService.class).setAction(ACTION_STOP);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(stopIntent);
@@ -342,7 +341,7 @@ public class IdleBreathingService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent != null ? intent.getAction() : null;
         if (ACTION_STOP.equals(action)) {
-            if (sActive || mFadeOutStarted) {
+            if (sActive || mFadeOutStarted || mSessionOpen || mRenderer != null) {
                 beginFadeOut();
             } else {
                 stopSelf(startId);
