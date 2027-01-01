@@ -105,7 +105,7 @@ class Component {
     const q = (s) => r.querySelector(s);
     const qa = (s) => Array.prototype.slice.call(r.querySelectorAll(s));
     const els = {
-      segs: qa('.bn-seg'), bars: qa('.bn-bar'), live: qa('.bn-live'), stock: qa('.bn-stock'),
+      segs: qa('.bn-seg'), live: qa('.bn-live'), stock: qa('.bn-stock'),
       disc: q('.bn-disc'), bloom: q('.bn-bloom'), hero: q('.bn-hero'), heroTitle: q('h1'), ab: q('.bn-ab'),
       rings: qa('.bn-ring'), tilt: q('.bn-tilt'), field: q('.bn-field'), halo: q('.bn-halo'),
       wave: q('.bn-wave'), spec: q('.bn-spec'), modes: q('.bn-modes'), dawn: q('.bn-dawn-glow'),
@@ -116,7 +116,6 @@ class Component {
       segs: els.segs.map((e) => e.style.opacity),
       live: els.live.map((e) => e.style.opacity),
       stock: els.stock.map((e) => e.style.opacity),
-      bars: els.bars.map((e) => [e.getAttribute('y'), e.getAttribute('height')]),
       bloom: els.bloom ? els.bloom.style.opacity : '',
       rays: els.rays ? els.rays.style.opacity : '',
       gl: els.gl.map((e) => e.style.opacity)
@@ -146,7 +145,6 @@ class Component {
     E.segs.forEach((e, i) => { e.style.opacity = R.segs[i]; });
     E.live.forEach((e, i) => { e.style.opacity = R.live[i]; });
     E.stock.forEach((e, i) => { e.style.opacity = R.stock[i]; });
-    E.bars.forEach((e, i) => { e.setAttribute('y', R.bars[i][0]); e.setAttribute('height', R.bars[i][1]); });
     E.disc.style.transform = 'scale(1)';
     if (E.bloom) { E.bloom.style.opacity = R.bloom; }
     if (E.rays) { E.rays.style.opacity = R.rays; }
@@ -499,28 +497,6 @@ class Component {
         }
         vis[z] = v;
         E.segs[z].style.opacity = o.toFixed(3);
-      }
-      const groups = [[0, 4], [4, 8], [8, 14], [14, 20], [20, 28]];
-      const bars = [[69.1, 86.4], [44.2, 55.3], [59.0, 73.7], [85.4, 106.7], [62.1, 77.6], [77.6, 84.5]];
-      let sum = 0;
-      const nBar = Math.min(6, E.bars.length);
-      for (let b = 0; b < nBar; b++) {
-        let v = 0;
-        if (b < 5) {
-          for (let z = groups[b][0]; z < groups[b][1]; z++) { if (lv[z] > v) { v = lv[z]; } }
-          sum += v;
-        } else {
-          v = Math.min(1, (sum / 5) * 1.3);
-        }
-        let h = bars[b][0] * (0.5 + 0.75 * v);
-        if (h > bars[b][1]) { h = bars[b][1]; }
-        if (intro) {
-          const gp = (it - 0.2 - b * 0.1) / 0.55;
-          const ez = gp <= 0 ? 0 : (gp >= 1 ? 1 : 1 - Math.pow(1 - gp, 3));
-          h = 12 + (h - 12) * ez;
-        }
-        E.bars[b].setAttribute('y', (200 - h / 2).toFixed(2));
-        E.bars[b].setAttribute('height', h.toFixed(2));
       }
       const kick = (lv[0] + lv[1] + lv[2] + lv[3]) / 4;
       E.disc.style.transform = 'scale(' + (1 + 0.022 * kick).toFixed(4) + ')';

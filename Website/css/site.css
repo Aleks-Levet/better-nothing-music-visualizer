@@ -445,7 +445,6 @@ a{color:#FFFFFF}a:hover{color:#B5B1AE}
 @keyframes bn-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
 @keyframes bn-idle-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
 @keyframes bn-idle-glow{0%,100%{opacity:.42}50%{opacity:.72}}
-@keyframes bn-idle-bars{0%,100%{transform:scaleY(.82)}50%{transform:scaleY(1.08)}}
 @keyframes bn-idle-type{0%,100%{font-variation-settings:'opsz' 144,'wdth' 116,'wght' 690,'GRAD' 10,'ROND' 38}50%{font-variation-settings:'opsz' 144,'wdth' 132,'wght' 820,'GRAD' 35,'ROND' 82}}
 @keyframes bn-grid-drift{to{background-position:26px 26px}}
 @keyframes bn-marquee{to{transform:translateX(-50%)}}
@@ -471,11 +470,6 @@ a{color:#FFFFFF}a:hover{color:#B5B1AE}
 .bnmv-root .bn-rays{animation:bn-spin 140s linear infinite}
 .bnmv-root:not(.bn-js) .bn-disc{animation:bn-idle-breathe 5s ease-in-out infinite}
 .bnmv-root:not(.bn-js) .bn-bloom{animation:bn-idle-glow 4.5s ease-in-out infinite}
-.bnmv-root:not(.bn-js) .bn-bar{transform-box:fill-box;transform-origin:center;animation:bn-idle-bars 1.7s ease-in-out infinite}
-.bnmv-root:not(.bn-js) .bn-bar:nth-of-type(2){animation-delay:-.4s;animation-duration:1.9s}
-.bnmv-root:not(.bn-js) .bn-bar:nth-of-type(3){animation-delay:-1s;animation-duration:1.5s}
-.bnmv-root:not(.bn-js) .bn-bar:nth-of-type(4){animation-delay:-.7s;animation-duration:2.1s}
-.bnmv-root:not(.bn-js) .bn-bar:nth-of-type(5){animation-delay:-1.3s;animation-duration:1.8s}
 .bnmv-root:not(.bn-js) h1{animation:bn-idle-type 7s ease-in-out infinite}
 .bnmv-root:not(.bn-js) .bn-grid{animation:bn-grid-drift 24s linear infinite}
 .bnmv-root .bn-chips li{animation:bn-chase 6s linear infinite}
