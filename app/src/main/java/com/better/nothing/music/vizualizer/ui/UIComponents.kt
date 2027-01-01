@@ -884,14 +884,20 @@ fun FuckingSwitchCard(
                 )
             }
 
-            if (content != null) {
-                Column(
-                    modifier = Modifier
-                        .clipToBounds()
-                        .padding(horizontal = 20.dp)
-                        .padding(bottom = 20.dp)
-                ) {
-                    content()
+            AnimatedVisibility(
+                visible = content != null,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
+                if (content != null) {
+                    Column(
+                        modifier = Modifier
+                            .clipToBounds()
+                            .padding(horizontal = 20.dp)
+                            .padding(bottom = 20.dp)
+                    ) {
+                        content()
+                    }
                 }
             }
         }
