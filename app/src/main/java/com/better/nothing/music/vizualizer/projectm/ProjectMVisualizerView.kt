@@ -9,9 +9,17 @@ import kotlin.math.roundToInt
 class ProjectMVisualizerView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
-    private val renderResolution: ProjectMSettings.RenderResolution = ProjectMSettings.DEFAULT_RENDER_RESOLUTION,
+    initialRenderResolution: ProjectMSettings.RenderResolution = ProjectMSettings.DEFAULT_RENDER_RESOLUTION,
     startPaused: Boolean = false,
 ) : GLSurfaceView(context, attrs) {
+
+    var renderResolution: ProjectMSettings.RenderResolution = initialRenderResolution
+        set(value) {
+            if (field != value) {
+                field = value
+                updateFixedSize()
+            }
+        }
 
     private val bridge = ProjectMBridge()
     private val renderer = ProjectMGlRenderer(
@@ -29,14 +37,18 @@ class ProjectMVisualizerView @JvmOverloads constructor(
         renderMode = RENDERMODE_CONTINUOUSLY
     }
 
-    override fun onSizeChanged(width: Int, height: Int, oldWidth: Int, oldHeight: Int) {
-        super.onSizeChanged(width, height, oldWidth, oldHeight)
+    private fun updateFixedSize() {
         if (width > 0 && height > 0) {
             holder.setFixedSize(
                 (width * renderResolution.scale).roundToInt().coerceAtLeast(1),
                 (height * renderResolution.scale).roundToInt().coerceAtLeast(1),
             )
         }
+    }
+
+    override fun onSizeChanged(width: Int, height: Int, oldWidth: Int, oldHeight: Int) {
+        super.onSizeChanged(width, height, oldWidth, oldHeight)
+        updateFixedSize()
     }
 
     fun loadPreset(presetPath: String, smoothTransition: Boolean = true) {

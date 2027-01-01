@@ -72,6 +72,18 @@ class ProjectMFullscreenActivity : ComponentActivity() {
     // References to GL view for method calls
     private var visualizerViewRef: ProjectMVisualizerView? = null
     private var isCurrentlySilent5Sec = false
+    private var isCurrentlySilent10Min = false
+
+    private fun updateKeepScreenOn(isSilent10Min: Boolean = isCurrentlySilent10Min) {
+        isCurrentlySilent10Min = isSilent10Min
+        val shouldKeepOn = projectMSettings.keepScreenOn && !isSilent10Min
+        if (shouldKeepOn) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        }
+        visualizerViewRef?.keepScreenOn = shouldKeepOn
+    }
 
     private fun updateScreenBrightness() {
         val shouldForceMax = projectMSettings.maxScreenBrightness &&
@@ -145,15 +157,15 @@ class ProjectMFullscreenActivity : ComponentActivity() {
                     uiState = _uiState.value,
                     onVisualizerCreated = { view ->
                         visualizerViewRef = view
+                        view.renderResolution = projectMSettings.renderResolution
                         view.setOnSilenceStateChangedListener { isSilent5Sec ->
                             isCurrentlySilent5Sec = isSilent5Sec
                             updateScreenBrightness()
                         }
                         view.setOnKeepScreenOnSilenceStateChangedListener { isSilent10Min ->
-                            if (projectMSettings.keepScreenOn) {
-                                visualizerViewRef?.keepScreenOn = !isSilent10Min
-                            }
+                            updateKeepScreenOn(isSilent10Min)
                         }
+                        updateKeepScreenOn()
                         checkAndLoadInitialPresets()
                     },
                     onTap = {

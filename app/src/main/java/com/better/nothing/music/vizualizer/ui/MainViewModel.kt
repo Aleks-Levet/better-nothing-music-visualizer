@@ -1160,42 +1160,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     var apkUrl: String? = null
                     val assets = json.optJSONArray("assets")
                     if (assets != null) {
-                        // 1. Exact match for target flavor APK name
+                        // Explicitly match only target APK name (BNMV.apk or BNMV-no-play-protect.apk)
                         for (i in 0 until assets.length()) {
                             val asset = assets.getJSONObject(i)
                             val name = asset.optString("name", "")
                             if (name.equals(targetApkName, ignoreCase = true)) {
                                 apkUrl = asset.optString("browser_download_url", null)
                                 break
-                            }
-                        }
-                        // 2. Flavor keyword match
-                        if (apkUrl.isNullOrBlank()) {
-                            for (i in 0 until assets.length()) {
-                                val asset = assets.getJSONObject(i)
-                                val name = asset.optString("name", "")
-                                if (name.endsWith(".apk", ignoreCase = true)) {
-                                    val matchesFlavor = if (isNoPlayProtect) {
-                                        name.contains("no-play-protect", ignoreCase = true) || name.contains("noplayprotect", ignoreCase = true)
-                                    } else {
-                                        !name.contains("no-play-protect", ignoreCase = true) && !name.contains("noplayprotect", ignoreCase = true)
-                                    }
-                                    if (matchesFlavor) {
-                                        apkUrl = asset.optString("browser_download_url", null)
-                                        break
-                                    }
-                                }
-                            }
-                        }
-                        // 3. Fallback to any APK
-                        if (apkUrl.isNullOrBlank()) {
-                            for (i in 0 until assets.length()) {
-                                val asset = assets.getJSONObject(i)
-                                val name = asset.optString("name", "")
-                                if (name.endsWith(".apk", ignoreCase = true)) {
-                                    apkUrl = asset.optString("browser_download_url", null)
-                                    break
-                                }
                             }
                         }
                     }
@@ -1296,10 +1267,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val primaryApkName = if (isNoPlayProtect) "BNMV-no-play-protect.apk" else "BNMV.apk"
             val guessedUrls = listOf(
                 "$repoBase/$rawTag/$primaryApkName",
-                "$repoBase/$cleanTag/$primaryApkName",
-                if (isNoPlayProtect) "$repoBase/$rawTag/app-noPlayProtect-release.apk" else "$repoBase/$rawTag/app-lite-release.apk",
-                "$repoBase/$rawTag/app-release.apk",
-                "$repoBase/$rawTag/app.apk"
+                "$repoBase/$cleanTag/$primaryApkName"
             )
             for (guessed in guessedUrls) {
                 if (!candidateUrls.contains(guessed)) {
