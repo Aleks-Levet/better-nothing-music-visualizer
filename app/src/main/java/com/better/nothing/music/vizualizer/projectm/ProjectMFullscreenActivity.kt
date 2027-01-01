@@ -12,6 +12,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.view.HapticFeedbackConstants
+import android.view.KeyEvent
 import android.view.PixelCopy
 import android.view.View
 import android.view.WindowManager
@@ -482,7 +483,8 @@ class ProjectMFullscreenActivity : ComponentActivity() {
                 }
             }
         }
-        visualizerViewRef?.keepScreenOn = projectMSettings.keepScreenOn
+        visualizerViewRef?.renderResolution = projectMSettings.renderResolution
+        updateKeepScreenOn()
         updateScreenBrightness()
         if (presetFiles.isNotEmpty() && currentPresetFile != null) {
             showPresetPill(currentPresetFile!!)
@@ -510,6 +512,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         sensorManager.unregisterListener(shakeSensorListener)
         AudioCaptureService.sInstance?.udpSync?.stopPresetSyncListener()
         hasGravityEstimate = false
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         visualizerViewRef?.keepScreenOn = false
         window.attributes = window.attributes.apply {
             screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
@@ -558,6 +561,72 @@ class ProjectMFullscreenActivity : ComponentActivity() {
         MainViewModel.instance?.setFullscreenActive(false)
         visualizerViewRef?.onDestroy()
         super.onDestroy()
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (event?.repeatCount ?: 0 > 0) return true
+        return when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_LEFT -> {
+                switchPreset(1)
+                true
+            }
+            KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                switchPreset(-1)
+                true
+            }
+            KeyEvent.KEYCODE_DPAD_UP -> {
+                toggleCurrentFavorite()
+                true
+            }
+            KeyEvent.KEYCODE_DPAD_DOWN,
+            KeyEvent.KEYCODE_ESCAPE -> {
+                finish()
+                true
+            }
+            KeyEvent.KEYCODE_DPAD_CENTER,
+            KeyEvent.KEYCODE_ENTER,
+            KeyEvent.KEYCODE_NUMPAD_ENTER,
+            KeyEvent.KEYCODE_SPACE,
+            KeyEvent.KEYCODE_BUTTON_A -> {
+                toggleFullOsd()
+                true
+            }
+            KeyEvent.KEYCODE_MEDIA_NEXT,
+            KeyEvent.KEYCODE_PAGE_DOWN,
+            KeyEvent.KEYCODE_CHANNEL_DOWN -> {
+                switchPreset(1)
+                true
+            }
+            KeyEvent.KEYCODE_MEDIA_PREVIOUS,
+            KeyEvent.KEYCODE_PAGE_UP,
+            KeyEvent.KEYCODE_CHANNEL_UP -> {
+                switchPreset(-1)
+                true
+            }
+            else -> super.onKeyDown(keyCode, event)
+        }
+    }
+
+    override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
+        return when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_LEFT,
+            KeyEvent.KEYCODE_DPAD_RIGHT,
+            KeyEvent.KEYCODE_DPAD_UP,
+            KeyEvent.KEYCODE_DPAD_DOWN,
+            KeyEvent.KEYCODE_ESCAPE,
+            KeyEvent.KEYCODE_DPAD_CENTER,
+            KeyEvent.KEYCODE_ENTER,
+            KeyEvent.KEYCODE_NUMPAD_ENTER,
+            KeyEvent.KEYCODE_SPACE,
+            KeyEvent.KEYCODE_BUTTON_A,
+            KeyEvent.KEYCODE_MEDIA_NEXT,
+            KeyEvent.KEYCODE_PAGE_DOWN,
+            KeyEvent.KEYCODE_CHANNEL_DOWN,
+            KeyEvent.KEYCODE_MEDIA_PREVIOUS,
+            KeyEvent.KEYCODE_PAGE_UP,
+            KeyEvent.KEYCODE_CHANNEL_UP -> true
+            else -> super.onKeyUp(keyCode, event)
+        }
     }
 
     companion object {
@@ -843,6 +912,7 @@ fun FullscreenVisualizerScreen(
                         GestureItem(badge = stringResource(R.string.osd_swipe_up), title = stringResource(R.string.osd_favorite_preset), desc = stringResource(R.string.osd_favorite_preset_desc))
                         GestureItem(badge = stringResource(R.string.osd_swipe_down), title = stringResource(R.string.osd_exit_visualizer), desc = stringResource(R.string.osd_return_main_screen))
                         GestureItem(badge = stringResource(R.string.osd_double_tap), title = stringResource(R.string.osd_also_exit), desc = stringResource(R.string.osd_same_as_swipe_down))
+                        GestureItem(badge = stringResource(R.string.osd_remote_keyboard), title = stringResource(R.string.osd_remote_keyboard_title), desc = stringResource(R.string.osd_remote_keyboard_desc))
                         if (uiState.isShakeEnabled) {
                             GestureItem(badge = stringResource(R.string.osd_shake), title = stringResource(R.string.osd_randomize), desc = stringResource(R.string.osd_jump_random_preset))
                         }

@@ -455,6 +455,7 @@ a{color:#FFFFFF}a:hover{color:#B5B1AE}
 .bnmv-root .bn-d2{animation-delay:.28s}
 .bnmv-root .bn-d3{animation-delay:.42s}
 .bnmv-root .bn-stage{animation:bn-pop 1.2s cubic-bezier(.2,.8,.2,1) both}
+.bnmv-root .bn-disc{z-index:1;will-change:transform}
 .bnmv-root .bn-ring{transform-origin:200px 200px;animation:bn-spin 80s linear infinite}
 .bnmv-root.bn-js .bn-ring{animation:none}
 .bnmv-root .bn-orbit{animation:bn-spin 260s linear infinite}

@@ -489,4 +489,7 @@
     <string name="osd_shake" ns0:ignore="MissingTranslation">Shake</string>
     <string name="osd_randomize" ns0:ignore="MissingTranslation">Randomize</string>
     <string name="osd_jump_random_preset" ns0:ignore="MissingTranslation">Jump to random preset</string>
+    <string name="osd_remote_keyboard" ns0:ignore="MissingTranslation">Remote / Keypad</string>
+    <string name="osd_remote_keyboard_title" ns0:ignore="MissingTranslation">Arrow Keys &amp; Esc</string>
+    <string name="osd_remote_keyboard_desc" ns0:ignore="MissingTranslation">Left/Right: Switch, Up: Favorite, Down/Esc: Exit</string>
 </resources>
