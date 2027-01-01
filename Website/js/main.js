@@ -447,15 +447,6 @@ class Component {
     const kickLv = (lv[0] + lv[1] + lv[2] + lv[3]) / 4;
     const snLv = Math.max(lv[12], lv[13], lv[14]);
     const hatLv = Math.max(lv[26], lv[30], lv[33]);
-    const heroBeat = Math.max(kickLv, snLv * 0.72, hatLv * 0.28);
-    this.heroPulse = (this.heroPulse || 0) + (heroBeat - (this.heroPulse || 0)) * (heroBeat > (this.heroPulse || 0) ? 0.34 : 0.12);
-    if (E.heroTitle) {
-      const pulse = this.reduced ? 0 : this.heroPulse;
-      E.heroTitle.style.setProperty('--hero-wdth', (116 + pulse * 18).toFixed(1));
-      E.heroTitle.style.setProperty('--hero-wght', (690 + pulse * 260).toFixed(1));
-      E.heroTitle.style.setProperty('--hero-grad', (10 + pulse * 50).toFixed(1));
-      E.heroTitle.style.setProperty('--hero-rond', (38 + pulse * 62).toFixed(1));
-    }
     const kickRaw = Math.max(raw[0], raw[1], raw[2], raw[3]);
     const snRaw = Math.max(raw[12], raw[13], raw[14]);
     if (kickRaw - (this.prevKick || 0) > 0.28 && now - (this.lastRip || 0) > 110) {
@@ -675,12 +666,6 @@ class Component {
     }
     if (this.rootEl) { this.rootEl.classList.remove('bn-js'); }
     if (this.els) { this.rest(); }
-    if (this.els && this.els.heroTitle) {
-      ['--hero-wdth', '--hero-wght', '--hero-grad', '--hero-rond'].forEach((property) => {
-        this.els.heroTitle.style.removeProperty(property);
-      });
-    }
-    this.heroPulse = 0;
   }
 
   toggleHaptics() {

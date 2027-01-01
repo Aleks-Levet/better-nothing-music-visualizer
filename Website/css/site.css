@@ -25,11 +25,11 @@
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .bnmv-root:not(.bn-js) h1 {
+  .bnmv-root h1 {
     transition: font-variation-settings .45s cubic-bezier(.2,.7,.2,1);
   }
 
-  .bnmv-root:not(.bn-js) h1:hover {
+  .bnmv-root h1:hover {
     --hero-wdth: 132;
     --hero-wght: 820;
     --hero-grad: 35;
