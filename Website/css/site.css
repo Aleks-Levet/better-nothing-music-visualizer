@@ -24,6 +24,19 @@
   transition: font-variation-settings 80ms linear;
 }
 
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .bnmv-root:not(.bn-js) h1 {
+    transition: font-variation-settings .45s cubic-bezier(.2,.7,.2,1);
+  }
+
+  .bnmv-root:not(.bn-js) h1:hover {
+    --hero-wdth: 132;
+    --hero-wght: 820;
+    --hero-grad: 35;
+    --hero-rond: 100;
+  }
+}
+
 .bnmv-root h2 {
   font-variation-settings: 'opsz' 72, 'wdth' 108, 'wght' 640, 'GRAD' 18, 'ROND' 38;
 }
@@ -445,7 +458,6 @@ a{color:#FFFFFF}a:hover{color:#B5B1AE}
 @keyframes bn-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
 @keyframes bn-idle-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
 @keyframes bn-idle-glow{0%,100%{opacity:.42}50%{opacity:.72}}
-@keyframes bn-idle-type{0%,100%{font-variation-settings:'opsz' 144,'wdth' 116,'wght' 690,'GRAD' 10,'ROND' 38}50%{font-variation-settings:'opsz' 144,'wdth' 132,'wght' 820,'GRAD' 35,'ROND' 82}}
 @keyframes bn-grid-drift{to{background-position:26px 26px}}
 @keyframes bn-marquee{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion: no-preference){
@@ -470,7 +482,6 @@ a{color:#FFFFFF}a:hover{color:#B5B1AE}
 .bnmv-root .bn-rays{animation:bn-spin 140s linear infinite}
 .bnmv-root:not(.bn-js) .bn-disc{animation:bn-idle-breathe 5s ease-in-out infinite}
 .bnmv-root:not(.bn-js) .bn-bloom{animation:bn-idle-glow 4.5s ease-in-out infinite}
-.bnmv-root:not(.bn-js) h1{animation:bn-idle-type 7s ease-in-out infinite}
 .bnmv-root:not(.bn-js) .bn-grid{animation:bn-grid-drift 24s linear infinite}
 .bnmv-root .bn-chips li{animation:bn-chase 6s linear infinite}
 .bnmv-root .bn-chips li:nth-child(2){animation-delay:.3s}
