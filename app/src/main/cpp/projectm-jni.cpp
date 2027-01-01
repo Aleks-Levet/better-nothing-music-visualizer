@@ -266,4 +266,13 @@ Java_com_better_nothing_music_vizualizer_projectm_ProjectMBridge_nativeRenderFra
     }
 }
 
+JNIEXPORT void JNICALL
+Java_com_better_nothing_music_vizualizer_projectm_ProjectMBridge_nativeSetFps(
+    JNIEnv* env, jobject thiz, jlong handle, jint fps) {
+    auto projectM = reinterpret_cast<projectm_handle>(handle);
+    if (projectM != nullptr && fps > 0) {
+        projectm_set_fps(projectM, fps);
+    }
+}
+
 } // extern "C"

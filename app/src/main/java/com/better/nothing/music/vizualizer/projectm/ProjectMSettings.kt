@@ -14,6 +14,7 @@ class ProjectMSettings(context: Context) {
         private const val KEY_AUTO_SWITCH_DURATION_SECONDS = "auto_switch_duration_seconds"
         private const val KEY_PRESET_FILTER = "preset_filter"
         private const val KEY_RENDER_RESOLUTION = "render_resolution"
+        private const val KEY_RENDER_FRAME_RATE = "render_frame_rate"
         private const val KEY_DISABLED_CATEGORIES = "disabled_categories"
         private const val KEY_LAST_PRESET_PATH = "last_preset_path"
         private const val KEY_SHAKE_TO_SWITCH_PRESETS = "shake_to_switch_presets"
@@ -22,6 +23,7 @@ class ProjectMSettings(context: Context) {
         const val DEFAULT_AUTO_SWITCH_DURATION_SECONDS = 10
         val DEFAULT_PRESET_FILTER = PresetFilter.BNMV_OPTIMIZED
         val DEFAULT_RENDER_RESOLUTION = RenderResolution.HALF
+        val DEFAULT_RENDER_FRAME_RATE = RenderFrameRate.AUTO
         val AUTO_SWITCH_DURATIONS = listOf(5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100)
     }
 
@@ -62,6 +64,13 @@ class ProjectMSettings(context: Context) {
                 RenderResolution.entries.firstOrNull { it.preferenceValue == storedValue }
             }
             ?: DEFAULT_RENDER_RESOLUTION
+
+    val renderFrameRate: RenderFrameRate
+        get() = preferences.getString(KEY_RENDER_FRAME_RATE, null)
+            ?.let { storedValue ->
+                RenderFrameRate.entries.firstOrNull { it.preferenceValue == storedValue }
+            }
+            ?: DEFAULT_RENDER_FRAME_RATE
 
     var hasSeenFlickerWarning: Boolean
         get() = preferences.getBoolean(KEY_HAS_SEEN_FLICKER_WARNING, false)
@@ -137,6 +146,10 @@ class ProjectMSettings(context: Context) {
         preferences.edit().putString(KEY_RENDER_RESOLUTION, resolution.preferenceValue).apply()
     }
 
+    fun setRenderFrameRate(frameRate: RenderFrameRate) {
+        preferences.edit().putString(KEY_RENDER_FRAME_RATE, frameRate.preferenceValue).apply()
+    }
+
     enum class PresetFilter(internal val preferenceValue: String) {
         FAVORITES_ONLY("favorites_only"),
         BNMV_OPTIMIZED("bnmv_optimized"),
@@ -148,5 +161,14 @@ class ProjectMSettings(context: Context) {
         HALF(0.5f, "half"),
         QUARTER(0.25f, "quarter"),
         ONE_EIGHTH(0.125f, "one_eighth"),
+    }
+
+    enum class RenderFrameRate(val fps: Int?, internal val preferenceValue: String) {
+        FPS_30(30, "30"),
+        FPS_60(60, "60"),
+        FPS_75(75, "75"),
+        FPS_90(90, "90"),
+        FPS_120(120, "120"),
+        AUTO(null, "auto"),
     }
 }

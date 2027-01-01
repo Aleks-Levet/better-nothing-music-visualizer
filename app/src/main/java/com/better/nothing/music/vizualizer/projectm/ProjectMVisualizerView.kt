@@ -10,6 +10,7 @@ class ProjectMVisualizerView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     initialRenderResolution: ProjectMSettings.RenderResolution = ProjectMSettings.DEFAULT_RENDER_RESOLUTION,
+    initialFrameRate: ProjectMSettings.RenderFrameRate = ProjectMSettings.DEFAULT_RENDER_FRAME_RATE,
     startPaused: Boolean = false,
 ) : GLSurfaceView(context, attrs) {
 
@@ -21,10 +22,19 @@ class ProjectMVisualizerView @JvmOverloads constructor(
             }
         }
 
+    var renderFrameRate: ProjectMSettings.RenderFrameRate = initialFrameRate
+        set(value) {
+            if (field != value) {
+                field = value
+                queueEvent { renderer.setFrameRate(value) }
+            }
+        }
+
     private val bridge = ProjectMBridge()
     private val renderer = ProjectMGlRenderer(
         bridge,
         File(context.filesDir, "projectm/textures").absolutePath,
+        initialFrameRate,
     )
 
     init {

@@ -89,6 +89,12 @@ class ProjectMBridge {
         }
     }
 
+    fun setFps(fps: Int) {
+        if (nativeHandle != 0L && fps > 0) {
+            nativeSetFps(nativeHandle, fps)
+        }
+    }
+
     fun destroy() {
         if (nativeHandle != 0L) {
             nativeDestroy(nativeHandle)
@@ -107,6 +113,7 @@ class ProjectMBridge {
     private external fun nativeTouchCancel(handle: Long)
     private external fun nativeLoadPreset(handle: Long, presetPath: String)
     private external fun nativeLoadPresetString(handle: Long, presetContent: String)
+    private external fun nativeSetFps(handle: Long, fps: Int)
     private external fun nativeRenderFrame(handle: Long)
 
     companion object {

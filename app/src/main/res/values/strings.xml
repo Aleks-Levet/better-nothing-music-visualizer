@@ -428,6 +428,8 @@
     <string name="milkdrop_resolution_half" ns0:ignore="MissingTranslation">Half</string>
     <string name="milkdrop_resolution_quarter" ns0:ignore="MissingTranslation">Quarter</string>
     <string name="milkdrop_resolution_one_eighth" ns0:ignore="MissingTranslation">One-eighth</string>
+    <string name="milkdrop_render_frame_rate" ns0:ignore="MissingTranslation">Render FPS</string>
+    <string name="milkdrop_frame_rate_auto" ns0:ignore="MissingTranslation">Auto</string>
     <string name="milkdrop_switch_interval" ns0:ignore="MissingTranslation">Switch interval</string>
     <string name="milkdrop_seconds_format" ns0:ignore="MissingTranslation">%d seconds</string>
     <string name="milkdrop_5_seconds" ns0:ignore="MissingTranslation">5 sec</string>

@@ -159,6 +159,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
                     onVisualizerCreated = { view ->
                         visualizerViewRef = view
                         view.renderResolution = projectMSettings.renderResolution
+                        view.renderFrameRate = projectMSettings.renderFrameRate
                         view.setOnSilenceStateChangedListener { isSilent5Sec ->
                             isCurrentlySilent5Sec = isSilent5Sec
                             updateScreenBrightness()
@@ -484,6 +485,7 @@ class ProjectMFullscreenActivity : ComponentActivity() {
             }
         }
         visualizerViewRef?.renderResolution = projectMSettings.renderResolution
+        visualizerViewRef?.renderFrameRate = projectMSettings.renderFrameRate
         updateKeepScreenOn()
         updateScreenBrightness()
         if (presetFiles.isNotEmpty() && currentPresetFile != null) {

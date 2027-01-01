@@ -99,6 +99,7 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
     var presetFilterExpanded by rememberSaveable { mutableStateOf(false) }
     var presetFilter by rememberSaveable { mutableStateOf(settings.presetFilter) }
     var renderResolution by rememberSaveable { mutableStateOf(settings.renderResolution) }
+    var renderFrameRate by rememberSaveable { mutableStateOf(settings.renderFrameRate) }
     val presetManager = remember(context) { com.better.nothing.music.vizualizer.projectm.ProjectMPresetManager(context) }
     var disabledCategories by remember { mutableStateOf(settings.disabledCategories) }
     var categories by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -176,6 +177,20 @@ internal fun ProjectMSettingsScreen(onBack: () -> Unit) {
                                 )
                             },
                             maxButtonsPerRow = 2,
+                        )
+                        CardHeader(title = stringResource(R.string.milkdrop_render_frame_rate))
+                        ExpressiveSplitButton(
+                            items = ProjectMSettings.RenderFrameRate.entries,
+                            selectedItem = renderFrameRate,
+                            onItemSelection = { frameRate ->
+                                renderFrameRate = frameRate
+                                settings.setRenderFrameRate(frameRate)
+                            },
+                            labelProvider = { frameRate ->
+                                frameRate.fps?.toString()
+                                    ?: stringResource(R.string.milkdrop_frame_rate_auto)
+                            },
+                            maxButtonsPerRow = 3,
                         )
                     }
                 }

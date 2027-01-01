@@ -8,12 +8,19 @@ import android.util.Log
 import com.better.nothing.music.vizualizer.ui.MainActivity
 import javax.microedition.khronos.egl.EGLConfig
 import javax.microedition.khronos.opengles.GL10
+import kotlin.math.roundToInt
 
 class ProjectMGlRenderer(
     private val bridge: ProjectMBridge,
     private val texturePath: String,
+    initialFrameRate: ProjectMSettings.RenderFrameRate,
 ) : GLSurfaceView.Renderer {
 
+    @Volatile private var frameRate = initialFrameRate
+    private var nextFrameDeadlineNs = 0L
+    private var fpsSampleStartedAtNs = 0L
+    private var fpsSampleFrameCount = 0
+    private var lastReportedFps = 0
     @Volatile private var currentPresetPath: String? = null
     @Volatile private var currentPresetContent: String? = null
     @Volatile private var pendingPresetPath: String? = null
@@ -31,6 +38,11 @@ class ProjectMGlRenderer(
         Log.i(TAG, "GLES Surface created for libprojectM visualizer")
         bridge.destroy()
         bridge.create(texturePath)
+        nextFrameDeadlineNs = 0L
+        fpsSampleStartedAtNs = 0L
+        fpsSampleFrameCount = 0
+        lastReportedFps = 0
+        bridge.setFps(frameRate.fps ?: INITIAL_AUTO_FPS)
         val presetPath = pendingPresetPath ?: currentPresetPath
         if (presetPath != null) {
             bridge.loadPreset(presetPath)
@@ -55,6 +67,24 @@ class ProjectMGlRenderer(
     }
 
     override fun onDrawFrame(gl: GL10?) {
+        val frameNowNs = SystemClock.elapsedRealtimeNanos()
+        val selectedFps = frameRate.fps
+        if (selectedFps != null) {
+            val frameIntervalNs = NANOS_PER_SECOND / selectedFps
+            if (nextFrameDeadlineNs != 0L && frameNowNs < nextFrameDeadlineNs) {
+                return
+            }
+            if (nextFrameDeadlineNs == 0L) {
+                nextFrameDeadlineNs = frameNowNs + frameIntervalNs
+            } else {
+                val missedIntervals = (frameNowNs - nextFrameDeadlineNs) / frameIntervalNs
+                nextFrameDeadlineNs += (missedIntervals + 1) * frameIntervalNs
+            }
+        } else {
+            nextFrameDeadlineNs = 0L
+        }
+        updateMeasuredFps(frameNowNs)
+
         pendingPresetPath?.let { path ->
             bridge.loadPreset(path)
             currentPresetPath = path
@@ -118,6 +148,37 @@ class ProjectMGlRenderer(
         bridge.renderFrame()
     }
 
+    fun setFrameRate(value: ProjectMSettings.RenderFrameRate) {
+        frameRate = value
+        nextFrameDeadlineNs = 0L
+        fpsSampleStartedAtNs = 0L
+        fpsSampleFrameCount = 0
+        lastReportedFps = 0
+        bridge.setFps(value.fps ?: INITIAL_AUTO_FPS)
+    }
+
+    private fun updateMeasuredFps(nowNs: Long) {
+        if (fpsSampleStartedAtNs == 0L) {
+            fpsSampleStartedAtNs = nowNs
+            fpsSampleFrameCount = 0
+            return
+        }
+
+        fpsSampleFrameCount++
+        val elapsedNs = nowNs - fpsSampleStartedAtNs
+        if (elapsedNs < FPS_SAMPLE_INTERVAL_NS) return
+
+        val measuredFps = (fpsSampleFrameCount * NANOS_PER_SECOND.toDouble() / elapsedNs)
+            .roundToInt()
+            .coerceAtLeast(1)
+        if (measuredFps != lastReportedFps) {
+            bridge.setFps(measuredFps)
+            lastReportedFps = measuredFps
+        }
+        fpsSampleStartedAtNs = nowNs
+        fpsSampleFrameCount = 0
+    }
+
     fun touchDown(pointerId: Int, x: Float, y: Float, pressure: Int) {
         bridge.touchDown(pointerId, x, y, pressure, TOUCH_TYPE_RANDOM)
     }
@@ -156,6 +217,9 @@ class ProjectMGlRenderer(
         private const val SILENCE_RELEASE_BRIGHTNESS_DELAY_MS = 5_000L
         private const val SILENCE_RELEASE_KEEP_SCREEN_ON_DELAY_MS = 600_000L
         private const val TOUCH_TYPE_RANDOM = 0
+        private const val INITIAL_AUTO_FPS = 60
+        private const val NANOS_PER_SECOND = 1_000_000_000L
+        private const val FPS_SAMPLE_INTERVAL_NS = NANOS_PER_SECOND
         private val ZERO_FFT = IntArray(FFT_BIN_COUNT)
     }
 }
