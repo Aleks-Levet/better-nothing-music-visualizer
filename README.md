@@ -10,7 +10,7 @@
   src="https://img.shields.io/github/downloads/Aleks-Levet/better-nothing-music-visualizer/total?style=for-the-badge&logo=github&label=Devices%20made%20better:&color=ff0000&labelColor=000000"
   style="height:40px;">
 
-This Android app grabs the live audio stream from your device using sources such as **Media Projection**, your **microphone**, the classic *Android Visualizer audio stream (not recommended)*, or another device running the same app, and processes it directly into the glyphs, the haptic motor, or your flashlight. This means you can visualize music from **Spotify, YouTube Music**, and basically any other app! It can even work on games, and also you can use the microphone to visualize music that others play, especially at a party!
+This Android app grabs the live audio stream from your device using sources such as **Media Projection**, your **microphone**, the classic *Android Visualizer audio stream (not recommended)*, or another device running the same app, and processes it directly into the glyphs, the haptic motor, the flashlight, or displays nice music vizualizers on screen. This means you can visualize music from **Spotify, YouTube Music**, and basically any other app! It can even work on games, and also you can use the microphone to visualize music that others play, especially at a party!
 
    
 ## 💬 Join Our Discord Server
@@ -57,24 +57,13 @@ Even if it technically isn’t, the visual response to music just isn’t very o
 - Nothing Phone (4a)
 - Nothing Phone (4b)
 - Nothing Phone (4a) Pro
-  Basically everything except *(3a) Lite*, because Nothing didn't provide an SDK for it. 
+- Experimental support for the Phone (3a) lite
 
 **Keep in mind that every Android phone is compatible with the haptic, on-screen and flashlight visualizations.**
 
 ## How it works (technically)
-  
-- **Deterministic**: BNMV is fully **deterministic**. Unlike the stock implementation *(or the copycat AI slop third party apps that copy our thing)* that can feel semi-random, our visualizer uses direct mathematical analysis of the audio stream to ensure every light corresponds exactly to a frequency range. This means that *if you keep the same settings*, **the same song will result in the same light pattern.**
-- A high quality audio stream is captured through the source you select
-- **FFT (Fast Fourier Transform)** is used to analyze frequencies in a **20 ms window** for each **16.666 ms frame** (60 FPS), making the visualization more accurate
-- For the Glyph Visualization:
-  - **Frequency ranges** for each glyph zone are defined in `zones.config` and are fully customizable.
-  - The **brightness** of each glyph is defined by the **peak magnitude** found in its assigned frequency range  
-  This measures how loud different frequency “zones” are
-- **Downward-only smoothing** is applied to make the animation smoother while preserving responsiveness (this is the secret sauce)
-- Then it's ready to be displayed on the glyphs!
-- For the haptic and the flashlight "visualisation":
-  - Either the amplitude of the bass frequency is used to determine the brightness of the flashlight or the amplitude of the vibration motor
-  - Or the derivative of the amplitude of the bass frequencies is used to detect beats, which trigger a pre-processed pattern on either the haptic motor or the flashlight.
+
+For details on audio analysis, frequency-zone mapping, smoothing, haptics, and flashlight output, see the [technical overview](Docs/TECHNICAL_OVERVIEW.md).
 
 ## 🛠️ Presets (for glyph visualization)
 The visualizer's behavior, from frequency ranges to animation smoothing, is entirely controlled by the `zones.config` file. Whether you want to tweak existing presets or add support for a new phone model, you can find everything you need in our configuration guide.
@@ -87,66 +76,77 @@ We made a detailed wiki page which explains the installation, usage, configurati
 
 ## 📖 How to use the App?
 1. **Download the latest APK** from the releases.
-2. **Grant Permissions**: The app needs Screen Capture (Media Projection) and Notification access.
+2. **Grant Permissions**: Allow the access required for the features you enable. Media Projection is used for system-audio capture; other permissions are requested for microphone, overlays, album-art colors, or network features as needed.
 3. **Start Visualizing**: Hit the "Start" button and play music from any app!
 4. **Adjust Latency**: If the lights aren't perfectly synced with your Bluetooth speaker or headphones, use the **Audio** tab to add or remove delay.
 5. **Have fun!**: Explore the app and its different settings to take full advantage of it!
 
 <details>
-<summary><h2>App Screenshots</h2></summary>
-Uhh some screenshots are from future releases of the app that my testers already have and use btw
-<table>
-  <tr>
-    <td><img src="Website/assets/screenshots/Screenshot_20261121-204038.png" alt="App screenshot" width="220"></td>
-    <td><img src="Website/assets/screenshots/Screenshot_20261121-204045.png" alt="App screenshot" width="220"></td>
-    <td><img src="Website/assets/screenshots/Screenshot_20261121-204058.png" alt="App screenshot" width="220"></td>
-  </tr>
-  <tr>
-    <td><img src="Website/assets/screenshots/Screenshot_20261121-204101.png" alt="App screenshot" width="220"></td>
-    <td><img src="Website/assets/screenshots/Screenshot_20261121-204111.png" alt="App screenshot" width="220"></td>
-    <td><img src="Website/assets/screenshots/Screenshot_20261121-204118.png" alt="App screenshot" width="220"></td>
-  </tr>
-  <tr>
-    <td><img src="Website/assets/screenshots/Screenshot_20261121-204126.png" alt="App screenshot" width="220"></td>
-    <td><img src="Website/assets/screenshots/Screenshot_20261121-204134.png" alt="App screenshot" width="220"></td>
-    <td><img src="Website/assets/screenshots/Screenshot_20261121-204150.png" alt="App screenshot" width="220"></td>
-  </tr>
-  <tr>
-    <td><img src="Website/assets/screenshots/Screenshot_20261121-204159.png" alt="App screenshot" width="220"></td>
-    <td><img src="Website/assets/screenshots/Screenshot_20261121-204213.png" alt="App screenshot" width="220"></td>
-    <td><img src="Website/assets/screenshots/Screenshot_20261121-204230.png" alt="App screenshot" width="220"></td>
-  </tr>
-  <tr>
-    <td><img src="Website/assets/screenshots/Screenshot_20261121-204250.png" alt="App screenshot" width="220"></td>
-    <td><img src="Website/assets/screenshots/Screenshot_20261121-204320.png" alt="App screenshot" width="220"></td>
-    <td><img src="Website/assets/screenshots/Screenshot_20261121-204329.png" alt="App screenshot" width="220"></td>
-  </tr>
-  <tr>
-    <td><img src="Website/assets/screenshots/Screenshot_20261121-204338.png" alt="App screenshot" width="220"></td>
-    <td><img src="Website/assets/screenshots/Screenshot_20261121-204408.png" alt="App screenshot" width="220"></td>
-    <td><img src="Website/assets/screenshots/Screenshot_20261121-224444.png" alt="App screenshot" width="220"></td>
-  </tr>
-</table>
+<summary><strong>Features in the current Android app (collpsed because this is useful for AI's searching the web)</strong></summary>
+
+| Feature | What it does |
+| --- | --- |
+| **Audio capture** | Sources include Android system audio through Media Projection, microphone input, Android's lower-quality Visualizer API, privileged/root capture where configured, and audio data received over the local network. Audio settings include sensitivity, high-quality analysis controls, microphone modes, and route latency adjustment. |
+| **Glyph visualization** | Maps frequency ranges to configurable zones on supported Nothing Phone Glyph interfaces and matrices. Select presets in the app or customize/import configuration with [`zones.config`](zones.config); see the [zones.config guide](Docs/ZONES_CONFIG.md). |
+| **Haptic and flashlight visualization** | Use bass-amplitude or beat-detection modes to drive the vibration motor or camera flashlight. The app exposes controls for frequency range, sensitivity, intensity, and beat response. |
+| **On-screen visualizers** | Enable navigation-bar, screen-edge, and front-camera-area visualizers. Configure their size, position, style, and solid, gradient, or album-art-derived colors. An optional app blacklist can hide overlays while selected apps are active. |
+| **Full-screen MilkDrop / ProjectM** | View animated fullscreen presets, browse and favorite them, filter available presets, or enable automatic and shake-to-switch. Settings include render resolution/frame rate and screen-brightness behavior; keyboard and remote navigation are supported. |
+| **Multi-device connectivity** | Discover BNMV devices on local Wi-Fi, broadcast audio-analysis data from one phone to receiving devices, and synchronize fullscreen preset changes. Windows and Linux companion streamers can send PC audio to the Android app. |
+| **Idle Glyph breathing** | Run a separate idle Glyph animation with patterns such as pulse, wave, rain, zebra, orbit, heartbeat, scanner, or static. A Quick Settings tile can start or stop it. |
+| **Controls and personalization** | Home-screen widgets, notification actions, public intents for automation, usage statistics, settings and favorite-preset backup/restore, themes, fonts, language selection, and in-app updates. |
+
+For step-by-step setup, permission explanations, multi-device instructions, fullscreen controls, and troubleshooting, see the **[App usage guide](Docs/APP_GUIDE.md)**. Developers can also use the [intents and integrations guide](Docs/Intents%20and%20integrations%20of%20BNMV.md) or [UDP integration guide](Docs/UDP%20Integration%20Guide.md).
+
 </details>
 
-## <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Hand%20gestures/Handshake.png" alt="Handshake" width="25" height="25" /> Join our community
-You want to talk or discuss? *Bugs, feature requests?* 
-- [**Feel free to jump in and join us in the official Discord thread in the Nothing server!**](https://discord.com/channels/930878214237200394/1434923843239280743)
-- Or join our Discord server! *(Click below)*
+## App Screenshots
 
-[![Discord Server](https://discord.com/api/guilds/1509496060094054531/widget.png?style=banner3)](https://discord.gg/h7DYNttc8K)
+<table>
+  <tr>
+    <td><img src="Website/assets/screenshots/Screenshot1.png" alt="App screenshot" width="220"></td>
+    <td><img src="Website/assets/screenshots/Screenshot2.png" alt="App screenshot" width="220"></td>
+    <td><img src="Website/assets/screenshots/Screenshot3.png" alt="App screenshot" width="220"></td>
+  </tr>
+  <tr>
+    <td><img src="Website/assets/screenshots/Screenshot4.png" alt="App screenshot" width="220"></td>
+    <td><img src="Website/assets/screenshots/Screenshot5.png" alt="App screenshot" width="220"></td>
+    <td><img src="Website/assets/screenshots/Screenshot6.png" alt="App screenshot" width="220"></td>
+  </tr>
+  <tr>
+    <td><img src="Website/assets/screenshots/Screenshot7.png" alt="App screenshot" width="220"></td>
+    <td><img src="Website/assets/screenshots/Screenshot8.png" alt="App screenshot" width="220"></td>
+    <td><img src="Website/assets/screenshots/Screenshot9.png" alt="App screenshot" width="220"></td>
+  </tr>
+  <tr>
+    <td><img src="Website/assets/screenshots/Screenshot10.png" alt="App screenshot" width="220"></td>
+    <td><img src="Website/assets/screenshots/Screenshot11.png" alt="App screenshot" width="220"></td>
+    <td><img src="Website/assets/screenshots/Screenshot12.png" alt="App screenshot" width="220"></td>
+  </tr>
+  <tr>
+    <td><img src="Website/assets/screenshots/Screenshot13.png" alt="App screenshot" width="220"></td>
+    <td><img src="Website/assets/screenshots/Screenshot14.png" alt="App screenshot" width="220"></td>
+    <td><img src="Website/assets/screenshots/Screenshot15.png" alt="App screenshot" width="220"></td>
+  </tr>
+  <tr>
+    <td><img src="Website/assets/screenshots/Screenshot16.png" alt="App screenshot" width="220"></td>
+    <td><img src="Website/assets/screenshots/Screenshot17.png" alt="App screenshot" width="220"></td>
+    <td><img src="Website/assets/screenshots/Screenshot18.png" alt="App screenshot" width="220"></td>
+  </tr>
+</table>
 
-
-## 🏗️ Contributing
+## 🏗️ Contributing to this amazing project
 Come and help us! Contributions are very welcome!
 
 You can:
+- **Test future versions of BNMV** (join the discord server and ask to be a tester)
+- **Translate the app in your language** (join the discord server and ask to be a translator)
 - Open issues
+- Report bugs
 - Submit pull requests
 - Suggest improvements
 - Experiment with new visualization ideas
 - Create new presets
-- Discuss with the developers
+- Discuss with the developers in the discord server
 
 ##  <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f512/512.gif" alt="🔒" width="25" height="25"> Privacy & Security
 - **Privacy**: The app only captures the audio stream to power the visualizer. No audio content or personal media is ever stored. The screen is not recorded. It can only be transmitted if you enable the broadcast mode that syncs multiple phones together.
