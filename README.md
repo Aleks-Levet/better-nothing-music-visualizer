@@ -1,8 +1,9 @@
 <img src="/Docs/Banners/Banner4.png" alt="Better Nothing Music Visualizer"/>
 
-### An (Android) app that not only brings better music visualization on the Glyph interface/matrix of Nothing Phones, but also lets you feel your music through the haptic motor ***AND*** use the flashlight of your phone as a music visualizer! And also you can enjoy having ProjectM milkdrop presets too!
 
-# **Here's the fucking download button, use it!**
+### An (Android) app that not only brings better music visualization on the Glyph interface/matrix of Nothing Phones, but also lets you feel your music through the haptic motor ***AND*** use the flashlight of your phone as a music visualizer!
+
+# <img src="Docs/Animated-app-icons/bnmv256.gif" alt="Animated BNMV app icon" width="20" height="20" style="border-radius: 50%; object-fit: cover;" /> **Here's the fucking download button, use it!**
 > (if you don't want to read the rest of the readme)
 
 [<img width="60%" alt="Get it on GitHub" src="./.github/assets/big-ass-fucking-download-button.png" />](https://github.com/Aleks-Levet/better-nothing-music-visualizer/releases/latest/download/BNMV.apk)
@@ -11,6 +12,8 @@
   style="height:40px;">
 
 This Android app grabs the live audio stream from your device using sources such as **Media Projection**, your **microphone**, the classic *Android Visualizer audio stream (not recommended)*, or another device running the same app, and processes it directly into the glyphs, the haptic motor, the flashlight, or displays nice music vizualizers on screen. This means you can visualize music from **Spotify, YouTube Music**, and basically any other app! It can even work on games, and also you can use the microphone to visualize music that others play, especially at a party!
+
+  <img src="Docs/Animated-app-icons/bnmv256.gif" alt="Animated BNMV app icon" width="100" height="100" style="border-radius: 50%; object-fit: cover;" />
 
    
 ## 💬 Join Our Discord Server
@@ -332,5 +335,7 @@ For full license details, please see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICE
  </picture>
 </a>
 
+
 # Have fun using the app!
 If you read the whole readme, congrats, it takes time to write these things! If you found typos or other problems, feel free to tell us!
+  <img src="Docs/Animated-app-icons/bnmv256.gif" alt="Animated BNMV app icon" width="200" height="200" style="border-radius: 50%; object-fit: cover;" />
