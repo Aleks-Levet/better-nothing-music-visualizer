@@ -6,7 +6,7 @@
 # <img src="Docs/Animated-app-icons/bnmv256.gif" alt="Animated BNMV app icon" width="20" height="20" style="border-radius: 50%; object-fit: cover;" /> **Here's the fucking download button, use it!**
 > (if you don't want to read the rest of the readme)
 
-[<img width="60%" alt="Get it on GitHub" src="./.github/assets/big-ass-fucking-download-button.png" />](https://github.com/Aleks-Levet/better-nothing-music-visualizer/releases/latest/download/BNMV.apk)
+[<img width="100%" alt="Get it on GitHub" src="./.github/assets/big-ass-fucking-download-button.png" />](https://github.com/Aleks-Levet/better-nothing-music-visualizer/releases/latest/download/BNMV.apk)
 <img 
   src="https://img.shields.io/github/downloads/Aleks-Levet/better-nothing-music-visualizer/total?style=for-the-badge&logo=github&label=Devices%20made%20better:&color=ff0000&labelColor=000000"
   style="height:40px;">
