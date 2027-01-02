@@ -1,6 +1,6 @@
 <img src="/Docs/Banners/Banner4.png" alt="Better Nothing Music Visualizer"/>
 
-### An (Android) app that not only brings better music visualization on the Glyph interface/matrix of Nothing Phones, but also lets you feel your music through the haptic motor ***AND*** use the flashlight of your phone as a music visualizer!
+### An (Android) app that not only brings better music visualization on the Glyph interface/matrix of Nothing Phones, but also lets you feel your music through the haptic motor ***AND*** use the flashlight of your phone as a music visualizer! And also you can enjoy having ProjectM milkdrop presets too!
 
 # **Here's the fucking download button, use it!**
 > (if you don't want to read the rest of the readme)
